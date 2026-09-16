@@ -1,4 +1,10 @@
 
+## v3.4.3 — 2026-07-18
+- The v3.4.2 production run applied and reviewed the exact one-expression patch, then entered VERIFY without a BUILD task.
+- Verification correctly rejected the missing structured build evidence and rollback restored `MainActivity.kt` to SHA-256 `87A8F98F7D32CAC76040217C9653C6A7E1BAA2C608C2698A6BBE130302FD39E3`.
+- Root cause: queue construction scanned implementation tasks and the owner goal for Gradle commands, but not verification-plan entries.
+- Correction: verification-plan Gradle commands now create one canonical BUILD task before VERIFY.
+
 ## v3.4.2 — 2026-07-18
 - Fixed the production T003 deterministic-implementation routing gap.
 - Exact `navigationItems.map { it.route }.toSet()` replacement tasks now bypass Ollama and compile locally.

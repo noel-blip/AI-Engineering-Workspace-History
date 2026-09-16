@@ -1,4 +1,9 @@
 
+## v3.4.3 — 2026-07-18
+- Fixed the production execution-queue omission where a Gradle command embedded in the desktop verification plan was preserved as prose but never promoted to a BUILD task.
+- Explicit `gradlew.bat assembleArm64FossDebug` commands are now extracted from verification-plan entries while the full verification requirement remains intact.
+- Added exact Phase 7 BUILD-before-VERIFY acceptance and DAISY34 machine-preflight gates.
+
 ## v3.4.2 — 2026-07-18
 - Fixed the production T003 deterministic-implementation routing gap.
 - Exact `navigationItems.map { it.route }.toSet()` replacement tasks now bypass Ollama and compile locally.

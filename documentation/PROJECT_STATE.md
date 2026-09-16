@@ -1,4 +1,9 @@
 
+## v3.4.3 — 2026-07-18
+- Production Phase 7 queue now guarantees BUILD before VERIFY when the approved desktop verification plan contains `gradlew.bat assembleArm64FossDebug`.
+- Exact one-expression implementation remains deterministic and model-free.
+- Failed v3.4.2 desktop verification rolled the source back safely; Echo Music source remains at the pre-change hash until a new approved run executes.
+
 ## v3.4.2 — 2026-07-18
 - Fixed the production T003 deterministic-implementation routing gap.
 - Exact `navigationItems.map { it.route }.toSet()` replacement tasks now bypass Ollama and compile locally.
@@ -6,7 +11,7 @@
 
 # AI Engineering Workspace Project State
 
-**Version:** v3.4.2 DAISY34 Machine-Validated Recovery
+**Version:** v3.4.3 DAISY34 Machine-Validated Recovery
 **Status:** Machine-profile validated for DAISY34 with isolated pre-install and post-install rollback gates.
 
 ## Verified capabilities

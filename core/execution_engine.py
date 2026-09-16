@@ -371,6 +371,21 @@ class ExecutionEngine:
 
             modify_entries.append((raw, description))
 
+        # Verification steps may legitimately contain the approved build
+        # command (for example: "Desktop: review the diff, run
+        # gradlew.bat assembleArm64FossDebug, verify the APK..."). Earlier
+        # releases preserved that sentence only as a verification requirement,
+        # so the queue reached VERIFY without ever creating a BUILD task.
+        # Extract explicit Gradle wrapper tasks from verification entries while
+        # still preserving the full verification requirement.
+        for _, description in verification_entries:
+            explicit_tasks = (
+                self.build_task_resolver.extract_approved_tasks(description)
+            )
+            if explicit_tasks:
+                build_descriptions.append(description)
+                build_tasks.extend(explicit_tasks)
+
         verification_requirements.extend(
             description
             for _, description in verification_entries

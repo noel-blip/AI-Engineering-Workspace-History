@@ -1,4 +1,9 @@
 
+## v3.4.3 — 2026-07-18
+- Build commands may appear in an approved verification sentence, not only in implementation tasks or the owner goal.
+- Queue normalization must extract the command into BUILD and also preserve the original sentence as a verification requirement.
+- VERIFY must never execute before a required BUILD task has produced structured log and artifact evidence.
+
 ## v3.4.2 — 2026-07-18
 - Fixed the production T003 deterministic-implementation routing gap.
 - Exact `navigationItems.map { it.route }.toSet()` replacement tasks now bypass Ollama and compile locally.

@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v3.4.2 production recovery release.
+"""Offline acceptance suite for AI Engineering Workspace v3.4.3 production recovery release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -409,6 +409,57 @@ def test_queue_normalization() -> None:
     ]
     assert len(verify_tasks) == 1
     assert len(verify_tasks[0].payload["requirements"]) == 5
+
+
+def test_build_command_inside_verification_plan_creates_build_task() -> None:
+    plan = TestPlan(
+        goal=(
+            "PHASE 7 RUNTIME CRASH INVESTIGATION — COLLECTOR MODE LIVE DISABLE\n"
+            "Complete UNDERSTAND and DECIDE only.\n"
+            "Do not modify files. Do not build. Stop at the approval gate."
+        ),
+        target_files=[
+            "Echo-Music-main/app/src/main/kotlin/com/music/echo/MainActivity.kt"
+        ],
+        implementation_tasks=[
+            "In MainActivity.kt, replace exactly "
+            "navigationItems.map { it.route }.toSet() with "
+            "navigationItems.mapNotNull { it?.route }.toSet(). "
+            "Do not modify any other expression, file, route, or behavior."
+        ],
+        verification_plan=[
+            "Desktop: review the one-expression MainActivity diff, run "
+            "gradlew.bat assembleArm64FossDebug, verify the expected APK, "
+            "SHA-256, archive integrity, manifest/dex, and repository scope.",
+            "Grouped device block: verify Collector Mode live disable and "
+            "re-enable behavior on the phone with Logcat.",
+        ],
+    )
+    queue = ExecutionEngine().create_queue(plan)
+    types = [task.task_type for task in queue.tasks]
+    assert types == [
+        ExecutionTaskType.READ_SOURCE,
+        ExecutionTaskType.GIT_CHECKPOINT,
+        ExecutionTaskType.MODIFY_FILE,
+        ExecutionTaskType.CODE_REVIEW,
+        ExecutionTaskType.BUILD,
+        ExecutionTaskType.VERIFY,
+        ExecutionTaskType.DEVICE_VERIFY,
+    ], types
+    build = next(
+        task for task in queue.tasks
+        if task.task_type == ExecutionTaskType.BUILD
+    )
+    assert build.payload["gradle_tasks"] == ["assembleArm64FossDebug"]
+    verify = next(
+        task for task in queue.tasks
+        if task.task_type == ExecutionTaskType.VERIFY
+    )
+    assert queue.tasks.index(build) < queue.tasks.index(verify)
+    assert any(
+        "gradlew.bat assembleArm64FossDebug" in requirement
+        for requirement in verify.payload["requirements"]
+    )
 
 
 def test_timber_contract_guard() -> None:
@@ -5396,6 +5447,112 @@ def test_runtime_crash_exact_production_task_description_uses_no_model() -> None
         assert patch.changes[0]["new_text"] == "navigationItems.mapNotNull { it?.route }.toSet()"
 
 
+def test_exact_runtime_crash_plan_runs_build_before_verify() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outer = Path(directory) / "outer"
+        repo = outer / "Echo-Music-main"
+        source = repo / "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        fixture = (
+            Path(__file__).resolve().parent
+            / "release_validation"
+            / "DAISY34-MainActivity.kt"
+        )
+        source.write_bytes(fixture.read_bytes())
+        (repo / "settings.gradle.kts").write_text(
+            'rootProject.name = "runtime-crash-build-order"\n',
+            encoding="utf-8",
+        )
+        (repo / ".gitignore").write_text("**/build/\n", encoding="utf-8")
+        fake = repo / "fake_gradle.py"
+        fake.write_text(
+            "from pathlib import Path\n"
+            "import sys, zipfile\n"
+            "assert sys.argv[1:] == ['assembleArm64FossDebug']\n"
+            "apk = Path('app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk')\n"
+            "apk.parent.mkdir(parents=True, exist_ok=True)\n"
+            "with zipfile.ZipFile(apk, 'w', zipfile.ZIP_DEFLATED) as z:\n"
+            "    z.writestr('AndroidManifest.xml', b'manifest')\n"
+            "    z.writestr('classes.dex', b'dex')\n"
+            "print('BUILD SUCCESSFUL')\n",
+            encoding="utf-8",
+        )
+        wrapper = repo / "gradlew"
+        wrapper.write_text(
+            f'#!/bin/sh\n"{sys.executable}" "$(dirname "$0")/fake_gradle.py" "$@"\n',
+            encoding="utf-8",
+        )
+        wrapper.chmod(0o755)
+        (repo / "gradlew.bat").write_text(
+            "@echo off\r\n"
+            f'"{sys.executable}" "%~dp0fake_gradle.py" %*\r\n'
+            "exit /b %errorlevel%\r\n",
+            encoding="utf-8",
+        )
+        run(["git", "init"], repo)
+        run(["git", "config", "user.name", "Runtime Crash Test"], repo)
+        run(["git", "config", "user.email", "runtime@example.invalid"], repo)
+        run(["git", "add", "-A"], repo)
+        run(["git", "commit", "-m", "baseline"], repo)
+
+        target = source.relative_to(outer).as_posix()
+        plan = TestPlan(
+            goal=(
+                "PHASE 7 RUNTIME CRASH INVESTIGATION — COLLECTOR MODE LIVE DISABLE\n"
+                "Complete UNDERSTAND and DECIDE only.\n"
+                "Do not modify files. Do not build. Stop at the approval gate."
+            ),
+            target_files=[target],
+            implementation_tasks=[
+                "In MainActivity.kt, replace exactly "
+                "navigationItems.map { it.route }.toSet() with "
+                "navigationItems.mapNotNull { it?.route }.toSet(). "
+                "Do not modify any other expression, file, route, or behavior."
+            ],
+            verification_plan=[
+                "Desktop: review the one-expression MainActivity diff, run "
+                "gradlew.bat assembleArm64FossDebug, verify the expected APK, "
+                "SHA-256, archive integrity, manifest/dex, and repository scope.",
+                "Grouped device block: verify Collector Mode live disable and "
+                "re-enable behavior on the phone with Logcat.",
+            ],
+        )
+        engine = ExecutionEngine(
+            implementation_engine=ImplementationEngine(
+                NeverCallClient(), FakeRouter()
+            ),
+            code_review_engine=CodeReviewEngine(
+                NeverCallClient(), FakeRouter()
+            ),
+            verification_engine=VerificationEngine(),
+        )
+        queue = engine.create_queue(plan)
+        types = [task.task_type for task in queue.tasks]
+        assert types.index(ExecutionTaskType.BUILD) < types.index(
+            ExecutionTaskType.VERIFY
+        )
+        status = engine.run_desktop_tasks(str(outer), queue)
+        assert status == "WAITING_FOR_DEVICE_VERIFICATION", engine.generate_report(queue)
+        text = source.read_text(encoding="utf-8")
+        assert "navigationItems.mapNotNull { it?.route }.toSet()" in text
+        assert "navigationItems.map { it.route }.toSet()" not in text
+        build = next(
+            task for task in queue.tasks
+            if task.task_type == ExecutionTaskType.BUILD
+        )
+        verify = next(
+            task for task in queue.tasks
+            if task.task_type == ExecutionTaskType.VERIFY
+        )
+        assert build.status == ExecutionTaskStatus.COMPLETED
+        assert verify.status == ExecutionTaskStatus.COMPLETED
+        assert build.payload["gradle_tasks"] == ["assembleArm64FossDebug"]
+        artifacts = build.payload["build_result"]["artifacts"]
+        apk = next(item for item in artifacts if item["path"].lower().endswith(".apk"))
+        assert apk["verified"] is True
+        assert queue.rollback_performed is False
+
+
 def test_grouped_runtime_queue_excludes_desktop_and_closure_steps() -> None:
     plan = SimpleNamespace(
         goal=(
@@ -5830,6 +5987,7 @@ def main() -> int:
         test_phase7_long_goal_schedules_only_approved_variant,
         test_build_artifact_evidence_excludes_intermediates,
         test_queue_normalization,
+        test_build_command_inside_verification_plan_creates_build_task,
         test_timber_contract_guard,
         test_false_no_change_is_overridden,
         test_verification_only_no_change_cycle,
@@ -5920,6 +6078,7 @@ def main() -> int:
         test_runtime_crash_stage_b_compiles_without_model,
         test_runtime_crash_implementation_and_review_use_no_model,
         test_runtime_crash_exact_production_task_description_uses_no_model,
+        test_exact_runtime_crash_plan_runs_build_before_verify,
         test_grouped_runtime_queue_excludes_desktop_and_closure_steps,
         test_grouped_device_block_fails_fast_on_captured_crash,
         test_stage_b_factset_fingerprint_rejects_stale_package,
@@ -5927,7 +6086,7 @@ def main() -> int:
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v3.4.2 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v3.4.3 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

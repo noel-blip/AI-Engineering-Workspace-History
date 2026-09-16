@@ -232,6 +232,45 @@ def _exact_runtime_decide_check(profile: dict, simulation_root: Path | None) -> 
     _require(EXPECTED_UNSAFE in tasks and EXPECTED_SAFE in tasks, "implementation task omitted the exact old/new expressions")
 
 
+def _exact_execution_queue_build_order_check() -> None:
+    from core.execution_engine import ExecutionEngine, ExecutionTaskType
+
+    plan = SimpleNamespace(
+        goal=(
+            "PHASE 7 RUNTIME CRASH INVESTIGATION — COLLECTOR MODE LIVE DISABLE\n"
+            "Complete UNDERSTAND and DECIDE only.\n"
+            "Do not modify files. Do not build. Stop at the approval gate."
+        ),
+        target_files=[str(TARGET_RELATIVE).replace("\\", "/")],
+        implementation_tasks=[
+            "In MainActivity.kt, replace exactly "
+            + EXPECTED_UNSAFE
+            + " with "
+            + EXPECTED_SAFE
+            + ". Do not modify any other expression, file, route, or behavior."
+        ],
+        verification_plan=[
+            "Desktop: review the one-expression MainActivity diff, run "
+            "gradlew.bat assembleArm64FossDebug, verify the expected APK, "
+            "SHA-256, archive integrity, manifest/dex, and repository scope.",
+            "Grouped device block: verify Collector Mode live disable and "
+            "re-enable behavior on the phone with Logcat.",
+        ],
+        verification_only=False,
+    )
+    queue = ExecutionEngine().create_queue(plan)
+    types = [task.task_type for task in queue.tasks]
+    _require(ExecutionTaskType.BUILD in types, "exact Phase 7 queue omitted the BUILD task")
+    build_index = types.index(ExecutionTaskType.BUILD)
+    verify_index = types.index(ExecutionTaskType.VERIFY)
+    _require(build_index < verify_index, "exact Phase 7 queue placed VERIFY before BUILD")
+    build = queue.tasks[build_index]
+    _require(
+        build.payload.get("gradle_tasks") == ["assembleArm64FossDebug"],
+        f"exact Phase 7 build task was not preserved: {build.payload}",
+    )
+
+
 def _exact_implementation_and_review_check(profile: dict, simulation_root: Path | None) -> None:
     from engines.code_review_engine import CodeReviewEngine
     from engines.implementation_engine import ImplementationEngine
@@ -317,6 +356,11 @@ def main() -> int:
         lambda: _exact_implementation_and_review_check(profile, simulation_root),
         failures,
     )
+    _run_check(
+        "exact Phase 7 BUILD-before-VERIFY execution queue",
+        _exact_execution_queue_build_order_check,
+        failures,
+    )
 
     if failures:
         print("MACHINE VALIDATION: BLOCKED")
@@ -329,6 +373,7 @@ def main() -> int:
     print("Real Phase 7 Logcat production gate: PASS")
     print("Real Phase 7 DECIDE no-model gate: PASS")
     print("Exact implementation and review gate: PASS")
+    print("Exact Phase 7 BUILD-before-VERIFY queue gate: PASS")
     print("Windows console encoding gate: PASS")
     return 0
 
