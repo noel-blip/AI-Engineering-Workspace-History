@@ -186,6 +186,30 @@ class Orchestrator:
             plan_data.get("verification_only", False)
         )
 
+        guard = package.get("decision_guard", {})
+        if (
+            isinstance(guard, dict)
+            and guard.get("action") == "DETERMINISTIC_STALE_RUNTIME_EVIDENCE_BLOCK"
+            and not change_required
+            and not verification_only
+        ):
+            decision_reason = str(
+                plan_data.get(
+                    "decision_reason",
+                    "Runtime evidence predates the current source state.",
+                )
+            ).strip()
+            self.stop(
+                "Blocked stale runtime evidence: "
+                + (decision_reason or "Runtime evidence predates the current source state.")
+            )
+            return FoundationCycleResult(
+                outcome="BLOCKED",
+                attempts=attempts,
+                evidence_records=records,
+                package=package,
+            )
+
         # A verified no-change decision is terminal only when the owner did
         # not request build/verification/evaluation/learning execution.
         # It does not require an implementation strategy or a plan.

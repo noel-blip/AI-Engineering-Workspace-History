@@ -48,10 +48,12 @@ def load_config() -> Dict[str, str]:
     return config
 
 
-def select_project() -> str:
-    project_path = ""
+def select_project(explicit_path: str = "") -> str:
+    project_path = explicit_path.strip().strip('"')
+    if project_path and not os.path.isdir(project_path):
+        raise ValueError(f"Project folder does not exist: {project_path}")
 
-    if os.path.exists(LAST_PROJECT_FILE):
+    if not project_path and os.path.exists(LAST_PROJECT_FILE):
         with open(LAST_PROJECT_FILE, "r", encoding="utf-8") as file:
             saved = file.read().strip()
 
@@ -84,6 +86,22 @@ def select_project() -> str:
     print("\n✅ Project Selected")
     print(project_path)
     return project_path
+
+
+def load_request_file(path: str) -> str:
+    request_path = os.path.abspath(path)
+    if not os.path.isfile(request_path):
+        raise ValueError(f"Request file does not exist: {request_path}")
+    with open(request_path, "r", encoding="utf-8-sig") as file:
+        lines = file.read().splitlines()
+    while lines and not lines[-1].strip():
+        lines.pop()
+    if lines and lines[-1].strip() == "END":
+        lines.pop()
+    request = "\n".join(lines).strip()
+    if not request:
+        raise ValueError(f"Request file is empty: {request_path}")
+    return request
 
 
 def read_multiline_request() -> str:
@@ -347,6 +365,18 @@ def run_workspace_cycle(
                 "No runtime success was recorded. Review the exact error "
                 "before retrying the grouped block."
             )
+        if status == "FAILED":
+            rollback = execution_engine.rollback_after_runtime_failure(
+                project_path,
+                queue,
+            )
+            print("\nRUNTIME FAILURE ROLLBACK")
+            print("-" * 70)
+            if rollback:
+                for item in rollback:
+                    print("- " + item)
+            else:
+                print("- No applied source or generated artifact required restoration.")
         orchestrator.record_execution_status(status)
         print()
         execution_engine.print_report(queue)
@@ -488,6 +518,15 @@ def run_workspace_cycle(
                 interactive=True,
             )
             status = "COMPLETED" if device_result.success else "FAILED"
+            if status == "FAILED":
+                rollback = execution_engine.rollback_after_runtime_failure(
+                    project_path,
+                    queue,
+                )
+                print("\nRUNTIME FAILURE ROLLBACK")
+                print("-" * 70)
+                for item in rollback:
+                    print("- " + item)
             orchestrator.record_execution_status(status)
 
     orchestrator.print_status()
@@ -547,12 +586,22 @@ def run_legacy_chat(
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
-        description="AI Engineering Workspace v3.4.4 DAISY34 Machine-Validated Recovery"
+        description="AI Engineering Workspace v4.0.0 Strict Stabilization"
     )
     parser.add_argument(
         "--legacy-chat",
         action="store_true",
         help="Run the recoverable v0.9 investigation/chat workflow.",
+    )
+    parser.add_argument(
+        "--request-file",
+        default="",
+        help="Load one complete engineering request from a UTF-8 text file; a trailing END line is optional.",
+    )
+    parser.add_argument(
+        "--project",
+        default="",
+        help="Use this project path without asking for project selection.",
     )
     return parser.parse_args()
 
@@ -561,11 +610,11 @@ def main() -> None:
     args = parse_arguments()
 
     print("=" * 52)
-    print("AI Engineering Workspace v3.4.4 — DAISY34 Machine-Validated Recovery")
+    print("AI Engineering Workspace v4.0.0 — Strict Stabilization")
     print("=" * 52)
 
     config = load_config()
-    project_path = select_project()
+    project_path = select_project(args.project)
 
     print_documentation_summary(project_path)
     project_context = load_project_context(project_path)
@@ -592,6 +641,18 @@ def main() -> None:
                 project_context,
                 collaboration,
                 client,
+            )
+            return
+
+        if args.request_file:
+            goal = load_request_file(args.request_file)
+            print("\nLoaded request file: " + os.path.abspath(args.request_file))
+            run_workspace_cycle(
+                project_path,
+                project_context,
+                goal,
+                collaboration,
+                config,
             )
             return
 

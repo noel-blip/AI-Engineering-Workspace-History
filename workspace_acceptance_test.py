@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v3.4.4 production recovery release.
+"""Offline acceptance suite for AI Engineering Workspace v4.0.0 strict stabilization release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -59,6 +59,7 @@ from integrations.openwebui_client import (
 from support.build_task_resolver import BuildTaskResolver
 from support.git_engine import GitEngine
 from support.project_docs import find_project_documentation_root
+from support.strict_policy import StrictPolicyViolation
 
 
 class FakeRouter:
@@ -5077,9 +5078,10 @@ def test_preserved_real_phase7_logcat_production_path() -> None:
     if logcat is None:
         raise AssertionError("The preserved real Phase 7 Logcat is required for release acceptance.")
 
-    windows_project = Path(r"C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main")
     with tempfile.TemporaryDirectory() as temp:
-        project = windows_project if windows_project.is_dir() else _create_realistic_runtime_project(Path(temp))
+        # Unit acceptance must be hermetic. Live DAISY34 paths are validated
+        # only by machine_preflight.py, never selected conditionally here.
+        project = _create_realistic_runtime_project(Path(temp))
         goal = _runtime_crash_goal(logcat)
         investigation = investigate_request(str(project), goal)
         assert investigation["adequate"] is True
@@ -5108,9 +5110,10 @@ def test_preserved_real_phase7_reaches_valid_decide_package() -> None:
     logcat = next((item for item in candidates if item.is_file()), None)
     if logcat is None:
         raise AssertionError("The preserved real Phase 7 Logcat is required for DECIDE acceptance.")
-    windows_project = Path(r"C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main")
     with tempfile.TemporaryDirectory() as temp:
-        project = windows_project if windows_project.is_dir() else _create_realistic_runtime_project(Path(temp))
+        # Unit acceptance must be hermetic. Live DAISY34 paths are validated
+        # only by machine_preflight.py, never selected conditionally here.
+        project = _create_realistic_runtime_project(Path(temp))
         goal = _runtime_crash_goal(logcat)
         previous_cwd = Path.cwd()
         os.chdir(temp)
@@ -5862,7 +5865,7 @@ def test_runtime_crash_multiline_expression_compiles_and_patches() -> None:
             "    .firstOrNull { it.route == currentRoute }",
             "    !!.route",
         ]
-        source.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
+        source.write_bytes(("\r\n".join(lines) + "\r\n").encode("utf-8"))
         goal = _runtime_crash_goal(logcat)
         investigation = investigate_request(str(project), goal)
         assert investigation["adequate"] is True
@@ -5924,41 +5927,79 @@ def test_console_output_is_utf8_safe_under_cp1252_environment() -> None:
 
 
 def test_daisy34_machine_profile_contract() -> None:
-    profile = json.loads((Path(__file__).resolve().parent / "machine_profile.json").read_text(encoding="utf-8"))
+    profile = json.loads(
+        (Path(__file__).resolve().parent / "machine_profile.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert profile["release"] == "v4.0.0-STRICT-DAISY34"
     assert profile["computer_name"] == "DAISY34"
     assert profile["username"] == "91939"
     assert profile["python_version"] == "3.12.10"
     assert profile["cmd_code_page_before_installer"] == 437
     assert profile["python_default_stdout_encoding"] == "cp1252"
-    assert profile["runtime_logcat_size"] == 30011498
-    assert profile["runtime_logcat_sha256"] == "F82725C263DA4B919752CEB6460741C02304F1AE2447586A2069D16508D898B1"
-    assert profile["main_activity_sha256"] == "87A8F98F7D32CAC76040217C9653C6A7E1BAA2C608C2698A6BBE130302FD39E3"
+    assert profile["first_runtime_logcat_size"] == 30011498
+    assert profile["first_runtime_logcat_sha256"] == "F82725C263DA4B919752CEB6460741C02304F1AE2447586A2069D16508D898B1"
+    assert profile["runtime_logcat_size"] == 17341104
+    assert profile["runtime_logcat_sha256"] == "5FDF779F1BE1B66EA4E6B91ECBD827893E511B4281D45C23E7A88261463E5E73"
+    assert profile["main_activity_sha256"] == "CAF88F43A9F3F3AF407C8239094D803D21CE2853B7AFD13CDA92E169B21C8542"
+    assert profile["screens_sha256"] == "4938377A5EBA7925BD88D6D5441E5DDA7BF6950735503545CD9EF4E3BCEFC3F5"
+    assert profile["floating_navigation_toolbar_sha256"] == "3531999FBC6987EE7ED1813208F2746104E9DC37647FBF72306860AFC7747B98"
+    assert profile["runtime_device_report_sha256"] == "E22CEE42F7D79724AEC7C93AE49F63B0E58A8AC7F8D8847777D9AD3C6738E9E6"
 
 
 def test_machine_preflight_simulation_uses_preserved_real_logcat() -> None:
     candidates = [
-        Path.cwd() / "workspace_logs" / "device" / "20260718-123147-048270-UTC-logcat.txt",
-        Path("/mnt/data/20260718-123147-048270-UTC-logcat.txt"),
+        Path.cwd() / "workspace_logs" / "device" / "20260718-191731-925321-UTC-logcat.txt",
+        Path("/mnt/data/phase7_second/20260718-191731-925321-UTC-logcat.txt"),
+        Path("/mnt/data/20260718-191731-925321-UTC-logcat.txt"),
     ]
     logcat = next((item for item in candidates if item.is_file()), None)
     if logcat is None:
-        raise AssertionError("The preserved real Phase 7 Logcat is required for machine-preflight acceptance.")
-    fixture = Path(__file__).resolve().parent / "release_validation" / "DAISY34-MainActivity.kt"
-    assert fixture.is_file()
-    assert sha256(fixture.read_bytes()).hexdigest().upper() == "87A8F98F7D32CAC76040217C9653C6A7E1BAA2C608C2698A6BBE130302FD39E3"
+        raise AssertionError("The preserved second-crash Logcat is required for machine-preflight acceptance.")
+    first_candidates = [
+        Path.cwd() / "workspace_logs" / "device" / "20260718-123147-048270-UTC-logcat.txt",
+        Path("/mnt/data/20260718-123147-048270-UTC-logcat.txt"),
+    ]
+    first_logcat = next((item for item in first_candidates if item.is_file()), None)
+    if first_logcat is None:
+        raise AssertionError("The preserved first-crash Logcat is required for machine-preflight acceptance.")
+    report_candidates = [
+        Path.cwd() / "workspace_logs" / "device" / "20260718-191731-925321-UTC-device-report.json",
+        Path("/mnt/data/phase7_second/20260718-191731-925321-UTC-device-report.json"),
+        Path("/mnt/data/20260718-191731-925321-UTC-device-report.json"),
+    ]
+    report = next((item for item in report_candidates if item.is_file()), None)
+    if report is None:
+        raise AssertionError("The preserved second-crash device report is required for machine-preflight acceptance.")
+
+    fixture_root = Path(__file__).resolve().parent / "release_validation"
+    main_fixture = fixture_root / "DAISY34-MainActivity-current.kt"
+    screens_fixture = fixture_root / "DAISY34-Screens.kt"
+    toolbar_fixture = fixture_root / "DAISY34-FloatingNavigationToolbar.kt"
+    assert sha256(main_fixture.read_bytes()).hexdigest().upper() == "CAF88F43A9F3F3AF407C8239094D803D21CE2853B7AFD13CDA92E169B21C8542"
+    assert sha256(screens_fixture.read_bytes()).hexdigest().upper() == "4938377A5EBA7925BD88D6D5441E5DDA7BF6950735503545CD9EF4E3BCEFC3F5"
+    assert sha256(toolbar_fixture.read_bytes()).hexdigest().upper() == "3531999FBC6987EE7ED1813208F2746104E9DC37647FBF72306860AFC7747B98"
 
     with tempfile.TemporaryDirectory() as temp:
         simulation = Path(temp)
-        source = simulation / "ECHO_REPOSITORY" / "app" / "src" / "main" / "kotlin" / "com" / "music" / "echo"
+        source = simulation / "ECHO_REPOSITORY" / "app/src/main/kotlin/com/music/echo"
         source.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(fixture, source / "MainActivity.kt")
+        shutil.copy2(main_fixture, source / "MainActivity.kt")
+        screens = source / "ui/screens"
+        screens.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(screens_fixture, screens / "Screens.kt")
+        toolbar = source / "ui/component"
+        toolbar.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(toolbar_fixture, toolbar / "FloatingNavigationToolbar.kt")
+
         constants = source / "constants"
         constants.mkdir(parents=True, exist_ok=True)
         (constants / "PreferenceKeys.kt").write_text(
             'val CollectorModeKey = booleanPreferencesKey("collectorMode")\n',
             encoding="utf-8",
         )
-        settings = source / "ui" / "screens" / "settings"
+        settings = screens / "settings"
         settings.mkdir(parents=True, exist_ok=True)
         (settings / "ContentSettings.kt").write_text(
             "fun ContentSettings(collectorMode: Boolean, onCollectorModeChange: (Boolean) -> Unit) {\n"
@@ -5967,13 +6008,12 @@ def test_machine_preflight_simulation_uses_preserved_real_logcat() -> None:
             "}\n",
             encoding="utf-8",
         )
-        library = source / "ui" / "screens" / "library"
+        library = screens / "library"
         library.mkdir(parents=True, exist_ok=True)
         (library / "LibraryScreen.kt").write_text(
             "fun LibraryScreen() { val collectorMode = rememberPreference(CollectorModeKey, false) }\n",
             encoding="utf-8",
         )
-        screens = source / "ui" / "screens"
         (screens / "HomeScreen.kt").write_text(
             "fun HomeScreen(navController: Any) { val anonymousOnlineHome = true }\n",
             encoding="utf-8",
@@ -5982,47 +6022,550 @@ def test_machine_preflight_simulation_uses_preserved_real_logcat() -> None:
             "fun navigationBuilder() { composable(Screens.Home.route) { HomeScreen(navController) } }\n",
             encoding="utf-8",
         )
-        playlist = screens / "playlist"
-        playlist.mkdir(parents=True, exist_ok=True)
-        (playlist / "OnlinePlaylistScreen.kt").write_text(
-            "fun OnlinePlaylistScreen() { val route = Screens.Home.route }\n",
-            encoding="utf-8",
-        )
-        player = source / "ui" / "player"
-        player.mkdir(parents=True, exist_ok=True)
-        (player / "Player.kt").write_text(
-            "fun Player() { val runtimeNavigationMode = true }\n",
-            encoding="utf-8",
-        )
-        updater = source / "echomusic" / "updater"
-        updater.mkdir(parents=True, exist_ok=True)
-        (updater / "echomusicupdater.kt").write_text(
-            "fun updater() { val runtimeNavigationMode = true }\n",
-            encoding="utf-8",
-        )
         (simulation / "ECHO_REPOSITORY" / "CHANGELOG.md").write_text(
-            "Collector Mode live disable crash; Online Home investigation.\n",
+            "Collector Mode second runtime crash at FloatingNavigationToolbar.kt:251.\n",
             encoding="utf-8",
         )
-        target = simulation / "CURRENT_AGENT" / "workspace_logs" / "device" / logcat.name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(logcat, target)
-        result = subprocess.run(
-            [sys.executable, "machine_preflight.py", "--simulation-root", str(simulation)],
-            cwd=Path(__file__).resolve().parent,
-            env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            check=False,
-        )
+        device_dir = simulation / "CURRENT_AGENT" / "workspace_logs" / "device"
+        device_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(first_logcat, device_dir / first_logcat.name)
+        shutil.copy2(logcat, device_dir / logcat.name)
+        shutil.copy2(report, device_dir / report.name)
+
+        # The manifest is generated after the release is complete. During the
+        # acceptance suite, temporarily make the current candidate manifest
+        # self-consistent before invoking machine_preflight in a subprocess.
+        manifest_path = Path(__file__).resolve().parent / "release_manifest.json"
+        original_manifest = manifest_path.read_bytes()
+        try:
+            files = {}
+            root = Path(__file__).resolve().parent
+            for item in sorted(root.rglob("*")):
+                if not item.is_file() or item.name == "release_manifest.json":
+                    continue
+                relative = item.relative_to(root)
+                if "__pycache__" in relative.parts or item.suffix in {".pyc", ".pyo"}:
+                    continue
+                if relative.parts and relative.parts[0] == "workspace_logs":
+                    continue
+                if relative.parts[:2] == ("runtime", "state"):
+                    continue
+                if relative.as_posix() == "config.json":
+                    continue
+                files[relative.as_posix()] = sha256(item.read_bytes()).hexdigest().upper()
+            manifest_path.write_text(
+                json.dumps({"release": "v4.0.0-STRICT-DAISY34", "files": files}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                [sys.executable, "machine_preflight.py", "--simulation-root", str(simulation)],
+                cwd=root,
+                env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                check=False,
+            )
+        finally:
+            manifest_path.write_bytes(original_manifest)
         assert result.returncode == 0, result.stdout.decode("utf-8", errors="replace") + result.stderr.decode("utf-8", errors="replace")
         output = result.stdout.decode("utf-8", errors="replace")
         assert "MACHINE VALIDATION: PASS" in output
-        assert "Real Phase 7 DECIDE no-model gate: PASS" in output
-        assert "Exact implementation and review gate: PASS" in output
+        assert "Hermetic acceptance source: PASS" in output
+        assert "Stale first-crash fail-closed gate: PASS" in output
+        assert "JVM initialization-cycle proof: PASS" in output
+        assert "Second runtime crash contract: PASS" in output
+        assert "MainScreens initialization-cycle DECIDE gate: PASS" in output
+        assert "Exact Screens.kt implementation and review gate: PASS" in output
+        assert "Device-failure source and APK rollback gate: PASS" in output
+
+
+
+def _create_second_crash_fixture(root: Path) -> tuple[Path, Path, Path, Path, list[EvidenceRecord], str]:
+    fixtures = Path(__file__).resolve().parent / "release_validation"
+    main = root / "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+    screens = root / "app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt"
+    toolbar = root / "app/src/main/kotlin/com/music/echo/ui/component/FloatingNavigationToolbar.kt"
+    for source, target in (
+        (fixtures / "DAISY34-MainActivity-current.kt", main),
+        (fixtures / "DAISY34-Screens.kt", screens),
+        (fixtures / "DAISY34-FloatingNavigationToolbar.kt", toolbar),
+    ):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+    runtime = root / "20260718-191731-925321-UTC-logcat.txt"
+    runtime.write_text(
+        "java.lang.NullPointerException: Parameter specified as non-null is null: "
+        "method iad1tya.echo.music.MainActivity.callback, parameter screen\n"
+        "\tat iad1tya.echo.music.ui.component.FloatingNavigationToolbarKt."
+        "ToolbarItemsContainer(FloatingNavigationToolbar.kt:251)\n",
+        encoding="utf-8",
+    )
+
+    def record(
+        evidence_id: str,
+        path: Path,
+        start: int,
+        end: int,
+        *,
+        kind: str = "source",
+        coverage: list[str] | None = None,
+        runtime_frames: list[int] | None = None,
+    ) -> EvidenceRecord:
+        all_lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        return EvidenceRecord(
+            evidence_id=evidence_id,
+            name=path.name,
+            path=str(path),
+            lines=all_lines[start - 1 : end],
+            total_lines=len(all_lines),
+            required_for_decision=True,
+            selection_reason="required",
+            source_line_start=start,
+            artifact_kind=kind,
+            relevance_score=500,
+            runtime_source_frame_lines=runtime_frames or [],
+            coverage_tags=coverage or [],
+        )
+
+    records = [
+        record(
+            "E1",
+            main,
+            545,
+            635,
+            coverage=[
+                "navigation_graph",
+                "live_destination_transition",
+                "preference_observation_path",
+                "online_home_reachability",
+            ],
+        ),
+        record("E2", screens, 1, 48, coverage=["navigation_graph"]),
+        record(
+            "E3",
+            toolbar,
+            235,
+            265,
+            coverage=["navigation_graph", "runtime_source_frame"],
+            runtime_frames=[251],
+        ),
+        record(
+            "E4",
+            runtime,
+            1,
+            2,
+            kind="runtime_evidence",
+            coverage=["runtime_fatal_exception", "runtime_stack_trace"],
+        ),
+    ]
+    goal = (
+        "PHASE 7 SECOND RUNTIME CRASH FIX — COLLECTOR MODE LIVE DISABLE\n"
+        "Prove the Screens.MainScreens initialization cycle from the captured "
+        "parameter screen crash in FloatingNavigationToolbar and apply the second crash fix.\n"
+        f"{main}\n{screens}\n{toolbar}\n{runtime}\n"
+        "Change Screens.kt only, build with assembleArm64FossDebug, and rollback source "
+        "and the pre-build APK on any runtime failure."
+    )
+    return main, screens, toolbar, runtime, records, goal
+
+
+def test_second_runtime_crash_contract_and_decision_compile_without_model() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        _, _, _, _, records, goal = _create_second_crash_fixture(Path(directory))
+        client = NeverCallClient()
+        layer = AICollaborationLayer(client, FakeRouter())
+        contract = layer._runtime_crash_contract(records)
+        assert contract["contract_kind"] == "main_screens_initialization_cycle"
+        assert contract["exception_simple"] == "NullPointerException"
+        assert contract["parameter_name"] == "screen"
+        assert contract["source_name"] == "FloatingNavigationToolbar.kt"
+        assert contract["source_line"] == 251
+        assert contract["target_record_ids"] == {"E2"}
+
+        package = layer._compile_runtime_crash_decision(goal, records, [])
+        assert package is not None
+        guard = package["decision_guard"]
+        assert guard["action"] == "DETERMINISTIC_MAIN_SCREENS_INIT_COMPILER"
+        assert guard["compiler_version"] == "4.0.0"
+        assert guard["source_frame"] == "FloatingNavigationToolbar.kt:251"
+        assert guard["target"] == "Screens.kt:MainScreens"
+        assert layer.validate_decision_package(package, records, goal) == []
+        task_text = " ".join(package["plan"]["implementation_tasks"])
+        assert "val MainScreens = listOf(Home, Search, ListenTogether, Library)" in task_text
+        assert "val MainScreens: List<Screens>" in task_text
+
+
+def test_second_runtime_crash_implementation_and_review_use_no_model() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        _, screens, _, _, _, goal = _create_second_crash_fixture(root)
+        relative = "app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt"
+        task = SimpleNamespace(
+            task_id="T003",
+            targets=[relative],
+            description=(
+                "In Screens.kt, replace exactly val MainScreens = "
+                "listOf(Home, Search, ListenTogether, Library) with the typed "
+                "computed getter val MainScreens: List<Screens>. Do not modify any other file."
+            ),
+            payload={},
+        )
+        client = NeverCallClient()
+        patch = ImplementationEngine(client, FakeRouter()).generate_patch(
+            str(root), goal, task
+        )
+        assert patch.model == "deterministic-main-screens-init-implementation"
+        assert patch.attempts == 0
+        assert len(patch.changes) == 1
+        change = patch.changes[0]
+        assert change["relative_path"] == relative
+        assert change["old_text"] == "val MainScreens = listOf(Home, Search, ListenTogether, Library)"
+        assert change["new_text"] == (
+            "val MainScreens: List<Screens>\n"
+            "            get() = listOf(Home, Search, ListenTogether, Library)"
+        )
+        review = CodeReviewEngine(client, FakeRouter()).review(
+            goal=goal,
+            task_description=task.description,
+            applied_changes=patch.changes,
+        )
+        assert review.approved is True
+        assert review.model == "deterministic-main-screens-init-code-review"
+        assert screens.read_text(encoding="utf-8").count(
+            "val MainScreens = listOf(Home, Search, ListenTogether, Library)"
+        ) == 1
+
+
+def test_device_runtime_failure_rolls_back_screens_and_prebuild_apk() -> None:
+    old = "val MainScreens = listOf(Home, Search, ListenTogether, Library)"
+    new = (
+        "val MainScreens: List<Screens>\n"
+        "            get() = listOf(Home, Search, ListenTogether, Library)"
+    )
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        project = root / "repo"
+        source = project / "app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        original = "companion object {\n        " + old + "\n    }\n"
+        candidate = original.replace(old, new)
+        source.write_text(candidate, encoding="utf-8", newline="")
+        artifact = project / "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk"
+        artifact.parent.mkdir(parents=True, exist_ok=True)
+        artifact.write_bytes(b"FAILED-RUNTIME-CANDIDATE")
+        backup = root / "artifact-backup.apk"
+        backup.write_bytes(b"PRE-BUILD-VERIFIED-APK")
+
+        relative = "app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt"
+        modify = ExecutionTask(
+            task_id="T003",
+            task_type=ExecutionTaskType.MODIFY_FILE,
+            description="exact Screens.kt patch",
+            targets=[relative],
+            status=ExecutionTaskStatus.COMPLETED,
+            payload={
+                "applied_changes": [
+                    {
+                        "relative_path": relative,
+                        "old_text": old,
+                        "new_text": new,
+                        "expected_occurrences": 1,
+                        "before_sha256": sha256(original.encode("utf-8")).hexdigest().upper(),
+                        "after_sha256": sha256(candidate.encode("utf-8")).hexdigest().upper(),
+                    }
+                ]
+            },
+        )
+        build = ExecutionTask(
+            task_id="T005",
+            task_type=ExecutionTaskType.BUILD,
+            description="build candidate",
+            status=ExecutionTaskStatus.COMPLETED,
+            payload={
+                "artifact_backups": [
+                    {
+                        "relative_path": "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk",
+                        "artifact_path": str(artifact),
+                        "existed": True,
+                        "backup_path": str(backup),
+                    }
+                ]
+            },
+        )
+        device = ExecutionTask(
+            task_id="T007",
+            task_type=ExecutionTaskType.DEVICE_VERIFY,
+            description="grouped runtime verification",
+            status=ExecutionTaskStatus.FAILED,
+            error="captured runtime NullPointerException",
+        )
+        queue = ExecutionQueue(
+            goal="second runtime crash rollback",
+            tasks=[modify, build, device],
+            status="FAILED",
+        )
+        evidence = ExecutionEngine().rollback_after_runtime_failure(
+            str(project), queue
+        )
+        assert source.read_text(encoding="utf-8") == original
+        assert artifact.read_bytes() == b"PRE-BUILD-VERIFIED-APK"
+        assert queue.rollback_performed is True
+        assert any("Rolled back" in item and "Screens.kt" in item for item in evidence)
+        assert any("Restored pre-build artifact" in item for item in evidence)
+        assert "rolled back safely" in device.error.lower()
+
+
+def test_main_invokes_transactional_runtime_rollback_on_both_device_paths() -> None:
+    source = (Path(__file__).resolve().parent / "main.py").read_text(encoding="utf-8")
+    assert source.count("rollback_after_runtime_failure(") == 2
+    assert source.count("RUNTIME FAILURE ROLLBACK") == 2
+
+
+def test_acceptance_suite_is_hermetic_and_never_selects_live_repo() -> None:
+    source = Path(__file__).read_text(encoding="utf-8")
+    assert 'windows_project = Path(r"C:\\Users' not in source
+    forbidden = "windows_project if windows_project." + "is_dir() else"
+    assert forbidden not in source
+    assert "Live DAISY34 paths are validated" in source
+
+
+def test_old_runtime_log_with_current_guard_is_stale_no_model() -> None:
+    candidates = [
+        Path.cwd() / "workspace_logs" / "device" / "20260718-123147-048270-UTC-logcat.txt",
+        Path("/mnt/data/20260718-123147-048270-UTC-logcat.txt"),
+    ]
+    logcat = next((item for item in candidates if item.is_file()), None)
+    if logcat is None:
+        raise AssertionError("The preserved first-crash Logcat is required.")
+    with tempfile.TemporaryDirectory() as temp:
+        outer = _create_windows_nested_phase7_project(Path(temp))
+        project = outer / "Echo-Music-main"
+        main_path = project / "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+        source = main_path.read_text(encoding="utf-8")
+        source = source.replace(
+            "navigationItems.firstOrNull { it.route == currentRoute }!!.route",
+            "navigationItems.mapNotNull { it?.route }.toSet()",
+        )
+        main_path.write_text(source, encoding="utf-8", newline="")
+        goal = f"""PHASE 7 RUNTIME CRASH FIX — COLLECTOR MODE LIVE DISABLE
+Runtime evidence: {logcat}
+Known crash: NullPointerException, Screens.getRoute, MainActivity.kt:627.
+Current approved correction: navigationItems.mapNotNull {{ it?.route }}.toSet().
+Do not use a model for this exact runtime contract."""
+        investigation = investigate_request(str(project), goal)
+        assert investigation["adequate"] is True
+        layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, goal)
+        package = layer.request_decision_package("", investigation, goal, records)
+        assert package["decision_guard"]["action"] == "DETERMINISTIC_STALE_RUNTIME_EVIDENCE_BLOCK"
+        assert package["plan"]["change_required"] is False
+        assert package["plan"]["verification_only"] is False
+        assert package["plan"]["verification_plan"] == []
+        assert not layer.validate_decision_package(package, records, goal)
+
+
+def test_strict_decide_contract_drift_blocks_without_model() -> None:
+    candidates = [
+        Path.cwd() / "workspace_logs" / "device" / "20260718-123147-048270-UTC-logcat.txt",
+        Path("/mnt/data/20260718-123147-048270-UTC-logcat.txt"),
+    ]
+    logcat = next((item for item in candidates if item.is_file()), None)
+    if logcat is None:
+        raise AssertionError("The preserved first-crash Logcat is required.")
+    with tempfile.TemporaryDirectory() as temp:
+        outer = _create_windows_nested_phase7_project(Path(temp))
+        project = outer / "Echo-Music-main"
+        main_path = project / "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+        source = main_path.read_text(encoding="utf-8").replace(
+            "navigationItems.firstOrNull { it.route == currentRoute }!!.route",
+            "navigationItems.customUnknownRouteSet()",
+        )
+        main_path.write_text(source, encoding="utf-8", newline="")
+        goal = f"""PHASE 7 RUNTIME CRASH FIX — COLLECTOR MODE LIVE DISABLE
+Runtime evidence: {logcat}
+Known crash: NullPointerException, Screens.getRoute, MainActivity.kt:627.
+Approved correction: navigationItems.mapNotNull {{ it?.route }}.toSet()."""
+        investigation = investigate_request(str(project), goal)
+        assert investigation["adequate"] is True
+        layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, goal)
+        try:
+            layer.request_decision_package("", investigation, goal, records)
+        except StrictPolicyViolation as error:
+            assert "No model fallback is permitted" in str(error)
+        else:
+            raise AssertionError("Strict deterministic contract drift did not block.")
+
+
+def test_request_file_removes_optional_end_and_explicit_project_skips_prompt() -> None:
+    import main as workspace_main
+
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        request = root / "request.txt"
+        request.write_text("GOAL LINE 1\nGOAL LINE 2\nEND\n", encoding="utf-8")
+        assert workspace_main.load_request_file(str(request)) == "GOAL LINE 1\nGOAL LINE 2"
+        selected = workspace_main.select_project(str(root))
+        assert Path(selected).resolve() == root.resolve()
+
+
+def test_jvm_initialization_cycle_is_reproduced_and_getter_eliminates_snapshot() -> None:
+    javac = shutil.which("javac")
+    java = shutil.which("java")
+    assert javac is not None, "javac is required for the JVM initialization-cycle gate"
+    assert java is not None, "java is required for the JVM initialization-cycle gate"
+    source = r"""
+public final class CycleProof {
+    static class EagerScreens {
+        static final class Library extends EagerScreens {
+            static final Library INSTANCE = new Library();
+        }
+        static final EagerScreens[] MAIN = new EagerScreens[] { Library.INSTANCE };
+    }
+    static EagerScreens eagerLibrary() { return EagerScreens.Library.INSTANCE; }
+
+    static class GetterScreens {
+        static final class Library extends GetterScreens {
+            static final Library INSTANCE = new Library();
+        }
+        static GetterScreens[] main() {
+            return new GetterScreens[] { Library.INSTANCE };
+        }
+    }
+    static GetterScreens getterLibrary() { return GetterScreens.Library.INSTANCE; }
+
+    public static void main(String[] args) {
+        if (eagerLibrary() == null) throw new AssertionError("Library singleton did not initialize");
+        if (EagerScreens.MAIN[0] != null) throw new AssertionError("Eager snapshot did not reproduce null");
+        if (getterLibrary() == null) throw new AssertionError("Getter Library singleton did not initialize");
+        if (GetterScreens.main()[0] == null) throw new AssertionError("Computed getter retained null");
+        System.out.println("JVM_INIT_CYCLE_PROOF_PASS");
+    }
+}
+"""
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        file = root / "CycleProof.java"
+        file.write_text(source, encoding="utf-8", newline="")
+        compiled = subprocess.run(
+            [javac, str(file)],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        assert compiled.returncode == 0, compiled.stderr
+        executed = subprocess.run(
+            [java, "-cp", str(root), "CycleProof"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        assert executed.returncode == 0, executed.stderr
+        assert "JVM_INIT_CYCLE_PROOF_PASS" in executed.stdout
+
+
+
+def test_transactional_installer_prevalidation_failure_leaves_active_untouched() -> None:
+    from support.transactional_installer import (
+        InstallFailure,
+        ValidationCommand,
+        transactional_install,
+    )
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        candidate = root / "candidate"
+        candidate.mkdir()
+        (candidate / "release_manifest.json").write_text("{}\n", encoding="utf-8")
+        (candidate / "candidate.txt").write_text("candidate\n", encoding="utf-8")
+        failing = candidate / "fail.py"
+        failing.write_text("raise SystemExit(17)\n", encoding="utf-8")
+        base = root / "workspace"
+        active = base / "Agent"
+        active.mkdir(parents=True)
+        (active / "sentinel.txt").write_text("original\n", encoding="utf-8")
+        try:
+            transactional_install(
+                candidate,
+                base,
+                prevalidators=[ValidationCommand("forced pre-failure", (sys.executable, str(failing)), 30)],
+                postvalidators=[],
+            )
+        except InstallFailure:
+            pass
+        else:
+            raise AssertionError("prevalidation failure did not block installation")
+        assert (active / "sentinel.txt").read_text(encoding="utf-8") == "original\n"
+        assert not (active / "candidate.txt").exists()
+        assert not list(base.glob("Agent-staging-v4.0.0-*"))
+
+
+def test_transactional_installer_postvalidation_failure_restores_active() -> None:
+    from support.transactional_installer import (
+        InstallFailure,
+        ValidationCommand,
+        transactional_install,
+    )
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        candidate = root / "candidate"
+        candidate.mkdir()
+        (candidate / "release_manifest.json").write_text("{}\n", encoding="utf-8")
+        (candidate / "candidate.txt").write_text("candidate\n", encoding="utf-8")
+        passing = candidate / "pass.py"
+        passing.write_text("print('PASS')\n", encoding="utf-8")
+        failing = candidate / "fail.py"
+        failing.write_text("raise SystemExit(23)\n", encoding="utf-8")
+        base = root / "workspace"
+        active = base / "Agent"
+        active.mkdir(parents=True)
+        (active / "sentinel.txt").write_text("original\n", encoding="utf-8")
+        try:
+            transactional_install(
+                candidate,
+                base,
+                prevalidators=[ValidationCommand("pre-pass", (sys.executable, str(passing)), 30)],
+                postvalidators=[ValidationCommand("forced post-failure", (sys.executable, str(failing)), 30)],
+            )
+        except InstallFailure:
+            pass
+        else:
+            raise AssertionError("postvalidation failure did not roll back")
+        assert (active / "sentinel.txt").read_text(encoding="utf-8") == "original\n"
+        assert not (active / "candidate.txt").exists()
+        failed = list(base.glob("Agent-failed-v4.0.0-*"))
+        assert len(failed) == 1
+        assert (failed[0] / "candidate.txt").is_file()
+
+
+def test_phase7_runner_contains_project_and_request_file_with_end() -> None:
+    root = Path(__file__).resolve().parent
+    runner = (root / "RUN_PHASE7_SECOND_RUNTIME_CRASH.cmd").read_text(encoding="utf-8")
+    request = (root / "requests" / "PHASE7_SECOND_RUNTIME_CRASH.txt").read_text(encoding="utf-8")
+    assert "--project" in runner
+    assert "--request-file" in runner
+    assert request.rstrip().endswith("END")
+    assert "DEVICE_VERIFY" in request
+    assert "automatically on any desktop or runtime failure" in request
+
 
 def main() -> int:
     tests = [
+        test_transactional_installer_prevalidation_failure_leaves_active_untouched,
+        test_transactional_installer_postvalidation_failure_restores_active,
+        test_phase7_runner_contains_project_and_request_file_with_end,
+        test_acceptance_suite_is_hermetic_and_never_selects_live_repo,
+        test_old_runtime_log_with_current_guard_is_stale_no_model,
+        test_strict_decide_contract_drift_blocks_without_model,
+        test_request_file_removes_optional_end_and_explicit_project_skips_prompt,
+        test_jvm_initialization_cycle_is_reproduced_and_getter_eliminates_snapshot,
+        test_second_runtime_crash_contract_and_decision_compile_without_model,
+        test_second_runtime_crash_implementation_and_review_use_no_model,
+        test_device_runtime_failure_rolls_back_screens_and_prebuild_apk,
+        test_main_invokes_transactional_runtime_rollback_on_both_device_paths,
         test_daisy34_machine_profile_contract,
         test_runtime_crash_compiler_ignores_overlapping_required_record_count,
         test_phase7_supporting_only_batch_may_be_empty_without_model,
@@ -6135,7 +6678,7 @@ def main() -> int:
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v3.4.4 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v4.0.0 STRICT ACCEPTANCE: PASS")
     return 0
 
 

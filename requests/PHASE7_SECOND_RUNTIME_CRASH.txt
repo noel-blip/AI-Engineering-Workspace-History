@@ -1,0 +1,53 @@
+PHASE 7 SECOND RUNTIME CRASH FIX — COLLECTOR MODE LIVE DISABLE
+
+Repository:
+C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main
+
+Runtime evidence:
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_logs\device\20260718-191731-925321-UTC-logcat.txt
+
+Inspect exact source:
+C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main\app\src\main\kotlin\com\music\echo\MainActivity.kt
+C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main\app\src\main\kotlin\com\music\echo\ui\screens\Screens.kt
+C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main\app\src\main\kotlin\com\music\echo\ui\component\FloatingNavigationToolbar.kt
+
+Captured current-source crash:
+- java.lang.NullPointerException
+- Parameter specified as non-null is null
+- parameter screen
+- ToolbarItemsContainer(FloatingNavigationToolbar.kt:251)
+- MainActivity already contains navigationItems.mapNotNull { it?.route }.toSet()
+- the toolbar still received a null screen
+
+Evidence-supported JVM initialization defect:
+- Screens.MainScreens is an eager companion property
+- its eager list reads nested Screens singleton INSTANCE fields during superclass initialization
+- the JVM initialization-cycle proof reproduces a captured null in the eager snapshot
+- a computed getter constructs the list only after singleton initialization
+
+Approved bounded correction:
+Replace only this expression in Screens.kt:
+val MainScreens = listOf(Home, Search, ListenTogether, Library)
+
+with:
+val MainScreens: List<Screens>
+    get() = listOf(Home, Search, ListenTogether, Library)
+
+Strict requirements:
+- create and verify a Git checkpoint before modification
+- modify Screens.kt only
+- retain the existing MainActivity mapNotNull guard
+- do not modify FloatingNavigationToolbar.kt
+- prohibit unrelated refactoring, formatting, dependencies, documentation, or generated source changes
+- deterministic DECIDE, implementation, and code review only; no model fallback for this exact contract
+- run only gradlew.bat assembleArm64FossDebug
+- verify the exact expected APK path, SHA-256, archive integrity, manifest/dex, and repository diff
+- snapshot the previous APK before building
+- restore Screens.kt and the previous APK automatically on any desktop or runtime failure
+- stop at DEVICE_VERIFY after desktop success
+- do not connect or request the phone before desktop verification passes
+- during the grouped phone block, fail immediately on any captured fatal exception
+- complete Evaluation, Learning, documentation, and final Git closure only after all grouped runtime checks pass
+
+GOAL_ACHIEVED only when the exact bounded correction passes desktop verification, grouped device verification, regressions, Evaluation, Learning, documentation, and final Git closure with no unexplained failure or unintended change.
+END

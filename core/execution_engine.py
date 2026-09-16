@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 from enum import Enum
 import json
+import shutil
+from datetime import datetime, timezone
 from pathlib import Path
 import re
 from types import SimpleNamespace
@@ -1001,6 +1003,105 @@ class ExecutionEngine:
 
         return evidence, applied
 
+    @staticmethod
+    def _normalized_expected_artifacts(values: Any) -> List[str]:
+        if isinstance(values, str):
+            values = [values]
+        return [
+            str(value).strip().replace("\\", "/")
+            for value in (values or [])
+            if str(value).strip()
+        ]
+
+    def _snapshot_expected_artifacts(
+        self,
+        build_engine: BuildEngine,
+        expected_artifacts: Sequence[str],
+    ) -> List[Dict[str, Any]]:
+        build_root = Path(build_engine.find_build_root()).resolve()
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f-UTC")
+        backup_root = (
+            Path(__file__).resolve().parents[1]
+            / "workspace_logs"
+            / "artifact_backups"
+            / stamp
+        )
+        records: List[Dict[str, Any]] = []
+        for relative in self._normalized_expected_artifacts(expected_artifacts):
+            artifact = (build_root / Path(relative)).resolve()
+            try:
+                artifact.relative_to(build_root)
+            except ValueError as error:
+                raise ValueError(
+                    f"Expected artifact escapes the build root: {relative}"
+                ) from error
+            existed = artifact.is_file()
+            backup_path = ""
+            if existed:
+                destination = backup_root / Path(relative)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(artifact, destination)
+                backup_path = str(destination)
+            records.append(
+                {
+                    "relative_path": relative,
+                    "artifact_path": str(artifact),
+                    "existed": existed,
+                    "backup_path": backup_path,
+                }
+            )
+        return records
+
+    @staticmethod
+    def _artifact_backup_records(queue: ExecutionQueue) -> List[Dict[str, Any]]:
+        records: List[Dict[str, Any]] = []
+        seen = set()
+        for task in reversed(queue.tasks):
+            if task.task_type != ExecutionTaskType.BUILD:
+                continue
+            for item in reversed(task.payload.get("artifact_backups", []) or []):
+                artifact_path = str(item.get("artifact_path", ""))
+                if not artifact_path or artifact_path in seen:
+                    continue
+                seen.add(artifact_path)
+                records.append(dict(item))
+        return records
+
+    def _restore_artifact_backups(
+        self,
+        queue: ExecutionQueue,
+    ) -> tuple[List[str], List[str]]:
+        evidence: List[str] = []
+        failures: List[str] = []
+        for record in self._artifact_backup_records(queue):
+            artifact = Path(str(record.get("artifact_path", "")))
+            try:
+                if bool(record.get("existed")):
+                    backup = Path(str(record.get("backup_path", "")))
+                    if not backup.is_file():
+                        raise FileNotFoundError(
+                            f"artifact backup is missing: {backup}"
+                        )
+                    artifact.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(backup, artifact)
+                    evidence.append(
+                        "Restored pre-build artifact: " + str(artifact)
+                    )
+                elif artifact.exists():
+                    artifact.unlink()
+                    evidence.append(
+                        "Removed failed generated artifact: " + str(artifact)
+                    )
+                else:
+                    evidence.append(
+                        "Generated artifact already absent: " + str(artifact)
+                    )
+            except Exception as error:
+                failures.append(
+                    f"Artifact rollback failed for {artifact}: {error}"
+                )
+        return evidence, failures
+
     def _rollback_all_changes(
         self,
         project_root: str,
@@ -1038,9 +1139,56 @@ class ExecutionEngine:
                     f"Rollback failed for {change.get('relative_path')}: {error}"
                 )
 
-        queue.rollback_performed = bool(applied)
+        artifact_evidence, artifact_failures = self._restore_artifact_backups(
+            queue
+        )
+        evidence.extend(artifact_evidence)
+        failures.extend(artifact_failures)
+
+        queue.rollback_performed = bool(
+            applied or self._artifact_backup_records(queue)
+        )
         queue.rollback_evidence = [*evidence, *failures]
         return list(queue.rollback_evidence)
+
+    def rollback_after_runtime_failure(
+        self,
+        project_root: str,
+        queue: ExecutionQueue,
+    ) -> List[str]:
+        """Restore the exact pre-execution source and pre-build artifacts.
+
+        DeviceEngine owns ADB state restoration and runtime evidence capture.
+        This method completes the transaction after a failed grouped runtime
+        gate so the repository and APK no longer represent a failed candidate.
+        """
+
+        evidence = self._rollback_all_changes(project_root, queue)
+        failed_device_tasks = [
+            task
+            for task in queue.tasks
+            if task.task_type == ExecutionTaskType.DEVICE_VERIFY
+            and task.status == ExecutionTaskStatus.FAILED
+        ]
+        for task in failed_device_tasks:
+            task.evidence.extend(
+                item for item in evidence if item not in task.evidence
+            )
+            if evidence:
+                if any(
+                    item.startswith("Rollback failed")
+                    or item.startswith("Artifact rollback failed")
+                    for item in evidence
+                ):
+                    task.error += (
+                        " Runtime rollback was incomplete; inspect rollback evidence."
+                    )
+                else:
+                    task.error += (
+                        " Failed runtime candidate source and APK were rolled back safely."
+                    )
+        queue.status = "FAILED"
+        return evidence
 
     def _fail_with_rollback(
         self,
@@ -1435,6 +1583,29 @@ class ExecutionEngine:
                         project_root,
                         active_queue,
                     )
+
+                expected_artifacts = self._normalized_expected_artifacts(
+                    task.payload.get(
+                        "expected_artifacts",
+                        self._expected_artifact_paths(active_queue.goal),
+                    )
+                )
+                task.payload["expected_artifacts"] = list(expected_artifacts)
+                if "artifact_backups" not in task.payload:
+                    try:
+                        task.payload["artifact_backups"] = (
+                            self._snapshot_expected_artifacts(
+                                build_engine,
+                                expected_artifacts,
+                            )
+                        )
+                    except Exception as error:
+                        return self._fail_with_rollback(
+                            task,
+                            f"Pre-build artifact snapshot failed: {error}",
+                            project_root,
+                            active_queue,
+                        )
 
                 self.mark_in_progress(task.task_id)
                 print(

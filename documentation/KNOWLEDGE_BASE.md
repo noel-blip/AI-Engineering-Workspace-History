@@ -1,3 +1,17 @@
+## v4 strict invariant
+
+A gate that has not executed is UNVERIFIED, never PASS. Recognized deterministic contracts may not fall back to a model. Historical runtime evidence that predates current source must BLOCK rather than authorize duplicate mutation or verification.
+
+## Verified failure knowledge — Collector Mode second runtime crash (2026-07-19)
+
+- First runtime crash: `Screens.getRoute()` null dereference at `MainActivity.kt:627`.
+- First correction (`navigationItems.mapNotNull { it?.route }.toSet()`) guarded only route-set creation.
+- Second runtime crash: Kotlin non-null parameter violation for `screen` at `FloatingNavigationToolbar.kt:251`.
+- Proven persistent-null source: eager `Screens.MainScreens = listOf(Home, Search, ListenTogether, Library)` during nested `Screens.Library` initialization.
+- Smallest evidence-supported correction: a typed computed `MainScreens` getter in `Screens.kt`.
+- Runtime verification of that correction has not yet occurred.
+- Any failed grouped runtime candidate must restore both source and the exact pre-build APK.
+
 
 ## v3.4.4 — 2026-07-19
 - Deterministic routing must not depend on one literal owner-goal phrase when the task is already bounded by exact target, exact source expression, crash symbol, and source line.

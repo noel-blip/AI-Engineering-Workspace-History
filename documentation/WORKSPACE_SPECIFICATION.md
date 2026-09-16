@@ -21,6 +21,8 @@ UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
 11. Evaluate against explicit evidence; never infer runtime success from build success.
 12. Update target-project documentation only from verified outcomes.
 13. Commit only approved source and documentation paths.
+14. Snapshot expected build artifacts before BUILD and restore them with source on any grouped runtime failure.
+15. A runtime failure must leave neither failed source nor a failed candidate APK as the active local state.
 
 ## DECIDE Pipeline
 
@@ -76,3 +78,16 @@ Workspace documentation and target-project documentation remain separate.
 - Canonicalize the task set immediately before execution so compatible stale queues cannot widen an approved variant build.
 - Record distributable outputs from `build/outputs` or `build/libs`; exclude `build/intermediates` from artifact evidence.
 - On any build failure, preserve the complete log and roll approved source changes back exactly.
+
+## Second-Crash Deterministic Contract
+
+For the captured Collector Mode failure with Kotlin `parameter screen` at `FloatingNavigationToolbar.kt:251`, the Workspace must:
+
+- ingest the exact second Logcat and exact current `MainActivity.kt`, `Screens.kt`, and `FloatingNavigationToolbar.kt`;
+- prove the `Screens.MainScreens` initialization cycle before modification;
+- target `Screens.kt` only;
+- replace the eager list property with the typed computed getter;
+- use zero model calls for DECIDE, implementation, and code review;
+- build before verification;
+- restore both source and the pre-build APK after any runtime failure.
+

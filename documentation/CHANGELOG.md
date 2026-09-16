@@ -1,3 +1,26 @@
+## v4.0.0 Strict Stabilization — 2026-07-19
+
+- Replaced the patch-per-regression release method with fail-closed production gates.
+- Corrected the v3.4.6 non-hermetic live-repository acceptance defect.
+- Added strict deterministic-contract blocking with no AI fallback.
+- Added stale-runtime-evidence blocking.
+- Added transactional Python installer and pre/post rollback acceptance.
+- Added exact request-file runner with final `END`.
+- Added JVM initialization-cycle proof and second-crash root-cause record.
+
+## v3.4.6 — 2026-07-19
+
+- Fixed the Windows-only acceptance-fixture defect that wrote explicit CRLF through text mode, producing CRCRLF and moving the multiline source expression away from the captured stack line.
+- The legacy multiline runtime-crash compiler test now writes exact CRLF bytes and remains fully deterministic with zero model calls.
+- Preserved all v3.4.5 second-crash DECIDE, Screens.kt implementation/review, BUILD-before-VERIFY, and transactional source/APK rollback behavior.
+
+## v3.4.5 — 2026-07-19
+- The real grouped device run disproved the sufficiency of the MainActivity `mapNotNull` guard: Collector Mode live disable still crashed with a Kotlin non-null `screen` parameter failure at `FloatingNavigationToolbar.kt:251`.
+- Exact source reconstruction proves the persistent null is created by the eager `Screens.MainScreens` companion property during nested-object/JVM class initialization.
+- The bounded Echo Music correction now targets only `Screens.kt`: replace the eager list snapshot with a typed computed getter. Runtime success remains pending a fresh grouped phone block.
+- Workspace runtime failure handling now restores both approved source changes and the pre-build APK.
+- Isolated installation runs the full 112-test suite plus exact DAISY34 second-crash machine preflight before activation.
+
 
 ## v3.4.4 — 2026-07-19
 - Fixed the exact production routing failure where the approved prompt said `RUNTIME CRASH FIX` while the deterministic implementation/review gate accepted only the literal phrase `runtime crash investigation`.

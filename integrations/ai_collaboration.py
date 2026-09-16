@@ -11,6 +11,11 @@ from typing import Any, Dict, List, Optional
 from support.source_finder import read_file as read_source_file
 from engines.code_review_engine import CodeReviewEngine
 from integrations.openwebui_client import StructuredRequestTimeout
+from support.strict_policy import (
+    deterministic_decision_contract,
+    fail_closed_message,
+    StrictPolicyViolation,
+)
 
 
 @dataclass
@@ -1890,6 +1895,34 @@ class AICollaborationLayer:
         ):
             analysis = package.get("analysis", {})
             current = analysis.get("evidence_references", []) if isinstance(analysis, dict) else []
+            if guard.get("action") == "DETERMINISTIC_MAIN_SCREENS_INIT_COMPILER":
+                current_valid = bool(current)
+                for reference in current if isinstance(current, list) else []:
+                    if not isinstance(reference, dict):
+                        current_valid = False
+                        break
+                    evidence_id = str(
+                        reference.get("evidence_id", "")
+                    ).strip().upper()
+                    record = allowed_ids.get(evidence_id)
+                    try:
+                        line_start = int(reference.get("line_start", 0))
+                        line_end = int(reference.get("line_end", 0))
+                    except (TypeError, ValueError):
+                        current_valid = False
+                        break
+                    if (
+                        record is None
+                        or line_start <= 0
+                        or line_end < line_start
+                        or not record.contains_source_range(line_start, line_end)
+                        or not str(reference.get("claim", "")).strip()
+                    ):
+                        current_valid = False
+                        break
+                if current_valid:
+                    return
+
             valid_fact_keys = {
                 (
                     str(fact.get("evidence_id", "")).upper(),
@@ -2635,6 +2668,11 @@ class AICollaborationLayer:
         if surface in {"supporting", "runtime_source_frame"}:
             return bool(excerpt.strip())
         lower = excerpt.lower()
+        if surface == "runtime_stack_trace" and re.search(
+            r"\bat\s+[A-Za-z0-9_.$]+\([^)]*\)",
+            excerpt,
+        ):
+            return True
         markers = cls._surface_markers(surface)
         if not markers:
             return True
@@ -3652,6 +3690,348 @@ class AICollaborationLayer:
             "strategy": best[3]["strategy"],
         }
 
+    @staticmethod
+    def _resolved_record_path(
+        record: EvidenceRecord,
+        goal: str = "",
+    ) -> Optional[Path]:
+        direct = Path(record.path)
+        if direct.is_file():
+            return direct
+        normalized_record = record.path.replace("\\", "/").lower()
+        for raw_line in (goal or "").splitlines():
+            candidate_text = raw_line.strip().strip("`\"'")
+            if not candidate_text:
+                continue
+            candidate = Path(candidate_text)
+            if not candidate.is_file():
+                continue
+            normalized_candidate = str(candidate).replace("\\", "/").lower()
+            if (
+                candidate.name.lower() == Path(record.path).name.lower()
+                and normalized_candidate.endswith(normalized_record)
+            ):
+                return candidate
+        return None
+
+    @classmethod
+    def _exact_source_reference(
+        cls,
+        record: EvidenceRecord,
+        needle: str,
+        claim: str,
+        goal: str = "",
+    ) -> Optional[Dict[str, Any]]:
+        path = cls._resolved_record_path(record, goal)
+        if path is None:
+            return None
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            return None
+        offset = text.find(needle)
+        if offset < 0 or text.find(needle, offset + 1) >= 0:
+            return None
+        line_start = text.count("\n", 0, offset) + 1
+        line_end = line_start + needle.count("\n")
+        lines = text.splitlines()[line_start - 1 : line_end]
+        record.add_verified_source_range(line_start, line_end, lines)
+        return {
+            "evidence_id": record.evidence_id,
+            "line_start": line_start,
+            "line_end": line_end,
+            "claim": claim,
+        }
+
+    def _compile_main_screens_initialization_crash_decision(
+        self,
+        goal: str,
+        records: List[EvidenceRecord],
+        facts: List[Dict[str, Any]],
+        contract: Dict[str, Any],
+    ) -> Optional[Dict[str, Any]]:
+        if contract.get("contract_kind") != "main_screens_initialization_cycle":
+            return None
+        if str(contract.get("exception_simple", "")) != "NullPointerException":
+            return None
+        if str(contract.get("parameter_name", "")).lower() != "screen":
+            return None
+        if str(contract.get("source_name", "")).lower() != "floatingnavigationtoolbar.kt":
+            return None
+        if int(contract.get("source_line", 0) or 0) != 251:
+            return None
+
+        by_name: Dict[str, List[EvidenceRecord]] = {}
+        for record in records:
+            by_name.setdefault(Path(record.path).name.lower(), []).append(record)
+        main = next(iter(by_name.get("mainactivity.kt", [])), None)
+        screens = next(iter(by_name.get("screens.kt", [])), None)
+        toolbar_candidates = by_name.get("floatingnavigationtoolbar.kt", [])
+        toolbar = next(
+            (
+                record for record in toolbar_candidates
+                if 251 in record.runtime_source_frame_lines
+            ),
+            next(iter(toolbar_candidates), None),
+        )
+        runtime = next(
+            (
+                record for record in records
+                if record.artifact_kind == "runtime_evidence"
+                and set(record.coverage_tags).intersection(
+                    {"runtime_fatal_exception", "runtime_stack_trace"}
+                )
+            ),
+            None,
+        )
+        if None in (main, screens, toolbar, runtime):
+            return None
+
+        old_property = "val MainScreens = listOf(Home, Search, ListenTogether, Library)"
+        new_property = (
+            "val MainScreens: List<Screens>\n"
+            "            get() = listOf(Home, Search, ListenTogether, Library)"
+        )
+        main_transition = (
+            "val navigationItems = remember(listenTogetherInTopBar, collectorMode)"
+        )
+        main_usage = "Screens.MainScreens"
+        incomplete_guard = "navigationItems.mapNotNull { it?.route }.toSet()"
+        toolbar_use = "val selected = isSelected(screen)"
+
+        try:
+            main_path = self._resolved_record_path(main, goal)
+            screens_path = self._resolved_record_path(screens, goal)
+            toolbar_path = self._resolved_record_path(toolbar, goal)
+            runtime_path = self._resolved_record_path(runtime, goal)
+            if None in (main_path, screens_path, toolbar_path, runtime_path):
+                return None
+            main_text = main_path.read_text(encoding="utf-8")
+            screens_text = screens_path.read_text(encoding="utf-8")
+            toolbar_text = toolbar_path.read_text(encoding="utf-8")
+            runtime_text = runtime_path.read_text(
+                encoding="utf-8", errors="replace"
+            )
+        except OSError:
+            return None
+
+        if not (
+            main_transition in main_text
+            and main_text.count(main_usage) >= 2
+            and incomplete_guard in main_text
+            and screens_text.count(old_property) == 1
+            and new_property not in screens_text
+            and toolbar_text.count(toolbar_use) == 1
+            and "Parameter specified as non-null is null" in runtime_text
+            and "parameter screen" in runtime_text
+            and "FloatingNavigationToolbar.kt:251" in runtime_text
+        ):
+            return None
+
+        references: List[Dict[str, Any]] = []
+        seen = set()
+        for fact in facts:
+            evidence_id = str(fact.get("evidence_id", "")).strip()
+            line_start = int(fact.get("line_start", 0) or 0)
+            line_end = int(fact.get("line_end", 0) or 0)
+            if not evidence_id or line_start <= 0 or line_end < line_start:
+                continue
+            key = (evidence_id.upper(), line_start, line_end)
+            if key in seen:
+                continue
+            seen.add(key)
+            references.append(
+                {
+                    "evidence_id": evidence_id,
+                    "line_start": line_start,
+                    "line_end": line_end,
+                    "claim": str(fact.get("fact", ""))[:240],
+                }
+            )
+
+        exact_specs = [
+            (
+                main,
+                "                val navigationItems = remember(listenTogetherInTopBar, collectorMode) { ",
+                "MainActivity rebuilds navigationItems when Collector Mode changes and later reads Screens.MainScreens for the non-Collector toolbar.",
+            ),
+            (
+                main,
+                incomplete_guard,
+                "The first correction guards only route-set derivation; it does not remove the null item from navigationItems.",
+            ),
+            (
+                screens,
+                old_property,
+                "Screens.MainScreens is an eager companion property that reads nested Screens object singletons during Screens class initialization.",
+            ),
+            (
+                toolbar,
+                toolbar_use,
+                "ToolbarItemsContainer passes every item to the non-null isSelected(screen) callback at the captured frame.",
+            ),
+        ]
+        for record, needle, claim in exact_specs:
+            ref = self._exact_source_reference(record, needle, claim, goal)
+            if ref is None:
+                return None
+            key = (
+                str(ref["evidence_id"]).upper(),
+                int(ref["line_start"]),
+                int(ref["line_end"]),
+            )
+            if key not in seen:
+                seen.add(key)
+                references.append(ref)
+
+        runtime_lines = runtime_text.splitlines()
+        crash_index = next(
+            (
+                index for index, line in enumerate(runtime_lines)
+                if "Parameter specified as non-null is null" in line
+                and "parameter screen" in line
+            ),
+            -1,
+        )
+        toolbar_index = next(
+            (
+                index for index, line in enumerate(runtime_lines)
+                if "ToolbarItemsContainer(FloatingNavigationToolbar.kt:251)" in line
+            ),
+            -1,
+        )
+        if crash_index < 0 or toolbar_index < 0:
+            return None
+        runtime_start = min(crash_index, toolbar_index) + 1
+        runtime_end = max(crash_index, toolbar_index) + 1
+        runtime.add_verified_source_range(
+            runtime_start,
+            runtime_end,
+            runtime_lines[runtime_start - 1 : runtime_end],
+        )
+        runtime_ref = {
+            "evidence_id": runtime.evidence_id,
+            "line_start": runtime_start,
+            "line_end": runtime_end,
+            "claim": (
+                "Captured Logcat proves a NullPointerException because the non-null "
+                "screen callback received null at ToolbarItemsContainer, "
+                "FloatingNavigationToolbar.kt:251."
+            ),
+        }
+        key = (runtime.evidence_id.upper(), runtime_start, runtime_end)
+        if key not in seen:
+            references.append(runtime_ref)
+
+        # The stack frame belongs to the toolbar, but the implementation target
+        # is the exact source of the persistent null: the eager MainScreens
+        # companion property in Screens.kt.
+        contract["target_record_ids"] = {screens.evidence_id.upper()}
+
+        root_cause = (
+            "The captured NullPointerException at "
+            "FloatingNavigationToolbarKt.ToolbarItemsContainer.screen "
+            "(FloatingNavigationToolbar.kt:251) is caused by an eager JVM class-"
+            "initialization cycle in Screens.MainScreens. With Collector Mode "
+            "enabled at process launch, MainActivity first reads Screens.Library. "
+            "Initializing that nested object initializes its Screens superclass; "
+            "the Screens companion simultaneously constructs MainScreens and reads "
+            "Library.INSTANCE before the in-progress Library object has assigned "
+            "its INSTANCE field. MainScreens therefore permanently captures one "
+            "null entry. Disabling Collector Mode switches navigationItems to "
+            "Screens.MainScreens, and ToolbarItemsContainer passes that null as the "
+            "non-null screen parameter. The existing mapNotNull route-set guard is "
+            "incomplete because it protects only navigationItemRoutes, not the list "
+            "consumed by the toolbar. Restart works because Collector Mode is then "
+            "disabled and Screens.MainScreens is initialized directly rather than "
+            "through the in-progress Screens.Library subclass initialization path."
+        )
+        task = (
+            "In Screens.kt, replace exactly `" + old_property + "` with `"
+            + new_property.replace("\n", " ")
+            + "`. Do not modify MainActivity.kt, FloatingNavigationToolbar.kt, "
+            "routes, ordering, or any unrelated source."
+        )
+        risk = (
+            "The getter creates a four-item immutable list when MainScreens is read; "
+            "the allocation is negligible and preserves the exact Home, Search, "
+            "ListenTogether, Library order."
+        )
+        return {
+            "analysis": {
+                "evidence_summary": (
+                    "The second runtime Logcat, MainActivity transition source, "
+                    "Screens companion declaration, and toolbar frame jointly prove "
+                    "an eager MainScreens initialization-cycle null."
+                ),
+                "evidence_references": references,
+                "root_cause": [root_cause],
+                "risks": [risk],
+                "tradeoffs": [
+                    "A computed getter removes the circular static snapshot at its "
+                    "source while preserving all call sites and route ordering."
+                ],
+                "implementation_strategy": [
+                    "Replace only the eager Screens.MainScreens companion value with "
+                    "a typed computed getter so nested Screens object instances are "
+                    "read after class initialization has completed."
+                ],
+                "assumptions": [],
+                "unknowns": [],
+                "confidence": "HIGH",
+            },
+            "plan": {
+                "change_required": True,
+                "verification_only": False,
+                "decision_reason": (
+                    "Runtime and source evidence identify the eager Screens.MainScreens "
+                    "property as the persistent null source; a one-property Screens.kt "
+                    "correction is required."
+                ),
+                "summary": "Defer MainScreens object lookup until after class initialization.",
+                "target_evidence_ids": [screens.evidence_id],
+                "implementation_tasks": [task],
+                "verification_plan": [
+                    "Desktop: review the one-property Screens.kt diff, run "
+                    "gradlew.bat assembleArm64FossDebug, verify the expected APK, "
+                    "SHA-256, archive integrity, manifest/dex, and repository scope.",
+                    "Grouped device block: launch with Collector Mode enabled, disable "
+                    "it live and prove Echo Music remains alive and reaches anonymous "
+                    "Online Home; enable it again and prove local-first behavior returns.",
+                    "Grouped device block: verify embedded local artwork, ordinary "
+                    "local playback, and Dolby EAC3-JOC remain functional.",
+                    "On any desktop or runtime failure, restore the pre-execution "
+                    "Screens.kt and the pre-build APK before stopping."
+                ],
+                "rollback_plan": [
+                    "Create a Git checkpoint before modification and transactionally "
+                    "restore Screens.kt plus the pre-build APK if review, build, "
+                    "integrity, or runtime verification fails."
+                ],
+                "risks": [risk],
+                "expected_outcome": (
+                    "GOAL_ACHIEVED only when the MainScreens getter builds, the APK "
+                    "passes integrity checks, live disable/re-enable completes without "
+                    "either NullPointerException, all playback/artwork regressions pass, "
+                    "and Evaluation, Learning, documentation, and Git closure complete."
+                ),
+                "estimated_impact": "LOW",
+            },
+            "decision_guard": {
+                "action": "DETERMINISTIC_MAIN_SCREENS_INIT_COMPILER",
+                "compiler_version": "4.0.0",
+                "preserve_compiler_references": True,
+                "contract_kind": "main_screens_initialization_cycle",
+                "exception": "NullPointerException",
+                "failed_symbol": "FloatingNavigationToolbarKt.ToolbarItemsContainer.screen",
+                "source_frame": "FloatingNavigationToolbar.kt:251",
+                "target": "Screens.kt:MainScreens",
+                "old_property_sha256": hashlib.sha256(
+                    old_property.encode("utf-8")
+                ).hexdigest().upper(),
+            },
+        }
+
     def _compile_runtime_crash_decision(
         self,
         goal: str,
@@ -3664,6 +4044,15 @@ class AICollaborationLayer:
             return None
 
         contract = self._runtime_crash_contract(records)
+        second_crash = self._compile_main_screens_initialization_crash_decision(
+            goal,
+            records,
+            facts,
+            contract,
+        )
+        if second_crash is not None:
+            return second_crash
+
         exception_simple = str(contract.get("exception_simple", ""))
         failed_symbol = str(contract.get("failed_symbol", ""))
         source_name = str(contract.get("source_name", ""))
@@ -3676,19 +4065,154 @@ class AICollaborationLayer:
         ):
             return None
 
-        source_record = None
-        source_contract = None
-        for record in records:
-            if (
-                Path(record.path).name.lower() == "mainactivity.kt"
+        source_record = next(
+            (
+                record
+                for record in records
+                if Path(record.path).name.lower() == "mainactivity.kt"
                 and source_line in record.runtime_source_frame_lines
-            ):
-                candidate = self._runtime_crash_source_contract(record, source_line)
-                if candidate is not None:
-                    source_record = record
-                    source_contract = candidate
-                    break
-        if source_record is None or source_contract is None:
+            ),
+            None,
+        )
+        if source_record is None:
+            return None
+
+        source_path = self._resolved_record_path(source_record, goal)
+        source_text = ""
+        source_base_line = 1
+        if source_path is not None:
+            try:
+                source_text = source_path.read_text(encoding="utf-8")
+            except (OSError, UnicodeError):
+                source_text = ""
+        if not source_text:
+            source_text = "\n".join(source_record.lines)
+            source_base_line = source_record.source_line_start
+
+        stale_safe_expression = "navigationItems.mapNotNull { it?.route }.toSet()"
+        stale_unsafe_pattern = re.compile(
+            r"navigationItems\s*\.\s*map\s*\{\s*"
+            r"it\s*\.\s*route\s*\}\s*\.\s*toSet\s*\(\s*\)",
+            re.DOTALL,
+        )
+        if (
+            source_text.count(stale_safe_expression) == 1
+            and stale_unsafe_pattern.search(source_text) is None
+        ):
+            references: List[Dict[str, Any]] = []
+            seen = set()
+            for fact in facts:
+                evidence_id = str(fact.get("evidence_id", "")).strip()
+                line_start = int(fact.get("line_start", 0) or 0)
+                line_end = int(fact.get("line_end", 0) or 0)
+                if not evidence_id or line_start <= 0 or line_end < line_start:
+                    continue
+                key = (evidence_id.upper(), line_start, line_end)
+                if key in seen:
+                    continue
+                seen.add(key)
+                references.append(
+                    {
+                        "evidence_id": evidence_id,
+                        "line_start": line_start,
+                        "line_end": line_end,
+                        "claim": str(fact.get("fact", ""))[:240],
+                    }
+                )
+            safe_offset = source_text.find(stale_safe_expression)
+            if safe_offset < 0:
+                return None
+            safe_line_start = (
+                source_base_line
+                + source_text.count("\n", 0, safe_offset)
+            )
+            safe_line_end = safe_line_start + stale_safe_expression.count("\n")
+            source_record.add_verified_source_range(
+                safe_line_start,
+                safe_line_end,
+                [stale_safe_expression],
+            )
+            safe_ref = {
+                "evidence_id": source_record.evidence_id,
+                "line_start": safe_line_start,
+                "line_end": safe_line_end,
+                "claim": (
+                    "Current MainActivity already contains the null-safe route-set "
+                    "guard, so the older line-627 crash evidence cannot justify "
+                    "applying that same edit again."
+                ),
+            }
+            safe_key = (
+                str(safe_ref["evidence_id"]).upper(),
+                int(safe_ref["line_start"]),
+                int(safe_ref["line_end"]),
+            )
+            if safe_key not in seen:
+                references.append(safe_ref)
+            return {
+                "analysis": {
+                    "evidence_summary": (
+                        "The preserved Logcat proves the historical MainActivity.kt:627 "
+                        "Screens.getRoute crash, while the exact current source already "
+                        "contains the approved mapNotNull guard."
+                    ),
+                    "evidence_references": references,
+                    "root_cause": [
+                        "This runtime evidence predates the current MainActivity source. "
+                        "The demonstrated dereference is already guarded, so replaying "
+                        "the same source change would be stale and unjustified."
+                    ],
+                    "risks": [
+                        "A newer runtime defect may remain outside the historical line-627 "
+                        "expression; current-device verification is still required."
+                    ],
+                    "tradeoffs": [
+                        "Failing closed avoids duplicate source mutation and prevents an old "
+                        "crash record from authorizing a new build or device run."
+                    ],
+                    "implementation_strategy": [
+                        "Stop before planning or execution. Require runtime evidence captured "
+                        "from the current guarded source before authorizing any further change."
+                    ],
+                    "assumptions": [],
+                    "unknowns": [],
+                    "confidence": "HIGH",
+                },
+                "plan": {
+                    "change_required": False,
+                    "verification_only": False,
+                    "decision_reason": (
+                        "The exact current source already contains the approved line-627 "
+                        "null-safe guard; the supplied crash evidence is stale relative to "
+                        "that source state and does not justify another edit."
+                    ),
+                    "summary": "Block because the supplied crash evidence predates the current guarded source.",
+                    "target_evidence_ids": [],
+                    "implementation_tasks": [],
+                    "verification_plan": [],
+                    "rollback_plan": [],
+                    "risks": [
+                        "The old Logcat cannot prove that the current APK is runtime-correct."
+                    ],
+                    "expected_outcome": (
+                        "BLOCKED_STALE_EVIDENCE: no source mutation, build, APK installation, "
+                        "or device verification is authorized by this historical crash record."
+                    ),
+                    "estimated_impact": "LOW",
+                },
+                "decision_guard": {
+                    "action": "DETERMINISTIC_STALE_RUNTIME_EVIDENCE_BLOCK",
+                    "compiler_version": "4.0.0",
+                    "preserve_compiler_references": True,
+                    "historical_source_frame": f"{source_name}:{source_line}",
+                    "current_source_state": "SAFE_GUARD_ALREADY_PRESENT",
+                },
+            }
+
+        source_contract = self._runtime_crash_source_contract(
+            source_record, source_line
+        )
+        if source_contract is None:
             return None
 
         unsafe_expression = str(source_contract["unsafe_expression"])
@@ -4974,6 +5498,12 @@ class AICollaborationLayer:
             print(compiler_message)
             return compiled_package
 
+        strict_contract = deterministic_decision_contract(goal)
+        if strict_contract is not None:
+            raise StrictPolicyViolation(
+                fail_closed_message("DECIDE", strict_contract)
+            )
+
         synthesis_prompt = self._stage_b_prompt(
             goal,
             investigation,
@@ -5382,12 +5912,19 @@ class AICollaborationLayer:
             r"(?:virtual method|method)\s+'[^']*?\b(?P<class>[A-Za-z0-9_.$]+)\.(?P<method>[A-Za-z0-9_$<>]+)\(\)'",
             re.IGNORECASE,
         )
+        parameter_null_pattern = re.compile(
+            r"Parameter specified as non-null is null:\s*method\s+"
+            r"(?P<method>[A-Za-z0-9_.$]+),\s*parameter\s+(?P<parameter>[A-Za-z0-9_$]+)",
+            re.IGNORECASE,
+        )
         source_pattern = re.compile(
             r"\((?P<name>[A-Za-z0-9_.$-]+\.(?:kt|java)):(?P<line>[1-9][0-9]*)\)",
             re.IGNORECASE,
         )
         exception_type = ""
         failed_symbol = ""
+        parameter_name = ""
+        parameter_method = ""
         runtime_source_name = ""
         runtime_source_line = 0
         runtime_record_ids: set[str] = set()
@@ -5413,14 +5950,37 @@ class AICollaborationLayer:
                         failed_symbol = (
                             f"{match.group('class')}.{match.group('method')}"
                         )
+                if not parameter_name:
+                    match = parameter_null_pattern.search(line)
+                    if match:
+                        parameter_method = match.group("method")
+                        parameter_name = match.group("parameter")
+                        failed_symbol = (
+                            "FloatingNavigationToolbarKt.ToolbarItemsContainer."
+                            + parameter_name
+                        )
                 for match in source_pattern.finditer(line):
                     name = match.group("name")
                     line_number = int(match.group("line"))
                     if line_number > 0:
                         captured_source_refs.append((name, line_number))
 
+        # Kotlin's synthetic callback frame can report MainActivity.kt:2. For
+        # the second Collector Mode crash, the first actionable source frame is
+        # ToolbarItemsContainer(FloatingNavigationToolbar.kt:251), where the
+        # null item is passed to the non-null `screen` callback.
+        preferred_refs = list(captured_source_refs)
+        if parameter_name.lower() == "screen":
+            toolbar_refs = [
+                item for item in captured_source_refs
+                if item[0].lower() == "floatingnavigationtoolbar.kt"
+            ]
+            preferred_refs = toolbar_refs + [
+                item for item in captured_source_refs if item not in toolbar_refs
+            ]
+
         source_record_ids: set[str] = set()
-        for name, line_number in captured_source_refs:
+        for name, line_number in preferred_refs:
             matching = {
                 record.evidence_id.upper()
                 for record in records
@@ -5432,8 +5992,24 @@ class AICollaborationLayer:
                 runtime_source_line = line_number
                 source_record_ids = matching
                 break
-        if not runtime_source_name and captured_source_refs:
-            runtime_source_name, runtime_source_line = captured_source_refs[0]
+        if not runtime_source_name and preferred_refs:
+            runtime_source_name, runtime_source_line = preferred_refs[0]
+
+        contract_kind = (
+            "main_screens_initialization_cycle"
+            if parameter_name.lower() == "screen"
+            and runtime_source_name.lower() == "floatingnavigationtoolbar.kt"
+            else "route_dereference"
+        )
+        target_record_ids = (
+            {
+                record.evidence_id.upper()
+                for record in records
+                if Path(record.path).name.lower() == "screens.kt"
+            }
+            if contract_kind == "main_screens_initialization_cycle"
+            else set(source_record_ids)
+        )
         return {
             "exception_type": exception_type,
             "exception_simple": exception_type.rsplit(".", 1)[-1] if exception_type else "",
@@ -5442,6 +6018,10 @@ class AICollaborationLayer:
             "source_line": runtime_source_line,
             "runtime_record_ids": runtime_record_ids,
             "source_record_ids": source_record_ids,
+            "contract_kind": contract_kind,
+            "parameter_name": parameter_name,
+            "parameter_method": parameter_method,
+            "target_record_ids": target_record_ids,
         }
 
     def _decision_quality_errors(
@@ -5458,6 +6038,13 @@ class AICollaborationLayer:
 
         change_required = bool(plan.get("change_required", True))
         verification_only = bool(plan.get("verification_only", False))
+        guard = package.get("decision_guard", {})
+        stale_evidence_block = (
+            isinstance(guard, dict)
+            and guard.get("action") == "DETERMINISTIC_STALE_RUNTIME_EVIDENCE_BLOCK"
+            and not change_required
+            and not verification_only
+        )
         if self._is_phase7_runtime_crash_goal(goal):
             runtime_records = [
                 record for record in records if record.artifact_kind == "runtime_evidence"
@@ -5495,7 +6082,7 @@ class AICollaborationLayer:
                 errors.append(
                     "Runtime-crash decision gate: the root-cause package must cite the exact source line named by the captured stack trace."
                 )
-            if not change_required or verification_only:
+            if (not change_required or verification_only) and not stale_evidence_block:
                 errors.append(
                     "Runtime-crash decision gate: a verified fatal runtime failure cannot be normalized into VERIFY_ONLY or no-change."
                 )
@@ -5672,10 +6259,18 @@ class AICollaborationLayer:
                     for item in plan.get("target_evidence_ids", [])
                     if str(item).strip()
                 }
-                if source_record_ids and not source_record_ids.intersection(target_ids):
-                    errors.append(
-                        "Runtime-crash semantic gate: the implementation target must be the source record containing the captured stack line."
-                    )
+                expected_target_ids = set(
+                    contract.get("target_record_ids", source_record_ids)
+                )
+                if expected_target_ids and not expected_target_ids.intersection(target_ids):
+                    if contract.get("contract_kind") == "main_screens_initialization_cycle":
+                        errors.append(
+                            "Runtime-crash semantic gate: the implementation target must be Screens.kt, the proven source of the persistent MainScreens null."
+                        )
+                    else:
+                        errors.append(
+                            "Runtime-crash semantic gate: the implementation target must be the source record containing the captured stack line."
+                        )
 
         allowed_by_id = {
             record.evidence_id.upper(): record
@@ -5834,7 +6429,15 @@ class AICollaborationLayer:
                 (record.evidence_id.upper(), line_start, line_end)
             )
 
-        if self._last_validated_facts:
+        guard = package.get("decision_guard", {})
+        compiler_exact_references = (
+            isinstance(guard, dict)
+            and guard.get("action") in {
+                "DETERMINISTIC_MAIN_SCREENS_INIT_COMPILER",
+                "DETERMINISTIC_STALE_RUNTIME_EVIDENCE_BLOCK",
+            }
+        )
+        if self._last_validated_facts and not compiler_exact_references:
             fact_by_range = {
                 (
                     str(fact.get("evidence_id", "")).upper(),
@@ -5867,11 +6470,21 @@ class AICollaborationLayer:
             plan.get("verification_only", False)
         )
 
-        if not change_required and self._is_phase7_runtime_crash_goal(goal):
+        stale_evidence_block = (
+            isinstance(guard, dict)
+            and guard.get("action") == "DETERMINISTIC_STALE_RUNTIME_EVIDENCE_BLOCK"
+            and not change_required
+            and not verification_only
+        )
+        if (
+            not change_required
+            and self._is_phase7_runtime_crash_goal(goal)
+            and not stale_evidence_block
+        ):
             errors.append(
                 "Runtime-crash decision gate: current captured fatal evidence requires a change decision or an explicit evidence-insufficient BLOCK, never verification-only normalization."
             )
-        elif not change_required:
+        elif not change_required and not stale_evidence_block:
             findings = (
                 CodeReviewEngine.deterministic_contract_findings(
                     goal,

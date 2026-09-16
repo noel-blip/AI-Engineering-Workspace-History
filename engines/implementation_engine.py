@@ -7,6 +7,11 @@ import re
 from typing import Any, Dict, List, Optional, Sequence
 
 from engines.change_engine import ChangeEngine
+from support.strict_policy import (
+    deterministic_implementation_contract,
+    fail_closed_message,
+    StrictPolicyViolation,
+)
 
 
 @dataclass
@@ -673,6 +678,107 @@ Rules:
             and bounded_route_contract
         )
 
+    @staticmethod
+    def _main_screens_initialization_request(
+        goal: str,
+        task_description: str,
+        targets: Sequence[str],
+    ) -> bool:
+        lower = (goal or "").lower()
+        task_lower = (task_description or "").lower()
+        normalized_targets = [
+            str(value).replace("\\", "/").lower() for value in targets
+        ]
+        return (
+            "collector mode" in lower
+            and any(
+                marker in lower
+                for marker in (
+                    "mainscreens",
+                    "parameter screen",
+                    "floatingnavigationtoolbar",
+                    "second crash",
+                    "initialization cycle",
+                )
+            )
+            and len(normalized_targets) == 1
+            and normalized_targets[0].endswith(
+                "app/src/main/kotlin/com/music/echo/ui/screens/screens.kt"
+            )
+            and "mainscreens" in task_lower
+            and any(
+                marker in task_lower
+                for marker in ("getter", "listof(home", "eager", "computed")
+            )
+        )
+
+    def _main_screens_initialization_patch(
+        self,
+        project_root: Path,
+        goal: str,
+        task,
+        targets: List[str],
+    ) -> Optional[ImplementationPatch]:
+        if not self._main_screens_initialization_request(
+            goal,
+            task.description,
+            targets,
+        ):
+            return None
+        relative_path = targets[0]
+        target = self._safe_target(project_root, relative_path)
+        source = target.read_text(encoding="utf-8")
+        old_pattern = re.compile(
+            r"val\s+MainScreens\s*=\s*"
+            r"listOf\s*\(\s*Home\s*,\s*Search\s*,\s*"
+            r"ListenTogether\s*,\s*Library\s*\)",
+            re.DOTALL,
+        )
+        safe = (
+            "val MainScreens: List<Screens>\n"
+            "            get() = listOf(Home, Search, ListenTogether, Library)"
+        )
+        matches = list(old_pattern.finditer(source))
+        if not matches:
+            if re.sub(r"\s+", "", safe) in re.sub(r"\s+", "", source):
+                return ImplementationPatch(
+                    model="deterministic-main-screens-init-implementation",
+                    changes=[],
+                    attempts=0,
+                    no_change_reason=(
+                        "The computed Screens.MainScreens getter already exists."
+                    ),
+                )
+            raise ValueError(
+                "MainScreens initialization contract drifted: the exact eager "
+                "companion property was not found. No model fallback is allowed."
+            )
+        if len(matches) != 1:
+            raise ValueError(
+                "MainScreens initialization contract drifted: expected exactly "
+                f"one eager property, found {len(matches)}."
+            )
+        old_text = matches[0].group(0)
+        raw = {
+            "changes": [
+                {
+                    "relative_path": relative_path,
+                    "operation": "replace_exact",
+                    "old_text": old_text,
+                    "new_text": safe,
+                    "expected_occurrences": 1,
+                }
+            ]
+        }
+        changes, errors = self._validate_changes(project_root, targets, raw)
+        if errors:
+            raise ValueError("; ".join(errors))
+        return ImplementationPatch(
+            model="deterministic-main-screens-init-implementation",
+            changes=changes,
+            attempts=0,
+        )
+
     def _runtime_crash_patch(
         self,
         project_root: Path,
@@ -1002,6 +1108,19 @@ Rules:
         if not targets:
             raise ValueError("Implementation task has no allowed target files.")
 
+        deterministic_patch = self._main_screens_initialization_patch(
+            root,
+            goal,
+            task,
+            targets,
+        )
+        if deterministic_patch is not None:
+            print(
+                "Selected implementation compiler: "
+                "deterministic-main-screens-init-implementation (no model call)"
+            )
+            return deterministic_patch
+
         deterministic_patch = self._runtime_crash_patch(
             root,
             goal,
@@ -1027,6 +1146,12 @@ Rules:
                 "deterministic-phase7-implementation (no model call)"
             )
             return deterministic_patch
+
+        strict_contract = deterministic_implementation_contract(goal, targets)
+        if strict_contract is not None:
+            raise StrictPolicyViolation(
+                fail_closed_message("IMPLEMENTATION", strict_contract)
+            )
 
         source_sections = [
             self._source_context(root, target, task.description, task.payload)

@@ -5,6 +5,11 @@ import json
 import re
 from typing import Any, Dict, List, Optional, Sequence
 
+from support.strict_policy import (
+    deterministic_implementation_contract,
+    fail_closed_message,
+)
+
 
 @dataclass
 class CodeReviewFinding:
@@ -716,6 +721,122 @@ Rules:
 
 
     @classmethod
+    def _main_screens_initialization_review(
+        cls,
+        goal: str,
+        changes: Sequence[Dict[str, str]],
+    ) -> Optional[CodeReviewResult]:
+        lower = (goal or "").lower()
+        if not (
+            "collector mode" in lower
+            and any(
+                marker in lower
+                for marker in (
+                    "mainscreens",
+                    "parameter screen",
+                    "floatingnavigationtoolbar",
+                    "second crash",
+                    "initialization cycle",
+                )
+            )
+        ):
+            return None
+        if len(changes) != 1:
+            return CodeReviewResult(
+                approved=False,
+                status="BLOCKED",
+                summary="The proven MainScreens initialization crash permits exactly one source change.",
+                findings=[
+                    CodeReviewFinding(
+                        severity="HIGH",
+                        requirement="Change only the Screens.MainScreens property.",
+                        evidence=f"Applied change count: {len(changes)}",
+                        recommendation="Rollback and apply only the computed MainScreens getter.",
+                    )
+                ],
+                model="deterministic-main-screens-init-code-review",
+                attempts=0,
+            )
+        change = changes[0]
+        if not change["relative_path"].replace("\\", "/").endswith(
+            "app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt"
+        ):
+            return CodeReviewResult(
+                approved=False,
+                status="BLOCKED",
+                summary="The proven initialization-cycle fix targeted an unapproved file.",
+                findings=[
+                    CodeReviewFinding(
+                        severity="HIGH",
+                        requirement="Modify Screens.kt only.",
+                        evidence=change["relative_path"],
+                        recommendation="Rollback every non-Screens.kt change.",
+                    )
+                ],
+                model="deterministic-main-screens-init-code-review",
+                attempts=0,
+            )
+
+        old_pattern = re.compile(
+            r"val\s+MainScreens\s*=\s*"
+            r"listOf\s*\(\s*Home\s*,\s*Search\s*,\s*"
+            r"ListenTogether\s*,\s*Library\s*\)",
+            re.DOTALL,
+        )
+        safe = (
+            "val MainScreens: List<Screens>\n"
+            "            get() = listOf(Home, Search, ListenTogether, Library)"
+        )
+        findings: List[CodeReviewFinding] = []
+        if old_pattern.fullmatch(change["old_text"].strip()) is None:
+            findings.append(
+                CodeReviewFinding(
+                    severity="HIGH",
+                    requirement="Replace the exact eager Screens.MainScreens property.",
+                    evidence=change["old_text"][:500],
+                    recommendation="Use the exact eager MainScreens list property as old_text.",
+                )
+            )
+        if re.sub(r"\s+", "", change["new_text"]) != re.sub(r"\s+", "", safe):
+            findings.append(
+                CodeReviewFinding(
+                    severity="HIGH",
+                    requirement="Use the exact typed computed MainScreens getter.",
+                    evidence=change["new_text"][:500],
+                    recommendation="Use `val MainScreens: List<Screens>` with the exact listOf getter.",
+                )
+            )
+        if old_pattern.search(change["new_text"]):
+            findings.append(
+                CodeReviewFinding(
+                    severity="HIGH",
+                    requirement="Do not retain the eager companion snapshot.",
+                    evidence=change["new_text"][:500],
+                    recommendation="Remove the eager MainScreens initializer entirely.",
+                )
+            )
+        if findings:
+            return CodeReviewResult(
+                approved=False,
+                status="BLOCKED",
+                summary="The exact MainScreens initialization-cycle correction was not satisfied.",
+                findings=findings,
+                model="deterministic-main-screens-init-code-review",
+                attempts=0,
+            )
+        return CodeReviewResult(
+            approved=True,
+            status="APPROVED",
+            summary=(
+                "The one-property Screens.kt patch defers nested Screens object lookup "
+                "until after class initialization and preserves exact route ordering."
+            ),
+            findings=[],
+            model="deterministic-main-screens-init-code-review",
+            attempts=0,
+        )
+
+    @classmethod
     def _runtime_crash_guard_review(
         cls,
         goal: str,
@@ -1011,6 +1132,13 @@ Rules:
                 attempts=0,
             )
 
+        main_screens_result = self._main_screens_initialization_review(
+            goal,
+            changes,
+        )
+        if main_screens_result is not None:
+            return main_screens_result
+
         runtime_result = self._runtime_crash_guard_review(goal, changes)
         if runtime_result is not None:
             return runtime_result
@@ -1018,6 +1146,34 @@ Rules:
         phase7_result = self._phase7_transition_review(goal, changes)
         if phase7_result is not None:
             return phase7_result
+
+        strict_contract = deterministic_implementation_contract(
+            goal,
+            [change["relative_path"] for change in changes],
+        )
+        if strict_contract is not None:
+            message = fail_closed_message("CODE_REVIEW", strict_contract)
+            return CodeReviewResult(
+                approved=False,
+                status="BLOCKED",
+                summary=message,
+                findings=[
+                    CodeReviewFinding(
+                        severity="HIGH",
+                        requirement=(
+                            "A recognized deterministic patch must be reviewed by "
+                            "its exact deterministic semantic reviewer."
+                        ),
+                        evidence=changes[0]["new_text"][:500],
+                        recommendation=(
+                            "Stop and repair the deterministic review contract; do "
+                            "not route this patch to a model."
+                        ),
+                    )
+                ],
+                model="strict-policy-no-model-fallback",
+                attempts=0,
+            )
 
         deterministic_findings = self._deterministic_contract_findings(
             goal,
