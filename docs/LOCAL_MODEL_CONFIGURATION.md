@@ -16,7 +16,7 @@ All providers must be direct local Ollama routes. High-risk roles require explic
 
 ## Structured-output contract
 
-The adapter converts each Workspace response contract into a JSON Schema and supplies it directly through Ollama's `format` field. The same schema is embedded in the system prompt. The deterministic validator still rechecks required keys, allowed keys, value types, and actual returned model identity after generation.
+The adapter converts each Workspace response contract into a JSON Schema and supplies it directly through Ollama's `format` field. The same schema is embedded in the system prompt. Every structured `/api/chat` request also sends top-level `"think": false`; it is not placed inside `options`. The deterministic validator still rechecks required keys, allowed keys, value types, and actual returned model identity after generation.
 
 If the first response violates the parse/contract boundary, the same model receives one protocol-repair retry. A second violation blocks the run. The adapter does not switch models or accept an unvalidated response.
 
@@ -28,7 +28,7 @@ Run:
 RUN_LOCAL_MODEL_ACCEPTANCE.cmd
 ```
 
-The analysis/decision model must return an exact decision-shaped payload that retains an owner-authorized adopted path. The implementation model must return an exact `ADOPT` change with no replacement content. Missing models, unavailable Ollama, malformed output, timeout, schema failure, or identity mismatch blocks installation.
+The analysis/decision model must return an exact decision-shaped payload that retains an owner-authorized adopted path. The implementation model must return an exact `ADOPT` change with no replacement content. The acceptance receipt must report schema 5, `structured_thinking: disabled`, and `think: false` for every probe. Missing models, unavailable Ollama, malformed output, timeout, schema failure, identity mismatch, or missing top-level thinking control blocks installation.
 
 Each attempt preserves:
 

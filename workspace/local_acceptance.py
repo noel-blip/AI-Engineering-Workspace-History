@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 from .configuration import build_provider_router, load_workspace_config
+from .constants import DEFAULT_FACT_CHUNK_RECORDS
 from .errors import ProviderProtocolError
 from .io_utils import utc_now
 from .protocol import fact_response_contract
@@ -105,6 +106,7 @@ def validate_local_models(config_path: Path | str, output_dir: Path | str) -> Di
             "actual_model": response.actual_model,
             "status": "PASS",
             "response_sha256": response.raw_sha256,
+            "think": False,
         })
 
     facts_provider_id = router.routes["facts"][0]
@@ -114,7 +116,7 @@ def validate_local_models(config_path: Path | str, output_dir: Path | str) -> Di
     facts_model = facts_provider.model_for("facts")
     production_records = [
         {"record": index, "line": index, "text": f"acceptance-record-{index:03d} " + ("x" * 32) + "\n"}
-        for index in range(1, 81)
+        for index in range(1, DEFAULT_FACT_CHUNK_RECORDS + 1)
     ]
     expected_fact = {
         "facts": [{"start_record": 1, "end_record": 2, "claim": "Production fact probe passed."}]
@@ -147,14 +149,17 @@ def validate_local_models(config_path: Path | str, output_dir: Path | str) -> Di
         "actual_model": fact_response.actual_model,
         "status": "PASS",
         "response_sha256": fact_response.raw_sha256,
+        "think": False,
     })
 
     return {
-        "schema": "workspace-v7-local-model-acceptance-3",
+        "schema": "workspace-v7-local-model-acceptance-5",
         "created_utc": utc_now(),
         "config": str(Path(config_path).resolve()),
         "model_count": len(identities),
         "probe_count": len(results),
+        "fact_record_cap": DEFAULT_FACT_CHUNK_RECORDS,
+        "structured_thinking": "disabled",
         "models": results,
         "status": "PASS",
     }

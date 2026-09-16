@@ -66,3 +66,14 @@ The preserved `GATE4_FACT_RESPONSE_PROTOCOL_EVIDENCE.zip` bundle has SHA-256 `25
 The preserved `GATE4_REPEATED_HEADERS_TIMEOUT_EVIDENCE.zip` bundle has SHA-256 `2C46BBF918DAE70EFE43CB01DE3F24B7A8E1AC893D28C0D4611C1428B3CA1441`. It proves two real UNDERSTAND attempts reached the first facts request with 63 selected files and explicit `num_ctx: 8192`, then waited 400.031 seconds for response headers with zero partial bytes. `ollama ps` records `qwen2.5-coder:14b` at 10 GB, 100% CPU, and context 8,192. The task created no contract, approval, completed phase, or side effect.
 
 The earlier fact-response bundle proves a truncated 2,050-token version of the same request returned only after 386.550 seconds. Together, the two bundles distinguish complete-prompt first-byte latency from cold-model speculation and justify separate first-byte versus post-progress idle deadlines, smaller complete-source chunks, narrower guarded evidence, and a production-sized owner facts probe.
+
+
+## Gate 4 real 11-file fact-timeout evidence
+
+The preserved `GATE4_REAL_11_FILE_FACT_TIMEOUT_EVIDENCE.zip` bundle has SHA-256 `552DA09ECE9AE6E79747B45881BE8F83F56C6307F6E8128D6CEF43DB5164B5B5`. It proves the corrected evidence set was 11 files / 138,966 bytes and the selector completed successfully. The first `CHANGELOG.md` fact chunk contained 283 records in 4,094 source bytes, serialized to a 21,552-byte request, and timed out after 900.031 seconds with zero response bytes while qwen2.5 was loaded at 8,192 context and 100% CPU.
+
+The exact replay distinguishes source-byte size from record-density overhead. Capping each facts chunk at 80 records produces four complete sequential requests of 7,624, 7,810, 7,941, and 5,373 bytes without truncating the selected source.
+
+## Gate 4 Qwen 3.5 reasoning-only timeout evidence
+
+`GATE4_QWEN35_STRUCTURED_THINKING_REAL_EVIDENCE_REPLAY.json` records the exact 1,040-byte implementation request, the 275,660-byte partial NDJSON stream, 1,843 thinking events, 8,271 reasoning characters, zero content characters, and no terminal event. It also compares the reasoning trace with the earlier successful Gate 3 replay of the same request. The replay proves the missing top-level thinking control and the reasoning-only stream; it does not claim owner-runtime success after correction.

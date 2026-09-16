@@ -19,6 +19,10 @@ class _EchoModelHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0"))
         request = json.loads(self.rfile.read(length).decode("utf-8"))
         requested = request["model"]
+        if request.get("think") is not False or "think" in request.get("options", {}):
+            self.send_response(422)
+            self.end_headers()
+            return
         type(self).requested_models.append(requested)
         actual = "unexpected" if requested == type(self).bad_model else requested
         user_payload = json.loads(request["messages"][1]["content"])
@@ -88,7 +92,10 @@ class LocalModelAcceptanceTests(unittest.TestCase):
                 result = validate_local_models(self._config(root, server.server_port), root / "out")
             self.assertEqual(result["status"], "PASS")
             self.assertEqual(result["model_count"], 2)
-            self.assertEqual(result["schema"], "workspace-v7-local-model-acceptance-3")
+            self.assertEqual(result["schema"], "workspace-v7-local-model-acceptance-5")
+            self.assertEqual(result["fact_record_cap"], 80)
+            self.assertEqual(result["structured_thinking"], "disabled")
+            self.assertTrue(all(item["think"] is False for item in result["models"]))
             self.assertEqual(result["probe_count"], 3)
             self.assertEqual(
                 [item["probe_schema"] for item in result["models"]],

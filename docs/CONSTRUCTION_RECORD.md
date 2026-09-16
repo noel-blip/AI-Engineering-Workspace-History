@@ -90,3 +90,16 @@ The preserved owner inventory replay reduces the prior 63-file manifest to 11 co
 ## Gate 4 Windows CRLF chunk-accounting test correction
 
 Owner Windows acceptance exposed a test-fixture defect before installation: `Path.write_text` translated 416 LF endings to CRLF, adding exactly 416 bytes. The production collector correctly counted the actual 25,792-byte file, while the test incorrectly expected the 25,376-byte pre-write string. The fixture now writes deterministic LF bytes, and a separate explicit CRLF regression proves bounded chunking, exact byte accounting, and exact reconstruction. Production code was not changed. Construction compilation and 232 isolated tests pass; owner Windows acceptance remains pending.
+
+
+## Gate 4 fact-record-density correction
+
+The next real Gate 4 run passed full owner acceptance and reached the corrected 11-file evidence set, but the first 4,094-byte `CHANGELOG.md` source chunk contained 283 short records. Numbered JSON wrappers expanded the request to 21,552 bytes, and the loaded 8,192-context qwen2.5 model produced no headers in 900.031 seconds. The defect was a missing record-count bound, not another evidence-file expansion or timeout-classification issue.
+
+The correction adds an 80-record facts-chunk cap alongside the unchanged 4 KiB source-byte cap, ties owner production acceptance to the same constant, and preserves exact sequential source coverage. The exact first chunk replays into four requests of 7,624–7,941 bytes for the first three chunks and 5,373 bytes for the final chunk. Echo Music was not accessed or modified during construction.
+
+## Gate 4 structured-thinking disable correction
+
+The owner fact-record-density candidate passed 234/234 offline tests but stopped before installation when the Qwen 3.5 implementation probe returned HTTP 200 and streamed only reasoning tokens. The preserved partial envelope contains 1,843 thinking events, 8,271 reasoning characters, zero content characters, and no terminal event. Its reasoning text is identical to the earlier successful Gate 3 replay of the same 1,040-byte request, proving that default reasoning latency—not schema size, Echo evidence, or parsing—made the probe nondeterministic.
+
+The smallest production change adds top-level `think: false` to every strict structured Ollama request. Regression coverage verifies exact placement, omission from `options`, implementation-route behavior, fact-route behavior, and owner acceptance receipt visibility. No timeout, model, route, evidence, build, Git, installer, or device boundary was widened.

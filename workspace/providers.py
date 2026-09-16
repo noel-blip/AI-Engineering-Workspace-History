@@ -610,6 +610,11 @@ class OllamaProvider:
                 options["num_ctx"] = 8192
             request_payload = {
                 "model": model,
+                # Every Workspace provider call is a strict structured-output transaction.
+                # Disable model reasoning traces at the Ollama API boundary so thinking-capable
+                # models emit the contracted JSON content instead of spending the transport
+                # budget on message.thinking events. This must remain a top-level API field.
+                "think": False,
                 "stream": True,
                 "format": schema,
                 "messages": [

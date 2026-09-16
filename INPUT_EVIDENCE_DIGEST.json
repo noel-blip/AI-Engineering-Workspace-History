@@ -1,5 +1,5 @@
 {
-  "schema": "workspace-v7-gate4-windows-crlf-chunk-accounting-test-correction-input-evidence-digest-1",
+  "schema": "workspace-v7-gate4-fact-record-density-correction-input-evidence-digest-1",
   "source_archive": {
     "name": "AI_ENGINEERING_WORKSPACE_V7_LOCAL_ONLY_SCHEMA_GUARDED_BASELINE_CANDIDATE.zip",
     "sha256": "b676af3a7abc2b906330d2272bf3d9b91428a79e313f7d1dc3d13c833538bcb7"
@@ -36,13 +36,13 @@
     "qwen3.5:9b-q4_K_M"
   ],
   "construction_environment_accessed_live_owner_paths": false,
-  "architecture": "LOCAL_OLLAMA_ONLY_GATE3_ACCEPTED_PLUS_GATE4_PRODUCTION_FACT_WORKLOAD_PLUS_WINDOWS_CRLF_TEST_CORRECTION",
+  "architecture": "LOCAL_OLLAMA_ONLY_GATE3_ACCEPTED_PLUS_GATE4_DUAL_BOUND_FACT_CHUNKING_AND_STRUCTURED_THINKING_DISABLED",
   "unverified_owner_gates": [
-    "232/232 owner Windows offline acceptance for this test-only correction",
-    "production-sized local facts-route probe on the owner machine",
+    "235/235 owner Windows offline acceptance for this correction",
+    "all three real local-model probes with top-level think=false and acceptance schema 5",
     "transactional replacement installation",
     "installed Echo read-only preflight",
-    "corrected real Echo baseline run reaching sealed owner approval",
+    "resume of the exact durable baseline task reaching sealed owner approval",
     "real build, APK, device, target-only commit, rollback/resume, and evidence verification"
   ],
   "gate3_owner_failure_evidence": {
@@ -230,5 +230,87 @@
     "chunk_limit_bytes": 4096,
     "exact_reconstruction_required": true,
     "construction_tests": 232
+  },
+  "gate4_seventh_owner_acceptance": {
+    "owner_output_name": "Pasted text(72).txt",
+    "owner_output_sha256": "b346fa950ee0c21113bed6aae494e1fc2bbddb6db68eb28c11002a99e76394d0",
+    "offline_tests": "232/232 PASS",
+    "local_model_acceptance": "PASS including production-sized fact extraction",
+    "installation": "PASS",
+    "echo_readonly_preflight": "PASS",
+    "owner_acceptance": "PASS"
+  },
+  "gate4_eighth_run": {
+    "task_bundle_name": "GATE4_REAL_11_FILE_FACT_TIMEOUT_EVIDENCE.zip",
+    "task_bundle_sha256": "552da09ece9ae6e79747b45881be8f83f56c6307f6e8128d6cef43db5164b5b5",
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_PROVIDER_UNAVAILABLE",
+    "selected_files": 11,
+    "selected_bytes": 138966,
+    "relative_path": "CHANGELOG.md",
+    "file_key": "06572a96a58dc510",
+    "source_chunk_bytes": 4094,
+    "source_chunk_records": 283,
+    "request_bytes": 21552,
+    "request_sha256": "398ebda25aacb0a34a029ad09d0636c58c76e79e42903a63976598626974f676",
+    "first_byte_timeout_seconds": 900.0310000000027,
+    "partial_response_bytes": 0,
+    "ollama_processor": "100% CPU",
+    "ollama_context": 8192,
+    "contract_created": false,
+    "echo_modified": false,
+    "classification": "UNBOUNDED_FACT_RECORD_DENSITY_DESPITE_BOUNDED_SOURCE_BYTES"
+  },
+  "gate4_fact_record_density_replay": {
+    "replay_file": "GATE4_FACT_RECORD_DENSITY_REAL_EVIDENCE_REPLAY.json",
+    "source_byte_cap": 4096,
+    "record_cap": 80,
+    "corrected_record_counts": [
+      80,
+      80,
+      80,
+      43
+    ],
+    "corrected_request_bytes": [
+      7624,
+      7810,
+      7941,
+      5373
+    ],
+    "owner_acceptance_uses_same_record_cap": true
+  },
+  "gate4_ninth_owner_acceptance": {
+    "owner_output_name": "Pasted text(73).txt",
+    "owner_output_sha256": "7807d2630ed930d90f0f63b6d909082c8e8d2f3b85728452439c3e35a0859ec8",
+    "offline_tests": "234/234 PASS",
+    "local_model_acceptance": "FAIL_BEFORE_INSTALLATION",
+    "failed_provider": "ollama-implementation",
+    "failed_model": "qwen3.5:9b-q4_K_M",
+    "failed_purpose": "implementation",
+    "request_bytes": 1040,
+    "request_sha256": "cd885fe5ea0dd9f414114d1df85912c17f388879c79d5a2779e945b562780b58",
+    "http_status": 200,
+    "partial_response_bytes": 275660,
+    "partial_response_sha256": "93a3bd9914a27b0666dbc9301cbd25f341b0ba8057d29480107d81fae1323140",
+    "stream_events": 1843,
+    "thinking_events": 1843,
+    "thinking_chars": 8271,
+    "content_chars": 0,
+    "terminal_done": false,
+    "duration_seconds": 1200.031999999992,
+    "installation_reached": false,
+    "echo_music_reached": false,
+    "classification": "DEFAULT_THINKING_TRACE_CONSUMED_STRUCTURED_IMPLEMENTATION_TRANSPORT_BUDGET_BEFORE_CONTENT"
+  },
+  "gate4_structured_thinking_replay": {
+    "replay_file": "GATE4_QWEN35_STRUCTURED_THINKING_REAL_EVIDENCE_REPLAY.json",
+    "timeout_bundle_sha256": "95f5b21153c50bd49ea3430637bf453b486c6683cb2a8f6fbf455fa4bb22eb8d",
+    "exact_request_matches_prior_success": true,
+    "reasoning_trace_matches_prior_success": true,
+    "top_level_think_before": null,
+    "top_level_think_after": false,
+    "timeouts_changed": false,
+    "models_changed": false,
+    "routes_changed": false
   }
 }

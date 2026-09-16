@@ -99,3 +99,24 @@ No missing gate may be replaced by a screenshot-only or model-authored PASS.
 - Aggregate CRLF chunk byte counts equal exact source bytes: required.
 - Reconstructed CRLF records equal exact source bytes: required.
 - Owner offline acceptance must pass before local-model probes or installation: owner gate.
+
+
+## Gate 4 fact-record-density correction
+
+- Production facts chunks must satisfy both `byte_count <= 4096` and `record_count <= 80`: required.
+- Dense short-line evidence cannot exceed the owner-accepted 80-record production workload: required.
+- All bytes and records reconstruct exactly across sequential chunks: required.
+- The exact preserved 283-record first chunk replays as `[80, 80, 80, 43]`: required.
+- Owner local-model acceptance and the real orchestrator must derive the record cap from the same constant: required.
+- No timeout increase, evidence truncation, or limit relaxation is permitted: required.
+- Real owner acceptance and baseline resume reaching sealed owner approval remain owner-runtime gates.
+
+## Gate 4 structured-thinking disable correction
+
+- Every strict Ollama `/api/chat` request carries top-level `think: false`: required.
+- `think` must not be nested inside `options`: required.
+- Selection, facts, decision, implementation, and review all use the same structured-thinking boundary: required.
+- Local-model acceptance schema 5 reports `structured_thinking: disabled` and per-probe `think: false`: required.
+- Exact 1,843-event reasoning-only timeout evidence is preserved: required.
+- Timeouts, models, routes, evidence limits, and response limits remain unchanged: required.
+- Real owner acceptance and baseline resume reaching sealed owner approval remain owner-runtime gates.

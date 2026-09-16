@@ -7,17 +7,26 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from workspace.constants import DEFAULT_FACT_CHUNK_BYTES, DEFAULT_FACT_CHUNK_RECORDS
 from workspace.errors import EvidenceError, ProviderProtocolError, ProviderQuota, ProviderUnavailable
+from workspace.io_utils import canonical_json_bytes
 from workspace.evidence import EvidenceCollector
 from workspace.models import ProjectProfile, TaskRequest
 from workspace.protocol import (
     SELECT_CONTRACT,
+    fact_prompt_payload,
     fact_response_contract,
+    fact_system_prompt,
     selection_prompt_payload,
     selection_response_contract,
     selection_system_prompt,
 )
-from workspace.providers import DeterministicFakeProvider, OllamaProvider, ProviderRouter
+from workspace.providers import (
+    DeterministicFakeProvider,
+    OllamaProvider,
+    ProviderRouter,
+    _response_contract_json_schema,
+)
 from workspace.protocol import FACT_CONTRACT
 
 
@@ -162,6 +171,8 @@ class ProviderTests(unittest.TestCase):
                     call_dir=Path(temp),
                 )
             request = _OllamaFixtureHandler.last_request
+            self.assertIs(request["think"], False)
+            self.assertNotIn("think", request["options"])
             self.assertEqual(request["options"]["num_ctx"], 8192)
             item_schema = request["format"]["properties"]["facts"]["items"]
             self.assertEqual(item_schema["type"], "object")
@@ -170,6 +181,39 @@ class ProviderTests(unittest.TestCase):
             self.assertEqual(item_schema["properties"]["start_record"]["minimum"], 4)
             self.assertEqual(item_schema["properties"]["start_record"]["maximum"], 5)
             self.assertEqual(item_schema["properties"]["claim"]["minLength"], 1)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_ollama_implementation_disables_thinking_at_top_level(self):
+        _OllamaFixtureHandler.response_model = "fixture-model"
+        _OllamaFixtureHandler.response_payload = {"changes": []}
+        _OllamaFixtureHandler.response_payloads = []
+        _OllamaFixtureHandler.requests = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local", f"http://127.0.0.1:{server.server_port}", {"implementation": "fixture-model"},
+                high_risk_allowed=True,
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                provider.call_json(
+                    purpose="implementation",
+                    system_prompt="Return the contracted changes object.",
+                    user_payload={"expected": {"changes": []}},
+                    response_contract={
+                        "required": ["changes"],
+                        "allowed": ["changes"],
+                        "types": {"changes": "array"},
+                    },
+                    call_dir=Path(temp),
+                )
+            request = _OllamaFixtureHandler.last_request
+            self.assertIs(request["think"], False)
+            self.assertNotIn("think", request["options"])
+            self.assertEqual(request["options"], {"temperature": 0})
         finally:
             server.shutdown()
             server.server_close()
@@ -680,6 +724,78 @@ class EvidenceTests(unittest.TestCase):
                 call_dir=Path(temp),
             )
         self.assertEqual(response.payload["selected_keys"], [])
+
+
+    def test_production_fact_chunks_cap_dense_record_count(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            source_bytes = b"".join(
+                f"dense-{index:03d}\r\n".encode("utf-8")
+                for index in range(1, 284)
+            )
+            self.assertLess(len(source_bytes), DEFAULT_FACT_CHUNK_BYTES)
+            (root / "src" / "DenseDocument.kt").write_bytes(source_bytes)
+            profile, request = self._profile_request(root, requested_roles=["source"])
+            collector = EvidenceCollector(profile, request, root / "task")
+            item = collector.build_inventory()[0]
+            manifest = collector.complete_selection([item.key])
+            chunks = collector.chunks_for(
+                manifest.selected[0],
+                chunk_bytes=DEFAULT_FACT_CHUNK_BYTES,
+                max_records=DEFAULT_FACT_CHUNK_RECORDS,
+            )
+            self.assertEqual([len(chunk.records) for chunk in chunks], [80, 80, 80, 43])
+            self.assertTrue(all(len(chunk.records) <= DEFAULT_FACT_CHUNK_RECORDS for chunk in chunks))
+            self.assertEqual(sum(chunk.byte_count for chunk in chunks), len(source_bytes))
+
+    def test_dense_fact_request_matches_owner_acceptance_record_cap(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            source_bytes = b"".join(
+                f"record-{index:03d} ".encode("utf-8") + (b"x" * 32) + b"\r\n"
+                for index in range(1, 284)
+            )
+            (root / "src" / "DenseDocument.kt").write_bytes(source_bytes)
+            profile, request = self._profile_request(root, requested_roles=["source"])
+            collector = EvidenceCollector(profile, request, root / "task")
+            item = collector.build_inventory()[0]
+            manifest = collector.complete_selection([item.key])
+            chunks = collector.chunks_for(
+                manifest.selected[0],
+                chunk_bytes=DEFAULT_FACT_CHUNK_BYTES,
+                max_records=DEFAULT_FACT_CHUNK_RECORDS,
+            )
+            first = chunks[0]
+            self.assertEqual(len(first.records), DEFAULT_FACT_CHUNK_RECORDS)
+            payload = fact_prompt_payload(request, first)
+            contract = fact_response_contract(first.first_record, first.last_record)
+            schema = _response_contract_json_schema(contract)
+            schema_text = json.dumps(schema, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            grounded_system_prompt = (
+                f"{fact_system_prompt()}\n\n"
+                "Return exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. "
+                "The response must validate against this exact JSON schema:\n"
+                f"{schema_text}"
+            )
+            request_payload = {
+                "model": "fixture-model",
+                "think": False,
+                "stream": True,
+                "format": schema,
+                "messages": [
+                    {"role": "system", "content": grounded_system_prompt},
+                    {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+                ],
+                "options": {"temperature": 0, "num_ctx": 8192},
+            }
+            request_bytes = canonical_json_bytes(request_payload)
+            self.assertLess(len(request_bytes), 12 * 1024)
+            self.assertEqual(first.last_record - first.first_record + 1, DEFAULT_FACT_CHUNK_RECORDS)
+            item_schema = schema["properties"]["facts"]["items"]
+            self.assertEqual(item_schema["properties"]["start_record"]["minimum"], 1)
+            self.assertEqual(item_schema["properties"]["end_record"]["maximum"], DEFAULT_FACT_CHUNK_RECORDS)
 
     def test_production_fact_chunks_are_bounded_to_four_kibibytes(self):
         with tempfile.TemporaryDirectory() as temp:

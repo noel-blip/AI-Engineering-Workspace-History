@@ -87,3 +87,6 @@ Run full `RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd` because transport semantics and 
 
 Install this candidate transactionally, run the installed Echo read-only preflight, then rerun `RUN_ECHO_BASELINE_RECONCILIATION.cmd`. The correction changes the facts schema and facts context only; generic qwen3.5 implementation acceptance does not need repetition for this diagnostic install. Stop at `READY_FOR_OWNER_APPROVAL`; do not approve until the sealed contract is reviewed.
 
+## Structured-thinking acceptance receipt
+
+`RUN_LOCAL_MODEL_ACCEPTANCE.cmd` must report schema `workspace-v7-local-model-acceptance-5`, `structured_thinking: disabled`, and `think: false` for each probe. If any probe times out, emits malformed JSON, returns the wrong model identity, or does not produce that receipt, installation must not begin.

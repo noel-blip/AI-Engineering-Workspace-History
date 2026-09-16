@@ -60,7 +60,7 @@ The local model can propose. Deterministic controller code alone can read allowe
 
 ## Gate 3 streamed local-model transport
 
-Ollama `/api/chat` requests are schema-constrained and streamed as NDJSON. The transport preserves independent connection, inactivity, and wall deadlines. Any response bytes—including thinking-only events—count as progress; the inactivity deadline therefore detects a genuine lack of transport progress rather than long healthy generation. The parser preserves the raw stream, requires exact model identity on every event, concatenates only `message.content`, and accepts only a terminal `done=true` event.
+Ollama `/api/chat` requests are schema-constrained, carry top-level `think: false`, and stream NDJSON. The transport preserves independent connection, inactivity, and wall deadlines. The parser preserves the raw stream, requires exact model identity on every event, concatenates only `message.content`, and accepts only a terminal `done=true` event. Thinking remains disabled for these strict JSON transactions so a thinking-capable model cannot consume the transport budget before producing contracted content.
 
 ## Evidence-selection authority boundary
 
@@ -71,4 +71,8 @@ The controller now constructs a compact 24-record shortlist. Owner-guarded/adopt
 
 ## Guarded evidence-graph roots
 
-When a task supplies exact `required_file_sha256` or `adopt_existing_paths`, those owner-guarded paths are the only symbol-expansion roots and expansion is one direct hop. Model-selected files and controller-required documents remain complete evidence, but they cannot recursively drag unrelated subsystems into a guarded baseline task. General tasks without explicit owner paths retain two-hop exploration.
+When a task supplies exact `required_file_sha256` or `adopt_existing_paths`, guarded/ADOPT tasks perform zero automatic symbol-neighbor expansion. Model-selected files and controller-required documents remain complete evidence, but they cannot drag unrelated subsystems into a guarded baseline task. General tasks without explicit owner paths retain two-hop exploration.
+
+## Fact workload boundary
+
+Production fact extraction chunks complete selected text sequentially under two independent limits: at most 4 KiB of exact source bytes and at most 80 numbered source records. The byte limit controls source volume; the record limit controls JSON wrapper and schema-evaluation density. Owner production acceptance derives its workload from the same record-cap constant used by the orchestrator.

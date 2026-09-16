@@ -18,7 +18,12 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
 from .build_verify import BuildVerifier
 from .configuration import build_provider_router, load_project_profile, load_task_request, load_workspace_config
 from .constants import CONTRACT_PROTOCOL_VERSION, WORKSPACE_PROTOCOL_VERSION
-from .constants import DEFAULT_FACT_CHUNK_BYTES, DEFAULT_GUARDED_SELECTION_MAX_ITEMS, DEFAULT_SELECTION_MAX_ITEMS
+from .constants import (
+    DEFAULT_FACT_CHUNK_BYTES,
+    DEFAULT_FACT_CHUNK_RECORDS,
+    DEFAULT_GUARDED_SELECTION_MAX_ITEMS,
+    DEFAULT_SELECTION_MAX_ITEMS,
+)
 from .contracts import (
     approval_phrase,
     load_contract,
@@ -581,7 +586,11 @@ class WorkspaceOrchestrator:
         facts: List[Fact] = []
         checkpoint_count = 0
         for item in manifest.selected:
-            chunks = collector.chunks_for(item, chunk_bytes=DEFAULT_FACT_CHUNK_BYTES)
+            chunks = collector.chunks_for(
+                item,
+                chunk_bytes=DEFAULT_FACT_CHUNK_BYTES,
+                max_records=DEFAULT_FACT_CHUNK_RECORDS,
+            )
             atomic_write_json(task_root / "evidence" / "chunks" / f"{item.key}.json", {
                 "file": asdict(item),
                 "chunks": [asdict(chunk) for chunk in chunks],

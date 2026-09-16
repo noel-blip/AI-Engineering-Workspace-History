@@ -1,25 +1,22 @@
-# AI Engineering Workspace V7 — Gate 4 Production Fact-Workload Correction Candidate
+# AI Engineering Workspace V7 — Gate 4 Structured-Thinking Disable Correction Candidate
 
 Evidence-first, local-only engineering controller for Echo Music and other Git-backed Android projects.
 
 ## Certification position
 
-Gate 3 remains owner-accepted and closed. The prior Gate 4 fact-schema candidate passed 225/225 owner-Windows tests, both real Ollama probes, transactional installation, installed-tree verification, and the Echo Music read-only preflight. The real baseline task then failed twice on the first production facts request: no HTTP response headers or body bytes arrived before the 400-second deadline.
+Gate 3 remains owner-accepted and closed. The fact-record-density correction passed 234/234 owner-Windows offline tests, but local-model acceptance failed before installation on the `qwen3.5:9b-q4_K_M` implementation probe.
 
-The preserved runtime evidence proves this was not a cold-model guess: `qwen2.5-coder:14b` was loaded at 8,192 context on 100% CPU, while the exact 38,126-byte request waited 400.031 seconds with zero response bytes. An earlier 2,050-token truncated request returned only after 386.550 seconds. The generic tiny owner probe therefore did not represent the real facts workload.
+The exact preserved stream proves the 1,040-byte request returned HTTP 200 and then emitted 1,843 `message.thinking` events, 8,271 reasoning characters, and zero content characters. The same reasoning trace had completed in an earlier Gate 3 replay, but its variable generation time made the acceptance request nondeterministic against the 1,200-second wall deadline.
 
-This candidate consolidates the correction:
+This candidate applies one bounded production correction:
 
-- separate 900-second first-byte and 400-second stream-idle deadlines under the existing 1,200-second wall deadline;
-- 4 KiB complete-source fact chunks instead of one oversized 416-record request;
-- at most two optional model-selected keys for guarded tasks;
-- no automatic symbol-graph expansion for guarded/ADOPT tasks;
-- Android Activity and Gradle-wrapper role classification that avoids unrelated role fillers;
-- a real production-sized facts-route probe before installation;
-- automatic baseline run/resume and a fresh task ID;
-- closed exact selection and fact schemas from the previous corrections remain intact.
+- every strict structured Ollama `/api/chat` request carries top-level `"think": false`;
+- the control is not placed inside `options`;
+- JSON schema, deterministic validation, same-model repair retry, models, routes, contexts, timeouts, and byte limits remain unchanged;
+- owner acceptance receipt schema 5 reports `structured_thinking: disabled`;
+- all prior evidence-selection, fact-schema, dual-bound fact chunking, transport, Git, build, APK, device, rollback, and evidence protections remain intact.
 
-No Echo Music file or device state was accessed or modified during construction.
+No Echo Music file or device state was modified during construction.
 
 ## Architecture
 
@@ -34,7 +31,7 @@ Lifecycle:
 UNDERSTAND → DECIDE → owner approval → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
 ```
 
-## Owner acceptance and Gate 4 rerun
+## Owner acceptance and Gate 4 resume
 
 Close terminals, editors, and File Explorer windows inside the installed `WorkspaceV7` directory. From a fresh extraction, run:
 
@@ -42,20 +39,18 @@ Close terminals, editors, and File Explorer windows inside the installed `Worksp
 RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd
 ```
 
-The owner acceptance now includes a production-sized facts-route probe. Only after `OWNER_ACCEPTANCE: PASS`, run:
+Only after `OWNER_ACCEPTANCE: PASS`, run:
 
 ```bat
 cd /d "C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7"
 RUN_ECHO_BASELINE_RECONCILIATION.cmd
 ```
 
-The launcher starts the fresh corrected task or resumes it automatically. Stop at `BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL`. Do not approve, build, install an APK, connect the phone, or start Phase 8 until the sealed contract is reviewed.
+The launcher resumes the durable baseline task automatically. Stop at `BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL`. Do not approve, build, commit, install an APK, connect the phone, or start Phase 8 until the sealed contract is reviewed.
 
 ## Non-negotiable boundaries
 
 - No Echo mutation before a sealed contract and exact owner approval.
 - No evidence-limit increase, source truncation, cloud provider, API key, or router service.
-- First-byte and stream-idle deadlines remain distinct and evidence-recorded.
+- Thinking is disabled only for strict structured provider transactions.
 - No runtime claim without preserved evidence.
-
-Construction certification: `python -m compileall -q workspace tests` passed, and all 231 discovered tests passed in isolated module processes. Owner Windows acceptance and the corrected real baseline run remain pending.

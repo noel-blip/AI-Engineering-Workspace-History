@@ -493,7 +493,12 @@ class EvidenceCollector:
                 shutil.rmtree(stage, ignore_errors=True)
             raise
 
-    def chunks_for(self, item: EvidenceFile, chunk_bytes: int = DEFAULT_CHUNK_BYTES) -> List[SourceChunk]:
+    def chunks_for(
+        self,
+        item: EvidenceFile,
+        chunk_bytes: int = DEFAULT_CHUNK_BYTES,
+        max_records: Optional[int] = None,
+    ) -> List[SourceChunk]:
         source = safe_join(self.selected_copy_root, item.relative_path)
         data = source.read_bytes()
         if sha256_bytes(data) != item.sha256:
@@ -504,6 +509,8 @@ class EvidenceCollector:
             raise EvidenceError(f"Selected source snapshot is no longer supported text: {item.relative_path}") from exc
         if chunk_bytes < 1:
             raise EvidenceError("Evidence chunk size must be at least one byte.")
+        if max_records is not None and max_records < 1:
+            raise EvidenceError("Evidence chunk record limit must be at least one record.")
         lines = text.splitlines(keepends=True)
         if text and not lines:
             lines = [text]
@@ -523,7 +530,10 @@ class EvidenceCollector:
         current_bytes = 0
         for record in records:
             record_bytes = len(record.text.encode("utf-8"))
-            if current and current_bytes + record_bytes > chunk_bytes:
+            if current and (
+                current_bytes + record_bytes > chunk_bytes
+                or (max_records is not None and len(current) >= max_records)
+            ):
                 chunks.append(SourceChunk(
                     file_key=item.key,
                     relative_path=item.relative_path,
