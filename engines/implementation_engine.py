@@ -14,6 +14,7 @@ class ImplementationPatch:
     model: str
     changes: List[Dict[str, Any]] = field(default_factory=list)
     attempts: int = 1
+    no_change_reason: str = ""
 
 
 class ImplementationEngine:
@@ -634,6 +635,225 @@ Rules:
 
         return normalized_changes, errors
 
+
+    @staticmethod
+    def _phase7_transition_request(goal: str, task_description: str, targets: Sequence[str]) -> bool:
+        goal_lower = (goal or "").lower()
+        task_lower = (task_description or "").lower()
+        normalized_targets = [str(value).replace("\\", "/").lower() for value in targets]
+        return (
+            "collector mode" in goal_lower
+            and "online home" in goal_lower
+            and "mainactivity.kt" in " ".join(normalized_targets)
+            and (
+                "previouscollectormode" in task_lower
+                or "launchedeffect(collectormode, currentroute)" in task_lower
+            )
+        )
+
+    @staticmethod
+    def _line_start_offsets(text: str) -> List[int]:
+        offsets = [0]
+        for match in re.finditer(r"\n", text):
+            offsets.append(match.end())
+        return offsets
+
+    @staticmethod
+    def _find_balanced_kotlin_block(text: str, anchor: str) -> tuple[int, int]:
+        start = text.find(anchor)
+        if start < 0:
+            raise ValueError(f"Required Kotlin anchor was not found: {anchor}")
+        if text.find(anchor, start + 1) >= 0:
+            raise ValueError(f"Required Kotlin anchor is not unique: {anchor}")
+        brace = text.find("{", start)
+        if brace < 0:
+            raise ValueError(f"Kotlin block has no opening brace: {anchor}")
+        depth = 0
+        in_string = False
+        escaped = False
+        for index in range(brace, len(text)):
+            character = text[index]
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif character == "\\":
+                    escaped = True
+                elif character == '"':
+                    in_string = False
+                continue
+            if character == '"':
+                in_string = True
+                continue
+            if character == "{":
+                depth += 1
+            elif character == "}":
+                depth -= 1
+                if depth == 0:
+                    end = index + 1
+                    if end < len(text) and text[end] == "\r":
+                        end += 1
+                    if end < len(text) and text[end] == "\n":
+                        end += 1
+                    return start, end
+        raise ValueError(f"Kotlin block is unbalanced: {anchor}")
+
+    def _phase7_transition_patch(
+        self,
+        project_root: Path,
+        goal: str,
+        task,
+        targets: List[str],
+    ) -> Optional[ImplementationPatch]:
+        if not self._phase7_transition_request(goal, task.description, targets):
+            return None
+        if len(targets) != 1:
+            raise ValueError("Deterministic Phase 7 implementation requires exactly one MainActivity.kt target.")
+
+        relative_path = targets[0]
+        target = self._safe_target(project_root, relative_path)
+        data = target.read_bytes()
+        source = data.decode("utf-8")
+        newline = self._detect_newline(data)
+        task_lower = task.description.lower()
+        collector_pattern = re.compile(
+            r"^(?P<indent>[ \t]*)val \(collectorMode\) = rememberPreference\(CollectorModeKey, defaultValue = false\)[ \t]*$",
+            re.MULTILINE,
+        )
+        matches = list(collector_pattern.finditer(source))
+        if len(matches) != 1:
+            raise ValueError(
+                "Deterministic Phase 7 implementation requires one exact "
+                "rememberPreference(CollectorModeKey) declaration."
+            )
+        collector_match = matches[0]
+        indent = collector_match.group("indent")
+        state_line = (
+            f"{indent}val previousCollectorMode = remember {{ "
+            "mutableStateOf(collectorMode) }"
+        )
+
+        if "add a previouscollectormode state" in task_lower:
+            nearby_end = source.find(newline, collector_match.end())
+            nearby = source[collector_match.start(): nearby_end + len(newline) + 240]
+            if "previousCollectorMode" in nearby:
+                return ImplementationPatch(
+                    model="deterministic-phase7-implementation",
+                    changes=[],
+                    attempts=0,
+                    no_change_reason=(
+                        "previousCollectorMode state already satisfies the approved task."
+                    ),
+                )
+            old_line = collector_match.group(0)
+            new_line = old_line + newline + state_line
+            raw = {
+                "changes": [
+                    {
+                        "relative_path": relative_path,
+                        "operation": "replace_exact",
+                        "old_text": old_line,
+                        "new_text": new_line,
+                        "expected_occurrences": 1,
+                    }
+                ]
+            }
+            changes, errors = self._validate_changes(project_root, targets, raw)
+            if errors:
+                raise ValueError("; ".join(errors))
+            return ImplementationPatch(
+                model="deterministic-phase7-implementation",
+                changes=changes,
+                attempts=0,
+            )
+
+        if "update launchedeffect(collectormode, currentroute)" not in task_lower:
+            return None
+
+        if state_line not in source:
+            raise ValueError(
+                "previousCollectorMode state is missing before the approved "
+                "LaunchedEffect transition task."
+            )
+
+        anchor = f"{indent}LaunchedEffect(collectorMode, currentRoute) {{"
+        effect_start, effect_end = self._find_balanced_kotlin_block(source, anchor)
+        effect = source[effect_start:effect_end]
+        if "previousCollectorMode.value && !collectorMode" in effect:
+            return ImplementationPatch(
+                model="deterministic-phase7-implementation",
+                changes=[],
+                attempts=0,
+                no_change_reason=(
+                    "The guarded true-to-false Collector Mode transition already exists."
+                ),
+            )
+
+        expected_true_condition = (
+            "if (collectorMode && (currentRoute == Screens.Home.route || "
+            "currentRoute == Screens.ListenTogether.route)) {"
+        )
+        if effect.count(expected_true_condition) != 1:
+            raise ValueError(
+                "Existing Collector Mode enabled redirect does not match the "
+                "approved source contract; refusing a deterministic rewrite."
+            )
+        effect_lines = effect.splitlines(keepends=True)
+        if len(effect_lines) < 3:
+            raise ValueError("Collector Mode LaunchedEffect is unexpectedly short.")
+        outer_close = effect_lines[-1].rstrip("\r\n")
+        if outer_close.strip() != "}" or not outer_close.startswith(indent):
+            raise ValueError("Collector Mode LaunchedEffect closing brace is not exact.")
+        body = effect_lines[1:-1]
+        if not body or body[-1].strip() != "}":
+            raise ValueError(
+                "Collector Mode LaunchedEffect must contain only the approved "
+                "one-sided enabled branch before deterministic expansion."
+            )
+        branch_indent = indent + "    "
+        statement_indent = branch_indent + "    "
+        body[-1] = (
+            f"{branch_indent}}} else if (previousCollectorMode.value && !collectorMode) {{{newline}"
+        )
+        body.extend(
+            [
+                f"{statement_indent}navController.navigate(Screens.Home.route) {{{newline}",
+                f"{statement_indent}    popUpTo(navController.graph.startDestinationId){newline}",
+                f"{statement_indent}    launchSingleTop = true{newline}",
+                f"{statement_indent}}}{newline}",
+                f"{branch_indent}}}{newline}",
+                f"{branch_indent}previousCollectorMode.value = collectorMode{newline}",
+            ]
+        )
+        new_effect = effect_lines[0] + "".join(body) + effect_lines[-1]
+
+        broad_start = collector_match.start()
+        broad_old = source[broad_start:effect_end]
+        relative_effect_start = effect_start - broad_start
+        broad_new = (
+            broad_old[:relative_effect_start]
+            + new_effect
+            + broad_old[relative_effect_start + len(effect):]
+        )
+        raw = {
+            "changes": [
+                {
+                    "relative_path": relative_path,
+                    "operation": "replace_exact",
+                    "old_text": broad_old,
+                    "new_text": broad_new,
+                    "expected_occurrences": 1,
+                }
+            ]
+        }
+        changes, errors = self._validate_changes(project_root, targets, raw)
+        if errors:
+            raise ValueError("; ".join(errors))
+        return ImplementationPatch(
+            model="deterministic-phase7-implementation",
+            changes=changes,
+            attempts=0,
+        )
+
     def generate_patch(self, project_root: str, goal: str, task) -> ImplementationPatch:
         root = Path(project_root).resolve()
         targets = [
@@ -643,6 +863,19 @@ Rules:
         ]
         if not targets:
             raise ValueError("Implementation task has no allowed target files.")
+
+        deterministic_patch = self._phase7_transition_patch(
+            root,
+            goal,
+            task,
+            targets,
+        )
+        if deterministic_patch is not None:
+            print(
+                "Selected implementation compiler: "
+                "deterministic-phase7-implementation (no model call)"
+            )
+            return deterministic_patch
 
         source_sections = [
             self._source_context(root, target, task.description, task.payload)

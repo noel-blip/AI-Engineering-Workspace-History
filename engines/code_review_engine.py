@@ -498,6 +498,133 @@ Rules:
             log_path=log_path,
         )
 
+
+    @classmethod
+    def _phase7_transition_review(
+        cls,
+        goal: str,
+        changes: Sequence[Dict[str, str]],
+    ) -> Optional[CodeReviewResult]:
+        goal_lower = (goal or "").lower()
+        if not (
+            "collector mode" in goal_lower
+            and "online home" in goal_lower
+            and "live-disable" in goal_lower
+        ):
+            return None
+        if len(changes) != 1:
+            return None
+        change = changes[0]
+        if not change["relative_path"].replace("\\", "/").endswith(
+            "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+        ):
+            return None
+
+        new_text = change["new_text"]
+        old_text = change["old_text"]
+        required = {
+            "previous state": (
+                "val previousCollectorMode = remember { mutableStateOf(collectorMode) }"
+            ),
+            "effect key": "LaunchedEffect(collectorMode, currentRoute)",
+            "enabled redirect": (
+                "if (collectorMode && (currentRoute == Screens.Home.route || "
+                "currentRoute == Screens.ListenTogether.route))"
+            ),
+            "disabled transition guard": (
+                "else if (previousCollectorMode.value && !collectorMode)"
+            ),
+            "Home navigation": "navController.navigate(Screens.Home.route)",
+            "bounded back stack": (
+                "popUpTo(navController.graph.startDestinationId)"
+            ),
+            "single top": "launchSingleTop = true",
+            "state update": "previousCollectorMode.value = collectorMode",
+        }
+        missing = [name for name, token in required.items() if token not in new_text]
+        findings: List[CodeReviewFinding] = []
+        if missing:
+            findings.append(
+                CodeReviewFinding(
+                    severity="HIGH",
+                    requirement=(
+                        "Implement the exact guarded Collector Mode true-to-false "
+                        "transition contract."
+                    ),
+                    evidence=new_text[:500] or "No changed source",
+                    recommendation="Add missing elements: " + ", ".join(missing),
+                )
+            )
+        if "previousCollectorMode" in old_text:
+            # The broad deterministic T004 replacement intentionally includes
+            # the state added by T003 in its old context. This is allowed.
+            pass
+        if new_text.count("previousCollectorMode.value && !collectorMode") != 1:
+            findings.append(
+                CodeReviewFinding(
+                    severity="HIGH",
+                    requirement="Add exactly one live-disable transition guard.",
+                    evidence=(
+                        "previousCollectorMode.value && !collectorMode"
+                        if "previousCollectorMode.value && !collectorMode" in new_text
+                        else new_text[:500]
+                    ),
+                    recommendation="Keep one guarded true-to-false branch only.",
+                )
+            )
+        if new_text.count("previousCollectorMode.value = collectorMode") != 1:
+            findings.append(
+                CodeReviewFinding(
+                    severity="HIGH",
+                    requirement="Update the remembered mode exactly once per effect run.",
+                    evidence=(
+                        "previousCollectorMode.value = collectorMode"
+                        if "previousCollectorMode.value = collectorMode" in new_text
+                        else new_text[:500]
+                    ),
+                    recommendation=(
+                        "Place one previousCollectorMode.value assignment at the end "
+                        "of the LaunchedEffect body."
+                    ),
+                )
+            )
+        if "else if (!collectorMode)" in new_text:
+            findings.append(
+                CodeReviewFinding(
+                    severity="HIGH",
+                    requirement="Do not navigate on initial false composition.",
+                    evidence="else if (!collectorMode)",
+                    recommendation=(
+                        "Guard the disabled branch with previousCollectorMode.value "
+                        "&& !collectorMode."
+                    ),
+                )
+            )
+
+        if findings:
+            return CodeReviewResult(
+                approved=False,
+                status="BLOCKED",
+                summary=(
+                    "The deterministic Phase 7 implementation contract is incomplete."
+                ),
+                findings=findings,
+                model="deterministic-phase7-code-review",
+                attempts=0,
+            )
+        return CodeReviewResult(
+            approved=True,
+            status="APPROVED",
+            summary=(
+                "The applied MainActivity patch exactly implements the bounded "
+                "Collector Mode true-to-false transition and preserves the "
+                "existing enabled redirect."
+            ),
+            findings=[],
+            model="deterministic-phase7-code-review",
+            attempts=0,
+        )
+
     def review(
         self,
         *,
@@ -522,6 +649,10 @@ Rules:
                 model="deterministic-contract-review",
                 attempts=0,
             )
+
+        phase7_result = self._phase7_transition_review(goal, changes)
+        if phase7_result is not None:
+            return phase7_result
 
         deterministic_findings = self._deterministic_contract_findings(
             goal,

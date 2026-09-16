@@ -989,6 +989,15 @@ class ExecutionEngine:
                         ]
                     )
                     changes = patch.changes
+                    if not changes and patch.no_change_reason:
+                        self.mark_completed(
+                            task.task_id,
+                            [
+                                f"Implementation compiler: {patch.model}",
+                                patch.no_change_reason,
+                            ],
+                        )
+                        continue
 
                 self.mark_in_progress(task.task_id)
                 try:
@@ -1107,6 +1116,11 @@ class ExecutionEngine:
                             active_queue.goal,
                             synthetic,
                         )
+                        if not patch.changes:
+                            raise RuntimeError(
+                                patch.no_change_reason
+                                or "Code-review repair produced no source change."
+                            )
                         evidence, applied = self._apply_change_specs(
                             change_engine,
                             patch.changes,

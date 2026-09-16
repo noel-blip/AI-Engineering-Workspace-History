@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.1.0 — Deterministic Execution Compiler — July 18, 2026
+
+- Removed local-model ownership from the approved Echo Music Phase 7 source-edit path.
+- Compiles T003 and T004 directly from the exact current `MainActivity.kt` anchors.
+- Adds `previousCollectorMode` and the guarded true-to-false Home transition without an implementation-model call.
+- Refuses deterministic execution if the existing enabled redirect or source anchors differ from the approved contract.
+- Added deterministic semantic code review for the exact transition; code-review models are not called on this path.
+- Preserves Git checkpointing, exact source hashes, build, APK integrity, repository-scope verification, grouped device gating, rollback, Evaluation, Learning, and Git closure.
+- Added direct implementation-compiler and full desktop execution regressions using clients that fail if any implementation or code-review model is called.
+- Consolidated suite: **64/64 offline tests passed**.
+
 ## v2.0.0 — Deterministic Decision Compiler — July 18, 2026
 
 - Removed local-model ownership from the real Phase 7 Stage-B path.

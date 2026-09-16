@@ -1,8 +1,8 @@
 # AI Engineering Workspace Project State
 
-**Version:** v2.0.0 Deterministic Decision Compiler Release  
+**Version:** v2.1.0 Deterministic Execution Compiler Release  
 **Date:** July 18, 2026  
-**Status:** Offline end-to-end acceptance verified; ready to resume Echo Music Phase 7 without Stage-A or Stage-B model calls.
+**Status:** Offline end-to-end acceptance verified; ready to run Echo Music Phase 7 DECIDE and desktop EXECUTE without decision, implementation, or code-review model calls.
 
 ## Current capability
 
@@ -11,6 +11,21 @@ The Workspace implements the six-phase lifecycle:
 UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
 
 It preserves evidence, rollback state, model telemetry, build logs, device evidence, project documentation, and Git closure artifacts.
+
+
+## v2.1.0 execution correction
+
+The first approved v2.0.0 desktop run proved the deterministic DECIDE package, Git checkpoint, and execution queue were correct, but T003 still delegated the exact source edit to `qwen2.5-coder:14b`. That implementation request exceeded its 300-second idle timeout before producing a patch. No Echo Music source file changed.
+
+v2.1.0 extends the same compiler architecture into EXECUTE for this proven transition class. It reads the exact current `rememberPreference(CollectorModeKey)` declaration and the complete one-sided `LaunchedEffect(collectorMode, currentRoute)` block, then compiles the two approved source transformations directly. A deterministic semantic reviewer validates the exact final transition contract before the normal Gradle build and repository verification proceed.
+
+For this Phase 7 path:
+
+- T003 and T004 make zero implementation-model calls.
+- Code review makes zero model calls when the exact compiled transition is present.
+- Existing source anchors must match exactly; otherwise execution blocks rather than guessing.
+- A full temporary nested Git/Gradle project completed checkpoint → T003 → T004 → deterministic review → build → APK integrity → repository-scope verification and stopped at grouped device verification.
+- The phone remains disconnected until the desktop queue reaches the device gate.
 
 ## v2.0.0 architecture correction
 
@@ -40,7 +55,7 @@ General engineering tasks continue to use the existing model-assisted path with 
 
 ## Verified acceptance
 
-- 62/62 offline tests passed.
+- 64/64 offline tests passed.
 - Fresh-source defect path compiled to HIGH-confidence `AWAITING_APPROVAL` with zero model calls.
 - Already-fixed path compiled to verification-only with zero model calls.
 - Completed compiled package resumed from checkpoint with zero model calls.
@@ -48,7 +63,7 @@ General engineering tasks continue to use the existing model-assisted path with 
 
 ## Next action
 
-Install v2.0.0, rerun the same Phase 7 prompt with the phone disconnected, and review the deterministic DECIDE package before approving EXECUTE.
+Install v2.1.0 and rerun the same Phase 7 prompt. DECIDE, T003, T004, and semantic code review should complete without local-model calls; keep the phone disconnected until the grouped device gate.
 
 ## Historical v1.6.5 correction
 

@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v2.0.0 deterministic decision compiler release.
+"""Offline acceptance suite for AI Engineering Workspace v2.1.0 deterministic decision compiler release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -3710,6 +3710,205 @@ def test_v165_stage_b_package_is_replaced_by_compiler_without_model() -> None:
             os.chdir(previous)
 
 
+
+def create_phase7_execution_project(outer_root: Path) -> tuple[str, Path]:
+    repo = outer_root / "Echo-Music-main"
+    source = repo / "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_bytes(
+        b'''package com.music.echo
+
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+
+fun MainContent() {
+                val navController = rememberNavController()
+                val navBackStackEntry by navController.currentBackStackEntryAsState()
+                val (listenTogetherInTopBar) = rememberPreference(ListenTogetherInTopBarKey, defaultValue = true)
+                val (collectorMode) = rememberPreference(CollectorModeKey, defaultValue = false)
+                val navigationItems = remember(listenTogetherInTopBar, collectorMode) {
+                    if (collectorMode) {
+                        listOf(Screens.Library, Screens.Search)
+                    } else {
+                        Screens.MainScreens
+                    }
+                }
+                val defaultOpenTab = remember(collectorMode) {
+                    if (collectorMode) NavigationTab.LIBRARY else NavigationTab.HOME
+                }
+                val currentRoute by remember {
+                    derivedStateOf { navBackStackEntry?.destination?.route }
+                }
+
+                LaunchedEffect(collectorMode, currentRoute) {
+                    if (collectorMode && (currentRoute == Screens.Home.route || currentRoute == Screens.ListenTogether.route)) {
+                        navController.navigate(Screens.Library.route) {
+                            popUpTo(Screens.Home.route) { inclusive = true }
+                        }
+                    }
+                }
+}
+'''
+    )
+    (repo / "settings.gradle.kts").write_bytes(b'rootProject.name = "phase7"\n')
+    fake_gradle = repo / "fake_gradle.py"
+    fake_gradle.write_bytes(
+        b'''from pathlib import Path
+import zipfile
+artifact = Path('app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk')
+artifact.parent.mkdir(parents=True, exist_ok=True)
+with zipfile.ZipFile(artifact, 'w', zipfile.ZIP_DEFLATED) as archive:
+    archive.writestr('AndroidManifest.xml', b'manifest')
+    archive.writestr('classes.dex', b'dex')
+print('BUILD SUCCESSFUL')
+'''
+    )
+    wrapper = repo / "gradlew"
+    wrapper.write_bytes(
+        (
+            "#!/bin/sh\n"
+            f'"{sys.executable}" "$(dirname "$0")/fake_gradle.py" "$@"\n'
+        ).encode("utf-8")
+    )
+    wrapper.chmod(0o755)
+    (repo / "gradlew.bat").write_bytes(
+        (
+            "@echo off\r\n"
+            f'"{sys.executable}" "%~dp0fake_gradle.py" %*\r\n'
+            "exit /b %errorlevel%\r\n"
+        ).encode("utf-8")
+    )
+    run(["git", "init"], repo)
+    run(["git", "config", "user.name", "Phase7 Test"], repo)
+    run(["git", "config", "user.email", "phase7@example.invalid"], repo)
+    run(["git", "add", "-A"], repo)
+    run(["git", "commit", "-m", "baseline"], repo)
+    return source.relative_to(outer_root).as_posix(), source
+
+
+def phase7_execution_goal() -> str:
+    return '''PHASE 7 CLOSURE — REAL ECHO MUSIC INVESTIGATION RERUN
+
+ENGINEERING GOAL
+Investigate and fix the Collector Mode live-disable navigation defect so disabling Collector Mode reaches anonymous Online Home without restart.
+
+Build command:
+gradlew.bat assembleArm64FossDebug
+
+Complete all desktop work before grouped device verification.
+'''
+
+
+def test_phase7_implementation_compiles_without_model() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outer = Path(directory) / "outer"
+        outer.mkdir()
+        target, source = create_phase7_execution_project(outer)
+        engine = ImplementationEngine(NeverCallClient(), FakeRouter())
+        task3 = SimpleNamespace(
+            task_id="T003",
+            targets=[target],
+            description=(
+                "In MainActivity.kt, add a previousCollectorMode state adjacent "
+                "to rememberPreference(CollectorModeKey) so initial composition "
+                "is not treated as a live mode change."
+            ),
+            payload={},
+        )
+        patch3 = engine.generate_patch(str(outer), phase7_execution_goal(), task3)
+        assert patch3.model == "deterministic-phase7-implementation"
+        assert patch3.attempts == 0
+        ChangeEngine(str(outer)).replace_exact(
+            patch3.changes[0]["relative_path"],
+            patch3.changes[0]["old_text"],
+            patch3.changes[0]["new_text"],
+            expected_sha256=patch3.changes[0]["expected_sha256"],
+            expected_occurrences=1,
+        )
+        task4 = SimpleNamespace(
+            task_id="T004",
+            targets=task3.targets,
+            description=(
+                "Update LaunchedEffect(collectorMode, currentRoute): preserve the "
+                "existing collectorMode=true redirect to Screens.Library.route; "
+                "add a previousCollectorMode && !collectorMode branch that calls "
+                "navController.navigate(Screens.Home.route) with "
+                "popUpTo(navController.graph.startDestinationId) and "
+                "launchSingleTop=true, then set previousCollectorMode=collectorMode."
+            ),
+            payload={},
+        )
+        patch4 = engine.generate_patch(str(outer), phase7_execution_goal(), task4)
+        assert patch4.model == "deterministic-phase7-implementation"
+        assert patch4.attempts == 0
+        final = patch4.changes[0]["new_text"]
+        assert "previousCollectorMode.value && !collectorMode" in final
+        assert "navController.navigate(Screens.Home.route)" in final
+        assert "previousCollectorMode.value = collectorMode" in final
+        assert source.is_file()
+
+
+def test_phase7_full_desktop_execution_uses_no_model() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outer = Path(directory) / "outer"
+        outer.mkdir()
+        target, source = create_phase7_execution_project(outer)
+        plan = TestPlan(
+            goal=phase7_execution_goal(),
+            target_files=[target],
+            implementation_tasks=[
+                (
+                    "In MainActivity.kt, add a previousCollectorMode state adjacent "
+                    "to rememberPreference(CollectorModeKey) so initial composition "
+                    "is not treated as a live mode change."
+                ),
+                (
+                    "Update LaunchedEffect(collectorMode, currentRoute): preserve "
+                    "the existing collectorMode=true redirect to Screens.Library.route; "
+                    "add a previousCollectorMode && !collectorMode branch that calls "
+                    "navController.navigate(Screens.Home.route) with "
+                    "popUpTo(navController.graph.startDestinationId) and "
+                    "launchSingleTop=true, then set previousCollectorMode=collectorMode."
+                ),
+            ],
+            verification_plan=[
+                "Verify the bounded MainActivity navigation change only.",
+                "Run gradlew.bat assembleArm64FossDebug.",
+                "Verify APK integrity and repository diff scope.",
+                "Run grouped device verification after desktop completion.",
+            ],
+            summary="Fix the live Collector Mode true-to-false transition.",
+        )
+        engine = ExecutionEngine(
+            implementation_engine=ImplementationEngine(
+                NeverCallClient(),
+                FakeRouter(),
+            ),
+            code_review_engine=CodeReviewEngine(
+                NeverCallClient(),
+                FakeRouter(),
+            ),
+            verification_engine=VerificationEngine(),
+        )
+        queue = engine.create_queue(plan)
+        status = engine.run_desktop_tasks(str(outer), queue)
+        assert status == "WAITING_FOR_DEVICE_VERIFICATION", engine.generate_report(queue)
+        text = source.read_text(encoding="utf-8")
+        assert "val previousCollectorMode = remember { mutableStateOf(collectorMode) }" in text
+        assert "else if (previousCollectorMode.value && !collectorMode)" in text
+        assert "navController.navigate(Screens.Home.route)" in text
+        assert "previousCollectorMode.value = collectorMode" in text
+        review = next(task for task in queue.tasks if task.task_type == ExecutionTaskType.CODE_REVIEW)
+        assert review.payload["review_result"]["model"] == "deterministic-phase7-code-review"
+        assert review.payload["review_result"]["approved"] is True
+        modify_tasks = [task for task in queue.tasks if task.task_type == ExecutionTaskType.MODIFY_FILE]
+        assert all(
+            any("deterministic-phase7-implementation" in evidence for evidence in task.evidence)
+            for task in modify_tasks
+        )
+        assert not queue.rollback_performed
+
 def main() -> int:
     tests = [
         test_build_resolution,
@@ -3773,12 +3972,14 @@ def main() -> int:
         test_phase7_already_fixed_compiles_verification_only_without_model,
         test_phase7_orchestrator_reaches_approval_without_model,
         test_v165_stage_b_package_is_replaced_by_compiler_without_model,
+        test_phase7_implementation_compiles_without_model,
+        test_phase7_full_desktop_execution_uses_no_model,
         test_stage_b_factset_fingerprint_rejects_stale_package,
     ]
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v2.0.0 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v2.1.0 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 
