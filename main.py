@@ -24,7 +24,7 @@ from support.workspace_paths import (
 )
 
 configure_console_output()
-WORKSPACE_RELEASE = "6.1.0"
+WORKSPACE_RELEASE = "6.2.0"
 
 
 def load_config() -> Dict[str, Any]:
@@ -173,7 +173,7 @@ def run_analysis_cycle(
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "AI Engineering Workspace v6.1.0: read-only evidence analysis and "
+            "AI Engineering Workspace v6.2.0: read-only evidence analysis and "
             "one-cycle immutable contract execution"
         )
     )

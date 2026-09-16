@@ -1,5 +1,31 @@
 # Investigation Log
 
+## 2026-07-30 — v6.1.0 real Phase 8 fail-closed prompt overflow
+
+### Exact production evidence
+
+- v6.1.0 installation passed on Windows.
+- The real Phase 8 read-only analysis stopped before contacting Qwen.
+- Exact failure: `186283 bytes > 98304 bytes`.
+- The preserved package contains 1,467 inventory entries and 180 candidates.
+- Candidate composition: 28 localized resources, 32 historical build reports, and 6 prior analysis artifacts.
+- `SongEntity.kt` and `FormatEntity.kt` are present in the full inventory but absent from the 180-candidate set.
+- The known Phase 8 flow and requested project documents total 165,325 bytes, above the v6.1.0 65,536-byte selected-source ceiling.
+- Echo Music source was not modified.
+
+### Root cause supported by evidence
+
+The v6.1.0 correction addressed full-inventory submission but remained incomplete in two independent ways:
+
+1. candidate-count bounding did not bound the exact serialized prompt;
+2. the final decision architecture still required all selected full text in one prompt under an unrealistically low total-source ceiling.
+
+No claim is made that any one model parameter caused the failure.
+
+### Consolidated resolution
+
+v6.2.0 compacts the candidate prompt, removes demonstrated ranking noise, preserves direct flow matches, and replaces one-shot full-source decision input with validated complete-file chunk reading plus a bounded evidence ledger.
+
 ## 2026-07-29 — Consolidated evidence collection
 
 - Validated `WORKSPACE-V5-PHASE8-EVIDENCE-20260729-233214.zip` as the correct archive.

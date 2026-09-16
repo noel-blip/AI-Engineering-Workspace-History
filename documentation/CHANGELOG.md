@@ -1,5 +1,30 @@
 # Changelog
 
+## v6.2.0 — Complete-read evidence pipeline
+
+### Grounded v6.1.0 production evidence
+
+- v6.1.0 installed successfully on Windows and passed 33 tests before and after installation.
+- The first real Phase 8 run failed safely before the model call because the exact compact-candidate prompt was still 186,283 bytes against a 98,304-byte limit.
+- The exact 180-candidate package contained 28 localized resources, 32 historical build reports, and 6 prior analysis artifacts.
+- `SongEntity.kt` and `FormatEntity.kt` were absent from that candidate set.
+- The known Phase 8 source/document flow totals 165,325 bytes, exceeding the old 65,536-byte selected-source limit.
+
+### Corrected
+
+- Ranked source discovery from the objective section instead of procedural rules.
+- Suppressed every localized `res/values-*/*.xml` resource unless localization is requested.
+- Suppressed recursive prior-analysis artifacts unless analysis history is requested.
+- Added strong historical-report and Workspace-evidence penalties.
+- Reserved canonical documents, base resources, build contracts, and direct filename/path matches.
+- Replaced verbose model-visible scoring arrays with a compact candidate index while retaining the verbose ledger in the package.
+- Raised complete selected-evidence capacity to 32 files and 1 MiB.
+- Added deterministic complete-file chunking at 24 KiB with a 48-chunk fail-closed ceiling.
+- Added per-chunk structured evidence extraction, exact-excerpt validation, retry logging, and a complete-read evidence ledger.
+- Replaced the oversized all-source decision prompt with a bounded grounded ledger prompt.
+- Added five new generic/exact regression scenarios, expanding acceptance from 33 to 39 tests.
+- Added the exact v6.1.0 failed inventory and candidate index as immutable regression fixtures.
+
 ## v6.1.0 — Bounded evidence discovery
 
 ### Grounded production failure

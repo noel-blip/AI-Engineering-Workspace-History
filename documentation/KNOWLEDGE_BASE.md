@@ -1,5 +1,14 @@
 # Knowledge Base — v6 Invariants
 
+## Verified read-only analysis invariants
+
+- A candidate-count limit is not a prompt-size guarantee; exact serialized bytes must be checked.
+- A complete evidence set may exceed one local-model context even when each individual file is valid.
+- Complete-file evidence can be preserved by deterministic chunk coverage, exact excerpt validation, and a bounded final ledger.
+- Prior analysis artifacts and localized resource variants must not recursively crowd normal source discovery.
+- Direct path/filename objective matches must be reserved before generic content-score filling.
+- Production acceptance requires the exact Windows path and real repository workload; synthetic inventory shape alone is insufficient.
+
 ## Roles
 
 - **Owner/architect:** defines the goal, reviews evidence, approves exact scope, and approves the immutable contract.

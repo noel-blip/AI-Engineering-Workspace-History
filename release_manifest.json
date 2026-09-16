@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
-  "release_version": "6.1.0",
-  "generated_utc": "2026-07-30T09:13:23.524176+00:00",
+  "release_version": "6.2.0",
+  "generated_utc": "2026-07-30T09:53:21.045724+00:00",
   "policy": "Every managed file is exact. Missing, modified, unexpected, or forbidden legacy files block installation.",
   "files": [
     {
@@ -11,8 +11,8 @@
     },
     {
       "relative_path": "README-FIRST.md",
-      "size_bytes": 3237,
-      "sha256": "4D724FA7E45B0C83DA40581D7ECEB247A23E5D7EBD56A84352A6D97FD6BBD6FC"
+      "size_bytes": 3893,
+      "sha256": "A7114B6FE16E582A26780A424158D9A90190C49D650B8332635CE9B9CEB3091F"
     },
     {
       "relative_path": "RUN_PHASE8_READ_ONLY_ANALYSIS.cmd",
@@ -41,13 +41,13 @@
     },
     {
       "relative_path": "core/analysis_runner.py",
-      "size_bytes": 40880,
-      "sha256": "4CA561413D6FDCA47827AF1F99EA7A089CCDDDCB4DD7CD256040A35F0EB5B541"
+      "size_bytes": 58976,
+      "sha256": "78A45894DBC9865BACE917A430984079331097D685BB0F720B2C98BB2EE8FAE6"
     },
     {
       "relative_path": "core/contract_runner.py",
       "size_bytes": 19163,
-      "sha256": "F476A3743379E7CDB12E4E2497C959FB5C3A744951B56BD25171471C142E4600"
+      "sha256": "7E2B97043AC589EFEF4F827DA9EAD0B4C8C5E1A2188ADD5E8590B299387C09AE"
     },
     {
       "relative_path": "core/immutable_execution.py",
@@ -56,8 +56,8 @@
     },
     {
       "relative_path": "documentation/CHANGELOG.md",
-      "size_bytes": 5734,
-      "sha256": "C1970F969447007D2A1EB040B137F00EA22D3BB1287362F5C4B5195D6BD02BF7"
+      "size_bytes": 7543,
+      "sha256": "0B0EF08818BE61E11ABEF6DE539290AA2573882759B3BDF1A741C0B6DAB41B39"
     },
     {
       "relative_path": "documentation/EVIDENCE_AUDIT_v5.0.0.md",
@@ -66,18 +66,18 @@
     },
     {
       "relative_path": "documentation/INVESTIGATION_LOG.md",
-      "size_bytes": 4350,
-      "sha256": "3906658F8B34BA80A31BF9AD211D65F4BC4948452E03564DA876BEDAEB831BFB"
+      "size_bytes": 5759,
+      "sha256": "5CECFE59DF31A9F1AE37C29D2F77AFAB849E2FAF584859D64417C084FDEA1F2B"
     },
     {
       "relative_path": "documentation/KNOWLEDGE_BASE.md",
-      "size_bytes": 2530,
-      "sha256": "98A648348CBC0E6F0B29BF34EAAA29F491B136E7CD29807F529F6301095E47F1"
+      "size_bytes": 3245,
+      "sha256": "C7DC941D2272E4F74009AF25292328E9A780C7F5396CC347CAFDE00B833CA66F"
     },
     {
       "relative_path": "documentation/PROJECT_STATE.md",
-      "size_bytes": 3367,
-      "sha256": "8B63BD30A6F3DD22EDF499032BAA0DBC6406DE5184C0AF32C57B4F55AE36E532"
+      "size_bytes": 2946,
+      "sha256": "A71D73DEA8B2641AE049B3A264AE57B52BAAEC1EE27DED221F4EB603CFCFFD6F"
     },
     {
       "relative_path": "documentation/RELEASE_ACCEPTANCE_v6.0.2.md",
@@ -90,6 +90,11 @@
       "sha256": "2E5E74634CC2C33FBDB4BC66491F182C775E017D898ACE702869B4BF9E1DED73"
     },
     {
+      "relative_path": "documentation/RELEASE_ACCEPTANCE_v6.2.0.md",
+      "size_bytes": 1275,
+      "sha256": "61AB8B8FAB9FE954F553F59F1D77CB79584B131E6C9588FD35F6247EA00B13BF"
+    },
+    {
       "relative_path": "documentation/RELEASE_EVIDENCE_v6.0.2.md",
       "size_bytes": 1930,
       "sha256": "011AF0D7A88B3D332890F05800E187C7FD5C1FC1B874AD5746B852FFC5D7B6EF"
@@ -98,6 +103,11 @@
       "relative_path": "documentation/RELEASE_EVIDENCE_v6.1.0.md",
       "size_bytes": 2752,
       "sha256": "65509EAD1DD9596A243460967512F4199C54D341CF84DC3DE594910D38740403"
+    },
+    {
+      "relative_path": "documentation/RELEASE_EVIDENCE_v6.2.0.md",
+      "size_bytes": 2046,
+      "sha256": "559E639888D222CAF6123D4B95D7FF4E75ED9B2F826678370C9AF3495C9B6DBE"
     },
     {
       "relative_path": "documentation/STRICT_RELEASE_POLICY.md",
@@ -111,8 +121,8 @@
     },
     {
       "relative_path": "documentation/WORKSPACE_SPECIFICATION.md",
-      "size_bytes": 4933,
-      "sha256": "1445C799EFE421A7F5DCBEAA0061E55D95EB1834768D21B75795E41B9D59C540"
+      "size_bytes": 5794,
+      "sha256": "0DBD563837C38991843A0CC6C88D582A666DC8E2B3A269D319B000192AF1FD8F"
     },
     {
       "relative_path": "engines/__init__.py",
@@ -137,7 +147,7 @@
     {
       "relative_path": "engines/device_engine.py",
       "size_bytes": 29031,
-      "sha256": "85802871F7ABED936FEA813DD3BB134B75C0522D611BFE20B9FD811CE084EFA3"
+      "sha256": "4E31ECDBB66DD4E0ECCFE4F550295D6F04C70E86D7F924855E86E99363CE0C8D"
     },
     {
       "relative_path": "engines/verification_engine.py",
@@ -160,6 +170,16 @@
       "sha256": "B787C82A5783B3AC9CC37E77CDF609F9290785B03A83A9B1A382071D2D5C11CD"
     },
     {
+      "relative_path": "examples/PHASE8_V610_FAILED_CANDIDATE_INDEX.json",
+      "size_bytes": 232723,
+      "sha256": "0A1D4AAD7587BC3A83AE9BF5B4F3AD088E4EEAD6359AD25D7118747B9407B9E6"
+    },
+    {
+      "relative_path": "examples/PHASE8_V610_FAILED_INVENTORY.json",
+      "size_bytes": 448011,
+      "sha256": "44B658223F8EECEC8BBBD225D6225C9F3005E42A5326E75742582114A85BA2C4"
+    },
+    {
       "relative_path": "integrations/__init__.py",
       "size_bytes": 53,
       "sha256": "738F64DBBBD0E6CF2D3059FDE96D563345C24D3965470C186294798D1D85B621"
@@ -177,7 +197,7 @@
     {
       "relative_path": "main.py",
       "size_bytes": 9665,
-      "sha256": "C13DAEBD6A6D56FC2B7D8ACD19D0B71D30F6BE72124B50528ECF5E317D2350D5"
+      "sha256": "49A0C7508E52425C51D7A02C9F38751E93A9A2F802079A013189155E3F73267E"
     },
     {
       "relative_path": "models.json",
@@ -212,7 +232,7 @@
     {
       "relative_path": "support/install_entrypoint.py",
       "size_bytes": 2536,
-      "sha256": "B9BA50BE230600C75B0E1D14001E6A6698EAD865877FE9D2D1921B9E4D57A6EC"
+      "sha256": "E5E6243E5A9A2EE024C9CC3FA61D097114A2EF466B943277F9D8AFF30363E143"
     },
     {
       "relative_path": "support/project_boundary.py",
@@ -222,7 +242,7 @@
     {
       "relative_path": "support/transactional_installer.py",
       "size_bytes": 7695,
-      "sha256": "BEC6CC18F25C875BA04B464CC0AE4956C6EE95E027728DAD5FB4F9AE61BFEFD3"
+      "sha256": "67158652CFB9563961B489DF68636984E8CF61E3C5A3DE79E85A72B9BF68DC83"
     },
     {
       "relative_path": "support/workspace_paths.py",
@@ -232,12 +252,12 @@
     {
       "relative_path": "verify_release.py",
       "size_bytes": 6450,
-      "sha256": "1B3F25A6C3C3288B14A4F1027067A4DA410DA9F522399597C233A699EB46078B"
+      "sha256": "F0E859A630345F75781D1951FF44551F84305F55C7B08C2D1D78258A1CC18150"
     },
     {
       "relative_path": "workspace_v6_acceptance_test.py",
-      "size_bytes": 65300,
-      "sha256": "E8EFAC7C71EBBDD8087ACB1204E88F9804A4C2BDA54A1BFF534A02E80B945BFA"
+      "size_bytes": 79389,
+      "sha256": "8B3B0AF679F30C9440BC9C294F4239E0BFEC7AF9416447A5D63E5D1794254799"
     }
   ]
 }

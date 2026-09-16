@@ -1,4 +1,4 @@
-"""Transactional installer for AI Engineering Workspace v6.1.0.
+"""Transactional installer for AI Engineering Workspace v6.2.0.
 
 The active Agent directory is not touched until the candidate compiles, passes
 all offline acceptance tests, and matches its release manifest. The installer
@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Sequence
 
 
-RELEASE_VERSION = "6.1.0"
+RELEASE_VERSION = "6.2.0"
 
 
 class InstallFailure(RuntimeError):

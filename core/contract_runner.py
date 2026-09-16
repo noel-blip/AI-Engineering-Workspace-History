@@ -19,7 +19,7 @@ from support.git_engine import GitEngine
 from support.workspace_paths import CONTRACT_LOGS_ROOT, LOGS_ROOT, ensure_workspace_directories
 
 
-WORKSPACE_RELEASE = "6.1.0"
+WORKSPACE_RELEASE = "6.2.0"
 
 
 def _write_json(path: Path, payload: Dict[str, Any]) -> None:

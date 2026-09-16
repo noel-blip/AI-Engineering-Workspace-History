@@ -18,10 +18,15 @@ ANALYSIS_SCHEMA_VERSION = "1.0"
 MAX_INVENTORY_FILES = 10000
 MAX_SELECTION_CANDIDATES = 180
 MAX_SELECTION_PROMPT_BYTES = 96 * 1024
-MAX_SELECTED_FILES = 24
-MAX_SELECTED_BYTES = 64 * 1024
+MAX_SELECTED_FILES = 32
+MAX_SELECTED_BYTES = 1024 * 1024
 MAX_FILE_BYTES = 512 * 1024
 MAX_CONTENT_SCAN_BYTES = 256 * 1024
+MAX_EVIDENCE_CHUNK_BYTES = 24 * 1024
+MAX_EVIDENCE_CHUNKS = 48
+MAX_FACTS_PER_CHUNK = 6
+MAX_EXCERPT_CHARACTERS = 500
+MAX_DECISION_PROMPT_BYTES = 96 * 1024
 ALLOWED_SUFFIXES = {
     ".kt", ".java", ".xml", ".kts", ".gradle", ".properties",
     ".json", ".md", ".txt", ".log", ".py", ".toml", ".yaml", ".yml",
@@ -233,6 +238,48 @@ def _request_terms(request: str) -> set[str]:
     }
 
 
+def _ranking_request_text(request: str) -> str:
+    """Return the owner's objective text, excluding procedural rule noise.
+
+    Structured Workspace requests commonly contain a ``Current objective:``
+    section followed by ``Rules:``. Ranking on the full request previously
+    promoted historical logs merely because they repeated generic words such
+    as build, output, success, and target. When the objective section exists,
+    use it for lexical discovery. Otherwise preserve compatibility by using the
+    complete request.
+    """
+
+    lines = request.splitlines()
+    start: int | None = None
+    collected: list[str] = []
+    for index, line in enumerate(lines):
+        if line.strip().casefold() in {"current objective:", "objective:"}:
+            start = index + 1
+            break
+    if start is None:
+        return request
+    for line in lines[start:]:
+        stripped = line.strip()
+        if stripped.endswith(":") and stripped.casefold() in {
+            "rules:", "constraints:", "requirements:", "verification:"
+        }:
+            break
+        collected.append(line)
+    value = "\n".join(collected).strip()
+    return value or request
+
+
+def _previous_analysis_explicitly_requested(request: str) -> bool:
+    lowered = request.casefold()
+    return any(
+        phrase in lowered
+        for phrase in (
+            "previous analysis", "prior analysis", "analysis history",
+            "earlier analysis", "past analysis package",
+        )
+    )
+
+
 def _negative_request_terms(request: str) -> set[str]:
     negative: set[str] = set()
     for line in request.splitlines():
@@ -260,9 +307,17 @@ def _localization_explicitly_requested(request: str) -> bool:
     )
 
 
-def _is_localized_strings_resource(item: InventoryFile) -> bool:
+def _is_localized_values_resource(item: InventoryFile) -> bool:
     path = item.relative_path.replace("\\", "/").casefold()
-    return bool(re.search(r"(?:^|/)res/values-[^/]+/strings\.xml$", path))
+    return bool(re.search(r"(?:^|/)res/values-[^/]+/[^/]+\.xml$", path))
+
+
+def _is_workspace_analysis_artifact(item: InventoryFile) -> bool:
+    path = item.relative_path.replace("\\", "/").casefold()
+    return (
+        item.source_kind == "workspace_evidence"
+        and "/workspace_logs/analysis/" in ("/" + path)
+    )
 
 
 def _is_base_strings_resource(item: InventoryFile) -> bool:
@@ -286,6 +341,7 @@ def _candidate_score(
     negative_terms: set[str],
     *,
     localization_requested: bool,
+    previous_analysis_requested: bool,
 ) -> tuple[int, tuple[str, ...], tuple[str, ...], str]:
     key = item.key.casefold()
     basename = item.absolute_path.name.casefold()
@@ -299,8 +355,10 @@ def _candidate_score(
     signals: list[str] = []
     score = 0
 
-    if _is_localized_strings_resource(item) and not localization_requested:
+    if _is_localized_values_resource(item) and not localization_requested:
         return (-100000, (), ("localized-resource-suppressed",), content)
+    if _is_workspace_analysis_artifact(item) and not previous_analysis_requested:
+        return (-100000, (), ("prior-analysis-artifact-suppressed",), content)
 
     for term in request_terms:
         if term in stem_tokens:
@@ -328,7 +386,7 @@ def _candidate_score(
         if term in path_tokens or term in stem_tokens
     }
     if negative_hits:
-        score -= 80 * len(negative_hits)
+        score -= 240 * len(negative_hits)
         signals.append("negative-request:" + ",".join(sorted(negative_hits)))
 
     relative = item.relative_path.casefold()
@@ -342,10 +400,10 @@ def _candidate_score(
         score += 20
         signals.append("build-contract")
     if item.source_kind == "workspace_evidence":
-        score += 4
-        signals.append("workspace-evidence")
+        score -= 40
+        signals.append("workspace-evidence-penalty")
     if "/build/reports/" in ("/" + relative):
-        score -= 18
+        score -= 220
         signals.append("historical-report-penalty")
 
     # Files with no lexical relationship should not crowd the bounded model index.
@@ -362,9 +420,11 @@ def _build_selection_candidates(
     items: Sequence[InventoryFile],
     request: str,
 ) -> List[SelectionCandidate]:
-    request_terms = _request_terms(request)
-    negative_terms = _negative_request_terms(request)
-    localization_requested = _localization_explicitly_requested(request)
+    ranking_text = _ranking_request_text(request)
+    request_terms = _request_terms(ranking_text)
+    negative_terms = _negative_request_terms(request) - request_terms
+    localization_requested = _localization_explicitly_requested(ranking_text)
+    previous_analysis_requested = _previous_analysis_explicitly_requested(request)
 
     scored: list[tuple[InventoryFile, int, tuple[str, ...], tuple[str, ...], str]] = []
     for item in items:
@@ -373,6 +433,7 @@ def _build_selection_candidates(
             request_terms,
             negative_terms,
             localization_requested=localization_requested,
+            previous_analysis_requested=previous_analysis_requested,
         )
         if score <= -100000:
             continue
@@ -418,15 +479,33 @@ def _build_selection_candidates(
         )
     )
 
-    # Preserve all canonical project documents while keeping one deterministic,
-    # bounded candidate index for the local model.
+    # Preserve canonical project contracts and direct path/filename matches
+    # before filling the remaining bounded index by score. This prevents large
+    # generic logs from crowding out small entities, scanners, call sites, and
+    # build/resource contracts whose paths directly match the owner's objective.
+    canonical_suffixes = (
+        "project_state.md", "knowledge_base.md", "investigation_log.md",
+        "changelog.md", "vision.md", "workspace_specification.md",
+    )
     mandatory_keys = {
         row[0].key
         for row in promoted
-        if row[0].relative_path.casefold().endswith(
-            ("project_state.md", "knowledge_base.md", "investigation_log.md", "changelog.md", "vision.md", "workspace_specification.md")
+        if row[0].relative_path.casefold().endswith(canonical_suffixes)
+        or _is_base_strings_resource(row[0])
+        or row[0].relative_path.casefold().endswith(
+            ("build.gradle.kts", "build.gradle", "gradle.properties",
+             "settings.gradle.kts", "settings.gradle")
         )
     }
+    direct_rows = [
+        row for row in promoted
+        if row[0].source_kind == "project"
+        and any(
+            signal.startswith(("filename:", "filename-fragment:", "path:"))
+            for signal in row[3]
+        )
+    ]
+
     chosen: list[tuple[InventoryFile, int, tuple[str, ...], tuple[str, ...], str]] = []
     chosen_keys: set[str] = set()
 
@@ -434,6 +513,14 @@ def _build_selection_candidates(
         if row[0].key in mandatory_keys and row[0].key not in chosen_keys:
             chosen.append(row)
             chosen_keys.add(row[0].key)
+
+    for row in direct_rows[:96]:
+        if len(chosen) >= MAX_SELECTION_CANDIDATES:
+            break
+        if row[0].key in chosen_keys:
+            continue
+        chosen.append(row)
+        chosen_keys.add(row[0].key)
 
     for row in promoted:
         if len(chosen) >= MAX_SELECTION_CANDIDATES:
@@ -461,18 +548,42 @@ def _build_selection_candidates(
     ]
 
 
+def _candidate_role_hints(candidate: SelectionCandidate) -> list[str]:
+    path = candidate.item.relative_path.replace("\\", "/").casefold()
+    hints: list[str] = []
+    if candidate.item.source_kind == "workspace_evidence":
+        hints.append("workspace-evidence")
+    if "/build/reports/" in ("/" + path) or path.endswith((".log", ".txt")):
+        hints.append("runtime-or-report")
+    if any(token in ("/" + path) for token in ("/ui/", "/screen/", "/menu/", "/dialog/", "/component")):
+        hints.append("ui-or-call-site")
+    if any(token in ("/" + path) for token in ("/db/", "/entity", "/entities/", "/dao/", "/database/")):
+        hints.append("data-or-storage")
+    if any(token in path for token in ("scanner", "retriever", "fetcher", "repository", "/localmedia/")):
+        hints.append("retrieval-or-scanner")
+    if "/res/values/" in ("/" + path):
+        hints.append("base-resource")
+    if path.endswith(("build.gradle.kts", "build.gradle", "gradle.properties", "settings.gradle.kts", "settings.gradle")):
+        hints.append("build-contract")
+    if path.endswith((".md", ".markdown")):
+        hints.append("documentation")
+    return hints[:4]
+
+
 def _selection_prompt(
     request: str,
     candidates: Sequence[SelectionCandidate],
     feedback: Sequence[str],
 ) -> str:
+    # The verbose score ledger remains in 01-candidate-index.json for audit.
+    # The model receives only the compact information needed to choose files.
     index = [
         {
             "key": candidate.item.key,
             "bytes": candidate.item.size_bytes,
             "score": candidate.score,
-            "matched_terms": list(candidate.matched_terms),
-            "signals": list(candidate.signals),
+            "terms": list(candidate.matched_terms[:6]),
+            "roles": _candidate_role_hints(candidate),
         }
         for candidate in candidates
     ]
@@ -480,17 +591,17 @@ def _selection_prompt(
         "You are the UNDERSTAND source-selection gate in a read-only engineering "
         "workspace. Select the smallest complete set of files required to investigate "
         "the owner's request. Choose only exact keys from the supplied bounded candidate "
-        "index. The complete repository inventory was retained separately as evidence; "
-        "this candidate index was deterministically reduced using path, content, canonical "
-        "resource, documentation, and reference-neighbor signals. Prefer complete "
-        "implementation flow coverage: entry/call site, data model, storage, API/framework "
-        "contract, UI surface, build configuration, and exact runtime evidence when relevant. "
-        "Do not guess a root cause and do not propose code. The combined selected size must "
-        f"remain at or below {MAX_SELECTED_BYTES} bytes. Return JSON only.\n\n"
-        f"OWNER REQUEST\n{request}\n\nBOUNDED CANDIDATE INDEX\n"
-        + json.dumps(index, ensure_ascii=False, indent=2)
+        "index. The complete repository inventory and verbose scoring ledger are retained "
+        "separately as evidence. Prefer complete implementation-flow coverage: entry/call "
+        "site, data model, storage, retrieval/scanner, UI surface, resources, build/API "
+        "contract, and current runtime evidence when relevant. Do not guess a root cause "
+        "and do not propose code. The Workspace can read selected files in bounded chunks, "
+        f"so the combined selected source may be up to {MAX_SELECTED_BYTES} bytes across "
+        f"at most {MAX_SELECTED_FILES} files. Return JSON only.\n\n"
+        f"OWNER REQUEST\n{request}\n\nCOMPACT CANDIDATE INDEX\n"
+        + json.dumps(index, ensure_ascii=False, separators=(",", ":"))
         + "\n\nPREVIOUS VALIDATION FEEDBACK\n"
-        + json.dumps(list(feedback), ensure_ascii=False, indent=2)
+        + json.dumps(list(feedback), ensure_ascii=False, separators=(",", ":"))
     )
     prompt_bytes = len(prompt.encode("utf-8"))
     if prompt_bytes > MAX_SELECTION_PROMPT_BYTES:
@@ -658,8 +769,307 @@ def _read_selected(items: Sequence[InventoryFile]) -> List[SelectedSource]:
     return result
 
 
-def _decision_prompt(request: str, selected: Sequence[SelectedSource], feedback: Sequence[str]) -> str:
-    package = [
+def _split_text_by_byte_limit(text: str, limit: int) -> list[str]:
+    if limit < 1:
+        raise ValueError("Byte limit must be positive.")
+    if len(text.encode("utf-8")) <= limit:
+        return [text]
+    parts: list[str] = []
+    current: list[str] = []
+    current_bytes = 0
+    for char in text:
+        encoded = char.encode("utf-8")
+        if current and current_bytes + len(encoded) > limit:
+            parts.append("".join(current))
+            current = []
+            current_bytes = 0
+        current.append(char)
+        current_bytes += len(encoded)
+    if current:
+        parts.append("".join(current))
+    return parts
+
+
+def _source_chunks(source: SelectedSource) -> list[Dict[str, Any]]:
+    pieces: list[tuple[str, int, int]] = []
+    current: list[str] = []
+    current_bytes = 0
+    current_start = 1
+    current_end = 1
+    line_number = 1
+
+    def flush() -> None:
+        nonlocal current, current_bytes, current_start, current_end
+        if not current:
+            return
+        pieces.append(("".join(current), current_start, current_end))
+        current = []
+        current_bytes = 0
+
+    for line in source.text.splitlines(keepends=True):
+        line_parts = _split_text_by_byte_limit(line, MAX_EVIDENCE_CHUNK_BYTES)
+        for part_index, part in enumerate(line_parts):
+            part_bytes = len(part.encode("utf-8"))
+            if current and current_bytes + part_bytes > MAX_EVIDENCE_CHUNK_BYTES:
+                flush()
+                current_start = line_number
+            if not current:
+                current_start = line_number
+            current.append(part)
+            current_bytes += part_bytes
+            current_end = line_number
+            if part_index < len(line_parts) - 1:
+                flush()
+                current_start = line_number
+        line_number += 1
+    flush()
+
+    if not pieces and source.text == "":
+        pieces = [("", 1, 1)]
+    reconstructed = "".join(piece[0] for piece in pieces)
+    if reconstructed != source.text:
+        raise AnalysisError(f"Chunk reconstruction mismatch: {source.item.key}")
+
+    count = len(pieces)
+    return [
+        {
+            "file_key": source.item.key,
+            "file_sha256": source.sha256,
+            "chunk_index": index,
+            "chunk_count": count,
+            "line_start": start,
+            "line_end": end,
+            "text": chunk_text,
+            "chunk_sha256": _digest(chunk_text.encode("utf-8")),
+        }
+        for index, (chunk_text, start, end) in enumerate(pieces, start=1)
+    ]
+
+
+def _evidence_schema() -> Dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {
+            "file_key": {"type": "string", "minLength": 1},
+            "chunk_index": {"type": "integer", "minimum": 1},
+            "relevant": {"type": "boolean"},
+            "facts": {
+                "type": "array",
+                "maxItems": MAX_FACTS_PER_CHUNK,
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "claim": {"type": "string", "minLength": 1},
+                        "exact_excerpt": {"type": "string", "minLength": 1},
+                    },
+                    "required": ["claim", "exact_excerpt"],
+                    "additionalProperties": False,
+                },
+            },
+            "referenced_symbols": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {"type": "string"},
+            },
+            "missing_evidence": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {"type": "string"},
+            },
+        },
+        "required": [
+            "file_key", "chunk_index", "relevant", "facts",
+            "referenced_symbols", "missing_evidence",
+        ],
+        "additionalProperties": False,
+    }
+
+
+def _evidence_prompt(
+    request: str,
+    chunk: Dict[str, Any],
+    feedback: Sequence[str],
+) -> str:
+    return (
+        "You are a read-only evidence extraction gate. Review this complete bounded "
+        "chunk of one selected source file. Extract only facts relevant to the owner's "
+        "request. Every fact must include a short exact excerpt copied from this chunk. "
+        f"Return at most {MAX_FACTS_PER_CHUNK} facts and keep every excerpt at or below "
+        f"{MAX_EXCERPT_CHARACTERS} characters. If the chunk has no relevant fact, set "
+        "relevant=false and return an empty facts list. Record referenced symbols or "
+        "missing evidence only when visible in this chunk. Do not propose code, infer a "
+        "root cause, or use knowledge outside the supplied text. Return JSON only.\n\n"
+        f"OWNER REQUEST\n{request}\n\n"
+        f"FILE KEY\n{chunk['file_key']}\n"
+        f"FILE SHA-256\n{chunk['file_sha256']}\n"
+        f"CHUNK\n{chunk['chunk_index']} of {chunk['chunk_count']} "
+        f"(lines {chunk['line_start']}-{chunk['line_end']})\n"
+        f"CHUNK SHA-256\n{chunk['chunk_sha256']}\n\n"
+        "EXACT CHUNK TEXT\n"
+        + chunk["text"]
+        + "\n\nPREVIOUS VALIDATION FEEDBACK\n"
+        + json.dumps(list(feedback), ensure_ascii=False, separators=(",", ":"))
+    )
+
+
+def _validate_evidence_response(
+    response: Dict[str, Any],
+    chunk: Dict[str, Any],
+) -> List[str]:
+    errors: List[str] = []
+    if str(response.get("file_key", "")).strip() != chunk["file_key"]:
+        errors.append("file_key does not match the supplied chunk.")
+    if response.get("chunk_index") != chunk["chunk_index"]:
+        errors.append("chunk_index does not match the supplied chunk.")
+    relevant = response.get("relevant")
+    if not isinstance(relevant, bool):
+        errors.append("relevant must be boolean.")
+    facts = response.get("facts")
+    if not isinstance(facts, list):
+        errors.append("facts must be a list.")
+        facts = []
+    if len(facts) > MAX_FACTS_PER_CHUNK:
+        errors.append(f"facts exceeds {MAX_FACTS_PER_CHUNK} items.")
+    for index, fact in enumerate(facts, start=1):
+        if not isinstance(fact, dict):
+            errors.append(f"facts[{index}] must be an object.")
+            continue
+        claim = str(fact.get("claim", "")).strip()
+        excerpt = str(fact.get("exact_excerpt", ""))
+        if not claim:
+            errors.append(f"facts[{index}] claim is empty.")
+        if not excerpt:
+            errors.append(f"facts[{index}] exact_excerpt is empty.")
+        elif len(excerpt) > MAX_EXCERPT_CHARACTERS:
+            errors.append(
+                f"facts[{index}] excerpt exceeds {MAX_EXCERPT_CHARACTERS} characters."
+            )
+        elif excerpt not in chunk["text"]:
+            errors.append(f"facts[{index}] excerpt is not exact chunk text.")
+    if relevant is False and facts:
+        errors.append("relevant=false contradicts non-empty facts.")
+    for field in ("referenced_symbols", "missing_evidence"):
+        value = response.get(field)
+        if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
+            errors.append(f"{field} must be a list of strings.")
+    return errors
+
+
+def _build_evidence_ledger(
+    *,
+    request: str,
+    selected: Sequence[SelectedSource],
+    client: Any,
+    model: str,
+    run_dir: Path,
+) -> Dict[str, Any]:
+    source_chunks = [(source, chunk) for source in selected for chunk in _source_chunks(source)]
+    if len(source_chunks) > MAX_EVIDENCE_CHUNKS:
+        raise AnalysisError(
+            "Selected complete evidence requires too many bounded model reads: "
+            f"{len(source_chunks)} chunks > {MAX_EVIDENCE_CHUNKS} chunks."
+        )
+
+    ledger_files: list[Dict[str, Any]] = []
+    by_key: Dict[str, Dict[str, Any]] = {}
+    for source in selected:
+        entry = {
+            "key": source.item.key,
+            "sha256": source.sha256,
+            "size_bytes": source.item.size_bytes,
+            "chunks": [],
+        }
+        ledger_files.append(entry)
+        by_key[source.item.key] = entry
+
+    total = len(source_chunks)
+    for ordinal, (_source, chunk) in enumerate(source_chunks, start=1):
+        feedback: List[str] = []
+        parsed: Dict[str, Any] = {}
+        for attempt in range(1, 3):
+            prompt = _evidence_prompt(request, chunk, feedback)
+            prompt_bytes = len(prompt.encode("utf-8"))
+            if prompt_bytes > MAX_SELECTION_PROMPT_BYTES:
+                raise AnalysisError(
+                    "Evidence chunk prompt exceeds the fail-closed limit: "
+                    f"{prompt_bytes} bytes > {MAX_SELECTION_PROMPT_BYTES} bytes."
+                )
+            try:
+                raw = client.structured_chat(
+                    [{"role": "user", "content": prompt}],
+                    max_tokens=900,
+                    temperature=0,
+                    response_format=_evidence_schema(),
+                    model=model,
+                    context_window=32768,
+                    progress_label=(
+                        f"evidence read {ordinal}/{total} "
+                        f"{Path(chunk['file_key']).name} "
+                        f"chunk {chunk['chunk_index']}/{chunk['chunk_count']}"
+                    ),
+                )
+                parsed = _extract_json_object(raw)
+                errors = _validate_evidence_response(parsed, chunk)
+            except Exception as error:
+                errors = [f"{type(error).__name__}: {error}"]
+                parsed = {}
+            attempt_path = (
+                run_dir / "evidence-attempts"
+                / _safe_id(chunk["file_key"])
+                / f"chunk-{chunk['chunk_index']:03d}-attempt-{attempt}.json"
+            )
+            _write_json(
+                attempt_path,
+                {
+                    "model": model,
+                    "prompt_bytes": prompt_bytes,
+                    "chunk": {
+                        key: value for key, value in chunk.items() if key != "text"
+                    },
+                    "client_metadata": getattr(
+                        client, "last_structured_response_metadata", {}
+                    ),
+                    "response": parsed,
+                    "validation_errors": errors,
+                },
+            )
+            if not errors:
+                break
+            feedback = errors
+        else:
+            raise AnalysisError(
+                "Complete evidence reading failed for "
+                f"{chunk['file_key']} chunk {chunk['chunk_index']}: "
+                + " | ".join(feedback)
+            )
+
+        by_key[chunk["file_key"]]["chunks"].append(
+            {
+                "chunk_index": chunk["chunk_index"],
+                "chunk_count": chunk["chunk_count"],
+                "line_start": chunk["line_start"],
+                "line_end": chunk["line_end"],
+                "chunk_sha256": chunk["chunk_sha256"],
+                "response": parsed,
+            }
+        )
+
+    return {
+        "model": model,
+        "total_files": len(selected),
+        "total_chunks": total,
+        "chunk_byte_limit": MAX_EVIDENCE_CHUNK_BYTES,
+        "files": ledger_files,
+    }
+
+
+def _decision_prompt(
+    request: str,
+    selected: Sequence[SelectedSource],
+    evidence_ledger: Dict[str, Any],
+    feedback: Sequence[str],
+) -> str:
+    selected_manifest = [
         {
             "key": source.item.key,
             "source_kind": source.item.source_kind,
@@ -667,16 +1077,45 @@ def _decision_prompt(request: str, selected: Sequence[SelectedSource], feedback:
                 source.item.relative_path if source.item.source_kind == "project" else ""
             ),
             "sha256": source.sha256,
-            "complete_text": source.text,
+            "size_bytes": source.item.size_bytes,
         }
         for source in selected
     ]
-    return (
+    compact_ledger = {
+        "total_files": evidence_ledger["total_files"],
+        "total_chunks": evidence_ledger["total_chunks"],
+        "files": [
+            {
+                "key": file_entry["key"],
+                "sha256": file_entry["sha256"],
+                "size_bytes": file_entry["size_bytes"],
+                "chunks": [
+                    {
+                        "chunk_index": chunk["chunk_index"],
+                        "chunk_count": chunk["chunk_count"],
+                        "line_start": chunk["line_start"],
+                        "line_end": chunk["line_end"],
+                        "facts": chunk["response"].get("facts", []),
+                        "referenced_symbols": chunk["response"].get(
+                            "referenced_symbols", []
+                        ),
+                        "missing_evidence": chunk["response"].get(
+                            "missing_evidence", []
+                        ),
+                    }
+                    for chunk in file_entry["chunks"]
+                ],
+            }
+            for file_entry in evidence_ledger["files"]
+        ],
+    }
+    prompt = (
         "You are the DECIDE gate in an evidence-first engineering workspace. You are "
-        "read-only. Determine whether the complete supplied evidence justifies a "
-        "bounded change contract. Do not write code, patches, replacement snippets, or "
-        "invent APIs. Every factual claim must cite one supplied key and an exact excerpt "
-        "copied from that file. A replace_file target must be a supplied project file. A "
+        "read-only. Every selected file was read completely through the validated chunk "
+        "ledger below. Determine whether the grounded evidence justifies a bounded change "
+        "contract. Do not write code, patches, replacement snippets, or invent APIs. Every "
+        "factual claim must cite one supplied key and copy one exact excerpt from the "
+        "validated ledger. A replace_file target must be a supplied project file. A "
         "create_file target may be new but must be justified by supplied architecture. "
         "Use BLOCKED_MISSING_EVIDENCE whenever a root cause, integration surface, API "
         "contract, runtime state, or success criterion is not proven. READY_FOR_CONTRACT "
@@ -684,11 +1123,20 @@ def _decision_prompt(request: str, selected: Sequence[SelectedSource], feedback:
         "necessary grouped device checks, and a precise GOAL_ACHIEVED condition. Return "
         "JSON only.\n\nOWNER REQUEST\n"
         + request
-        + "\n\nCOMPLETE VERIFIED SOURCE PACKAGE\n"
-        + json.dumps(package, ensure_ascii=False, indent=2)
+        + "\n\nSELECTED FILE MANIFEST\n"
+        + json.dumps(selected_manifest, ensure_ascii=False, separators=(",", ":"))
+        + "\n\nVALIDATED COMPLETE-READ EVIDENCE LEDGER\n"
+        + json.dumps(compact_ledger, ensure_ascii=False, separators=(",", ":"))
         + "\n\nPREVIOUS VALIDATION FEEDBACK\n"
-        + json.dumps(list(feedback), ensure_ascii=False, indent=2)
+        + json.dumps(list(feedback), ensure_ascii=False, separators=(",", ":"))
     )
+    prompt_bytes = len(prompt.encode("utf-8"))
+    if prompt_bytes > MAX_DECISION_PROMPT_BYTES:
+        raise AnalysisError(
+            "Grounded decision prompt exceeds the fail-closed limit: "
+            f"{prompt_bytes} bytes > {MAX_DECISION_PROMPT_BYTES} bytes."
+        )
+    return prompt
 
 
 def _normalize_relative(raw: Any) -> str:
@@ -974,11 +1422,22 @@ def run_analysis(
     for source in selected:
         copied.append(_copy_package_source(source, package_dir / "selected_source"))
 
+    evidence_model = model_router.resolve("investigation", prompt=request)
+    evidence_ledger = _build_evidence_ledger(
+        request=request,
+        selected=selected,
+        client=client,
+        model=evidence_model,
+        run_dir=run_dir,
+    )
+    _write_json(package_dir / "03-evidence-ledger.json", evidence_ledger)
+
     decision_model = model_router.resolve("decision", prompt=request)
     feedback = []
     decision: Dict[str, Any] = {}
     for attempt in range(1, 3):
-        prompt = _decision_prompt(request, selected, feedback)
+        prompt = _decision_prompt(request, selected, evidence_ledger, feedback)
+        prompt_bytes = len(prompt.encode("utf-8"))
         try:
             raw = client.structured_chat(
                 [{"role": "user", "content": prompt}],
@@ -987,6 +1446,7 @@ def run_analysis(
                 response_format=_decision_schema(),
                 model=decision_model,
                 context_window=32768,
+                progress_label="grounded decision",
             )
             decision = _extract_json_object(raw)
             errors = _validate_decision(decision, selected, project_root)
@@ -997,6 +1457,10 @@ def run_analysis(
             run_dir / f"decision-attempt-{attempt}.json",
             {
                 "model": decision_model,
+                "prompt_bytes": prompt_bytes,
+                "client_metadata": getattr(
+                    client, "last_structured_response_metadata", {}
+                ),
                 "response": decision,
                 "validation_errors": errors,
             },

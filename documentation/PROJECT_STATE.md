@@ -1,59 +1,67 @@
-# Project State — AI Engineering Workspace v6.1.0
+# Project State — AI Engineering Workspace v6.2.0
 
-## Current verified state
+## Current verified production state
 
-- AI Engineering Workspace v6.0.2 is installed at the active Windows path.
-- The v6.0.2 installer passed candidate validation, installed-copy validation, 29 offline acceptance tests, and release-manifest verification on the user's laptop.
-- The first real Phase 8 read-only analysis failed safely during model-based source selection. Echo Music source was not modified.
-- A direct tiny structured-output diagnostic using the active Workspace client passed in 8.8 seconds with thinking disabled.
+- AI Engineering Workspace v6.1.0 is installed at the active Windows path.
+- Its installer passed candidate validation, installed-copy validation, 33 offline acceptance tests, and release-manifest verification on the user's laptop.
+- The first real v6.1.0 Phase 8 read-only analysis failed safely before contacting Qwen.
+- Echo Music source was not modified.
 
-## Exact failure evidence
+## Exact v6.1.0 failure evidence
 
-The failed Phase 8 analysis package contains:
+The preserved run reports:
 
-- 1,463 eligible inventory entries;
-- a 242,863-byte source-selection prompt;
-- two empty model responses;
-- two identical 400-second idle timeouts.
+```text
+Bounded source-selection prompt exceeds the fail-closed limit:
+186283 bytes > 98304 bytes
+```
 
-The same installed model and exact Workspace structured protocol successfully returned `{"status":"MODEL_OK"}` for a tiny request. Therefore, the model, Ollama service, and structured protocol are not generally broken. The unresolved defect is confined to the large source-selection input path.
+The exact failure package contains 1,467 inventory entries and 180 candidates. Candidate composition includes:
 
-The exact inventory also proves the old ranking was not reliable:
+- 28 localized `values-*` resource files;
+- 32 historical build-report files;
+- 6 prior Workspace-analysis files.
 
-- 45 localized `values-* / strings.xml` files crowded the beginning of the index;
-- `ShowMediaInfo.kt`, a directly relevant Phase 8 UI file, appeared at position 1,153;
-- the Workspace sent the full 1,463-entry index to a model request configured for a 32,768-token context.
+The same candidate set omitted:
 
-## v6.1.0 consolidated correction
+- `SongEntity.kt`;
+- `FormatEntity.kt`.
 
-v6.1.0 replaces the full-index model prompt with a deterministic candidate-discovery stage:
+The exact current file-size inventory also proves the known Phase 8 flow and requested project documents total 165,325 bytes. v6.1.0 permitted only 65,536 selected bytes, so a prompt-only reduction would not close the production path.
 
-1. Preserve the complete eligible inventory as evidence.
-2. Scan paths and bounded file content using request terms, camel-case splitting, canonical project-document signals, base-resource signals, build-contract signals, and source-reference neighbors.
-3. Suppress duplicate localized `strings.xml` variants unless localization is explicitly requested.
-4. Penalize evidence that the owner explicitly declared closed or out of scope.
-5. Send at most 180 bounded candidate entries to the model.
-6. Fail before any model call if the candidate prompt exceeds 96 KiB.
-7. Record full inventory count, candidate count, prompt bytes, client metadata, response, and validation errors for every attempt.
-8. Never silently truncate an eligible inventory larger than the global safety limit.
+## v6.2.0 consolidated correction
 
-## Closed guarantees retained from v6.0.2
+v6.2.0 changes the complete read-only analysis path:
+
+1. Rank on objective text rather than procedural rules.
+2. Suppress all localized values-resource XML unless localization is requested.
+3. Suppress recursive prior-analysis artifacts unless analysis history is requested.
+4. Penalize historical reports and Workspace evidence.
+5. Reserve canonical documents, base resources, build contracts, and direct path/filename matches.
+6. Send a compact candidate index while preserving the full verbose ledger separately.
+7. Permit up to 32 selected files and 1 MiB of complete source evidence.
+8. Read every selected file completely in bounded 24 KiB chunks.
+9. Validate every extracted exact excerpt against its chunk.
+10. Build a complete-read evidence ledger and keep the final decision prompt below 96 KiB.
+
+## Closed guarantees retained
 
 - Natural-language work is read-only.
 - No model can generate, patch, or repair Echo Music source.
 - Immutable execution requires a separately reviewed owner-approved contract.
-- A failed gate blocks or rolls back the transaction.
+- Any failed execution gate blocks or rolls back.
 - Phone work cannot begin before desktop gates pass.
-- Selected source is preserved byte-for-byte.
-- The Windows no-argument installer path remains unchanged.
+- Selected source remains byte-for-byte identical in the package.
+- The Windows no-argument installer remains unchanged.
+- Existing configuration, state, logs, and rollback capability are preserved.
 
 ## Evidence still required
 
-1. Transactional installation of the exact v6.1.0 package on the user's Windows laptop.
-2. Candidate and installed-copy validation of all 33 acceptance tests and release manifest.
-3. One real Phase 8 read-only analysis using the new bounded candidate path.
-4. Review of the resulting analysis ZIP before any immutable Echo Music execution contract.
+1. Transactional installation of the exact v6.2.0 package on Windows.
+2. Candidate and installed-copy validation of all 39 tests and manifest.
+3. One real Phase 8 read-only analysis using local Qwen.
+4. Review of its resulting analysis ZIP before any immutable Echo Music execution contract.
 
 ## Next milestone
 
-Install v6.1.0 transactionally. After the installer reports `INSTALLATION SUCCESSFUL`, run only `RUN_PHASE8_READ_ONLY_ANALYSIS.cmd` and preserve the resulting output or failure evidence.
+Install v6.2.0 transactionally. Do not run Phase 8 until the complete installer output is reviewed.
