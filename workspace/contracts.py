@@ -191,37 +191,77 @@ def save_contract(path: Path | str, contract: SealedContract) -> None:
     atomic_write_json(path, contract)
 
 
+def _contract_from_data(data: Any) -> SealedContract:
+    if not isinstance(data, dict):
+        raise ContractError("Contract file is not one JSON object.")
+    try:
+        targets = [ContractTarget(**item) for item in data.get("targets", [])]
+        artifacts = [ArtifactSpec(**item) for item in data.get("artifacts", [])]
+        steps = [DeviceStep(**item) for item in data.get("device_steps", [])]
+        return SealedContract(
+            protocol_version=data["protocol_version"],
+            contract_id=data["contract_id"],
+            task_id=data["task_id"],
+            project_id=data["project_id"],
+            project_root=data["project_root"],
+            baseline_head=data["baseline_head"],
+            baseline_branch=data["baseline_branch"],
+            baseline_status_sha256=data["baseline_status_sha256"],
+            baseline_index_sha256=data.get("baseline_index_sha256"),
+            evidence_manifest_sha256=data["evidence_manifest_sha256"],
+            facts_sha256=data["facts_sha256"],
+            decision_sha256=data["decision_sha256"],
+            targets=targets,
+            approved_paths=list(data.get("approved_paths", [])),
+            build_wrapper=data.get("build_wrapper"),
+            build_tasks=list(data.get("build_tasks", [])),
+            artifacts=artifacts,
+            desktop_checks=list(data.get("desktop_checks", [])),
+            device_steps=steps,
+            require_device=bool(data.get("require_device", False)),
+            documentation_targets=list(data.get("documentation_targets", [])),
+            rollback_policy=data.get("rollback_policy", ""),
+            goal_achieved_condition=list(data.get("goal_achieved_condition", [])),
+            contract_sha256=data.get("contract_sha256", ""),
+        )
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ContractError(f"Contract file cannot be parsed deterministically: {exc}") from exc
+
+
+def validate_contract_seal(contract: SealedContract) -> None:
+    """Verify immutable contract identity without asserting execution semantics.
+
+    This narrow verifier exists only for rejecting an exact, unapproved contract that
+    independent owner review has already proved semantically unsafe. It never authorizes
+    approval, execution, build, device verification, or closure.
+    """
+
+    if contract.protocol_version != CONTRACT_PROTOCOL_VERSION:
+        raise ContractError(f"Unsupported contract protocol: {contract.protocol_version}")
+    if not contract.contract_sha256:
+        raise ContractError("Unsealed contract is rejected.")
+    expected = sha256_bytes(canonical_json_bytes(_contract_payload(contract)))
+    if expected != contract.contract_sha256:
+        raise ContractError(
+            f"Contract seal mismatch: expected {expected}, got {contract.contract_sha256}"
+        )
+
+
+def load_contract_for_rejection(path: Path | str) -> SealedContract:
+    """Load one cryptographically sealed contract without requiring it to be executable.
+
+    Normal consumers must use ``load_contract``. This function is intentionally restricted
+    to the pre-execution rejection path so a semantically invalid but correctly sealed
+    contract can be archived and removed without modifying the owner repository.
+    """
+
+    contract = _contract_from_data(load_json(path))
+    validate_contract_seal(contract)
+    return contract
+
+
 def load_contract(path: Path | str) -> SealedContract:
-    data = load_json(path)
-    targets = [ContractTarget(**item) for item in data.get("targets", [])]
-    artifacts = [ArtifactSpec(**item) for item in data.get("artifacts", [])]
-    steps = [DeviceStep(**item) for item in data.get("device_steps", [])]
-    contract = SealedContract(
-        protocol_version=data["protocol_version"],
-        contract_id=data["contract_id"],
-        task_id=data["task_id"],
-        project_id=data["project_id"],
-        project_root=data["project_root"],
-        baseline_head=data["baseline_head"],
-        baseline_branch=data["baseline_branch"],
-        baseline_status_sha256=data["baseline_status_sha256"],
-        baseline_index_sha256=data.get("baseline_index_sha256"),
-        evidence_manifest_sha256=data["evidence_manifest_sha256"],
-        facts_sha256=data["facts_sha256"],
-        decision_sha256=data["decision_sha256"],
-        targets=targets,
-        approved_paths=list(data.get("approved_paths", [])),
-        build_wrapper=data.get("build_wrapper"),
-        build_tasks=list(data.get("build_tasks", [])),
-        artifacts=artifacts,
-        desktop_checks=list(data.get("desktop_checks", [])),
-        device_steps=steps,
-        require_device=bool(data.get("require_device", False)),
-        documentation_targets=list(data.get("documentation_targets", [])),
-        rollback_policy=data.get("rollback_policy", ""),
-        goal_achieved_condition=list(data.get("goal_achieved_condition", [])),
-        contract_sha256=data.get("contract_sha256", ""),
-    )
+    contract = _contract_from_data(load_json(path))
     validate_contract(contract)
     return contract
 
@@ -242,15 +282,7 @@ def _sealed_device_criteria(goal_conditions: Sequence[str]) -> List[str]:
 
 
 def validate_contract(contract: SealedContract) -> None:
-    if contract.protocol_version != CONTRACT_PROTOCOL_VERSION:
-        raise ContractError(f"Unsupported contract protocol: {contract.protocol_version}")
-    if not contract.contract_sha256:
-        raise ContractError("Unsealed contract is rejected.")
-    expected = sha256_bytes(canonical_json_bytes(_contract_payload(contract)))
-    if expected != contract.contract_sha256:
-        raise ContractError(
-            f"Contract seal mismatch: expected {expected}, got {contract.contract_sha256}"
-        )
+    validate_contract_seal(contract)
     if not contract.targets:
         raise ContractError("Contract has no target operations.")
     if not contract.baseline_head or not contract.baseline_branch:

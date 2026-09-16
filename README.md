@@ -1,4 +1,4 @@
-# AI Engineering Workspace V7 — Gate 4 Contract Semantic and Device Completeness Correction Candidate
+# AI Engineering Workspace V7 — Gate 4 Invalid-Contract Rejection Boundary Correction Candidate
 
 Local-only, evidence-first engineering controller for Echo Music.
 
@@ -53,7 +53,7 @@ From a fresh extraction, double-click only:
 RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
 ```
 
-The launcher must pass all 289 offline tests and both real local-model probes before
+The launcher must pass all 292 offline tests and both real local-model probes before
 transactional installation. It then archives the exact rejected contract and resumes the
 same task at DECIDE without repeating UNDERSTAND.
 
@@ -66,3 +66,9 @@ BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL
 Do not enter an approval phrase until the newly sealed contract is independently collected
 and reviewed. It must delete MainActivity line 462 only, preserve line 463, carry the full
 owner success criteria, and contain the grouped device obligation.
+
+## Rejection-loader correction
+
+The first owner run of the semantic-correction candidate proved one additional Workspace defect: `reject-contract` used the normal execution loader, so the known semantically invalid contract failed semantic validation before exact-hash archival. This release separates seal-only rejection loading from full approval/execution loading. Full semantic validation remains mandatory everywhere except the exact unapproved pre-execution rejection path.
+
+The owner launcher must now pass all **292** tests before installation.

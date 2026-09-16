@@ -6,8 +6,8 @@
     "implementation": "qwen3.5:9b-q4_K_M"
   },
   "construction_compileall": "PASS",
-  "construction_output_sha256": "7547a18f423f37aff1b7dda66caa509762635eed13a29e9281ae37e26e5ad8d1",
-  "construction_test_duration_seconds": 60.652,
+  "construction_output_sha256": "b200d71c6f8abad6bf0de368699d0ae6daafdfb5148a5442f4873dba04d41ee9",
+  "construction_test_duration_seconds": 60.612,
   "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
   "decision_limits": {
     "max_selected_facts": 24,
@@ -41,14 +41,14 @@
     "num_predict": 1024
   },
   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
-  "gate4": "CONTRACT_REJECTED_CORRECTION_CANDIDATE",
+  "gate4": "INVALID_CONTRACT_REJECTION_BOUNDARY_CORRECTION_CANDIDATE",
   "gate4_echo_mutation": false,
-  "gate4_root_cause": "SEALED_MAINACTIVITY_EDIT_DELETED_DIAGNOSTIC_AND_ADJACENT_STRUCTURAL_BRACE; GOAL_CRITERION_TRUNCATED; DEVICE_OBLIGATION_UNDERSPECIFIED",
+  "gate4_root_cause": "REJECT_CONTRACT_USED_FULL_SEMANTIC_LOADER_AND_COULD_NOT_ARCHIVE_THE_EXACT_KNOWN_INVALID_SEAL",
   "goal_achieved_for_release": false,
-  "next_gate": "Run the single-session owner launcher; acceptance, exact unsafe-contract rejection, runtime preservation and same-task DECIDE resume must pass before reviewing the corrected contract.",
-  "offline_acceptance": "OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED_289_TESTS",
-  "offline_test_count": 289,
-  "owner_windows_acceptance": "PENDING; CONSTRUCTION 289/289 PASS ACROSS 18 ISOLATED MODULES",
+  "next_gate": "Run the single-session owner launcher; 292 tests, exact invalid-contract archival, runtime preservation and same-task DECIDE resume must pass before reviewing the replacement contract.",
+  "offline_acceptance": "OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED_292_TESTS",
+  "offline_test_count": 292,
+  "owner_windows_acceptance": "PENDING; CONSTRUCTION 292/292 PASS ACROSS 18 ISOLATED MODULES",
   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
   "progress_reporting": "VISIBLE_FLUSHED_FACT_PROGRESS; ONE_SESSION ACCEPT_INSTALL_RESUME LAUNCHER",
   "provider_deadlines": {
@@ -57,10 +57,10 @@
     "idle_seconds": 400,
     "wall_seconds": 1200
   },
-  "real_evidence_replay": "GATE4_CONTRACT_SEMANTIC_REAL_EVIDENCE_REPLAY.json",
-  "reason": "Independent owner review proved target-002 deleted lines 462-463, while only line 462 is the diagnostic. The contract also contained a truncated duplicate success criterion and only launch_activity for grouped device proof.",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTRACT-SEMANTIC-AND-DEVICE-COMPLETENESS-CORRECTION-CANDIDATE-20260802",
-  "release_status": "GATE4_CONTRACT_SEMANTIC_AND_DEVICE_COMPLETENESS_CORRECTION_CANDIDATE",
+  "real_evidence_replay": "GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_REAL_EVIDENCE_REPLAY.json",
+  "reason": "Owner run proved reject-contract used full semantic loading and stopped before exact unsafe-contract archival. Echo Music and the durable task were not mutated.",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INVALID-CONTRACT-REJECTION-BOUNDARY-CORRECTION-CANDIDATE-20260802",
+  "release_status": "GATE4_INVALID_CONTRACT_REJECTION_BOUNDARY_CORRECTION_CANDIDATE",
   "runtime_preservation": {
     "mismatch_restores_previous_installation": true,
     "relative_path_size_sha256_fingerprint": true,
@@ -110,7 +110,11 @@
     "git_and_target_hash_guarded": true,
     "rejection_archive_before_removal": true,
     "preserves_understand_checkpoints_and_facts": true,
-    "reopens_same_task_at_decide": true
+    "reopens_same_task_at_decide": true,
+    "seal_only_loader_for_rejection": true,
+    "full_semantic_loader_for_all_normal_consumers": true,
+    "durable_state_contract_hash_guarded": true,
+    "task_project_and_project_root_identity_guarded": true
   },
   "continuity_documentation": {
     "workspace_gate_1_8_detailed": true,

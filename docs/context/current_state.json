@@ -39,5 +39,9 @@
     "reset Echo working tree",
     "start Phase 8",
     "copy Echo draft docs before baseline closure"
-  ]
+  ],
+  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INVALID-CONTRACT-REJECTION-BOUNDARY-CORRECTION-CANDIDATE-20260802",
+  "gate4_status": "INVALID_CONTRACT_REJECTION_BOUNDARY_CORRECTION_PENDING_OWNER_RUN",
+  "latest_blocker": "Exact unsafe contract remains sealed because the prior rejection path invoked full semantic validation before archival.",
+  "next_authorized_action": "Run the corrected owner launcher; do not approve any contract."
 }

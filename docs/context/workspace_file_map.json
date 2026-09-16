@@ -460,6 +460,21 @@
     "execution_authority": "documentation-or-evidence"
   },
   {
+    "path": "docs/GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_CORRECTION.md",
+    "size_bytes": 3135,
+    "sha256": "f3073ba954c44b1ef6d8b708ccbb239a7fefd390da1eb4f328df90e619049da7",
+    "type": ".md",
+    "responsibility": "Exact owner-failure analysis and correction contract for the invalid-contract rejection boundary.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [
+      "test_gate4_contract_semantics.py"
+    ],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
     "path": "docs/GATE4_STRUCTURED_THINKING_DISABLE_CORRECTION.md",
     "size_bytes": 2747,
     "sha256": "a6196a5355d485f1cfb4b835dffcee23438cc76c1f79a95e2e3b05ab33d32a39",
@@ -999,6 +1014,21 @@
     "execution_authority": "documentation-or-evidence"
   },
   {
+    "path": "GATE4_INVALID_CONTRACT_REJECTION_BOUNDARY_CORRECTION.patch",
+    "size_bytes": 19696,
+    "sha256": "406bf4611a7c040822186362054303ac655aa91f0685103d28dddb0c1ef6304c",
+    "type": ".patch",
+    "responsibility": "Exact cumulative patch from the prior semantic-correction release to this rejection-boundary correction.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [
+      "test_gate4_contract_semantics.py"
+    ],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
     "path": "GATE4_LOCAL_ACCEPTANCE_MODEL_SWITCH_TIMEOUT_REAL_EVIDENCE_REPLAY.json",
     "size_bytes": 1955,
     "sha256": "4608f338bafadf32484e2ea99b5e7a4d8796ac38ee0cc9cad5bc30984f59d689",
@@ -1105,6 +1135,21 @@
     "execution_authority": "documentation-or-evidence"
   },
   {
+    "path": "GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_REAL_EVIDENCE_REPLAY.json",
+    "size_bytes": 1217,
+    "sha256": "6337a09b09f3e5233a16089536bb78d1b4b8d01e3224e87be8db3b63a7000259",
+    "type": ".json",
+    "responsibility": "Normalized replay of the owner run where full semantic loading blocked exact unsafe-contract rejection.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [
+      "test_gate4_contract_semantics.py"
+    ],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
     "path": "GATE4_WINDOWS_CRLF_CHUNK_ACCOUNTING_REAL_FAILURE_REPLAY.json",
     "size_bytes": 716,
     "sha256": "2132198e00f29e2ca6cde90128429ce8283f060380718f260c6a764dcb7af211",
@@ -1134,8 +1179,8 @@
   },
   {
     "path": "INPUT_EVIDENCE_DIGEST.json",
-    "size_bytes": 18686,
-    "sha256": "c482f9a2084c07bba0fa66cb3ab2f432f7380398677d059b2413e667b5369be3",
+    "size_bytes": 19851,
+    "sha256": "cfb576d1230b67f432d8df5832cb9c90699b4a3709ab285849ad6641199577c2",
     "type": ".json",
     "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
     "important_symbols": [
@@ -1218,8 +1263,8 @@
   },
   {
     "path": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
-    "size_bytes": 1535,
-    "sha256": "c0c1e853166413a6b59b6d90883854d3b0828eca4e37c8987d60506304a2fe05",
+    "size_bytes": 65154,
+    "sha256": "b200d71c6f8abad6bf0de368699d0ae6daafdfb5148a5442f4873dba04d41ee9",
     "type": ".txt",
     "responsibility": "Workspace implementation/support file.",
     "important_symbols": [],
@@ -1231,8 +1276,8 @@
   },
   {
     "path": "OFFLINE_ACCEPTANCE_REPORT.json",
-    "size_bytes": 2096,
-    "sha256": "5ee8d08254762f6005f8727dfba36ffceb74afbc13ad4f5cd511ae6ffd810280",
+    "size_bytes": 3237,
+    "sha256": "206287230cb03f2aff91b39fc22f53958672ed9d7c50b0036c3e980aaf8950ce",
     "type": ".json",
     "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
     "important_symbols": [
@@ -1254,8 +1299,8 @@
   },
   {
     "path": "README.md",
-    "size_bytes": 1738,
-    "sha256": "f3b8aaef68679e58211004cc41717e91738d41a425e97528fa4c0e062682a602",
+    "size_bytes": 3735,
+    "sha256": "a5bb6ad0923c29b0e88fe641e21fc1ce6b466869f61cca8550819827d0ce3896",
     "type": ".md",
     "responsibility": "Workspace implementation/support file.",
     "important_symbols": [],
@@ -1444,8 +1489,8 @@
   },
   {
     "path": "tests/test_configuration_release_init.py",
-    "size_bytes": 20074,
-    "sha256": "fa5d7e3c44cca3acdcda07f5008fecda2093c422f7efa4529e1ba4ec607fb285",
+    "size_bytes": 22958,
+    "sha256": "7c519bb1b925b49dc456a1b1ec2a9dad6a660f3f048f9dcc497f2770c80d6bb3",
     "type": ".py",
     "responsibility": "Offline positive/negative/fault regression coverage for configuration release init.",
     "important_symbols": [
@@ -1535,10 +1580,10 @@
   },
   {
     "path": "tests/test_gate4_contract_semantics.py",
-    "size_bytes": 15790,
-    "sha256": "f947d25370b0a4481e3a59148de68f50621c5ba41f2db4abbc8ae53a16f5d939",
+    "size_bytes": 21604,
+    "sha256": "521525127a0686c226d78b72fc2b315c2f5a8beb4020592f2d528e37bc5e8b08",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for gate4 contract semantics.",
+    "responsibility": "Offline positive/negative/fault regression coverage for Gate-4 candidate semantics and exact rejection of semantically invalid but cryptographically sealed contracts.",
     "important_symbols": [
       "Gate4ContractSemanticTests"
     ],
@@ -1920,10 +1965,10 @@
   },
   {
     "path": "workspace/contracts.py",
-    "size_bytes": 17556,
-    "sha256": "6f553d4914ffca6d79814841b5699c82fa8c50d0d15152f450d23a4fde7e065e",
+    "size_bytes": 18982,
+    "sha256": "9afbe75f81829081a5e3f336f686ff19005c2fbd6b25bd64ce520496fe9df336",
     "type": ".py",
-    "responsibility": "Sealed contract validation, approval phrases/receipts, exact line-edit application and integrity checks.",
+    "responsibility": "Sealed contract parsing, cryptographic identity, full semantic validation, rejection-only seal loading, approval receipts and exact line-edit integrity.",
     "important_symbols": [
       "_newline_bytes",
       "_replacement_bytes",
@@ -1932,6 +1977,9 @@
       "_contract_payload",
       "seal_contract",
       "save_contract",
+      "_contract_from_data",
+      "validate_contract_seal",
+      "load_contract_for_rejection",
       "load_contract",
       "_sealed_device_criteria",
       "validate_contract",
@@ -2248,8 +2296,8 @@
   },
   {
     "path": "workspace/orchestrator.py",
-    "size_bytes": 92678,
-    "sha256": "b50e59e0d8513b851953e2517ed97b6caa45fa58971c4573183d023ed3ca647c",
+    "size_bytes": 93753,
+    "sha256": "34a3d240e9e9f4a9545f0e5654cc29861517bc3c8503de03f8a0def0bb710652",
     "type": ".py",
     "responsibility": "Durable six-phase state machine, task start/resume/approval/rejection, contract production, execution, build/device/evaluation/closure coordination.",
     "important_symbols": [
@@ -2518,8 +2566,8 @@
   },
   {
     "path": "WORKSPACE_STATUS.json",
-    "size_bytes": 3957,
-    "sha256": "1b62aff3ae3094488965bc3dd897a1d4ab0d7a9593e2934871a225fc44313702",
+    "size_bytes": 5415,
+    "sha256": "17469ecb7a92c0ab044ed6e5724df47322da9e844429fccf3040708c0f2282e5",
     "type": ".json",
     "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
     "important_symbols": [

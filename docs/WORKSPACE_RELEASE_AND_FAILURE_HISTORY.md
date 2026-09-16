@@ -30,3 +30,11 @@ Independent review of contract `a529ebf33e5315e882517beccc0616f6be7325401332d1fd
 - device obligations were represented only by launch.
 
 The owner did not approve. Echo was not modified. This release adds exact contract rejection, exact diagnostic-line schema, exact owner criteria, controller-owned grouped device obligations and regression tests.
+
+## 2026-08-02 — Semantically invalid contract could not reach exact rejection
+
+- **Evidence:** owner acceptance, local models, installation, runtime preservation and Echo preflight passed; `reject-contract` then returned `CONTRACT_INVALID`.
+- **Root cause:** rejection called the full semantic contract loader, which correctly rejected the bad device plan before the rejection routine could verify its exact seal and archive it.
+- **Correction:** a seal-only loader is restricted to exact unapproved rejection; normal approval/execution paths retain full semantic validation. Durable-state/task/project/root identity checks were added.
+- **Echo mutation:** none.
+- **Task preservation:** same task, 49 checkpoints and 207 facts remain protected.

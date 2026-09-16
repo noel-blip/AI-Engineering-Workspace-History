@@ -1,6 +1,6 @@
 {
   "schema": "workspace-v7-release-manifest-1",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTRACT-SEMANTIC-AND-DEVICE-COMPLETENESS-CORRECTION-CANDIDATE-20260802",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INVALID-CONTRACT-REJECTION-BOUNDARY-CORRECTION-CANDIDATE-20260802",
   "files": [
     {
       "path": "docs/ACCEPTANCE_MATRIX.md",
@@ -14,8 +14,8 @@
     },
     {
       "path": "docs/CONFLICT_AND_UNKNOWN_REGISTER.md",
-      "size_bytes": 2231,
-      "sha256": "4287c460b4e747bbf453542078411b9d5bf27e774122062b5a8febf663ea4314"
+      "size_bytes": 2699,
+      "sha256": "56951ff45946c1f4bebeea21d1ec26b2e48c85133e2311883dd1d7ee928f00f5"
     },
     {
       "path": "docs/CONSTRUCTION_RECORD.md",
@@ -24,8 +24,8 @@
     },
     {
       "path": "docs/context/current_state.json",
-      "size_bytes": 1593,
-      "sha256": "3fd7bbb43dc4f7f6f8fb5fd2f147e0c25c76f8d083ceb0532158ccd8128b96d4"
+      "size_bytes": 2045,
+      "sha256": "b06405ace66692f3bc3b6bfe7230b550a5fe04121c864a1e03c868c98f24236e"
     },
     {
       "path": "docs/context/echo_phase_matrix.json",
@@ -44,13 +44,13 @@
     },
     {
       "path": "docs/context/workspace_file_map.json",
-      "size_bytes": 75729,
-      "sha256": "5564920589878f5e366df03d6f4b0b8b18018f69d502101b247f24e69e17f6ac"
+      "size_bytes": 77595,
+      "sha256": "1b901dd52c0091b7f5ce28c8b952e27051d502c22a99224b0c0e15c0aa0c98c1"
     },
     {
       "path": "docs/CURRENT_OPERATIONAL_HANDOFF.md",
-      "size_bytes": 1531,
-      "sha256": "d51955a6d1077e7d27f18f954ee34319259ffe5d1b6575bb7e7fd2032cec0948"
+      "size_bytes": 2023,
+      "sha256": "cec566e35f9ffd3634c16cf92cebef82753434f85caeaa10378fe878d0d465de"
     },
     {
       "path": "docs/DOCUMENTATION_GOVERNANCE.md",
@@ -248,6 +248,11 @@
       "sha256": "20c017b01115454775241eccbf94e48eed423291f907eb7322f2affa7ed931df"
     },
     {
+      "path": "docs/GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_CORRECTION.md",
+      "size_bytes": 3135,
+      "sha256": "f3073ba954c44b1ef6d8b708ccbb239a7fefd390da1eb4f328df90e619049da7"
+    },
+    {
       "path": "docs/GATE4_STRUCTURED_THINKING_DISABLE_CORRECTION.md",
       "size_bytes": 2747,
       "sha256": "a6196a5355d485f1cfb4b835dffcee23438cc76c1f79a95e2e3b05ab33d32a39"
@@ -289,18 +294,18 @@
     },
     {
       "path": "docs/WORKSPACE_FILE_RESPONSIBILITY_MAP.md",
-      "size_bytes": 32600,
-      "sha256": "18edd32e2fd2d72a246f824cb29abd543c1e9919421e653149f17a4d45ced7a7"
+      "size_bytes": 33400,
+      "sha256": "b50e4d0ce13c72b158aff1b39f5f1828ee111b5b17067deadb170a0587abe663"
     },
     {
       "path": "docs/WORKSPACE_GATE_1_8_DETAILED_LEDGER.md",
-      "size_bytes": 8774,
-      "sha256": "f95809a182fababf43e3b7c3d358eab76935091c1399a98686e2954f38fd81fb"
+      "size_bytes": 9213,
+      "sha256": "71730e49f5f39f23b1c0271b156d86d6e1de5d1e292173729fa1ce2f9b27144b"
     },
     {
       "path": "docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md",
-      "size_bytes": 2046,
-      "sha256": "227b1d3a239e4699e690f01ef3e3e742c94f73246048a3c79257cc69f4e01057"
+      "size_bytes": 2795,
+      "sha256": "5e78e4feae2562ae9cbcc3a92c3fd7536c87cac5a758e213624ccb2304cefab8"
     },
     {
       "path": "examples/config/workspace.local-ollama.json",
@@ -393,6 +398,11 @@
       "sha256": "a073389f5a4674378f5eba6df6fb2675010fc26102558e008d6a9c81f8bcc9c2"
     },
     {
+      "path": "GATE4_INVALID_CONTRACT_REJECTION_BOUNDARY_CORRECTION.patch",
+      "size_bytes": 19696,
+      "sha256": "406bf4611a7c040822186362054303ac655aa91f0685103d28dddb0c1ef6304c"
+    },
+    {
       "path": "GATE4_LOCAL_ACCEPTANCE_MODEL_SWITCH_TIMEOUT_REAL_EVIDENCE_REPLAY.json",
       "size_bytes": 1955,
       "sha256": "4608f338bafadf32484e2ea99b5e7a4d8796ac38ee0cc9cad5bc30984f59d689"
@@ -411,6 +421,11 @@
       "path": "GATE4_QWEN35_STRUCTURED_THINKING_REAL_EVIDENCE_REPLAY.json",
       "size_bytes": 2703,
       "sha256": "606523d00bda05f9a449f7c9d0720af825ddead2ce4301313ae894570f088d43"
+    },
+    {
+      "path": "GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_REAL_EVIDENCE_REPLAY.json",
+      "size_bytes": 1217,
+      "sha256": "6337a09b09f3e5233a16089536bb78d1b4b8d01e3224e87be8db3b63a7000259"
     },
     {
       "path": "GATE4_WINDOWS_CRLF_CHUNK_ACCOUNTING_REAL_FAILURE_REPLAY.json",
@@ -434,18 +449,18 @@
     },
     {
       "path": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
-      "size_bytes": 62150,
-      "sha256": "7547a18f423f37aff1b7dda66caa509762635eed13a29e9281ae37e26e5ad8d1"
+      "size_bytes": 65154,
+      "sha256": "b200d71c6f8abad6bf0de368699d0ae6daafdfb5148a5442f4873dba04d41ee9"
     },
     {
       "path": "OFFLINE_ACCEPTANCE_REPORT.json",
-      "size_bytes": 3810,
-      "sha256": "6e47405770c71f92f440b0a9af2218a79a74aad4125e42cc6f3db1780a0a6a80"
+      "size_bytes": 3237,
+      "sha256": "206287230cb03f2aff91b39fc22f53958672ed9d7c50b0036c3e980aaf8950ce"
     },
     {
       "path": "README.md",
-      "size_bytes": 3187,
-      "sha256": "380cc996a14d2ce2ebaf1d7f188f221573edd00beaa189d092af8f9367f1c885"
+      "size_bytes": 3735,
+      "sha256": "a5bb6ad0923c29b0e88fe641e21fc1ce6b466869f61cca8550819827d0ce3896"
     },
     {
       "path": "RUN_ECHO_BASELINE_RECONCILIATION.cmd",
@@ -524,8 +539,8 @@
     },
     {
       "path": "tests/test_gate4_contract_semantics.py",
-      "size_bytes": 15790,
-      "sha256": "f947d25370b0a4481e3a59148de68f50621c5ba41f2db4abbc8ae53a16f5d939"
+      "size_bytes": 21604,
+      "sha256": "521525127a0686c226d78b72fc2b315c2f5a8beb4020592f2d528e37bc5e8b08"
     },
     {
       "path": "tests/test_gate4_implementation_capacity.py",
@@ -609,8 +624,8 @@
     },
     {
       "path": "workspace/contracts.py",
-      "size_bytes": 17556,
-      "sha256": "6f553d4914ffca6d79814841b5699c82fa8c50d0d15152f450d23a4fde7e065e"
+      "size_bytes": 18982,
+      "sha256": "9afbe75f81829081a5e3f336f686ff19005c2fbd6b25bd64ce520496fe9df336"
     },
     {
       "path": "workspace/device_verify.py",
@@ -654,8 +669,8 @@
     },
     {
       "path": "workspace/orchestrator.py",
-      "size_bytes": 92678,
-      "sha256": "b50e59e0d8513b851953e2517ed97b6caa45fa58971c4573183d023ed3ca647c"
+      "size_bytes": 93753,
+      "sha256": "34a3d240e9e9f4a9545f0e5654cc29861517bc3c8503de03f8a0def0bb710652"
     },
     {
       "path": "workspace/process_runner.py",
@@ -699,9 +714,9 @@
     },
     {
       "path": "WORKSPACE_STATUS.json",
-      "size_bytes": 5278,
-      "sha256": "fb844e1cec083eb58bd2c986a9a8053d23f190f99bb615b7aa6021605bb713ba"
+      "size_bytes": 5415,
+      "sha256": "17469ecb7a92c0ab044ed6e5724df47322da9e844429fccf3040708c0f2282e5"
     }
   ],
-  "manifest_sha256": "f82b4beea3ddedd9c83fa4d2de9197179c00871767e8a14c224b761ebfaee78e"
+  "manifest_sha256": "64fa3c64076a73f2fc8c6245d8540c42f18d4ca0e3047d711c2ca4d2ce8172ff"
 }

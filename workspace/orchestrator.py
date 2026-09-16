@@ -27,6 +27,7 @@ from .constants import (
 from .contracts import (
     approval_phrase,
     load_contract,
+    load_contract_for_rejection,
     materialize_candidate,
     save_contract,
     seal_contract,
@@ -375,7 +376,7 @@ class WorkspaceOrchestrator:
                 "Contract rejection is forbidden after any durable side effect.",
                 details={"completed_side_effects": list(state.completed_side_effects)},
             )
-        contract = load_contract(state.contract_path)
+        contract = load_contract_for_rejection(state.contract_path)
         expected = str(expected_contract_sha256).strip().lower()
         if not expected or contract.contract_sha256.lower() != expected:
             raise ContractError(
@@ -385,6 +386,20 @@ class WorkspaceOrchestrator:
                     "actual": contract.contract_sha256,
                 },
             )
+        if state.contract_sha256 and str(state.contract_sha256).lower() != contract.contract_sha256.lower():
+            raise ContractError(
+                "Task state contract hash does not match the sealed contract selected for rejection.",
+                details={
+                    "state_contract_sha256": state.contract_sha256,
+                    "sealed_contract_sha256": contract.contract_sha256,
+                },
+            )
+        if contract.task_id != state.task_id or contract.task_id != request.task_id:
+            raise ContractError("Rejected contract identity does not match the durable task.")
+        if contract.project_id != state.project_id or contract.project_id != request.project_id:
+            raise ContractError("Rejected contract project identity does not match the durable task.")
+        if Path(contract.project_root).resolve() != Path(profile.project_root).resolve():
+            raise ContractError("Rejected contract project root does not match the configured owner repository.")
         if not str(reason).strip():
             raise ContractError("Contract rejection requires a non-blank evidence-backed reason.")
 

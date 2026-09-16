@@ -35,3 +35,7 @@ Phase 9 and 10 names exist, but exact files/features/priorities are unapproved. 
 ## C-009 — Echo Brain documentation
 
 `ECHO_BRAIN_DOCS.md` describes an on-device recommendation design. Every claimed implemented behavior must be cross-checked against current source/runtime before it is included in a closed phase.
+
+## Resolved Workspace defect: invalid contract rejection loader
+
+A semantically unsafe contract must remain impossible to approve or execute, but exact owner rejection must still be able to archive it. The earlier implementation used one full semantic loader for both operations, making rejection unreachable. The corrected architecture uses full semantic loading for every normal consumer and seal-only loading solely for exact, unapproved, pre-execution rejection.

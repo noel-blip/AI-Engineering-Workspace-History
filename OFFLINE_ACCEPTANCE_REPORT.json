@@ -1,157 +1,137 @@
 {
-  "schema": "workspace-v7-offline-acceptance-report-3",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTRACT-SEMANTIC-AND-DEVICE-COMPLETENESS-CORRECTION-CANDIDATE-20260802",
-  "compileall": "PASS",
-  "test_count": 289,
+  "schema": "workspace-v7-construction-offline-acceptance-2",
+  "environment": "Linux sandbox; each module executed in an isolated process using the shipped self-test runner",
   "module_count": 18,
-  "module_results": [
+  "test_count": 292,
+  "all_passed": true,
+  "duration_seconds": 60.612,
+  "modules": [
     {
       "module": "test_adopt_existing.py",
       "tests": 8,
       "returncode": 0,
-      "duration_seconds": 0.622,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 0.72,
+      "timed_out": false
     },
     {
       "module": "test_build_apk_faults.py",
       "tests": 21,
       "returncode": 0,
-      "duration_seconds": 7.191,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 6.934,
+      "timed_out": false
     },
     {
       "module": "test_build_device.py",
       "tests": 14,
       "returncode": 0,
-      "duration_seconds": 3.799,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 3.342,
+      "timed_out": false
     },
     {
       "module": "test_configuration_release_init.py",
       "tests": 37,
       "returncode": 0,
-      "duration_seconds": 0.723,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 0.718,
+      "timed_out": false
     },
     {
       "module": "test_device_faults.py",
       "tests": 38,
       "returncode": 0,
-      "duration_seconds": 0.771,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 0.718,
+      "timed_out": false
     },
     {
       "module": "test_evaluator_bundle.py",
       "tests": 6,
       "returncode": 0,
-      "duration_seconds": 0.669,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 0.618,
+      "timed_out": false
     },
     {
       "module": "test_file_evidence_boundaries.py",
       "tests": 19,
       "returncode": 0,
-      "duration_seconds": 0.668,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 0.619,
+      "timed_out": false
     },
     {
       "module": "test_gate4_contract_semantics.py",
-      "tests": 11,
+      "tests": 14,
       "returncode": 0,
-      "duration_seconds": 1.171,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 1.37,
+      "timed_out": false
     },
     {
       "module": "test_gate4_implementation_capacity.py",
       "tests": 10,
       "returncode": 0,
-      "duration_seconds": 1.675,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 1.628,
+      "timed_out": false
     },
     {
       "module": "test_gate4_implementation_protocol.py",
       "tests": 15,
       "returncode": 0,
-      "duration_seconds": 1.624,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 1.626,
+      "timed_out": false
     },
     {
       "module": "test_git_contract_resume_faults.py",
       "tests": 13,
       "returncode": 0,
-      "duration_seconds": 10.92,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 10.158,
+      "timed_out": false
     },
     {
       "module": "test_io_contracts.py",
       "tests": 11,
       "returncode": 0,
-      "duration_seconds": 1.391,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 0.569,
+      "timed_out": false
     },
     {
       "module": "test_local_acceptance.py",
       "tests": 3,
       "returncode": 0,
-      "duration_seconds": 2.228,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 2.173,
+      "timed_out": false
     },
     {
       "module": "test_orchestrator_integration.py",
       "tests": 8,
       "returncode": 0,
-      "duration_seconds": 3.183,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 3.606,
+      "timed_out": false
     },
     {
       "module": "test_process_repository.py",
       "tests": 11,
       "returncode": 0,
-      "duration_seconds": 3.666,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 3.638,
+      "timed_out": false
     },
     {
       "module": "test_provider_process_faults.py",
       "tests": 16,
       "returncode": 0,
-      "duration_seconds": 9.816,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 11.349,
+      "timed_out": false
     },
     {
       "module": "test_providers_evidence.py",
       "tests": 45,
       "returncode": 0,
-      "duration_seconds": 7.439,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 7.287,
+      "timed_out": false
     },
     {
       "module": "test_self_test_runner.py",
       "tests": 3,
       "returncode": 0,
-      "duration_seconds": 3.094,
-      "timed_out": false,
-      "status": "PASS"
+      "duration_seconds": 3.539,
+      "timed_out": false
     }
   ],
-  "focused_gate4_contract_semantic_tests": 11,
-  "status": "PASS",
-  "construction_environment": "Linux sandbox; owner Windows rerun remains mandatory before installation",
-  "owner_windows_rerun_required": true
+  "owner_windows_gate": "REQUIRED_BEFORE_INSTALLATION"
 }

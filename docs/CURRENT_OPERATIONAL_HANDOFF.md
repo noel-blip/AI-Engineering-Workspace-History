@@ -3,7 +3,7 @@
 ## Authoritative status
 
 - Workspace Gates 1–3: closed.
-- Gate 4: previous contract rejected; correction release pending owner acceptance.
+- Gate 4: unsafe contract identified; rejection-boundary correction release pending owner acceptance.
 - Gates 5–8: not started.
 - Echo Phase 7: runtime/documentation milestone closed, but its verified dirty/untracked implementation state still requires one safe baseline reconciliation commit.
 - Echo Phase 8: blocked.
@@ -27,3 +27,7 @@ The bad contract removes MainActivity.kt lines 462 and 463. Only line 462 is the
 From a fresh extraction of this release, run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd`. It must pass the complete offline suite and real local-model probes, install transactionally, preserve runtime, reject/archive the exact bad contract, resume the same task at DECIDE and stop at a new `READY_FOR_OWNER_APPROVAL`.
 
 Do not type an approval phrase until the new contract is independently collected and reviewed.
+
+## Latest rejection-path correction
+
+The first semantic-correction owner run did not archive the unsafe contract because the rejection command used the normal semantic loader. The current release corrects only that boundary. The installed task remains unapproved and must still contain the exact unsafe contract hash before the launcher runs. The next run must archive it, reopen the same task at DECIDE, regenerate a safe contract and stop at `READY_FOR_OWNER_APPROVAL`.

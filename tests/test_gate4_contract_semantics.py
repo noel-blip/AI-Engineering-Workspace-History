@@ -4,9 +4,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from workspace.contracts import approval_phrase, apply_line_edits, load_contract, seal_contract, validate_contract
+from workspace.contracts import (
+    approval_phrase,
+    apply_line_edits,
+    load_contract,
+    load_contract_for_rejection,
+    seal_contract,
+    validate_contract,
+)
 from workspace.errors import ContractError, ProviderProtocolError
-from workspace.io_utils import sha256_bytes
+from workspace.io_utils import atomic_write_json, sha256_bytes
 from workspace.models import (
     ArtifactSpec,
     ContractTarget,
@@ -253,6 +260,117 @@ class Gate4ContractSemanticTests(unittest.TestCase):
             seal_contract(contract)
             with self.assertRaisesRegex(ContractError, "manual observation"):
                 validate_contract(contract)
+
+
+    def test_rejection_loader_accepts_exact_sealed_semantically_invalid_contract(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target = ContractTarget(
+                path="MainActivity.kt",
+                action="MODIFY",
+                before_sha256="a" * 64,
+                candidate_relpath="files/MainActivity.kt",
+                after_sha256="b" * 64,
+                rationale_fact_ids=["fact-1"],
+            )
+            contract = SealedContract(
+                protocol_version="7",
+                contract_id="contract",
+                task_id="task",
+                project_id="project",
+                project_root=str(root),
+                baseline_head="c" * 40,
+                baseline_branch="master",
+                baseline_status_sha256="d" * 64,
+                baseline_index_sha256="e" * 64,
+                evidence_manifest_sha256="f" * 64,
+                facts_sha256="1" * 64,
+                decision_sha256="2" * 64,
+                targets=[target],
+                approved_paths=["MainActivity.kt"],
+                build_wrapper="gradlew.bat",
+                build_tasks=["assemble"],
+                artifacts=[ArtifactSpec("app.apk")],
+                desktop_checks=["Build succeeds."],
+                device_steps=[DeviceStep("launch_activity", {"component": "pkg/.Main"}, True)],
+                require_device=True,
+                documentation_targets=[],
+                rollback_policy="Rollback.",
+                goal_achieved_condition=[_DEVICE_CRITERION],
+            )
+            seal_contract(contract)
+            path = root / "sealed-contract.json"
+            atomic_write_json(path, contract)
+
+            with self.assertRaisesRegex(ContractError, "manual observation"):
+                load_contract(path)
+            loaded = load_contract_for_rejection(path)
+            self.assertEqual(loaded.contract_sha256, contract.contract_sha256)
+            self.assertEqual(loaded.task_id, "task")
+
+    def test_semantically_invalid_sealed_contract_can_be_rejected_without_echo_mutation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fixture = integration_fixture.OrchestratorIntegrationTests()
+            owner, config, profile, request, runtime, provider, router = fixture._fixture(root)
+            orchestrator = WorkspaceOrchestrator(config, router=router)
+            state = orchestrator.start(profile, request)
+            self.assertEqual(state.verdict, Verdict.READY_FOR_OWNER_APPROVAL.value, state.failure)
+            contract = load_contract(state.contract_path)
+            contract.require_device = True
+            contract.device_steps = [DeviceStep("launch_activity", {"component": "pkg/.Main"}, True)]
+            contract.goal_achieved_condition = [_DEVICE_CRITERION]
+            seal_contract(contract)
+            atomic_write_json(state.contract_path, contract)
+            state.contract_sha256 = contract.contract_sha256
+            orchestrator._state_store(Path(state.task_root)).save(state)
+            owner_before = GitRepository(owner).inspect()
+            evidence_before = dict(state.evidence)
+
+            reopened = orchestrator.reject_contract(
+                state.task_id,
+                contract.contract_sha256,
+                "Independent owner review proved the sealed contract is semantically unsafe.",
+            )
+
+            self.assertEqual(reopened.current_phase, "DECIDE")
+            self.assertEqual(reopened.completed_phases, ["UNDERSTAND"])
+            self.assertEqual(reopened.evidence, evidence_before)
+            self.assertIsNone(reopened.contract_path)
+            archives = list((Path(state.task_root) / "contract_rejections").glob("rejected-*"))
+            self.assertEqual(len(archives), 1)
+            self.assertTrue((archives[0] / "REJECTION_RECEIPT.json").is_file())
+            owner_after = GitRepository(owner).inspect()
+            self.assertEqual(owner_after.head, owner_before.head)
+            self.assertEqual(owner_after.status_sha256, owner_before.status_sha256)
+            self.assertEqual(owner_after.index_sha256, owner_before.index_sha256)
+
+    def test_semantically_invalid_rejection_requires_state_contract_hash_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fixture = integration_fixture.OrchestratorIntegrationTests()
+            owner, config, profile, request, runtime, provider, router = fixture._fixture(root)
+            orchestrator = WorkspaceOrchestrator(config, router=router)
+            state = orchestrator.start(profile, request)
+            original_state_hash = state.contract_sha256
+            contract = load_contract(state.contract_path)
+            contract.require_device = True
+            contract.device_steps = [DeviceStep("launch_activity", {"component": "pkg/.Main"}, True)]
+            contract.goal_achieved_condition = [_DEVICE_CRITERION]
+            seal_contract(contract)
+            atomic_write_json(state.contract_path, contract)
+
+            with self.assertRaisesRegex(ContractError, "Task state contract hash"):
+                orchestrator.reject_contract(
+                    state.task_id,
+                    contract.contract_sha256,
+                    "This must fail because durable state still references another seal.",
+                )
+
+            persisted = orchestrator._state_store(Path(state.task_root)).load()
+            self.assertEqual(persisted.contract_sha256, original_state_hash)
+            self.assertTrue(Path(state.contract_path).is_file())
+            self.assertFalse((Path(state.task_root) / "contract_rejections").exists())
 
 
     def test_exact_unapproved_contract_rejection_preserves_understand_and_reopens_decide(self):

@@ -277,3 +277,7 @@ Freeze the proven Workspace before broad UI-polish work.
 
 ### Exit/current evidence
 Exit authorizes Phase 9 on a frozen, known-good Workspace.
+
+### Gate 4 addendum — exact rejection of a semantically invalid seal
+
+Owner evidence proved the unsafe contract could not be rejected because full semantic validation ran before exact-hash archival. Gate 4 now requires two distinct boundaries: full semantic validation for approval/execution, and cryptographic-seal plus state/Git/target identity validation for rejection. The same task must reopen DECIDE without repeating UNDERSTAND.
