@@ -75,7 +75,8 @@ class AICollaborationLayer:
     MIN_SUPPORTING_RELEVANCE_SCORE = 10
     PROJECT_CONTEXT_MAX_CHARS = 1800
     GOAL_MAX_CHARS = 6500
-    MAX_OUTPUT_TOKENS = 1200
+    MAX_OUTPUT_TOKENS = 3200
+    MAX_STAGE_B_OUTPUT_TOKENS = 4096
     MAX_REPAIR_OUTPUT_TOKENS = 700
     FACT_EXTRACTION_OUTPUT_TOKENS = 900
     MIN_STAGE_A_OUTPUT_TOKENS = 700
@@ -83,9 +84,9 @@ class AICollaborationLayer:
     MAX_STAGE_A_ESTIMATED_INPUT_TOKENS = 3600
     MAX_JSON_PROTOCOL_ATTEMPTS = 2
 
-    # v1.5.7 preserves v1.5.6 batching while tightening the Stage-A evidence/surface contract. Evidence is
-    # interpreted in bounded Stage-A batches, then a compact Stage-B synthesis
-    # consumes only citation-validated facts.
+    # v1.6.0 preserves the v1.5.6 Stage-A checkpoint contract while giving
+    # Stage B a schema-bounded output reserve large enough for the complete
+    # analysis + plan package proven to exceed the former 1,200-token ceiling.
     CONTEXT_WINDOW_OPTIONS = (8192, 12288, 16384)
     MAX_CONTEXT_WINDOW = 16384
     TOKEN_SAFETY_MARGIN = 768
@@ -114,9 +115,10 @@ class AICollaborationLayer:
                     "assumptions", "unknowns", "confidence",
                 ],
                 "properties": {
-                    "evidence_summary": {"type": "string"},
+                    "evidence_summary": {"type": "string", "maxLength": 700},
                     "evidence_references": {
                         "type": "array",
+                        "maxItems": 12,
                         "items": {
                             "type": "object",
                             "additionalProperties": False,
@@ -127,27 +129,27 @@ class AICollaborationLayer:
                                 "evidence_id": {"type": "string"},
                                 "line_start": {"type": "integer"},
                                 "line_end": {"type": "integer"},
-                                "claim": {"type": "string"},
+                                "claim": {"type": "string", "maxLength": 240},
                             },
                         },
                     },
                     "root_cause": {
-                        "type": "array", "items": {"type": "string"}
+                        "type": "array", "maxItems": 4, "items": {"type": "string", "maxLength": 240}
                     },
                     "risks": {
-                        "type": "array", "items": {"type": "string"}
+                        "type": "array", "maxItems": 4, "items": {"type": "string", "maxLength": 240}
                     },
                     "tradeoffs": {
-                        "type": "array", "items": {"type": "string"}
+                        "type": "array", "maxItems": 4, "items": {"type": "string", "maxLength": 240}
                     },
                     "implementation_strategy": {
-                        "type": "array", "items": {"type": "string"}
+                        "type": "array", "maxItems": 4, "items": {"type": "string", "maxLength": 240}
                     },
                     "assumptions": {
-                        "type": "array", "items": {"type": "string"}
+                        "type": "array", "maxItems": 4, "items": {"type": "string", "maxLength": 240}
                     },
                     "unknowns": {
-                        "type": "array", "items": {"type": "string"}
+                        "type": "array", "maxItems": 4, "items": {"type": "string", "maxLength": 240}
                     },
                     "confidence": {
                         "type": "string",
@@ -167,24 +169,24 @@ class AICollaborationLayer:
                 "properties": {
                     "change_required": {"type": "boolean"},
                     "verification_only": {"type": "boolean"},
-                    "decision_reason": {"type": "string"},
-                    "summary": {"type": "string"},
+                    "decision_reason": {"type": "string", "maxLength": 700},
+                    "summary": {"type": "string", "maxLength": 500},
                     "target_evidence_ids": {
-                        "type": "array", "items": {"type": "string"}
+                        "type": "array", "maxItems": 8, "items": {"type": "string", "maxLength": 16}
                     },
                     "implementation_tasks": {
-                        "type": "array", "items": {"type": "string"}
+                        "type": "array", "maxItems": 6, "items": {"type": "string", "maxLength": 240}
                     },
                     "verification_plan": {
-                        "type": "array", "items": {"type": "string"}
+                        "type": "array", "maxItems": 10, "items": {"type": "string", "maxLength": 240}
                     },
                     "rollback_plan": {
-                        "type": "array", "items": {"type": "string"}
+                        "type": "array", "maxItems": 4, "items": {"type": "string", "maxLength": 240}
                     },
                     "risks": {
-                        "type": "array", "items": {"type": "string"}
+                        "type": "array", "maxItems": 4, "items": {"type": "string", "maxLength": 240}
                     },
-                    "expected_outcome": {"type": "string"},
+                    "expected_outcome": {"type": "string", "maxLength": 600},
                     "estimated_impact": {
                         "type": "string",
                         "enum": ["LOW", "MEDIUM", "HIGH"],
@@ -2127,6 +2129,24 @@ Rules:
             ]
         )
 
+    def _stage_b_output_tokens(self, prompt: str) -> int:
+        """Reserve enough bounded output for the full DECIDE JSON package.
+
+        v1.5.7 proved that 1,200 tokens truncates both supported local models
+        after they complete the reasoning work. The reserve is therefore based
+        on the schema size and available context, not on the older generic
+        ceiling.
+        """
+
+        input_tokens = self._estimate_tokens(prompt)
+        available = self.MAX_CONTEXT_WINDOW - input_tokens - self.TOKEN_SAFETY_MARGIN
+        if available < self.MAX_OUTPUT_TOKENS:
+            raise RuntimeError(
+                "DECIDE Stage-B preflight blocked: the validated-fact prompt "
+                "does not leave the minimum 3,200-token structured-output reserve."
+            )
+        return min(self.MAX_STAGE_B_OUTPUT_TOKENS, max(self.MAX_OUTPUT_TOKENS, available))
+
     def _run_bounded_structured_request(
         self,
         *,
@@ -2149,6 +2169,9 @@ Rules:
             model_index = min(attempt - 1, len(candidates) - 1)
             selected_model = candidates[model_index]
             request_prompt = prompt
+            attempt_output_tokens = output_tokens
+            if stage == "decision_synthesis" and attempt > 1:
+                attempt_output_tokens = self.MAX_STAGE_B_OUTPUT_TOKENS
             if attempt > 1:
                 request_prompt += (
                     "\n\nRETRY REQUIREMENT: The previous model failed "
@@ -2166,14 +2189,14 @@ Rules:
 
             context_window = self._choose_context_window(
                 request_prompt,
-                output_tokens,
+                attempt_output_tokens,
             )
             input_tokens = self._estimate_tokens(request_prompt)
             if context_window is None:
                 raise RuntimeError(
                     "DECIDE preflight blocked an oversized model request: "
                     f"estimated_input={input_tokens} tokens, "
-                    f"output_reserve={output_tokens}, "
+                    f"output_reserve={attempt_output_tokens}, "
                     f"maximum_context={self.MAX_CONTEXT_WINDOW}."
                 )
 
@@ -2181,12 +2204,12 @@ Rules:
                 model=selected_model,
                 stage=stage,
                 input_tokens=input_tokens,
-                output_tokens=output_tokens,
+                output_tokens=attempt_output_tokens,
                 fallback=attempt > 1,
             )
             print(
                 f"{stage}: model={selected_model}, estimated_input="
-                f"{input_tokens:,} tokens, output_reserve={output_tokens}, "
+                f"{input_tokens:,} tokens, output_reserve={attempt_output_tokens}, "
                 f"context={context_window}, hard_timeout={hard_timeout}s, "
                 f"idle_timeout={idle_timeout}s"
             )
@@ -2194,7 +2217,7 @@ Rules:
             try:
                 response_text = self.client.structured_chat(
                     [{"role": "user", "content": request_prompt}],
-                    max_tokens=output_tokens,
+                    max_tokens=attempt_output_tokens,
                     temperature=0,
                     response_format=response_format,
                     model=selected_model,
@@ -2218,7 +2241,7 @@ Rules:
                     outcome="timeout",
                     metadata=metadata,
                     estimated_input_tokens=input_tokens,
-                    requested_output_tokens=output_tokens,
+                    requested_output_tokens=attempt_output_tokens,
                 )
                 failures.append(f"{error} Evidence: {log_path}")
                 print(
@@ -2233,7 +2256,7 @@ Rules:
             if str(metadata.get("done_reason", "")).lower() == "length":
                 error = ValueError(
                     "Model output was truncated at the requested token "
-                    f"limit ({output_tokens}); no partial or nested JSON was "
+                    f"limit ({attempt_output_tokens}); no partial or nested JSON was "
                     "accepted."
                 )
                 log_path = self._write_json_protocol_failure(
@@ -2249,7 +2272,7 @@ Rules:
                     outcome="output_truncated",
                     metadata=metadata,
                     estimated_input_tokens=input_tokens,
-                    requested_output_tokens=output_tokens,
+                    requested_output_tokens=attempt_output_tokens,
                 )
                 failures.append(f"{error} Evidence: {log_path}")
                 print(f"⚠ {stage} output truncated: {log_path}")
@@ -2274,7 +2297,7 @@ Rules:
                     outcome="invalid_json",
                     metadata=metadata,
                     estimated_input_tokens=input_tokens,
-                    requested_output_tokens=output_tokens,
+                    requested_output_tokens=attempt_output_tokens,
                 )
                 failures.append(f"{error} Evidence: {log_path}")
                 print(f"⚠ {stage} invalid JSON: {log_path}")
@@ -2300,7 +2323,7 @@ Rules:
                     outcome="invalid_payload",
                     metadata=metadata,
                     estimated_input_tokens=input_tokens,
-                    requested_output_tokens=output_tokens,
+                    requested_output_tokens=attempt_output_tokens,
                 )
                 failures.append(f"{error} Evidence: {log_path}")
                 print(f"⚠ {stage} validation failed: {log_path}")
@@ -2490,9 +2513,10 @@ Rules:
             unique_facts,
             unique_unknowns,
         )
+        stage_b_output_tokens = self._stage_b_output_tokens(synthesis_prompt)
         synthesis_context = self._choose_context_window(
             synthesis_prompt,
-            self.MAX_OUTPUT_TOKENS,
+            stage_b_output_tokens,
         )
         if synthesis_context is None:
             raise RuntimeError(
@@ -2517,7 +2541,7 @@ Rules:
         package = self._run_bounded_structured_request(
             prompt=synthesis_prompt,
             response_format=self.DECISION_JSON_SCHEMA,
-            output_tokens=self.MAX_OUTPUT_TOKENS,
+            output_tokens=stage_b_output_tokens,
             goal=goal,
             stage="decision_synthesis",
             validator=validate_stage_b,

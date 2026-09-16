@@ -20,6 +20,7 @@ class ExecutionTaskType(Enum):
     CODE_REVIEW = "CODE_REVIEW"
     BUILD = "BUILD"
     VERIFY = "VERIFY"
+    DEVICE_VERIFY = "DEVICE_VERIFY"
 
 
 class ExecutionTaskStatus(Enum):
@@ -113,6 +114,24 @@ class ExecutionEngine:
         "desktop-only",
         "desktop only",
     )
+
+    RUNTIME_BEHAVIOR_KEYWORDS = {
+        "artwork",
+        "audio",
+        "collector mode",
+        "crash",
+        "dolby",
+        "eac3",
+        "launch",
+        "live",
+        "navigation",
+        "online home",
+        "playback",
+        "restart",
+        "screen",
+        "toggle",
+        "ui",
+    }
 
     TRANSIENT_BUILD_MARKERS = (
         "gradle daemon disappeared",
@@ -209,6 +228,24 @@ class ExecutionEngine:
             phrase in lower
             for phrase in cls.PHONE_FORBIDDEN_PHRASES
         )
+
+    @classmethod
+    def _goal_requests_grouped_runtime(cls, goal: str) -> bool:
+        lower = goal.lower()
+        markers = (
+            "grouped runtime",
+            "grouped phone",
+            "device verification",
+            "runtime testing",
+            "adb verification",
+            "phone verification",
+        )
+        return any(marker in lower for marker in markers)
+
+    @classmethod
+    def _runtime_behavior_requirement(cls, text: str) -> bool:
+        lower = text.lower()
+        return any(keyword in lower for keyword in cls.RUNTIME_BEHAVIOR_KEYWORDS)
 
     @staticmethod
     def _task_key(
@@ -432,16 +469,47 @@ class ExecutionEngine:
             requirements = verification_requirements or [
                 "Verify the applied source changes and recorded build evidence."
             ]
-            add_task(
-                ExecutionTaskType.VERIFY,
-                (
-                    "Verify all approved desktop success criteria in one "
-                    "evidence pass."
-                ),
-                target_files,
-                {"requirements": requirements},
-                requires_phone_text=" ".join(requirements),
+            grouped_runtime = (
+                not phone_forbidden
+                and self._goal_requests_grouped_runtime(goal)
             )
+            phone_requirements = [
+                item for item in requirements
+                if not phone_forbidden
+                and (
+                    self._requires_phone(item)
+                    or (grouped_runtime and self._runtime_behavior_requirement(item))
+                )
+            ]
+            desktop_requirements = [
+                item for item in requirements
+                if item not in phone_requirements
+            ]
+
+            if desktop_requirements or modify_entries or build_tasks:
+                add_task(
+                    ExecutionTaskType.VERIFY,
+                    (
+                        "Verify all approved desktop success criteria in one "
+                        "evidence pass."
+                    ),
+                    target_files,
+                    {
+                        "requirements": desktop_requirements or [
+                            "Verify the applied source changes and recorded build evidence."
+                        ]
+                    },
+                    requires_phone_text="desktop-only",
+                )
+
+            if phone_requirements and not phone_forbidden:
+                add_task(
+                    ExecutionTaskType.DEVICE_VERIFY,
+                    "Run all approved device/runtime checks in one grouped phone block.",
+                    target_files,
+                    {"requirements": phone_requirements},
+                    requires_phone_text="phone adb runtime device verification",
+                )
 
         if not queue.tasks:
             raise ValueError(
@@ -842,8 +910,8 @@ class ExecutionEngine:
                 self._refresh_queue_status()
                 return active_queue.status
 
-            if task.requires_phone:
-                active_queue.status = "WAITING_FOR_ADB_ENGINE"
+            if task.requires_phone or task.task_type == ExecutionTaskType.DEVICE_VERIFY:
+                active_queue.status = "WAITING_FOR_DEVICE_VERIFICATION"
                 return active_queue.status
 
             if task.task_type == ExecutionTaskType.READ_SOURCE:

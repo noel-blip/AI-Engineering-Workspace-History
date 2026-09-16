@@ -19,6 +19,12 @@ from engines.planning_engine import PlanningEngine
 from support.project_loader import load_project_context, print_documentation_summary
 from engines.review_engine import ReviewEngine
 from engines.verification_engine import VerificationEngine
+from engines.device_engine import DeviceEngine
+from support.git_engine import GitEngine
+from support.project_docs import (
+    find_project_documentation,
+    find_project_documentation_root,
+)
 
 
 LAST_PROJECT_FILE = 'runtime/state/last_project.txt'
@@ -68,6 +74,7 @@ def select_project() -> str:
 
         project_path = entered
 
+        os.makedirs(os.path.dirname(LAST_PROJECT_FILE), exist_ok=True)
         with open(LAST_PROJECT_FILE, "w", encoding="utf-8") as file:
             file.write(f"PROJECT_PATH={project_path}")
 
@@ -165,11 +172,33 @@ def print_cycle_result(
     orchestrator.print_status()
 
 
+def _approved_commit_paths(queue, learning, project_path: str) -> List[str]:
+    paths: List[str] = []
+    for task in getattr(queue, "tasks", []):
+        payload = getattr(task, "payload", {}) or {}
+        for key in ("applied_changes", "repair_changes"):
+            values = payload.get(key, [])
+            if isinstance(values, dict):
+                values = [values]
+            for change in values:
+                if isinstance(change, dict):
+                    value = str(change.get("relative_path", "")).strip()
+                    if value and value not in paths:
+                        paths.append(value)
+    documentation = find_project_documentation(project_path)
+    for name in getattr(learning, "updated_documents", []):
+        absolute = documentation.get(str(name))
+        if absolute and os.path.isfile(absolute):
+            paths.append(absolute)
+    return paths
+
+
 def run_workspace_cycle(
     project_path: str,
     project_context: str,
     goal: str,
     collaboration: AICollaborationLayer,
+    config: Dict,
 ) -> None:
     print("\n" + "=" * 70)
     print("PHASE 1 — UNDERSTAND")
@@ -193,11 +222,6 @@ def run_workspace_cycle(
     evaluation_engine = EvaluationEngine(
         collaboration.client,
         collaboration.model_router,
-    )
-    learning_engine = LearningEngine(
-        collaboration.client,
-        collaboration.model_router,
-        documentation_root="documentation",
     )
     execution_engine = ExecutionEngine(
         implementation_engine=implementation_engine,
@@ -230,158 +254,216 @@ def run_workspace_cycle(
     print("\nAPPROVAL GATE")
     print("-" * 70)
     print(
-        "This gate approves the plan, one semantic code-review repair, "
-        "and one bounded Evaluation repair cycle inside the same targets. "
-        "Files remain unchanged until the desktop execution gate."
+        "This gate approves the bounded plan, one semantic code-review "
+        "repair, and one Evaluation repair cycle. Files remain unchanged "
+        "until the desktop execution gate."
     )
-
     choice = input(
         "Approve this plan and prepare its execution queue? (Y/N): "
     ).strip().lower()
-
     orchestrator.approve(choice == "y")
-
     if not orchestrator.approved:
         orchestrator.print_status()
         return
 
     queue = orchestrator.prepare_execution(execution_engine)
+    if queue is None:
+        orchestrator.print_status()
+        return
 
-    if queue is not None:
+    print()
+    execution_engine.print_report(queue)
+    print("\nDESKTOP EXECUTION GATE")
+    print("-" * 70)
+    print(
+        "All non-device work runs first: checkpoint, minimal source change, "
+        "semantic review, build, artifact integrity, and desktop verification."
+    )
+    run_choice = input("Run currently available desktop tasks? (Y/N): ").strip().lower()
+    if run_choice != "y":
+        orchestrator.print_status()
+        return
+
+    status = execution_engine.run_desktop_tasks(
+        project_path,
+        queue,
+        print_build_output=False,
+    )
+    orchestrator.record_execution_status(status)
+    print(f"\nDesktop execution stopped with status: {status}")
+    print()
+    execution_engine.print_report(queue)
+
+    if status == "WAITING_FOR_DEVICE_VERIFICATION":
+        print("\n" + "=" * 70)
+        print("ALL NON-DEVICE WORK COMPLETE")
+        print("=" * 70)
+        print(
+            "The verified APK is ready. Connect the phone now for one "
+            "continuous grouped runtime block."
+        )
+        phone_choice = input(
+            "Phone connected, unlocked, and USB debugging authorized? (Y/N): "
+        ).strip().lower()
+        if phone_choice != "y":
+            orchestrator.record_execution_status(status)
+            orchestrator.print_status()
+            return
+
+        device_config = config.get("device", {}) if isinstance(config, dict) else {}
+        device_engine = DeviceEngine()
+        device_result = device_engine.run_grouped_block(
+            queue,
+            configured_package=str(device_config.get("package_name", "")),
+            interactive=True,
+        )
+        status = "COMPLETED" if device_result.success else "FAILED"
+        orchestrator.record_execution_status(status)
+        print(f"\nGrouped device verification result: {status}")
+        print(f"Device report: {device_result.report_path}")
         print()
         execution_engine.print_report(queue)
 
-        print("\nDESKTOP EXECUTION GATE")
-        print("-" * 70)
-        print(
-            "This may inspect files and create a Git checkpoint. "
-            "Source changes require a structured patch."
-        )
-        run_choice = input(
-            "Run currently available desktop tasks? (Y/N): "
-        ).strip().lower()
+    max_engineering_cycles = 2
+    engineering_cycle = 1
 
-        if run_choice == "y":
-            status = execution_engine.run_desktop_tasks(
-                project_path,
-                queue,
-                print_build_output=False,
+    while status == "COMPLETED":
+        print("\n" + "=" * 70)
+        print("PHASE 4 — BUILD & VERIFY COMPLETE")
+        print("=" * 70)
+        print(
+            "Source, build, artifact, repository-scope, and all required "
+            "runtime evidence passed."
+        )
+
+        evaluation = evaluation_engine.evaluate(
+            goal=goal,
+            queue=queue,
+            plan=orchestrator.plan,
+            success_criteria=orchestrator.success_criteria,
+        )
+        orchestrator.record_evaluation(evaluation)
+        print()
+        print(evaluation_engine.generate_report(evaluation))
+
+        if evaluation.verdict == "GOAL_ACHIEVED":
+            print("\n" + "=" * 70)
+            print("PHASE 5 — EVALUATE COMPLETE")
+            print("=" * 70)
+
+            documentation_root = find_project_documentation_root(project_path)
+            learning_engine = LearningEngine(
+                collaboration.client,
+                collaboration.model_router,
+                documentation_root=documentation_root,
             )
+            directives = LearningEngine.extract_directives(goal)
+            lower_goal = goal.lower()
+            project_closure_requested = (
+                "project_state.md" in lower_goal
+                and "changelog.md" in lower_goal
+            )
+            milestone_completed = bool(
+                directives["milestone_completed"] or project_closure_requested
+            )
+            learning = learning_engine.learn(
+                goal=goal,
+                queue=queue,
+                evaluation=evaluation,
+                plan=orchestrator.plan,
+                milestone_completed=milestone_completed,
+                architecture_changed=directives["architecture_changed"],
+                milestone_label=(
+                    "Verified engineering milestone"
+                    if milestone_completed
+                    else ""
+                ),
+            )
+            orchestrator.record_learning(learning)
+            print()
+            print(learning_engine.generate_report(learning))
+
+            commit_paths = _approved_commit_paths(
+                queue,
+                learning,
+                project_path,
+            )
+            closure = GitEngine().commit_verified_state(
+                project_path,
+                message="AI Workspace: close verified engineering cycle",
+                paths=commit_paths,
+            )
+            print("\n" + "=" * 70)
+            print("GIT CLOSURE")
+            print("=" * 70)
+            print(f"Repository : {closure['repo_root']}")
+            print(f"Commit     : {closure['commit']}")
+            print(f"Created    : {closure['committed']}")
+            print(f"Files      : {len(closure['paths'])}")
+
+            print("\n" + "=" * 70)
+            print("PHASE 6 — LEARN COMPLETE")
+            print("=" * 70)
+            print(
+                "Verified project knowledge was updated transactionally and "
+                "the final state received Git closure."
+            )
+            print("\n" + "=" * 70)
+            print("SIX-PHASE ENGINEERING CYCLE COMPLETE")
+            print("=" * 70)
+            break
+
+        should_repair = bool(
+            evaluation.next_action == "START_ANOTHER_CYCLE"
+            and evaluation.remaining_work
+            and engineering_cycle < max_engineering_cycles
+        )
+        if not should_repair:
+            break
+
+        engineering_cycle += 1
+        print("\n" + "=" * 70)
+        print(
+            f"AUTONOMOUS REPAIR CYCLE {engineering_cycle} / "
+            f"{max_engineering_cycles}"
+        )
+        print("=" * 70)
+        execution_engine.append_repair_cycle(
+            queue,
+            evaluation.remaining_work,
+        )
+        print()
+        execution_engine.print_report(queue)
+        status = execution_engine.run_desktop_tasks(
+            project_path,
+            queue,
+            print_build_output=False,
+        )
+        orchestrator.record_execution_status(status)
+        print(f"\nRepair execution stopped with status: {status}")
+        print()
+        execution_engine.print_report(queue)
+
+        if status == "WAITING_FOR_DEVICE_VERIFICATION":
+            print(
+                "Repair desktop work is complete. Connect the phone for the "
+                "single grouped re-verification block."
+            )
+            phone_choice = input(
+                "Phone connected, unlocked, and authorized? (Y/N): "
+            ).strip().lower()
+            if phone_choice != "y":
+                break
+            device_config = config.get("device", {}) if isinstance(config, dict) else {}
+            device_result = DeviceEngine().run_grouped_block(
+                queue,
+                configured_package=str(device_config.get("package_name", "")),
+                interactive=True,
+            )
+            status = "COMPLETED" if device_result.success else "FAILED"
             orchestrator.record_execution_status(status)
 
-            print(
-                f"\nDesktop execution stopped with status: {status}"
-            )
-            print()
-            execution_engine.print_report(queue)
-
-            max_engineering_cycles = 2
-            engineering_cycle = 1
-
-            while status == "COMPLETED":
-                print("\n" + "=" * 70)
-                print("PHASE 4 — BUILD & VERIFY COMPLETE")
-                print("=" * 70)
-                print(
-                    "The final source patch, semantic code review, explicit "
-                    "build, repository scope, and artifact evidence passed."
-                )
-
-                evaluation = evaluation_engine.evaluate(
-                    goal=goal,
-                    queue=queue,
-                    plan=orchestrator.plan,
-                    success_criteria=orchestrator.success_criteria,
-                )
-                orchestrator.record_evaluation(evaluation)
-
-                print()
-                print(evaluation_engine.generate_report(evaluation))
-
-                if evaluation.verdict == "GOAL_ACHIEVED":
-                    print("\n" + "=" * 70)
-                    print("PHASE 5 — EVALUATE COMPLETE")
-                    print("=" * 70)
-                    print(
-                        "Verified engineering evidence satisfies the "
-                        "approved goal."
-                    )
-
-                    directives = LearningEngine.extract_directives(goal)
-                    learning = learning_engine.learn(
-                        goal=goal,
-                        queue=queue,
-                        evaluation=evaluation,
-                        plan=orchestrator.plan,
-                        milestone_completed=directives[
-                            "milestone_completed"
-                        ],
-                        architecture_changed=directives[
-                            "architecture_changed"
-                        ],
-                        milestone_label=(
-                            "User-designated engineering milestone"
-                            if directives["milestone_completed"]
-                            else ""
-                        ),
-                    )
-                    orchestrator.record_learning(learning)
-
-                    print()
-                    print(learning_engine.generate_report(learning))
-                    print("\n" + "=" * 70)
-                    print("PHASE 6 — LEARN COMPLETE")
-                    print("=" * 70)
-                    print(
-                        "Verified engineering knowledge was preserved "
-                        "transactionally with backups and a final report."
-                    )
-                    print("\n" + "=" * 70)
-                    print("SIX-PHASE ENGINEERING CYCLE COMPLETE")
-                    print("=" * 70)
-                    break
-
-                should_repair = bool(
-                    evaluation.next_action == "START_ANOTHER_CYCLE"
-                    and evaluation.remaining_work
-                    and engineering_cycle < max_engineering_cycles
-                )
-                if not should_repair:
-                    break
-
-                engineering_cycle += 1
-                print("\n" + "=" * 70)
-                print(
-                    f"AUTONOMOUS REPAIR CYCLE {engineering_cycle} / "
-                    f"{max_engineering_cycles}"
-                )
-                print("=" * 70)
-                print(
-                    "Evaluation identified bounded remaining work. The "
-                    "workspace will repair only the already approved targets, "
-                    "then review, rebuild, verify, and evaluate again."
-                )
-
-                execution_engine.append_repair_cycle(
-                    queue,
-                    evaluation.remaining_work,
-                )
-                print()
-                execution_engine.print_report(queue)
-                status = execution_engine.run_desktop_tasks(
-                    project_path,
-                    queue,
-                    print_build_output=False,
-                )
-                orchestrator.record_execution_status(status)
-                print(
-                    f"\nRepair execution stopped with status: {status}"
-                )
-                print()
-                execution_engine.print_report(queue)
-
     orchestrator.print_status()
-
 
 def run_legacy_chat(
     project_path: str,
@@ -438,7 +520,7 @@ def run_legacy_chat(
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
-        description="AI Engineering Workspace v1.5.7 Six-Phase Lifecycle"
+        description="AI Engineering Workspace v1.6.0 Six-Phase Lifecycle"
     )
     parser.add_argument(
         "--legacy-chat",
@@ -452,7 +534,7 @@ def main() -> None:
     args = parse_arguments()
 
     print("=" * 52)
-    print("AI Engineering Workspace v1.5.7 — Six-Phase Lifecycle")
+    print("AI Engineering Workspace v1.6.0 — Consolidated Six-Phase Lifecycle")
     print("=" * 52)
 
     config = load_config()
@@ -496,6 +578,7 @@ def main() -> None:
                 project_context,
                 goal,
                 collaboration,
+                config,
             )
     finally:
         client.unload_all_models()

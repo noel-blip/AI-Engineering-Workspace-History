@@ -315,11 +315,15 @@ class Orchestrator:
             self.finished = True
             return
 
-        if normalized == "WAITING_FOR_ADB_ENGINE":
+        if normalized in {
+            "WAITING_FOR_ADB_ENGINE",
+            "WAITING_FOR_DEVICE_VERIFICATION",
+        }:
             self.phase = WorkspacePhase.BUILD_VERIFY
             self.outcome = "AWAITING_DEVICE_VERIFICATION"
             self.stop_reason = (
-                "Desktop work completed. Device verification is required."
+                "All non-device work completed. One grouped phone "
+                "verification block is now required."
             )
             self.finished = False
             return

@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v1.5.6 Stage-A reliability.
+"""Offline acceptance suite for AI Engineering Workspace v1.6.0 consolidated release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -25,7 +25,10 @@ import zipfile
 from core.orchestrator import Orchestrator
 from core.execution_engine import (
     ExecutionEngine,
+    ExecutionTask,
+    ExecutionTaskStatus,
     ExecutionTaskType,
+    ExecutionQueue,
 )
 from engines.code_review_engine import CodeReviewEngine
 from engines.investigation_engine import investigate_request
@@ -37,6 +40,7 @@ from engines.implementation_engine import (
 from engines.change_engine import ChangeEngine
 from engines.learning_engine import LearningEngine
 from engines.verification_engine import VerificationEngine
+from engines.device_engine import DeviceEngine
 from engines.planning_engine import PlanningEngine
 from engines.review_engine import ReviewEngine
 from integrations.ai_collaboration import (
@@ -49,6 +53,7 @@ from integrations.openwebui_client import (
 )
 from support.build_task_resolver import BuildTaskResolver
 from support.git_engine import GitEngine
+from support.project_docs import find_project_documentation_root
 
 
 class FakeRouter:
@@ -1999,6 +2004,241 @@ def test_stage_a_fallback_receives_exact_validation_feedback() -> None:
 def test_v156_stage_a_checkpoint_compatibility_is_preserved() -> None:
     assert AICollaborationLayer.CHECKPOINT_VERSION == "1.5.6"
 
+
+def test_stage_b_phase7_prompt_reserves_full_output_budget() -> None:
+    collaboration = AICollaborationLayer(None, None)
+    prompt = "x" * 19625
+    output_tokens = collaboration._stage_b_output_tokens(prompt)
+    assert output_tokens == 4096
+    context = collaboration._choose_context_window(prompt, output_tokens)
+    assert context == 12288
+
+
+def test_stage_b_truncation_fallback_expands_output_budget() -> None:
+    class Router:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+
+        def describe_routes(self):
+            return {"decision": ["model-a", "model-b"]}
+
+        def installed_models(self):
+            return {"model-a", "model-b"}
+
+    class Client:
+        def __init__(self):
+            self.calls = []
+            self.last_structured_response_metadata = {}
+
+        def structured_chat(self, messages, **kwargs):
+            self.calls.append((kwargs["model"], kwargs["max_tokens"]))
+            if kwargs["model"] == "model-a":
+                self.last_structured_response_metadata = {
+                    "done_reason": "length",
+                    "elapsed_seconds": 1.0,
+                }
+                return '{"analysis":{'
+            self.last_structured_response_metadata = {
+                "done_reason": "stop",
+                "elapsed_seconds": 1.0,
+                "prompt_tokens_per_second": 10.0,
+                "output_tokens_per_second": 5.0,
+                "first_token_latency_seconds": 0.1,
+            }
+            return json.dumps({"analysis": {}, "plan": {}})
+
+        def unload_model(self, model):
+            return True
+
+    previous_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            client = Client()
+            collaboration = AICollaborationLayer(client, Router())
+            package = collaboration._run_bounded_structured_request(
+                prompt="Produce the decision JSON.",
+                response_format=collaboration.DECISION_JSON_SCHEMA,
+                output_tokens=3200,
+                goal="Investigate Collector Mode navigation.",
+                stage="decision_synthesis",
+                validator=lambda payload: [],
+            )
+            assert package == {"analysis": {}, "plan": {}}
+            assert client.calls == [("model-a", 3200), ("model-b", 4096)]
+        finally:
+            os.chdir(previous_cwd)
+
+
+def test_stage_b_schema_has_concise_bounded_fields() -> None:
+    schema = AICollaborationLayer.DECISION_JSON_SCHEMA
+    analysis = schema["properties"]["analysis"]["properties"]
+    plan = schema["properties"]["plan"]["properties"]
+    assert analysis["evidence_references"]["maxItems"] == 12
+    assert analysis["root_cause"]["maxItems"] == 4
+    assert plan["implementation_tasks"]["maxItems"] == 6
+    assert plan["verification_plan"]["maxItems"] == 10
+    assert plan["expected_outcome"]["maxLength"] == 600
+
+
+
+def test_desktop_and_device_verification_are_separated() -> None:
+    plan = SimpleNamespace(
+        goal=(
+            "Fix navigation, run gradlew.bat assembleArm64FossDebug, "
+            "then verify runtime on the phone with ADB and Logcat."
+        ),
+        target_files=["src/Main.kt"],
+        implementation_tasks=["Modify the navigation transition."],
+        verification_plan=[
+            "Verify the source patch and APK integrity on desktop.",
+            "Use ADB on the phone to verify live navigation and playback runtime.",
+        ],
+        verification_only=False,
+    )
+    queue = ExecutionEngine().create_queue(plan)
+    desktop = [task for task in queue.tasks if task.task_type == ExecutionTaskType.VERIFY]
+    device = [task for task in queue.tasks if task.task_type == ExecutionTaskType.DEVICE_VERIFY]
+    assert len(desktop) == 1
+    assert desktop[0].requires_phone is False
+    assert len(device) == 1
+    assert device[0].requires_phone is True
+    assert queue.tasks.index(desktop[0]) < queue.tasks.index(device[0])
+    assert "APK integrity" in " ".join(desktop[0].payload["requirements"])
+    assert "phone" in " ".join(device[0].payload["requirements"]).lower()
+
+
+def test_project_documentation_root_is_target_project() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outer = Path(directory)
+        docs = outer / "nested" / "repo"
+        docs.mkdir(parents=True)
+        for name in (
+            "VISION.md",
+            "WORKSPACE_SPECIFICATION.md",
+            "PROJECT_STATE.md",
+            "CHANGELOG.md",
+            "KNOWLEDGE_BASE.md",
+            "INVESTIGATION_LOG.md",
+        ):
+            (docs / name).write_text(f"# {name}\n", encoding="utf-8")
+        assert Path(find_project_documentation_root(str(outer))) == docs.resolve()
+
+
+def test_grouped_device_block_restores_phone_state() -> None:
+    class FakeProcess:
+        def __init__(self):
+            self.running = True
+        def poll(self):
+            return None if self.running else 0
+        def terminate(self):
+            self.running = False
+        def wait(self, timeout=None):
+            return 0
+        def kill(self):
+            self.running = False
+
+    commands = []
+    def runner(command, **kwargs):
+        commands.append(list(command))
+        text = ""
+        if command[-1:] == ["devices"]:
+            text = "List of devices attached\nSERIAL123\tdevice\n"
+        elif command[-5:] == ["settings", "get", "global", "stay_on_while_plugged_in"]:
+            text = "0\n"
+        elif command[-5:] == ["settings", "get", "system", "screen_off_timeout"]:
+            text = "60000\n"
+        elif "install" in command:
+            text = "Success\n"
+        elif "monkey" in command:
+            text = "Events injected: 1\n"
+        return subprocess.CompletedProcess(command, 0, text, "")
+
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            apk = Path("app.apk")
+            with zipfile.ZipFile(apk, "w") as archive:
+                archive.writestr("AndroidManifest.xml", b"manifest")
+                archive.writestr("classes.dex", b"dex")
+            build = ExecutionTask(
+                task_id="T001",
+                task_type=ExecutionTaskType.BUILD,
+                description="build",
+                status=ExecutionTaskStatus.COMPLETED,
+                payload={
+                    "build_result": {
+                        "artifacts": [{
+                            "path": str(apk.resolve()),
+                            "relative_path": "app.apk",
+                            "size_bytes": apk.stat().st_size,
+                            "created_or_updated": True,
+                        }]
+                    }
+                },
+            )
+            phone = ExecutionTask(
+                task_id="T002",
+                task_type=ExecutionTaskType.DEVICE_VERIFY,
+                description="grouped runtime",
+                requires_phone=True,
+                payload={"requirements": ["Verify Collector Mode runtime."]},
+            )
+            queue = ExecutionQueue(goal="runtime", tasks=[build, phone])
+            answers = iter(["PASS", "Observed correct transition."])
+            output = []
+            engine = DeviceEngine(
+                runner=runner,
+                popen_factory=lambda *a, **k: FakeProcess(),
+                input_fn=lambda prompt: next(answers),
+                print_fn=lambda *values: output.append(" ".join(map(str, values))),
+            )
+            engine.find_adb = lambda: "adb"
+            engine.package_name = lambda apk_path, configured="": "iad1tya.echo.music.debug"
+            result = engine.run_grouped_block(queue, interactive=True)
+            assert result.success is True
+            assert result.restored is True
+            assert queue.status == "COMPLETED"
+            assert phone.status == ExecutionTaskStatus.COMPLETED
+            flattened = [" ".join(command) for command in commands]
+            assert any("settings put global stay_on_while_plugged_in 0" in item for item in flattened)
+            assert any("settings put system screen_off_timeout 60000" in item for item in flattened)
+            assert any("You can disconnect the phone now." in line for line in output)
+        finally:
+            os.chdir(previous)
+
+
+def test_git_closure_commits_only_approved_paths() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        repo = Path(directory) / "repo"
+        repo.mkdir()
+        subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=repo, check=True)
+        (repo / "approved.txt").write_text("before\n", encoding="utf-8")
+        (repo / "unrelated.txt").write_text("before\n", encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-m", "initial"], cwd=repo, check=True, capture_output=True)
+        (repo / "approved.txt").write_text("after\n", encoding="utf-8")
+        (repo / "unrelated.txt").write_text("unrelated change\n", encoding="utf-8")
+        result = GitEngine().commit_verified_state(
+            str(repo),
+            message="verified",
+            paths=["approved.txt"],
+        )
+        assert result["committed"] is True
+        assert result["paths"] == ["approved.txt"]
+        status = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=repo,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        assert "unrelated.txt" in status
+        assert "approved.txt" not in status
+
 def main() -> int:
     tests = [
         test_build_resolution,
@@ -2028,6 +2268,13 @@ def main() -> int:
         test_stage_a_prompt_and_schema_constrain_surface_contract,
         test_stage_a_fallback_receives_exact_validation_feedback,
         test_v156_stage_a_checkpoint_compatibility_is_preserved,
+        test_stage_b_phase7_prompt_reserves_full_output_budget,
+        test_stage_b_truncation_fallback_expands_output_budget,
+        test_stage_b_schema_has_concise_bounded_fields,
+        test_desktop_and_device_verification_are_separated,
+        test_project_documentation_root_is_target_project,
+        test_grouped_device_block_restores_phone_state,
+        test_git_closure_commits_only_approved_paths,
         test_stage_a_checkpoint_resume,
         test_streaming_structured_chat_records_progress,
         test_stage_b_citations_must_reuse_validated_facts,
@@ -2035,7 +2282,7 @@ def main() -> int:
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v1.5.7 ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v1.6.0 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

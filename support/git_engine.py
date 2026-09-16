@@ -443,3 +443,71 @@ class GitEngine:
             report.append("- Clean")
 
         return "\n".join(report)
+
+    def commit_verified_state(
+        self,
+        project_path: str,
+        *,
+        message: str,
+        paths: List[str],
+    ) -> dict:
+        """Commit only explicitly approved source/documentation paths.
+
+        Unrelated dirty files remain untouched and un-staged. If the approved
+        paths contain no changes, the current HEAD is returned without creating
+        an empty commit.
+        """
+        state = self.inspect(project_path)
+        repo_root = Path(state.repo_root).resolve()
+        normalized: List[str] = []
+
+        for value in paths:
+            raw = Path(str(value))
+            absolute = raw.resolve() if raw.is_absolute() else (repo_root / raw).resolve()
+            try:
+                relative = absolute.relative_to(repo_root)
+            except ValueError as error:
+                raise RuntimeError(
+                    f"Git closure path escapes repository: {value}"
+                ) from error
+            relative_text = str(relative).replace("\\", "/")
+            if relative_text and relative_text not in normalized:
+                normalized.append(relative_text)
+
+        if not normalized:
+            raise RuntimeError("Git closure has no approved paths to stage.")
+
+        self._run(state.repo_root, ["add", "--", *normalized])
+        staged = self._run(
+            state.repo_root,
+            ["diff", "--cached", "--name-only", "--", *normalized],
+        )
+        staged_paths = [line.strip() for line in staged.stdout.splitlines() if line.strip()]
+
+        if not staged_paths:
+            head = self._run(state.repo_root, ["rev-parse", "HEAD"]).stdout.strip()
+            return {
+                "repo_root": state.repo_root,
+                "commit": head,
+                "committed": False,
+                "paths": [],
+            }
+
+        environment = os.environ.copy()
+        environment.setdefault("GIT_AUTHOR_NAME", "AI Engineering Workspace")
+        environment.setdefault("GIT_AUTHOR_EMAIL", "workspace@local.invalid")
+        environment.setdefault("GIT_COMMITTER_NAME", "AI Engineering Workspace")
+        environment.setdefault("GIT_COMMITTER_EMAIL", "workspace@local.invalid")
+
+        self._run(
+            state.repo_root,
+            ["commit", "-m", str(message).strip() or "Verified engineering cycle"],
+            environment=environment,
+        )
+        commit = self._run(state.repo_root, ["rev-parse", "HEAD"]).stdout.strip()
+        return {
+            "repo_root": state.repo_root,
+            "commit": commit,
+            "committed": True,
+            "paths": staged_paths,
+        }
