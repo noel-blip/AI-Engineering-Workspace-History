@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v1.6.4 consolidated release.
+"""Offline acceptance suite for AI Engineering Workspace v1.6.5 consolidated release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -3211,6 +3211,132 @@ def test_stage_b_factset_fingerprint_rejects_stale_package() -> None:
         finally:
             os.chdir(previous)
 
+
+def test_miscentered_required_preference_window_uses_full_source_anchor() -> None:
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "project"
+        source = root / "src" / "PreferenceKeys.kt"
+        source.parent.mkdir(parents=True)
+        full_lines = [f"// filler {index}" for index in range(1, 781)]
+        full_lines[164] = (
+            'val EnableListenTogetherKey = booleanPreferencesKey('
+            '"enableListenTogether")'
+        )
+        full_lines[759] = (
+            'val CollectorModeKey = booleanPreferencesKey("collectorMode")'
+        )
+        source.write_text("\n".join(full_lines) + "\n", encoding="utf-8")
+
+        primary_lines = full_lines[159:231]
+        record = EvidenceRecord(
+            evidence_id="E4",
+            name="PreferenceKeys.kt",
+            path="src/PreferenceKeys.kt",
+            lines=primary_lines,
+            total_lines=len(full_lines),
+            required_for_decision=True,
+            source_line_start=160,
+            relevance_score=100,
+            coverage_tags=["preference_declaration"],
+        )
+        before = AICollaborationLayer._record_fingerprint(record)
+        collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+        collaboration._hydrate_verified_source_ranges(
+            str(root), [record], goal
+        )
+        after = collaboration._record_fingerprint(record)
+        assert before == after
+        fact = collaboration._deterministic_fact(
+            record, "preference_declaration"
+        )
+        assert fact is not None
+        assert 757 <= fact["line_start"] <= 760
+        assert fact["line_end"] >= 760
+        excerpt = record.excerpt(fact["line_start"], fact["line_end"])
+        assert any("CollectorModeKey" in line for line in excerpt)
+        facts, unknowns, errors = collaboration._validate_fact_payload(
+            {"facts": [fact], "unknowns": []},
+            [record],
+            goal=goal,
+        )
+        assert errors == [], errors
+        assert facts and unknowns == []
+        os.chdir(previous)
+
+
+def test_phase7_fresh_stage_a_uses_deterministic_source_without_model() -> None:
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "project"
+        source_dir = root / "src"
+        source_dir.mkdir(parents=True)
+        files = {
+            "PreferenceKeys.kt": [
+                'val CollectorModeKey = booleanPreferencesKey("collectorMode")'
+            ],
+            "ContentSettings.kt": [
+                'val collectorMode = rememberPreference(CollectorModeKey, false)',
+                'onCheckedChange = { onCollectorModeChange(it) }',
+            ],
+            "MainActivity.kt": [
+                'val navigationItems = remember(collectorMode) { Screens.MainScreens }',
+                'LaunchedEffect(collectorMode, currentRoute) { navController.navigate(Screens.Library.route) }',
+                'val homeRoute = Screens.Home.route',
+            ],
+        }
+        for name, lines in files.items():
+            (source_dir / name).write_text(
+                "\n".join(lines) + "\n", encoding="utf-8"
+            )
+        records = [
+            EvidenceRecord(
+                evidence_id="E1", name="PreferenceKeys.kt",
+                path="src/PreferenceKeys.kt", lines=files["PreferenceKeys.kt"],
+                total_lines=1, required_for_decision=True,
+                source_line_start=1, relevance_score=100,
+                coverage_tags=["preference_declaration"],
+            ),
+            EvidenceRecord(
+                evidence_id="E2", name="ContentSettings.kt",
+                path="src/ContentSettings.kt", lines=files["ContentSettings.kt"],
+                total_lines=2, required_for_decision=True,
+                source_line_start=1, relevance_score=90,
+                coverage_tags=[
+                    "preference_write_path",
+                    "preference_observation_path",
+                ],
+            ),
+            EvidenceRecord(
+                evidence_id="E3", name="MainActivity.kt",
+                path="src/MainActivity.kt", lines=files["MainActivity.kt"],
+                total_lines=3, required_for_decision=True,
+                source_line_start=1, relevance_score=80,
+                coverage_tags=[
+                    "navigation_graph",
+                    "live_destination_transition",
+                    "online_home_reachability",
+                ],
+            ),
+        ]
+        os.chdir(root)
+        try:
+            client = StageBOnlyClient()
+            collaboration = AICollaborationLayer(client, FakeRouter())
+            package = collaboration.request_decision_package(
+                "", {"summary": "fresh deterministic Stage A"}, goal, records
+            )
+            assert isinstance(package, dict)
+            assert client.calls == [
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION"
+            ]
+            checkpoint = collaboration._load_decision_checkpoint(goal, records)
+            assert len(checkpoint["completed_batches"]) >= 1
+        finally:
+            os.chdir(previous)
+
 def main() -> int:
     tests = [
         test_build_resolution,
@@ -3267,12 +3393,14 @@ def main() -> int:
         test_phase7_interrupted_missing_batch_reconstructs_without_model,
         test_real_seven_batch_resume_repairs_without_stage_a_models,
         test_phase7_unrecoverable_checkpoint_blocks_before_model_retry,
+        test_miscentered_required_preference_window_uses_full_source_anchor,
+        test_phase7_fresh_stage_a_uses_deterministic_source_without_model,
         test_stage_b_factset_fingerprint_rejects_stale_package,
     ]
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v1.6.4 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v1.6.5 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

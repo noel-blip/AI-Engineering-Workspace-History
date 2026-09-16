@@ -28,6 +28,13 @@ class EvidenceRecord:
     matched_terms: List[str] = field(default_factory=list)
     focus_source_lines: List[int] = field(default_factory=list)
     coverage_tags: List[str] = field(default_factory=list)
+    # Exact source excerpts verified directly from the current project file.
+    # These supplemental ranges let deterministic checkpoint recovery repair
+    # an old, poorly centered evidence window without changing the record
+    # fingerprint or discarding otherwise valid checkpoints.
+    verified_source_ranges: Dict[str, List[str]] = field(
+        default_factory=dict, repr=False
+    )
 
     @property
     def source_line_end(self) -> int:
@@ -42,20 +49,66 @@ class EvidenceRecord:
             or self.source_line_end < self.total_lines
         )
 
+    @staticmethod
+    def _range_key(line_start: int, line_end: int) -> str:
+        return f"{int(line_start)}:{int(line_end)}"
+
+    def add_verified_source_range(
+        self,
+        line_start: int,
+        line_end: int,
+        lines: List[str],
+    ) -> None:
+        if line_end < line_start or len(lines) != line_end - line_start + 1:
+            return
+        self.verified_source_ranges[self._range_key(line_start, line_end)] = (
+            list(lines)
+        )
+
     def contains_source_range(self, line_start: int, line_end: int) -> bool:
-        return (
+        if line_end < line_start:
+            return False
+        in_primary_window = (
+            bool(self.lines)
+            and line_start >= self.source_line_start
+            and line_end <= self.source_line_end
+        )
+        if in_primary_window:
+            return True
+        for key in self.verified_source_ranges:
+            try:
+                verified_start, verified_end = (
+                    int(value) for value in key.split(":", 1)
+                )
+            except (TypeError, ValueError):
+                continue
+            if line_start >= verified_start and line_end <= verified_end:
+                return True
+        return False
+
+    def excerpt(self, line_start: int, line_end: int) -> List[str]:
+        if (
             bool(self.lines)
             and line_start >= self.source_line_start
             and line_end <= self.source_line_end
             and line_end >= line_start
-        )
-
-    def excerpt(self, line_start: int, line_end: int) -> List[str]:
-        if not self.contains_source_range(line_start, line_end):
-            return []
-        offset_start = line_start - self.source_line_start
-        offset_end = line_end - self.source_line_start + 1
-        return self.lines[offset_start:offset_end]
+        ):
+            offset_start = line_start - self.source_line_start
+            offset_end = line_end - self.source_line_start + 1
+            return self.lines[offset_start:offset_end]
+        for key, verified_lines in self.verified_source_ranges.items():
+            try:
+                verified_start, verified_end = (
+                    int(value) for value in key.split(":", 1)
+                )
+            except (TypeError, ValueError):
+                continue
+            if line_start < verified_start or line_end > verified_end:
+                continue
+            offset_start = line_start - verified_start
+            offset_end = line_end - verified_start + 1
+            return list(verified_lines[offset_start:offset_end])
+        return []
 
 
 @dataclass
@@ -86,7 +139,7 @@ class AICollaborationLayer:
     MAX_STAGE_A_ESTIMATED_INPUT_TOKENS = 3600
     MAX_JSON_PROTOCOL_ATTEMPTS = 2
 
-    # v1.6.4 preserves the v1.5.6 Stage-A checkpoint key and v1.6.x
+    # v1.6.5 preserves the v1.5.6 Stage-A checkpoint key and v1.6.x
     # resumable Stage-B package. Phase-7 checkpoint migration is now
     # deterministic: invalid saved facts are filtered or rebuilt from exact
     # source anchors before any model is considered. Interrupted runs persist
@@ -878,6 +931,7 @@ class AICollaborationLayer:
         # A decision repair package belongs only to one owner request.
         self._last_decision_package = None
         self._last_validated_facts = []
+        self._prepared_project_path = os.path.abspath(project_path)
         files = list(investigation.get("files", []))
         source_required = self._goal_requires_source_evidence(goal)
         required_coverage = set(
@@ -1081,7 +1135,86 @@ class AICollaborationLayer:
 
         records = self._merge_overlapping_evidence_records(records)
         self._mark_minimal_required_records(records, goal)
+        self._hydrate_verified_source_ranges(project_path, records, goal)
         return records
+
+    @classmethod
+    def _find_surface_anchor_in_lines(
+        cls,
+        all_lines: List[str],
+        surface: str,
+        source_line_start: int = 1,
+    ) -> Optional[tuple[int, int, List[str]]]:
+        markers = cls._surface_markers(surface)
+        if not markers:
+            return None
+        for offset, line in enumerate(all_lines):
+            lower = line.lower()
+            if not any(marker in lower for marker in markers):
+                continue
+            radius = cls.DETERMINISTIC_FACT_CONTEXT_RADIUS
+            start_offset = max(0, offset - radius)
+            end_offset = min(len(all_lines) - 1, offset + radius)
+            excerpt_lines = list(all_lines[start_offset : end_offset + 1])
+            excerpt = "\n".join(excerpt_lines)
+            if not cls._surface_has_semantic_support(surface, excerpt):
+                continue
+            return (
+                source_line_start + start_offset,
+                source_line_start + end_offset,
+                excerpt_lines,
+            )
+        return None
+
+    @classmethod
+    def _hydrate_verified_source_ranges(
+        cls,
+        project_path: str,
+        records: List[EvidenceRecord],
+        goal: str,
+    ) -> None:
+        """Attach exact full-file anchors without changing record identity.
+
+        Older Workspace releases sometimes centered a required evidence window
+        on unrelated declarations elsewhere in the same file. The evidence ID
+        and checkpoint remain useful, but the exact required symbol may sit
+        outside that primary window. We verify that symbol directly from the
+        current project file and expose only a tiny exact range to citation
+        validation. The record fingerprint intentionally remains based on the
+        original primary window, preserving existing checkpoints.
+        """
+
+        required_surfaces = set(cls._required_architecture_coverage(goal))
+        if not required_surfaces:
+            return
+        project_root = Path(project_path)
+        for record in records:
+            candidate_path = project_root / Path(record.path)
+            content = read_source_file(str(candidate_path)) or ""
+            full_lines = content.splitlines()
+            if not full_lines:
+                continue
+            for surface in sorted(
+                required_surfaces.intersection(record.coverage_tags)
+            ):
+                # Do not duplicate ranges already represented by the primary
+                # evidence window. Supplemental ranges exist only for missing
+                # exact anchors.
+                if cls._surface_anchor(record, surface) is not None:
+                    continue
+                anchor = cls._find_surface_anchor_in_lines(
+                    full_lines,
+                    surface,
+                    source_line_start=1,
+                )
+                if anchor is None:
+                    continue
+                line_start, line_end, excerpt_lines = anchor
+                record.add_verified_source_range(
+                    line_start,
+                    line_end,
+                    excerpt_lines,
+                )
 
     def _compact_project_context(self, project_context: str) -> str:
         if len(project_context) <= self.PROJECT_CONTEXT_MAX_CHARS:
@@ -2347,22 +2480,31 @@ class AICollaborationLayer:
         markers = cls._surface_markers(surface)
         if not markers:
             return None
-        for offset, line in enumerate(record.lines):
-            lower = line.lower()
-            if not any(marker in lower for marker in markers):
+        primary = cls._find_surface_anchor_in_lines(
+            list(record.lines),
+            surface,
+            source_line_start=record.source_line_start,
+        )
+        if primary is not None:
+            line_start, line_end, excerpt_lines = primary
+            return line_start, line_end, "\n".join(excerpt_lines)
+
+        for key, verified_lines in record.verified_source_ranges.items():
+            try:
+                verified_start, _ = (
+                    int(value) for value in key.split(":", 1)
+                )
+            except (TypeError, ValueError):
                 continue
-            radius = cls.DETERMINISTIC_FACT_CONTEXT_RADIUS
-            start_offset = max(0, offset - radius)
-            end_offset = min(len(record.lines) - 1, offset + radius)
-            excerpt_lines = record.lines[start_offset : end_offset + 1]
-            excerpt = "\n".join(excerpt_lines)
-            if not cls._surface_has_semantic_support(surface, excerpt):
-                continue
-            return (
-                record.source_line_start + start_offset,
-                record.source_line_start + end_offset,
-                excerpt,
+            anchor = cls._find_surface_anchor_in_lines(
+                list(verified_lines),
+                surface,
+                source_line_start=verified_start,
             )
+            if anchor is None:
+                continue
+            line_start, line_end, excerpt_lines = anchor
+            return line_start, line_end, "\n".join(excerpt_lines)
         return None
 
     @classmethod
@@ -3168,7 +3310,7 @@ class AICollaborationLayer:
             # saved payload because the previous release deleted it before the
             # replacement model finished. Reconstruct it from exact source
             # anchors instead of replaying minutes of local inference.
-            if phase7_deterministic and checkpoint_has_history:
+            if phase7_deterministic:
                 recovered_payload = self._deterministic_stage_a_payload(
                     goal,
                     batch,
@@ -3202,8 +3344,8 @@ class AICollaborationLayer:
                     )
                     print(
                         f"Stage A batch {batch_index}/{len(batches)}: "
-                        "reconstructed deterministically after interruption "
-                        "and checkpointed without a model call at "
+                        "constructed deterministically from exact source "
+                        "anchors and checkpointed without a model call at "
                         f"{checkpoint_location}"
                     )
                     all_facts.extend(recovered_facts)
@@ -3219,7 +3361,7 @@ class AICollaborationLayer:
                     checkpoint,
                 )
                 raise RuntimeError(
-                    "Interrupted Stage-A recovery stopped before any local-"
+                    "Stage-A deterministic recovery stopped before any local-"
                     f"model retry. Batch {batch_index} lacks an exact source "
                     "anchor under the current semantic contract: "
                     + "; ".join(recovered_errors)

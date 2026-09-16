@@ -1,42 +1,34 @@
-# AI Engineering Workspace — Project State
+# AI Engineering Workspace Project State
 
-**Version:** v1.6.4 Consolidated Release  
-**Status:** Acceptance-tested; Phase 7 deterministic checkpoint recovery ready  
-**Primary target:** Echo Music  
-**Last updated:** July 18, 2026
+**Version:** v1.6.5 Consolidated Release  
+**Date:** July 18, 2026  
+**Status:** Offline acceptance verified; awaiting Windows-local installation and resumed Echo Music Phase 7 DECIDE.
 
-## Current State
+## Current capability
 
-The Workspace implements:
+The Workspace implements the six-phase lifecycle:
 
-```text
 UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
-```
 
-v1.6.4 is a complete replacement release. It preserves the existing `1.5.6` DECIDE checkpoint key while replacing expensive whole-batch semantic migration with deterministic fact-level recovery from exact source anchors.
+It preserves evidence, rollback state, model telemetry, build logs, device evidence, project documentation, and Git closure artifacts.
 
-## Verified Capabilities
+## v1.6.5 correction
 
-- Semantic source ranking, documentation/source separation, and architecture-coverage gating.
-- Strict original source-line citations and Stage-A provenance for Stage-B claims.
-- Practical Stage-A batching, bounded structured output, adaptive timeout telemetry, and resumable checkpoints.
-- LOW-confidence, speculative, target/task-mismatched, risk-free, or vague source-change plans are blocked before owner approval.
-- Saved Phase-7 Stage-A facts are individually revalidated against their cited excerpts.
-- Valid saved facts are retained; invalid facts are removed and rebuilt from exact marker-bearing source ranges without calling a local model.
-- A missing batch left by interruption is reconstructed deterministically and checkpointed immediately.
-- Required `supporting` facts must still contain a goal-relevant Phase-7 architecture marker; unrelated preference facts cannot bypass semantic validation.
-- If deterministic recovery cannot prove a required fact, the run blocks immediately before any local-model retry.
-- Stage B is bound to a SHA-256 fingerprint of the exact validated Stage-A fact set. Missing or stale fingerprints invalidate the package.
-- Git checkpoint, bounded implementation, semantic code review, build/APK verification, rollback, Evaluation, Learning, grouped ADB verification, phone-state restoration, project-documentation updates, and scoped Git closure.
+The Phase 7 run exposed a required-evidence window centered on unrelated preference declarations. `PreferenceKeys.kt` evidence E4 covered lines 160–231, while the exact `CollectorModeKey` declaration was elsewhere in the same current source file. v1.6.4 correctly refused to fabricate a fact, but could not recover the required evidence.
 
-## Current Echo Music Run State
+v1.6.5 adds exact full-file source-anchor verification while preserving the original evidence-record fingerprint and compatible checkpoints. A required fact may use a tiny supplemental verified range only when that range is read directly from the current project file and passes the same semantic marker contract.
 
-- The v1.6.3 run was interrupted by the Project Owner after more than 40 minutes of repeated Stage-A model regeneration.
-- Stage-A batches 2 and 3 were successfully validated and checkpointed before interruption.
-- Batch 4 was interrupted during the fallback-model request; Echo Music source, Git state, APK, ADB state, and phone state remain unchanged.
-- v1.6.4 will retain valid batches, reconstruct the interrupted batch, sanitize any remaining invalid facts, and persist each recovery without Stage-A model calls.
-- The previous Stage-B package will be discarded unless its fact-set fingerprint exactly matches the recovered Stage-A facts.
+Phase-7 Stage A now prefers deterministic exact-source construction even on a fresh run. It does not start local-model fact extraction when the required architecture facts can be proven directly from source. Stage B remains model-generated and is invalidated whenever the exact validated fact-set SHA-256 changes.
 
-## Next Milestone
+## Safety boundary
 
-Install v1.6.4 and rerun the same Phase 7 investigation with the phone disconnected. Stage-A recovery should complete quickly without `decision_fact_extraction` model requests. One new Stage-B synthesis may still be required because the evidence fact set changed. Review the resulting HIGH-confidence decision before approving execution.
+- Echo Music source is not modified during UNDERSTAND or DECIDE.
+- LOW-confidence or speculative change plans cannot reach approval.
+- Required evidence must have an exact goal-relevant source anchor.
+- Supplemental verified ranges do not alter checkpoint identity.
+- No Stage-A local-model retry occurs for recoverable Phase-7 evidence.
+- Phone access begins only after all desktop work is ready.
+
+## Next action
+
+Install v1.6.5, rerun the same Phase 7 investigation with the phone disconnected, and verify that Stage A completes without `decision_fact_extraction: model=`. Review the new HIGH-confidence DECIDE package before approving execution.

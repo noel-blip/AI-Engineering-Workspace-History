@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.6.5 — Exact Full-File Evidence Anchors — July 18, 2026
+
+- Added supplemental exact source ranges verified directly from the current project file.
+- Preserved evidence-record and DECIDE checkpoint fingerprints while repairing miscentered legacy windows.
+- Fixed required `PreferenceKeys.kt` evidence recovery when `CollectorModeKey` is outside the selected primary window.
+- Made deterministic exact-source Stage A the default for Phase-7 architecture investigations, including fresh runs.
+- Kept strict citation bounds, semantic surface validation, fact-set SHA-256 binding, LOW-confidence rejection, and no-model failure behavior.
+- Added regression tests for the real E4 miscentered-window failure and fresh Phase-7 zero-Stage-A-model behavior.
+
 ## v1.6.4 — Deterministic Stage-A Recovery and Fact-Set Binding — July 18, 2026
 
 - Replaced whole-batch Phase-7 checkpoint regeneration with deterministic fact-level recovery from exact source anchors.
