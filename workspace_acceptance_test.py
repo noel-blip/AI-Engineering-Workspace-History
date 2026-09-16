@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v2.2.0 deterministic decision compiler release.
+"""Offline acceptance suite for AI Engineering Workspace v2.3.0 verified APK provenance release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 
 from core.orchestrator import Orchestrator
@@ -2562,18 +2563,28 @@ def test_grouped_device_block_restores_phone_state() -> None:
                             "relative_path": "app.apk",
                             "size_bytes": apk.stat().st_size,
                             "created_or_updated": True,
+                            "expected": True,
+                            "verified": True,
+                            "sha256": DeviceEngine._digest_file(apk),
                         }]
                     }
                 },
             )
-            phone = ExecutionTask(
+            verify = ExecutionTask(
                 task_id="T002",
+                task_type=ExecutionTaskType.VERIFY,
+                description="desktop verify",
+                status=ExecutionTaskStatus.COMPLETED,
+                payload={"verification_result": {"success": True}},
+            )
+            phone = ExecutionTask(
+                task_id="T003",
                 task_type=ExecutionTaskType.DEVICE_VERIFY,
                 description="grouped runtime",
                 requires_phone=True,
                 payload={"requirements": ["Verify Collector Mode runtime."]},
             )
-            queue = ExecutionQueue(goal="runtime", tasks=[build, phone])
+            queue = ExecutionQueue(goal="runtime", tasks=[build, verify, phone])
             answers = iter(["PASS", "Observed correct transition."])
             output = []
             engine = DeviceEngine(
@@ -3860,6 +3871,9 @@ Investigate and fix the Collector Mode live-disable navigation defect so disabli
 Build command:
 gradlew.bat assembleArm64FossDebug
 
+Expected APK:
+app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk
+
 MANDATORY SIX-PHASE LIFECYCLE
 UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
 
@@ -4041,7 +4055,285 @@ def test_phase7_full_desktop_execution_uses_no_model() -> None:
             any("deterministic-phase7-implementation" in evidence for evidence in task.evidence)
             for task in modify_tasks
         )
+        build_result = build_task.payload["build_result"]
+        apk_records = [
+            item for item in build_result["artifacts"]
+            if str(item.get("path", "")).lower().endswith(".apk")
+        ]
+        assert len(apk_records) == 1
+        assert apk_records[0]["expected"] is True
+        assert apk_records[0]["verified"] is True
         assert not queue.rollback_performed
+
+
+def _create_up_to_date_apk_project(root: Path, *, create_apk: bool = True) -> Path:
+    (root / "settings.gradle.kts").write_text(
+        'rootProject.name = "up-to-date-artifact"\n',
+        encoding="utf-8",
+    )
+    artifact = root / "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk"
+    if create_apk:
+        artifact.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(artifact, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("AndroidManifest.xml", b"manifest")
+            archive.writestr("classes.dex", b"dex")
+        old = time.time() - 3600
+        os.utime(artifact, (old, old))
+    fake = root / "fake_gradle.py"
+    fake.write_text(
+        "import sys\n"
+        "assert sys.argv[1:] == ['assembleArm64FossDebug']\n"
+        "print('BUILD SUCCESSFUL')\n",
+        encoding="utf-8",
+    )
+    wrapper = root / "gradlew"
+    wrapper.write_text(
+        f'#!/bin/sh\n"{sys.executable}" "$(dirname "$0")/fake_gradle.py" "$@"\n',
+        encoding="utf-8",
+    )
+    wrapper.chmod(0o755)
+    (root / "gradlew.bat").write_text(
+        "@echo off\r\n"
+        f'"{sys.executable}" "%~dp0fake_gradle.py" %*\r\n'
+        "exit /b %errorlevel%\r\n",
+        encoding="utf-8",
+    )
+    return artifact
+
+
+def test_up_to_date_expected_apk_is_recorded() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "repo"
+        root.mkdir()
+        artifact = _create_up_to_date_apk_project(root)
+        goal = (
+            "Build command:\n"
+            "gradlew.bat assembleArm64FossDebug\n\n"
+            "Expected APK:\n"
+            "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk\n"
+        )
+        build = ExecutionTask(
+            task_id="T001",
+            task_type=ExecutionTaskType.BUILD,
+            description="Run approved Gradle task(s): assembleArm64FossDebug",
+            payload={
+                "gradle_tasks": ["assembleArm64FossDebug"],
+                "expected_artifacts": [
+                    "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk"
+                ],
+            },
+        )
+        queue = ExecutionQueue(goal=goal, tasks=[build])
+        engine = ExecutionEngine()
+        status = engine.run_desktop_tasks(str(root), queue)
+        assert status == "COMPLETED"
+        records = build.payload["build_result"]["artifacts"]
+        assert len(records) == 1
+        assert Path(records[0]["path"]) == artifact.resolve()
+        assert records[0]["expected"] is True
+        assert records[0]["created_or_updated"] is False
+        assert records[0]["sha256"] == DeviceEngine._digest_file(artifact)
+
+
+def test_missing_expected_apk_fails_build_contract() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "repo"
+        root.mkdir()
+        _create_up_to_date_apk_project(root, create_apk=False)
+        build = ExecutionTask(
+            task_id="T001",
+            task_type=ExecutionTaskType.BUILD,
+            description="Run approved Gradle task(s): assembleArm64FossDebug",
+            payload={
+                "gradle_tasks": ["assembleArm64FossDebug"],
+                "expected_artifacts": [
+                    "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk"
+                ],
+            },
+        )
+        queue = ExecutionQueue(goal="Expected APK: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk", tasks=[build])
+        status = ExecutionEngine().run_desktop_tasks(str(root), queue)
+        assert status == "FAILED"
+        assert "explicitly expected artifact" in build.error
+
+
+def test_device_preflight_selects_exact_verified_expected_apk() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        expected = root / "expected.apk"
+        other = root / "larger-wrong-variant.apk"
+        for path, extra in ((expected, b""), (other, b"x" * 4096)):
+            with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("AndroidManifest.xml", b"manifest")
+                archive.writestr("classes.dex", b"dex" + extra)
+        build = ExecutionTask(
+            task_id="T001",
+            task_type=ExecutionTaskType.BUILD,
+            description="build",
+            status=ExecutionTaskStatus.COMPLETED,
+            payload={
+                "build_result": {
+                    "artifacts": [
+                        {
+                            "path": str(other),
+                            "relative_path": other.name,
+                            "size_bytes": other.stat().st_size,
+                            "sha256": DeviceEngine._digest_file(other),
+                            "created_or_updated": True,
+                            "expected": False,
+                            "verified": True,
+                        },
+                        {
+                            "path": str(expected),
+                            "relative_path": expected.name,
+                            "size_bytes": expected.stat().st_size,
+                            "sha256": DeviceEngine._digest_file(expected),
+                            "created_or_updated": False,
+                            "expected": True,
+                            "verified": True,
+                        },
+                    ]
+                }
+            },
+        )
+        verify = ExecutionTask(
+            task_id="T002",
+            task_type=ExecutionTaskType.VERIFY,
+            description="verify",
+            status=ExecutionTaskStatus.COMPLETED,
+            payload={"verification_result": {"success": True}},
+        )
+        queue = ExecutionQueue(goal="device", tasks=[build, verify])
+        record = DeviceEngine.verified_apk_record(queue)
+        assert Path(record["path"]) == expected.resolve()
+
+
+def test_device_preflight_rejects_unverified_build_artifact() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        apk = Path(directory) / "app.apk"
+        with zipfile.ZipFile(apk, "w") as archive:
+            archive.writestr("AndroidManifest.xml", b"manifest")
+            archive.writestr("classes.dex", b"dex")
+        build = ExecutionTask(
+            task_id="T001",
+            task_type=ExecutionTaskType.BUILD,
+            description="build",
+            status=ExecutionTaskStatus.COMPLETED,
+            payload={
+                "build_result": {
+                    "artifacts": [{
+                        "path": str(apk),
+                        "relative_path": "app.apk",
+                        "sha256": DeviceEngine._digest_file(apk),
+                        "verified": False,
+                        "expected": True,
+                    }]
+                }
+            },
+        )
+        verify = ExecutionTask(
+            task_id="T002",
+            task_type=ExecutionTaskType.VERIFY,
+            description="verify",
+            status=ExecutionTaskStatus.COMPLETED,
+            payload={"verification_result": {"success": True}},
+        )
+        queue = ExecutionQueue(goal="device", tasks=[build, verify])
+        try:
+            DeviceEngine.verified_apk_record(queue)
+        except RuntimeError as error:
+            assert "no verified APK artifact" in str(error)
+        else:
+            raise AssertionError("Unverified APK must not reach device execution")
+
+
+def test_already_fixed_up_to_date_apk_reaches_device_preflight() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outer = Path(directory) / "outer"
+        outer.mkdir()
+        target, source = create_phase7_execution_project(outer)
+
+        implementation = ImplementationEngine(NeverCallClient(), FakeRouter())
+        for task_id, description in (
+            (
+                "T003",
+                "In MainActivity.kt, add a previousCollectorMode state adjacent "
+                "to rememberPreference(CollectorModeKey) so initial composition "
+                "is not treated as a live mode change.",
+            ),
+            (
+                "T004",
+                "Update LaunchedEffect(collectorMode, currentRoute): preserve the "
+                "existing collectorMode=true redirect to Screens.Library.route; "
+                "add a previousCollectorMode && !collectorMode branch that calls "
+                "navController.navigate(Screens.Home.route) with "
+                "popUpTo(navController.graph.startDestinationId) and "
+                "launchSingleTop=true, then set previousCollectorMode=collectorMode.",
+            ),
+        ):
+            task = SimpleNamespace(
+                task_id=task_id,
+                targets=[target],
+                description=description,
+                payload={},
+            )
+            patch = implementation.generate_patch(
+                str(outer), phase7_execution_goal(), task
+            )
+            ChangeEngine(str(outer)).replace_exact(
+                patch.changes[0]["relative_path"],
+                patch.changes[0]["old_text"],
+                patch.changes[0]["new_text"],
+                expected_sha256=patch.changes[0]["expected_sha256"],
+                expected_occurrences=1,
+            )
+
+        repo = source.parents[7]
+        artifact = repo / "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk"
+        artifact.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(artifact, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("AndroidManifest.xml", b"manifest")
+            archive.writestr("classes.dex", b"dex")
+        old = time.time() - 3600
+        os.utime(artifact, (old, old))
+        (repo / "fake_gradle.py").write_text(
+            "import sys\n"
+            "assert sys.argv[1:] == ['assembleArm64FossDebug']\n"
+            "print('BUILD SUCCESSFUL')\n",
+            encoding="utf-8",
+        )
+
+        plan = TestPlan(
+            goal=phase7_execution_goal(),
+            target_files=[target],
+            implementation_tasks=[],
+            verification_plan=[
+                "Run gradlew.bat assembleArm64FossDebug.",
+                "Verify APK integrity and repository diff scope.",
+                "Run grouped device verification after desktop completion.",
+            ],
+            verification_only=True,
+            summary="Verify the already-corrected Phase 7 state.",
+        )
+        engine = ExecutionEngine(
+            implementation_engine=ImplementationEngine(
+                NeverCallClient(), FakeRouter()
+            ),
+            code_review_engine=CodeReviewEngine(
+                NeverCallClient(), FakeRouter()
+            ),
+            verification_engine=VerificationEngine(),
+        )
+        queue = engine.create_queue(plan)
+        status = engine.run_desktop_tasks(str(outer), queue)
+        assert status == "WAITING_FOR_DEVICE_VERIFICATION", engine.generate_report(queue)
+        record = DeviceEngine.verified_apk_record(queue)
+        assert Path(record["path"]) == artifact.resolve()
+        assert record["expected"] is True
+        assert record["created_or_updated"] is False
+        assert record["verified"] is True
+
+
 
 def main() -> int:
     tests = [
@@ -4112,12 +4404,17 @@ def main() -> int:
         test_phase7_implementation_compiles_without_model,
         test_stale_execution_queue_discards_accidental_generic_build,
         test_phase7_full_desktop_execution_uses_no_model,
+        test_up_to_date_expected_apk_is_recorded,
+        test_missing_expected_apk_fails_build_contract,
+        test_device_preflight_selects_exact_verified_expected_apk,
+        test_device_preflight_rejects_unverified_build_artifact,
+        test_already_fixed_up_to_date_apk_reaches_device_preflight,
         test_stage_b_factset_fingerprint_rejects_stale_package,
     ]
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v2.2.0 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v2.3.0 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

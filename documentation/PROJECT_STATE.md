@@ -1,8 +1,8 @@
 # AI Engineering Workspace Project State
 
-**Version:** v2.2.0 Exact Gradle Task Isolation Release  
+**Version:** v2.3.0 Verified APK Provenance Release  
 **Date:** July 18, 2026  
-**Status:** Offline end-to-end acceptance verified; ready to resume Echo Music Phase 7 through deterministic DECIDE, deterministic source execution, exact one-task Gradle build, desktop verification, and grouped device gating.
+**Status:** Offline end-to-end acceptance verified; ready to resume Echo Music Phase 7 through deterministic DECIDE, deterministic source execution, exact one-task Gradle build, explicit APK provenance, desktop verification, and grouped device gating.
 
 ## Current capability
 
@@ -12,22 +12,25 @@ UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
 
 It preserves source evidence, approval gates, Git checkpoints, rollback state, build logs, APK integrity evidence, device evidence, project documentation, and scoped Git closure.
 
-## v2.2.0 build correction
+## v2.3.0 device-gate correction
 
-The v2.1.0 run successfully completed deterministic DECIDE, deterministic T003/T004 source edits, and deterministic semantic code review. The build queue then executed two tasks:
+The v2.2.0 run completed the exact approved build and desktop verification, but the device gate then stopped with:
 
-`assembleArm64FossDebug, BUILD`
+`No verified APK was recorded by the build task.`
 
-The approved owner command contained only `gradlew.bat assembleArm64FossDebug`. The second task came from a Workspace parser defect: the owner goal was flattened into one line before Gradle-wrapper parsing, so the later lifecycle heading `BUILD & VERIFY` was consumed as part of the command tail. Gradle therefore ran the requested APK build plus the broad project `build` lifecycle, generated many unrelated variants/intermediates, failed after 28m59s, and correctly rolled the source patch back.
+The APK existed and the Gradle build had succeeded. The Workspace recorded only artifacts whose modification time changed during that invocation. Gradle had reused an already-packaged APK, so the unchanged expected APK was omitted from `build_result.artifacts`. Desktop verification therefore verified only the build log and source scope, while the device engine correctly refused to install an unrecorded APK.
 
-v2.2.0 fixes the orchestration defect rather than changing Echo Music:
+v2.3.0 fixes the Workspace contract rather than changing Echo Music:
 
-- preserves the raw multi-line goal for build-command resolution;
-- prefers specific variant tasks over generic lifecycle tasks;
-- accepts a generic task only when it is the sole task in an explicit wrapper command;
-- canonicalizes the task set again immediately before Gradle execution;
-- repairs compatible stale queues containing `assembleArm64FossDebug, BUILD`;
-- records distributable build outputs instead of hundreds of intermediary jars.
+- parses the explicit `Expected APK:` path from the original owner goal;
+- records that exact artifact even when Gradle reports it UP-TO-DATE and its mtime is unchanged;
+- fails the build contract if the explicitly expected artifact is missing;
+- stores build working-directory and artifact provenance evidence;
+- verifies APK existence, SHA-256, ZIP integrity, manifest, and dex before device access;
+- marks artifacts device-eligible only after successful desktop verification;
+- selects the explicitly expected APK ahead of unrelated variants;
+- performs a device preflight before asking the owner to connect or authorize the phone;
+- blocks safely without any ADB command when artifact provenance is incomplete.
 
 ## Deterministic Phase 7 path
 
@@ -38,27 +41,31 @@ For the verified Collector Mode transition class:
 - T003 and T004 compile exact source changes without an implementation model;
 - semantic code review is deterministic;
 - Gradle receives exactly `assembleArm64FossDebug`;
+- the exact expected APK is recorded even when unchanged;
 - desktop verification checks source scope, build log, APK SHA-256, archive integrity, manifest/dex, and unintended repository changes;
-- the phone is requested only after all desktop work passes.
+- the phone is requested only after artifact provenance and all desktop work pass.
 
 General engineering tasks retain the model-assisted path with the same evidence, approval, rollback, verification, evaluation, learning, and Git safeguards.
 
 ## Verified acceptance
 
-- **68/68 offline tests passed.**
-- The real long Phase 7 lifecycle prompt scheduled exactly one Gradle task.
-- A strict fake Gradle wrapper failed on any unexpected extra task; the full cycle passed.
-- A stale queue containing `assembleArm64FossDebug, BUILD` was narrowed at execution time and passed without rollback.
-- Intermediate jars were excluded from final artifact evidence.
-- Full deterministic desktop execution reached `WAITING_FOR_DEVICE_VERIFICATION` without any decision, implementation, or code-review model call.
+- **73/73 offline tests passed.**
+- Exact expected APK extraction was verified from the real multi-line Phase 7 goal.
+- An unchanged, one-hour-old APK was recorded and hashed after a successful UP-TO-DATE-style build.
+- A missing expected APK blocked the build contract before device access.
+- Device preflight selected the expected APK over a larger wrong-variant APK.
+- An unverified artifact was rejected before any phone command.
+- The full deterministic desktop execution still reached `WAITING_FOR_DEVICE_VERIFICATION` without decision, implementation, or code-review model calls.
 
 ## Next action
 
-Install v2.2.0, rerun the same Phase 7 prompt, approve the plan and desktop gate, and verify that the build line is exactly:
+Install v2.3.0 and rerun the same Phase 7 prompt. Because the Echo Music source correction already exists, the deterministic compiler should produce a verification-only package. Approve the plan and desktop gate. The build must record:
 
-`Running Gradle task(s): assembleArm64FossDebug`
+`app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk`
 
-Keep the phone disconnected until the grouped device gate.
+The device preflight must print the exact APK path and SHA-256 before asking whether the phone is connected.
+
+The phone may remain connected during installation, but the Workspace will not issue ADB commands until preflight passes and the owner confirms the grouped device gate.
 
 ## Historical v1.6.5 correction
 

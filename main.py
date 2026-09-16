@@ -295,12 +295,29 @@ def run_workspace_cycle(
     execution_engine.print_report(queue)
 
     if status == "WAITING_FOR_DEVICE_VERIFICATION":
+        device_engine = DeviceEngine()
+        try:
+            apk_record = device_engine.verified_apk_record(queue)
+        except Exception as error:
+            status = "WAITING_FOR_VERIFIED_APK"
+            orchestrator.record_execution_status(status)
+            print("\nDEVICE PREFLIGHT BLOCKED")
+            print("-" * 70)
+            print(str(error))
+            print(
+                "No ADB command, APK installation, or phone-setting change "
+                "was attempted."
+            )
+            orchestrator.print_status()
+            return
+
         print("\n" + "=" * 70)
         print("ALL NON-DEVICE WORK COMPLETE")
         print("=" * 70)
+        print("Verified APK: " + str(apk_record.get("relative_path", "")))
+        print("APK SHA-256: " + str(apk_record.get("sha256", "")))
         print(
-            "The verified APK is ready. Connect the phone now for one "
-            "continuous grouped runtime block."
+            "Connect the phone now for one continuous grouped runtime block."
         )
         phone_choice = input(
             "Phone connected, unlocked, and USB debugging authorized? (Y/N): "
@@ -311,16 +328,23 @@ def run_workspace_cycle(
             return
 
         device_config = config.get("device", {}) if isinstance(config, dict) else {}
-        device_engine = DeviceEngine()
-        device_result = device_engine.run_grouped_block(
-            queue,
-            configured_package=str(device_config.get("package_name", "")),
-            interactive=True,
-        )
-        status = "COMPLETED" if device_result.success else "FAILED"
+        try:
+            device_result = device_engine.run_grouped_block(
+                queue,
+                configured_package=str(device_config.get("package_name", "")),
+                interactive=True,
+            )
+            status = "COMPLETED" if device_result.success else "FAILED"
+            print(f"\nGrouped device verification result: {status}")
+            print(f"Device report: {device_result.report_path}")
+        except Exception as error:
+            status = "FAILED"
+            print("\nGrouped device verification failed safely: " + str(error))
+            print(
+                "No runtime success was recorded. Review the exact error "
+                "before retrying the grouped block."
+            )
         orchestrator.record_execution_status(status)
-        print(f"\nGrouped device verification result: {status}")
-        print(f"Device report: {device_result.report_path}")
         print()
         execution_engine.print_report(queue)
 
@@ -520,7 +544,7 @@ def run_legacy_chat(
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
-        description="AI Engineering Workspace v2.2.0 Six-Phase Lifecycle"
+        description="AI Engineering Workspace v2.3.0 Six-Phase Lifecycle"
     )
     parser.add_argument(
         "--legacy-chat",
@@ -534,7 +558,7 @@ def main() -> None:
     args = parse_arguments()
 
     print("=" * 52)
-    print("AI Engineering Workspace v2.2.0 — Exact Gradle Task Isolation")
+    print("AI Engineering Workspace v2.3.0 — Verified APK Provenance")
     print("=" * 52)
 
     config = load_config()

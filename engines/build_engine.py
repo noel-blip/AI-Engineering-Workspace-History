@@ -273,6 +273,53 @@ class BuildEngine:
                 if path.suffix.lower() in ARTIFACT_EXTENSIONS:
                     yield path
 
+    def inspect_artifact(
+        self,
+        path: Path,
+        *,
+        build_root: Optional[Path] = None,
+        build_started_epoch: Optional[float] = None,
+    ) -> Optional[BuildArtifact]:
+        """Return reproducible evidence for one explicit build artifact.
+
+        An approved artifact remains valid evidence even when Gradle reports
+        the packaging task UP-TO-DATE and therefore leaves its mtime
+        unchanged. ``created_or_updated`` describes this build invocation; it
+        does not decide whether the artifact may be recorded or verified.
+        """
+
+        candidate = Path(path).resolve()
+        if not candidate.is_file():
+            return None
+
+        root = (build_root or self.find_build_root()).resolve()
+        try:
+            relative_path = candidate.relative_to(root)
+            relative_text = str(relative_path).replace("\\", "/")
+        except ValueError:
+            relative_text = str(candidate)
+
+        try:
+            stat = candidate.stat()
+            modified = datetime.fromtimestamp(
+                stat.st_mtime,
+                tz=timezone.utc,
+            )
+            updated = (
+                build_started_epoch is not None
+                and stat.st_mtime >= (build_started_epoch - 2.0)
+            )
+            return BuildArtifact(
+                path=str(candidate),
+                relative_path=relative_text,
+                size_bytes=stat.st_size,
+                sha256=self._digest_file(candidate),
+                modified_utc=modified.isoformat(),
+                created_or_updated=bool(updated),
+            )
+        except (OSError, ValueError):
+            return None
+
     def _discover_artifacts(
         self,
         build_root: Path,
@@ -281,27 +328,13 @@ class BuildEngine:
         artifacts: List[BuildArtifact] = []
 
         for path in self._artifact_paths(build_root):
-            try:
-                stat = path.stat()
-                relative_path = path.relative_to(build_root)
-                modified = datetime.fromtimestamp(
-                    stat.st_mtime,
-                    tz=timezone.utc,
-                )
-                updated = stat.st_mtime >= (build_started_epoch - 2.0)
-
-                artifacts.append(
-                    BuildArtifact(
-                        path=str(path.resolve()),
-                        relative_path=str(relative_path).replace("\\", "/"),
-                        size_bytes=stat.st_size,
-                        sha256=self._digest_file(path),
-                        modified_utc=modified.isoformat(),
-                        created_or_updated=updated,
-                    )
-                )
-            except (OSError, ValueError):
-                continue
+            artifact = self.inspect_artifact(
+                path,
+                build_root=build_root,
+                build_started_epoch=build_started_epoch,
+            )
+            if artifact is not None:
+                artifacts.append(artifact)
 
         return sorted(
             artifacts,

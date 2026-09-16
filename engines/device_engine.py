@@ -2,12 +2,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from hashlib import sha256
 from pathlib import Path
 import json
 import os
 import re
 import shutil
 import subprocess
+import zipfile
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 
 
@@ -242,29 +244,111 @@ class DeviceEngine:
         return evidence
 
     @staticmethod
-    def _latest_apk(queue: Any) -> str:
+    def _task_status(task: Any) -> str:
+        status = getattr(task, "status", "")
+        return str(getattr(status, "value", status)).upper()
+
+    @classmethod
+    def _desktop_verification_completed(cls, queue: Any) -> bool:
+        for task in getattr(queue, "tasks", []):
+            task_type = getattr(task, "task_type", "")
+            task_type = str(getattr(task_type, "value", task_type)).upper()
+            if task_type != "VERIFY" or cls._task_status(task) != "COMPLETED":
+                continue
+            payload = getattr(task, "payload", {}) or {}
+            result = payload.get("verification_result", {})
+            if isinstance(result, dict) and result.get("success") is True:
+                return True
+        return False
+
+    @staticmethod
+    def _digest_file(path: Path) -> str:
+        digest = sha256()
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest().upper()
+
+    @staticmethod
+    def _validate_apk_archive(path: Path) -> None:
+        try:
+            with zipfile.ZipFile(path, "r") as archive:
+                names = set(archive.namelist())
+        except (OSError, zipfile.BadZipFile) as error:
+            raise RuntimeError(f"Recorded APK is not a valid archive: {path}") from error
+        has_manifest = "AndroidManifest.xml" in names
+        has_dex = any(
+            name == "classes.dex"
+            or (name.startswith("classes") and name.endswith(".dex"))
+            for name in names
+        )
+        if not has_manifest or not has_dex:
+            raise RuntimeError(
+                "Recorded APK failed structure verification: "
+                f"manifest={has_manifest}, dex={has_dex}, path={path}"
+            )
+
+    @classmethod
+    def verified_apk_record(cls, queue: Any) -> Dict[str, Any]:
+        if not cls._desktop_verification_completed(queue):
+            raise RuntimeError(
+                "Device verification cannot start before a completed successful "
+                "desktop verification task."
+            )
+
         candidates: List[Dict[str, Any]] = []
         for task in getattr(queue, "tasks", []):
             payload = getattr(task, "payload", {}) or {}
             build = payload.get("build_result", {})
-            for artifact in build.get("artifacts", []) if isinstance(build, dict) else []:
+            artifacts = build.get("artifacts", []) if isinstance(build, dict) else []
+            if isinstance(artifacts, dict):
+                artifacts = [artifacts]
+            for artifact in artifacts:
                 if not isinstance(artifact, dict):
                     continue
                 path = str(artifact.get("path", "")).strip()
-                if path.lower().endswith(".apk"):
-                    candidates.append(artifact)
+                if not path.lower().endswith(".apk"):
+                    continue
+                # v2.3.0 explicitly marks artifacts after desktop verification.
+                # Missing legacy flags are accepted only because the completed
+                # VERIFY task above proves the old queue already passed.
+                if artifact.get("verified") is False:
+                    continue
+                candidates.append(artifact)
+
         if not candidates:
-            raise RuntimeError("No verified APK was recorded by the build task.")
+            raise RuntimeError(
+                "Desktop verification completed, but no verified APK artifact "
+                "was attached to the build task. The phone was not touched."
+            )
+
         candidates.sort(
             key=lambda item: (
+                not bool(item.get("expected", False)),
                 not bool(item.get("created_or_updated", False)),
-                -int(item.get("size_bytes", 0) or 0),
+                str(item.get("relative_path", "")).lower(),
             )
         )
-        path = Path(str(candidates[0]["path"])).resolve()
+        record = candidates[0]
+        path = Path(str(record.get("path", ""))).resolve()
         if not path.is_file():
             raise RuntimeError(f"Recorded APK no longer exists: {path}")
-        return str(path)
+
+        expected_sha = str(record.get("sha256", "")).strip().upper()
+        actual_sha = cls._digest_file(path)
+        if expected_sha and actual_sha != expected_sha:
+            raise RuntimeError(
+                "Recorded APK hash changed after desktop verification: "
+                f"expected={expected_sha}, actual={actual_sha}, path={path}"
+            )
+        cls._validate_apk_archive(path)
+        record["sha256"] = actual_sha
+        record["verified"] = True
+        return record
+
+    @classmethod
+    def _latest_apk(cls, queue: Any) -> str:
+        return str(Path(str(cls.verified_apk_record(queue)["path"])).resolve())
 
     @staticmethod
     def _sdk_roots() -> Iterable[Path]:
@@ -505,7 +589,7 @@ class DeviceEngine:
             item.get("status") == "PASS" for item in checks
         )
         report = {
-            "version": "2.2.0",
+            "version": "2.3.0",
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "success": success,
             "serial": serial,

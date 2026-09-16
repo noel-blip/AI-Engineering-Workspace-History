@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 from enum import Enum
 import json
+from pathlib import Path
+import re
 from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
@@ -113,6 +115,11 @@ class ExecutionEngine:
         "no phone",
         "desktop-only",
         "desktop only",
+    )
+
+    EXPECTED_ARTIFACT_PATTERN = re.compile(
+        r"(?i)Expected\s+(?:APK|artifact)\s*:\s*"
+        r"[`\"]?([^\r\n`\"]+?\.(?:apk|aab|aar|jar))"
     )
 
     RUNTIME_BEHAVIOR_KEYWORDS = {
@@ -462,6 +469,7 @@ class ExecutionEngine:
                 {
                     "gradle_tasks": build_tasks,
                     "source_descriptions": build_descriptions,
+                    "expected_artifacts": self._expected_artifact_paths(raw_goal),
                 },
             )
 
@@ -704,6 +712,124 @@ class ExecutionEngine:
         if isinstance(changes, dict):
             changes = [changes]
         return [change for change in changes if isinstance(change, dict)]
+
+    @classmethod
+    def _expected_artifact_paths(cls, goal: str) -> List[str]:
+        """Extract only explicitly named build artifacts from owner input."""
+
+        result: List[str] = []
+        seen = set()
+        for match in cls.EXPECTED_ARTIFACT_PATTERN.finditer(goal or ""):
+            value = match.group(1).strip().replace("\\", "/")
+            while value.startswith("./"):
+                value = value[2:]
+            if not value:
+                continue
+            key = value.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            result.append(value)
+        return result
+
+    @staticmethod
+    def _artifact_record(artifact: Any, *, expected: bool = False) -> Dict[str, Any]:
+        return {
+            "path": artifact.path,
+            "relative_path": artifact.relative_path,
+            "size_bytes": artifact.size_bytes,
+            "sha256": artifact.sha256,
+            "modified_utc": artifact.modified_utc,
+            "created_or_updated": artifact.created_or_updated,
+            "expected": bool(expected),
+            "verified": False,
+        }
+
+    def _select_build_artifacts(
+        self,
+        build_engine: BuildEngine,
+        result: Any,
+        expected_paths: Sequence[str],
+    ) -> tuple[List[Dict[str, Any]], List[str]]:
+        """Record exact expected artifacts even when Gradle is UP-TO-DATE."""
+
+        working_directory = str(
+            getattr(result, "working_directory", "") or ""
+        ).strip()
+        if working_directory:
+            build_root = Path(working_directory).resolve()
+        else:
+            engine_root = str(
+                getattr(build_engine, "project_root", "") or ""
+            ).strip()
+            if engine_root:
+                build_root = Path(engine_root).resolve()
+            elif hasattr(build_engine, "find_build_root"):
+                build_root = build_engine.find_build_root().resolve()
+            else:
+                build_root = Path.cwd().resolve()
+        discovered = {
+            str(Path(artifact.path).resolve()).lower(): artifact
+            for artifact in result.artifacts
+        }
+        expected_absolute = []
+        missing: List[str] = []
+
+        for raw in expected_paths:
+            candidate = Path(str(raw))
+            if not candidate.is_absolute():
+                candidate = build_root / candidate
+            candidate = candidate.resolve()
+            expected_absolute.append(candidate)
+            key = str(candidate).lower()
+            if key not in discovered:
+                inspected = build_engine.inspect_artifact(
+                    candidate,
+                    build_root=build_root,
+                )
+                if inspected is not None:
+                    discovered[key] = inspected
+            if key not in discovered:
+                missing.append(str(raw))
+
+        records: List[Dict[str, Any]] = []
+        recorded = set()
+        expected_keys = {str(path).lower() for path in expected_absolute}
+
+        for key, artifact in discovered.items():
+            is_expected = key in expected_keys
+            if not is_expected and not artifact.created_or_updated:
+                continue
+            if key in recorded:
+                continue
+            recorded.add(key)
+            records.append(
+                self._artifact_record(artifact, expected=is_expected)
+            )
+
+        records.sort(
+            key=lambda item: (
+                not bool(item.get("expected", False)),
+                not bool(item.get("created_or_updated", False)),
+                str(item.get("relative_path", "")).lower(),
+            )
+        )
+        return records, missing
+
+    @staticmethod
+    def _mark_build_artifacts_verified(queue: ExecutionQueue) -> None:
+        for task in queue.tasks:
+            if task.task_type != ExecutionTaskType.BUILD:
+                continue
+            build = task.payload.get("build_result", {})
+            if not isinstance(build, dict):
+                continue
+            artifacts = build.get("artifacts", [])
+            if isinstance(artifacts, dict):
+                artifacts = [artifacts]
+            for artifact in artifacts:
+                if isinstance(artifact, dict):
+                    artifact["verified"] = True
 
     @staticmethod
     def _build_tasks(task: ExecutionTask) -> List[str]:
@@ -1291,25 +1417,37 @@ class ExecutionEngine:
                         print_output=print_build_output,
                     )
 
-                artifact_records = [
-                    {
-                        "path": artifact.path,
-                        "relative_path": artifact.relative_path,
-                        "size_bytes": artifact.size_bytes,
-                        "sha256": artifact.sha256,
-                        "modified_utc": artifact.modified_utc,
-                        "created_or_updated": artifact.created_or_updated,
-                    }
-                    for artifact in result.artifacts
-                    if artifact.created_or_updated
+                expected_artifacts = task.payload.get(
+                    "expected_artifacts",
+                    self._expected_artifact_paths(active_queue.goal),
+                )
+                if isinstance(expected_artifacts, str):
+                    expected_artifacts = [expected_artifacts]
+                expected_artifacts = [
+                    str(value).strip()
+                    for value in expected_artifacts
+                    if str(value).strip()
                 ]
+                task.payload["expected_artifacts"] = list(expected_artifacts)
+
+                artifact_records, missing_expected = self._select_build_artifacts(
+                    build_engine,
+                    result,
+                    expected_artifacts,
+                )
                 task.payload["build_result"] = {
-                    "success": result.success,
+                    "success": result.success and not missing_expected,
                     "exit_code": result.exit_code,
                     "duration_seconds": result.duration_seconds,
+                    "working_directory": str(
+                        getattr(result, "working_directory", "")
+                        or getattr(build_engine, "project_root", "")
+                        or project_root
+                    ),
                     "log_path": result.log_path,
                     "timed_out": result.timed_out,
                     "gradle_tasks": list(gradle_tasks),
+                    "expected_artifacts": list(expected_artifacts),
                     "artifacts": artifact_records,
                     "retry_used": retry_used,
                     "error_lines": list(result.error_lines),
@@ -1324,9 +1462,21 @@ class ExecutionEngine:
                 ]
                 evidence.extend(
                     f"Artifact: {artifact['relative_path']} | "
-                    f"SHA-256 {artifact['sha256']}"
+                    f"SHA-256 {artifact['sha256']} | "
+                    f"expected={artifact.get('expected', False)} | "
+                    f"updated={artifact.get('created_or_updated', False)}"
                     for artifact in artifact_records
                 )
+
+                if result.success and missing_expected:
+                    task.evidence.extend(evidence)
+                    return self._fail_with_rollback(
+                        task,
+                        "Build succeeded but the explicitly expected artifact "
+                        "was not found: " + ", ".join(missing_expected),
+                        project_root,
+                        active_queue,
+                    )
 
                 if result.success:
                     print(
@@ -1382,6 +1532,7 @@ class ExecutionEngine:
                 }
 
                 if result.success:
+                    self._mark_build_artifacts_verified(active_queue)
                     self.mark_completed(task.task_id, result.evidence)
                     continue
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.3.0 — Verified APK Provenance and Device Preflight — July 18, 2026
+
+- Fixed the real device-gate failure where a successful build produced/reused the expected APK but `build_result.artifacts` remained empty because only newly modified artifacts were recorded.
+- Extracts the exact `Expected APK:` path from the original multi-line owner goal.
+- Records and hashes the expected artifact even when Gradle leaves its timestamp unchanged.
+- Fails the build contract when the explicitly expected artifact is absent.
+- Stores artifact provenance fields: expected, created-or-updated, verified, SHA-256, size, path, and build working directory.
+- Marks artifacts verified only after the complete desktop verification pass succeeds.
+- Adds pre-device checks for completed desktop verification, exact expected-APK selection, file existence, SHA-256 stability, ZIP integrity, manifest, and dex.
+- Prevents phone prompts and ADB commands when APK provenance is incomplete.
+- Added regressions for unchanged expected APKs, missing expected APKs, wrong-variant selection, and unverified-artifact rejection.
+- Consolidated suite: **73/73 offline tests passed**.
+
 ## v2.2.0 — Exact Gradle Task Isolation — July 18, 2026
 
 - Fixed the real Phase 7 build failure in which the multi-line owner goal was normalized into one line before build-task resolution.
