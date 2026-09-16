@@ -1,6 +1,6 @@
 import os
 import re
-from typing import Dict, Iterable, List, Sequence, Tuple
+from typing import Dict, Iterable, List, Sequence, Set, Tuple
 
 from support.source_finder import build_file_context, read_file, scan_project
 
@@ -48,6 +48,26 @@ FILE_PATTERN = re.compile(
 CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 TOKEN_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9_]{2,}")
 IDENTIFIER_PATTERN = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{3,}\b")
+
+# Deterministic architecture coverage used for Collector Mode live-navigation
+# investigations. The gate checks selected evidence windows, not filenames.
+COLLECTOR_NAVIGATION_COVERAGE = (
+    "preference_declaration",
+    "preference_write_path",
+    "preference_observation_path",
+    "navigation_graph",
+    "live_destination_transition",
+    "online_home_reachability",
+)
+
+DISPLAY_COVERAGE = {
+    "preference_declaration": "preference declaration/persistence key",
+    "preference_write_path": "preference write path",
+    "preference_observation_path": "live preference observation path",
+    "navigation_graph": "navigation graph/destination construction",
+    "live_destination_transition": "active-destination transition surface",
+    "online_home_reachability": "Online Home reachability surface",
+}
 
 
 def _split_identifier(value: str) -> List[str]:
@@ -138,6 +158,21 @@ def _is_documentation_focused(user_request: str) -> bool:
     )
 
 
+def _required_coverage_tags(user_request: str) -> List[str]:
+    lower = (user_request or "").lower()
+    collector = "collector mode" in lower or "collectormodekey" in lower
+    navigation = any(
+        marker in lower
+        for marker in (
+            "navigation", "destination", "online home", "live-disable",
+            "live disable", "start destination", "nav graph",
+        )
+    )
+    if collector and navigation:
+        return list(COLLECTOR_NAVIGATION_COVERAGE)
+    return []
+
+
 def _artifact_kind(file_info: Dict[str, str]) -> str:
     extension = str(file_info.get("extension", "")).lower()
     if extension in DOCUMENTATION_EXTENSIONS:
@@ -174,10 +209,117 @@ def _line_matches(
             occurrence_count += len(line_term_hits)
             line_hit = True
 
-        if line_hit and len(match_lines) < 40:
+        if line_hit and len(match_lines) < 80:
             match_lines.append(line_number)
 
     return match_lines, sorted(matched_terms), occurrence_count
+
+
+def _marker_lines(lines: Sequence[str], markers: Sequence[str]) -> List[int]:
+    result: List[int] = []
+    for number, line in enumerate(lines, start=1):
+        lower = line.lower().replace(" ", "")
+        if any(marker.lower().replace(" ", "") in lower for marker in markers):
+            result.append(number)
+    return result
+
+
+def _coverage_hits(lines: Sequence[str]) -> Tuple[List[str], Dict[str, List[int]]]:
+    content = "\n".join(lines).lower()
+    compact_content = content.replace(" ", "")
+    collector_lines = _marker_lines(lines, ("CollectorModeKey", "collector mode"))
+    collector_present = bool(collector_lines)
+
+    coverage_lines: Dict[str, List[int]] = {}
+
+    declaration_lines = _marker_lines(
+        lines,
+        ("booleanPreferencesKey", "intPreferencesKey", "stringPreferencesKey"),
+    )
+    if collector_present and declaration_lines:
+        coverage_lines["preference_declaration"] = sorted(
+            set(declaration_lines)
+        )
+
+    write_lines = _marker_lines(
+        lines,
+        (
+            "onCheckedChange", "preferences.edit", "dataStore.edit",
+            "putBoolean", "setPreference", "SwitchPreference",
+            "rememberPreference",
+        ),
+    )
+    if collector_present and write_lines:
+        coverage_lines["preference_write_path"] = sorted(set(write_lines))
+
+    observation_lines = _marker_lines(
+        lines,
+        (
+            "collectAsState", "collectAsStateWithLifecycle", "StateFlow",
+            ".flow", "dataStore.data", "rememberPreference", "getPreference",
+            "preferences[",
+        ),
+    )
+    if collector_present and observation_lines:
+        coverage_lines["preference_observation_path"] = sorted(
+            set(observation_lines)
+        )
+
+    navigation_lines = _marker_lines(
+        lines,
+        (
+            "NavHost", "startDestination", "composable(", "navigation(",
+            "NavController", "NavGraph", "route =", ".route",
+        ),
+    )
+    if navigation_lines:
+        coverage_lines["navigation_graph"] = navigation_lines
+
+    transition_lines = _marker_lines(
+        lines,
+        (
+            "LaunchedEffect", ".navigate(", "popBackStack", "currentDestination",
+            "currentBackStack", "startDestination", "NavHost",
+        ),
+    )
+    # The transition surface is evidence-bearing even when the defect is an
+    # absent live navigation action: Collector Mode state and navigation
+    # construction must both be present in the supplied windows.
+    if collector_present and transition_lines:
+        coverage_lines["live_destination_transition"] = sorted(
+            set(transition_lines)
+        )
+
+    home_lines = _marker_lines(
+        lines,
+        (
+            "HomeScreen", "HomeDestination", "NavigationEndpoint.Home",
+            "Routes.Home", "Route.Home", "homeRoute", "home =",
+            '"home"',
+        ),
+    )
+    if home_lines and navigation_lines:
+        coverage_lines["online_home_reachability"] = sorted(set(home_lines))
+
+    # A compact fallback for projects that model Home as a bare enum/object.
+    if (
+        "online_home_reachability" not in coverage_lines
+        and navigation_lines
+        and re.search(r"\bhome\b", content)
+    ):
+        generic_home = [
+            number
+            for number, line in enumerate(lines, start=1)
+            if re.search(r"\bhome\b", line, re.IGNORECASE)
+        ]
+        coverage_lines["online_home_reachability"] = sorted(
+            set(generic_home[:20] + navigation_lines)
+        )
+
+    tags = [
+        tag for tag in COLLECTOR_NAVIGATION_COVERAGE if tag in coverage_lines
+    ]
+    return tags, coverage_lines
 
 
 def _score_file(
@@ -205,6 +347,16 @@ def _score_file(
         goal_terms,
         identifiers,
     )
+    coverage_tags, coverage_lines = _coverage_hits(content_lines)
+    focus_lines = sorted(
+        set(
+            line
+            for lines_for_tag in coverage_lines.values()
+            for line in lines_for_tag
+        )
+    )
+    if not focus_lines:
+        focus_lines = match_lines
 
     score = 0
     reasons: List[str] = []
@@ -248,6 +400,10 @@ def _score_file(
         score += 18 * min(len(identifier_hits), 4)
         reasons.append("identifiers:" + ",".join(identifier_hits[:4]))
 
+    if coverage_tags:
+        score += 24 * len(coverage_tags)
+        reasons.append("coverage:" + ",".join(coverage_tags))
+
     if source_decision_request:
         if kind != "documentation":
             score += 16
@@ -259,8 +415,6 @@ def _score_file(
         score += 20
         reasons.append("documentation_task")
 
-    # Generic generated/resource files are weak unless the request actually
-    # matches their name or content.
     if kind != "documentation" and not matched_terms and not explicit:
         score -= 10
 
@@ -270,6 +424,9 @@ def _score_file(
         "relevance_score": score,
         "matched_terms": matched_terms,
         "match_lines": match_lines,
+        "focus_lines": focus_lines,
+        "coverage_tags": coverage_tags,
+        "coverage_lines": coverage_lines,
         "match_reasons": reasons,
         "explicit_reference": explicit,
         "content_line_count": len(content_lines),
@@ -279,6 +436,7 @@ def _score_file(
 def _select_ranked_files(
     ranked: Sequence[Dict[str, object]],
     source_decision_request: bool,
+    required_coverage: Sequence[str],
 ) -> List[Dict[str, object]]:
     if not source_decision_request:
         return list(ranked[:MAX_FILES])
@@ -296,14 +454,41 @@ def _select_ranked_files(
         and int(item.get("relevance_score", 0)) > 0
     ]
 
-    selected = implementation[: MAX_FILES - MAX_DOCUMENTATION_FILES]
+    selected: List[Dict[str, object]] = []
+    remaining = list(implementation)
+    uncovered: Set[str] = set(required_coverage)
+
+    # Greedy set-cover: choose implementation files that add the most missing
+    # architecture surfaces before filling by generic relevance.
+    while uncovered and remaining and len(selected) < MAX_FILES - MAX_DOCUMENTATION_FILES:
+        best = max(
+            remaining,
+            key=lambda item: (
+                len(uncovered.intersection(set(item.get("coverage_tags", [])))),
+                int(item.get("relevance_score", 0)),
+                -len(str(item.get("path", ""))),
+            ),
+        )
+        new_tags = uncovered.intersection(set(best.get("coverage_tags", [])))
+        if not new_tags:
+            break
+        selected.append(best)
+        remaining.remove(best)
+        uncovered.difference_update(new_tags)
+
+    for item in implementation:
+        if len(selected) >= MAX_FILES - MAX_DOCUMENTATION_FILES:
+            break
+        if item not in selected:
+            selected.append(item)
+
     if len(selected) < MAX_FILES and documentation:
         selected.extend(documentation[:MAX_DOCUMENTATION_FILES])
     return selected[:MAX_FILES]
 
 
 def investigate_request(project_path: str, user_request: str) -> Dict[str, object]:
-    """Collect hybrid filename/content-ranked evidence for an engineering decision."""
+    """Collect coverage-ranked evidence for an engineering decision."""
 
     print("\n========== Evidence Collection ==========\n")
 
@@ -314,6 +499,7 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
     phrases = _phrases(goal_terms)
     source_decision_request = _is_source_decision_request(user_request)
     documentation_focused = _is_documentation_focused(user_request)
+    required_coverage = _required_coverage_tags(user_request)
 
     ranked: List[Dict[str, object]] = []
     unreadable: List[str] = []
@@ -339,13 +525,18 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
 
     ranked.sort(
         key=lambda item: (
+            -len(set(item.get("coverage_tags", [])).intersection(required_coverage)),
             -int(item.get("relevance_score", 0)),
             1 if item.get("artifact_kind") == "documentation" else 0,
             str(item.get("path", "")).lower(),
         )
     )
 
-    files = _select_ranked_files(ranked, source_decision_request)
+    files = _select_ranked_files(
+        ranked,
+        source_decision_request,
+        required_coverage,
+    )
 
     adequacy_errors: List[str] = []
     implementation_files = [
@@ -379,6 +570,23 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
                     "investigation must expand or the owner must name a source artifact."
                 )
 
+    selected_coverage = sorted(
+        {
+            tag
+            for item in implementation_files
+            for tag in item.get("coverage_tags", [])
+        }
+    )
+    missing_coverage = [
+        tag for tag in required_coverage if tag not in selected_coverage
+    ]
+    if missing_coverage:
+        adequacy_errors.append(
+            "Selected files do not cover required architecture surfaces: "
+            + ", ".join(DISPLAY_COVERAGE.get(tag, tag) for tag in missing_coverage)
+            + "."
+        )
+
     if files:
         print(f"Found {len(files)} ranked evidence file(s):\n")
         for file_info in files:
@@ -393,6 +601,13 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
     else:
         print("No matching files found.")
 
+    if required_coverage:
+        print("Required architecture coverage:")
+        for tag in required_coverage:
+            status = "FOUND" if tag in selected_coverage else "MISSING"
+            print(f"- [{status}] {DISPLAY_COVERAGE.get(tag, tag)}")
+        print()
+
     if adequacy_errors:
         print("Evidence adequacy gate: BLOCKED")
         for error in adequacy_errors:
@@ -403,8 +618,9 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
     print("\nReading selected evidence...\n")
     context = build_file_context(files)
 
+    # Do not duplicate the complete owner goal inside the model prompt. The
+    # goal is supplied separately by the collaboration layer.
     summary = [
-        f"Investigation Goal: {user_request}",
         f"Relevant Files Found: {len(files)}",
         f"Evidence Adequate: {not adequacy_errors}",
     ]
@@ -415,12 +631,20 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
             (
                 f"- {file_info['name']} | score="
                 f"{file_info.get('relevance_score', 0)} | "
-                f"kind={file_info.get('artifact_kind', 'unknown')}"
+                f"kind={file_info.get('artifact_kind', 'unknown')} | "
+                f"coverage={','.join(file_info.get('coverage_tags', [])) or 'none'}"
             )
             for file_info in files
         )
     else:
         summary.append("No evidence files were located.")
+
+    if required_coverage:
+        summary.append("Required Architecture Coverage:")
+        summary.extend(
+            f"- {tag}: {'FOUND' if tag in selected_coverage else 'MISSING'}"
+            for tag in required_coverage
+        )
 
     if adequacy_errors:
         summary.append("Evidence Adequacy Errors:")
@@ -433,6 +657,8 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
         "context": context,
         "adequate": not adequacy_errors,
         "adequacy_errors": adequacy_errors,
+        "required_coverage": required_coverage,
+        "covered_coverage": selected_coverage,
         "query_terms": goal_terms,
         "identifier_terms": identifiers,
         "scanned_file_count": len(scanned_files),

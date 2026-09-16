@@ -111,6 +111,7 @@ class Orchestrator:
                 f"source lines {record.source_line_start}-"
                 f"{record.source_line_end} of {record.total_lines} | "
                 f"relevance={record.relevance_score} | "
+                f"coverage={','.join(record.coverage_tags) or 'supporting'} | "
                 f"{record.selection_reason}"
             )
             print(f"- {detail}")
@@ -131,13 +132,27 @@ class Orchestrator:
                     "validation feedback..."
                 )
 
-            package = collaboration.request_decision_package(
-                project_context,
-                self.evidence,
-                self.goal,
-                records,
-                feedback,
-            )
+            try:
+                package = collaboration.request_decision_package(
+                    project_context,
+                    self.evidence,
+                    self.goal,
+                    records,
+                    feedback,
+                )
+            except RuntimeError as error:
+                message = str(error).strip()
+                self.stop(
+                    "DECIDE transport/protocol blocked safely: "
+                    + message
+                )
+                return FoundationCycleResult(
+                    outcome="BLOCKED",
+                    attempts=attempts,
+                    validation_errors=[message],
+                    evidence_records=records,
+                    package=package,
+                )
 
             validation_errors = collaboration.validate_decision_package(
                 package,

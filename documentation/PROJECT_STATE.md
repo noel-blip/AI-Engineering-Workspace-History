@@ -323,3 +323,46 @@ Current lifecycle status: UNDERSTAND, DECIDE, EXECUTE, BUILD & VERIFY, EVALUATE,
 3. Rerun the Phase 7 UNDERSTAND → DECIDE investigation without connecting the phone.
 4. Review the selected evidence and decision package before approval.
 5. Continue desktop work, then request one grouped phone block only when ready.
+
+---
+
+## Current Verified State — v1.5.4 DECIDE Coverage and Timeout Recovery
+
+**Date:** 2026-07-17
+
+**Status:** Offline acceptance passed. Windows-local acceptance is required before another real Echo Music Phase 7 rerun.
+
+### Failure investigated
+
+The v1.5.3 real Phase 7 rerun ranked real Echo Music sources, selected four bounded windows, and then timed out after 900 seconds while waiting for `qwen3.5:9b-q4_K_M` through Ollama's non-streaming structured-output endpoint. No DECIDE package was produced. Echo Music was not modified.
+
+The run also exposed that the v1.5.3 adequacy rule was too weak: it proved that some relevant source evidence existed, but it did not prove the owner's five requested navigation coverage areas in the exact supplied line windows.
+
+### Verified v1.5.4 safeguards
+
+- Architecture set-cover selects files that collectively cover the required engineering surfaces before generic score ordering.
+- Large files may produce multiple bounded evidence records for distant relevant regions.
+- Adequacy is revalidated against coverage tags attached to the supplied source-line windows.
+- The complete owner goal remains authoritative for deterministic gates, while the model transport receives a bounded non-duplicated prompt.
+- Initial DECIDE output uses an explicit JSON schema.
+- First-attempt DECIDE deadline: 360 seconds.
+- Fallback DECIDE deadline: 480 seconds.
+- A timeout produces a permanent decision-protocol evidence log and unloads the failed model before fallback.
+- Exhausted bounded attempts stop the Orchestrator as `BLOCKED`; they do not crash the Workspace process.
+
+### Acceptance evidence
+
+- Python compilation passed for all active Workspace modules.
+- Existing execution, review, build, verification, rollback, evaluation, and learning acceptance coverage remained green.
+- Three new DECIDE transport/coverage tests passed.
+- Total offline acceptance tests passed: 17.
+- No phone or ADB work was performed.
+
+### Next engineering order
+
+1. Install the v1.5.4 patch with a rollback archive.
+2. Pass the Windows-local acceptance suite.
+3. Rerun Phase 7 UNDERSTAND → DECIDE with the phone disconnected.
+4. Review the selected coverage windows and decision package before approval.
+5. Complete desktop execution before implementing and invoking the grouped device block.
+

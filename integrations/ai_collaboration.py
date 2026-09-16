@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 
 from support.source_finder import read_file as read_source_file
 from engines.code_review_engine import CodeReviewEngine
+from integrations.openwebui_client import StructuredRequestTimeout
 
 
 @dataclass
@@ -24,6 +25,7 @@ class EvidenceRecord:
     relevance_score: int = 0
     matched_terms: List[str] = field(default_factory=list)
     focus_source_lines: List[int] = field(default_factory=list)
+    coverage_tags: List[str] = field(default_factory=list)
 
     @property
     def source_line_end(self) -> int:
@@ -64,24 +66,123 @@ class DecisionAttempt:
 class AICollaborationLayer:
     """Creates and verifies structured AI outputs from project evidence."""
 
-    MAX_DECISION_FILES = 4
-    DECISION_FILE_LINE_LIMITS = (200, 150, 110, 80)
+    MAX_DECISION_FILES = 6
+    MAX_EVIDENCE_RECORDS = 8
+    DECISION_WINDOW_LINE_LIMIT = 72
+    MAX_WINDOWS_PER_FILE = 3
     MIN_SOURCE_RELEVANCE_SCORE = 18
     MIN_SUPPORTING_RELEVANCE_SCORE = 10
-    PROJECT_CONTEXT_MAX_CHARS = 6000
-    MAX_OUTPUT_TOKENS = 2200
-    MAX_REPAIR_OUTPUT_TOKENS = 1000
+    PROJECT_CONTEXT_MAX_CHARS = 1800
+    GOAL_MAX_CHARS = 6500
+    MAX_OUTPUT_TOKENS = 1200
+    MAX_REPAIR_OUTPUT_TOKENS = 700
     MAX_JSON_PROTOCOL_ATTEMPTS = 2
 
     # The observed failure consumed 4065 prompt tokens and stopped after
     # 31 output tokens: exactly a 4096-token context boundary. Reserve an
     # explicit context window instead of relying on Ollama's model default.
-    DECISION_CONTEXT_WINDOW = 12288
-    JSON_PROTOCOL_RETRY_CONTEXT_WINDOW = 16384
-    JSON_PROTOCOL_RETRY_TOKENS = 2600
+    DECISION_CONTEXT_WINDOW = 8192
+    JSON_PROTOCOL_RETRY_CONTEXT_WINDOW = 8192
+    JSON_PROTOCOL_RETRY_TOKENS = 1400
+    PRIMARY_DECISION_TIMEOUT = 360
+    FALLBACK_DECISION_TIMEOUT = 480
     REPAIR_CONTEXT_LINES = 5
     REPAIR_FALLBACK_LINES = 100
     MAX_REFERENCE_LINES = 100
+
+    DECISION_JSON_SCHEMA = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["analysis", "plan"],
+        "properties": {
+            "analysis": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": [
+                    "evidence_summary", "evidence_references", "root_cause",
+                    "risks", "tradeoffs", "implementation_strategy",
+                    "assumptions", "unknowns", "confidence",
+                ],
+                "properties": {
+                    "evidence_summary": {"type": "string"},
+                    "evidence_references": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "required": [
+                                "evidence_id", "line_start", "line_end", "claim"
+                            ],
+                            "properties": {
+                                "evidence_id": {"type": "string"},
+                                "line_start": {"type": "integer"},
+                                "line_end": {"type": "integer"},
+                                "claim": {"type": "string"},
+                            },
+                        },
+                    },
+                    "root_cause": {
+                        "type": "array", "items": {"type": "string"}
+                    },
+                    "risks": {
+                        "type": "array", "items": {"type": "string"}
+                    },
+                    "tradeoffs": {
+                        "type": "array", "items": {"type": "string"}
+                    },
+                    "implementation_strategy": {
+                        "type": "array", "items": {"type": "string"}
+                    },
+                    "assumptions": {
+                        "type": "array", "items": {"type": "string"}
+                    },
+                    "unknowns": {
+                        "type": "array", "items": {"type": "string"}
+                    },
+                    "confidence": {
+                        "type": "string",
+                        "enum": ["LOW", "MEDIUM", "HIGH"],
+                    },
+                },
+            },
+            "plan": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": [
+                    "change_required", "verification_only", "decision_reason",
+                    "summary", "target_evidence_ids", "implementation_tasks",
+                    "verification_plan", "rollback_plan", "risks",
+                    "expected_outcome", "estimated_impact",
+                ],
+                "properties": {
+                    "change_required": {"type": "boolean"},
+                    "verification_only": {"type": "boolean"},
+                    "decision_reason": {"type": "string"},
+                    "summary": {"type": "string"},
+                    "target_evidence_ids": {
+                        "type": "array", "items": {"type": "string"}
+                    },
+                    "implementation_tasks": {
+                        "type": "array", "items": {"type": "string"}
+                    },
+                    "verification_plan": {
+                        "type": "array", "items": {"type": "string"}
+                    },
+                    "rollback_plan": {
+                        "type": "array", "items": {"type": "string"}
+                    },
+                    "risks": {
+                        "type": "array", "items": {"type": "string"}
+                    },
+                    "expected_outcome": {"type": "string"},
+                    "estimated_impact": {
+                        "type": "string",
+                        "enum": ["LOW", "MEDIUM", "HIGH"],
+                    },
+                },
+            },
+        },
+    }
 
     DECISION_CONTEXT_TERMS = {
         "add",
@@ -246,6 +347,87 @@ class AICollaborationLayer:
         end = best_start + line_limit - 1
         return best_start, list(all_lines[best_start - 1 : end])
 
+    @staticmethod
+    def _required_architecture_coverage(goal: str) -> List[str]:
+        lower = (goal or "").lower()
+        collector = "collector mode" in lower or "collectormodekey" in lower
+        navigation = any(
+            marker in lower
+            for marker in (
+                "navigation", "destination", "online home", "live-disable",
+                "live disable", "start destination", "nav graph",
+            )
+        )
+        if collector and navigation:
+            return [
+                "preference_declaration",
+                "preference_write_path",
+                "preference_observation_path",
+                "navigation_graph",
+                "live_destination_transition",
+                "online_home_reachability",
+            ]
+        return []
+
+    @staticmethod
+    def _select_line_windows(
+        all_lines: List[str],
+        focus_lines: List[int],
+        line_limit: int,
+        max_windows: int,
+    ) -> List[tuple[int, List[str]]]:
+        if not all_lines:
+            return []
+        if len(all_lines) <= line_limit:
+            return [(1, list(all_lines))]
+
+        anchors = sorted(
+            {
+                int(line)
+                for line in focus_lines
+                if 1 <= int(line) <= len(all_lines)
+            }
+        )
+        if not anchors:
+            return [(1, list(all_lines[:line_limit]))]
+
+        candidates: List[tuple[int, int, int]] = []
+        seen_starts = set()
+        for anchor in anchors:
+            start = max(1, anchor - line_limit // 2)
+            start = min(start, len(all_lines) - line_limit + 1)
+            if start in seen_starts:
+                continue
+            seen_starts.add(start)
+            end = start + line_limit - 1
+            covered = sum(start <= line <= end for line in anchors)
+            candidates.append((covered, start, end))
+
+        candidates.sort(key=lambda item: (-item[0], item[1]))
+        chosen: List[tuple[int, int]] = []
+        for _, start, end in candidates:
+            if len(chosen) >= max_windows:
+                break
+            # Avoid near-duplicate windows while allowing distinct regions in
+            # one large source file.
+            overlap = False
+            for chosen_start, chosen_end in chosen:
+                intersection = max(
+                    0,
+                    min(end, chosen_end) - max(start, chosen_start) + 1,
+                )
+                if intersection >= line_limit // 2:
+                    overlap = True
+                    break
+            if not overlap:
+                chosen.append((start, end))
+
+        chosen.sort()
+        return [
+            (start, list(all_lines[start - 1 : end]))
+            for start, end in chosen
+        ]
+
     @classmethod
     def validate_evidence_adequacy(
         cls,
@@ -286,6 +468,19 @@ class AICollaborationLayer:
             errors.append(
                 "No implementation artifact is marked as required decision "
                 "evidence."
+            )
+
+        required_coverage = cls._required_architecture_coverage(goal)
+        covered = {
+            tag
+            for record in source_records
+            for tag in record.coverage_tags
+        }
+        missing = [tag for tag in required_coverage if tag not in covered]
+        if missing:
+            errors.append(
+                "Supplied source-line windows do not cover required "
+                "architecture surfaces: " + ", ".join(missing) + "."
             )
 
         return errors
@@ -456,160 +651,191 @@ class AICollaborationLayer:
         # A decision repair package belongs only to one owner request.
         self._last_decision_package = None
         files = list(investigation.get("files", []))
-        goal_lower = goal.lower()
         source_required = self._goal_requires_source_evidence(goal)
-
-        explicitly_named = [
-            file_info
-            for file_info in files
-            if str(file_info.get("name", "")).lower() in goal_lower
-        ]
-        explicit_decision = [
-            file_info
-            for file_info in explicitly_named
-            if self._is_decision_file_reference(
-                goal,
-                str(file_info.get("name", "")),
-            )
-        ]
-
-        ranked = sorted(
-            files,
-            key=lambda file_info: (
-                -int(file_info.get("relevance_score", 0)),
-                1
-                if str(file_info.get("artifact_kind", "")) == "documentation"
-                else 0,
-                str(file_info.get("path", "")).lower(),
-            ),
+        required_coverage = set(
+            investigation.get("required_coverage", [])
+            or self._required_architecture_coverage(goal)
         )
 
-        selected: List[Dict[str, Any]] = []
-        selected_paths = set()
-
-        def add_candidate(file_info: Dict[str, Any]) -> None:
-            path_value = str(file_info.get("path", ""))
-            if not path_value or path_value in selected_paths:
-                return
-            selected_paths.add(path_value)
-            selected.append(file_info)
-
-        # Explicit implementation artifacts remain first-class evidence.
-        for file_info in explicit_decision:
+        candidates = [
+            file_info
+            for file_info in files
             if not (
                 source_required
                 and str(file_info.get("artifact_kind", "")) == "documentation"
-            ):
-                add_candidate(file_info)
+            )
+        ]
 
-        # The Investigation Engine ranking is authoritative. For source
-        # decisions, documentation is already supplied separately as project
-        # context and must not consume limited source-evidence slots.
-        for file_info in ranked:
-            if len(selected) >= self.MAX_DECISION_FILES:
+        # Preserve the Investigation Engine's set-cover ordering, then fill by
+        # semantic relevance. Explicit filenames no longer override missing
+        # architecture coverage.
+        selected_files: List[Dict[str, Any]] = []
+        uncovered = set(required_coverage)
+        remaining = list(candidates)
+        while uncovered and remaining and len(selected_files) < self.MAX_DECISION_FILES:
+            best = max(
+                remaining,
+                key=lambda item: (
+                    len(uncovered.intersection(set(item.get("coverage_tags", [])))),
+                    int(item.get("relevance_score", 0)),
+                ),
+            )
+            added = uncovered.intersection(set(best.get("coverage_tags", [])))
+            if not added:
                 break
-            if (
-                source_required
-                and str(file_info.get("artifact_kind", "")) == "documentation"
-            ):
-                continue
+            selected_files.append(best)
+            remaining.remove(best)
+            uncovered.difference_update(added)
+
+        ranked_remaining = sorted(
+            remaining,
+            key=lambda item: (
+                -int(item.get("relevance_score", 0)),
+                str(item.get("path", "")).lower(),
+            ),
+        )
+        for file_info in ranked_remaining:
+            if len(selected_files) >= self.MAX_DECISION_FILES:
+                break
             if (
                 int(file_info.get("relevance_score", 0))
                 < self.MIN_SUPPORTING_RELEVANCE_SCORE
                 and not bool(file_info.get("explicit_reference"))
             ):
                 continue
-            add_candidate(file_info)
+            selected_files.append(file_info)
 
-        # Documentation-focused/no-source tasks may use ranked records.
-        if len(selected) < self.MAX_DECISION_FILES and not source_required:
-            for file_info in ranked:
-                if len(selected) >= self.MAX_DECISION_FILES:
-                    break
-                add_candidate(file_info)
-
-        selected = selected[: self.MAX_DECISION_FILES]
-
-        explicit_decision_paths = {
-            str(file_info.get("path", ""))
-            for file_info in explicit_decision
-        }
-
-        source_candidates = [
-            file_info
-            for file_info in selected
-            if str(file_info.get("artifact_kind", "")) != "documentation"
-        ]
-        required_source_paths = {
-            str(file_info.get("path", ""))
-            for file_info in source_candidates[:2]
-            if (
-                int(file_info.get("relevance_score", 0))
-                >= self.MIN_SOURCE_RELEVANCE_SCORE
-                or str(file_info.get("path", "")) in explicit_decision_paths
-            )
-        }
-        if source_required and source_candidates and not required_source_paths:
-            required_source_paths.add(
-                str(source_candidates[0].get("path", ""))
-            )
-
-        records: List[EvidenceRecord] = []
-
-        for file_info in selected:
+        window_candidates: List[Dict[str, Any]] = []
+        for file_info in selected_files:
             filepath = str(file_info.get("path", ""))
             content = read_source_file(filepath) or ""
             all_lines = content.splitlines()
             if not all_lines:
                 continue
 
-            record_index = len(records)
-            line_limit = self.DECISION_FILE_LINE_LIMITS[
-                min(record_index, len(self.DECISION_FILE_LINE_LIMITS) - 1)
+            focus_lines = [
+                int(line)
+                for line in (
+                    file_info.get("focus_lines", [])
+                    or file_info.get("match_lines", [])
+                )
+                if str(line).isdigit() or isinstance(line, int)
             ]
-            source_line_start, evidence_lines = self._select_line_window(
+            max_windows = (
+                self.MAX_WINDOWS_PER_FILE
+                if required_coverage
+                else 1
+            )
+            windows = self._select_line_windows(
                 all_lines,
-                [
-                    int(line)
-                    for line in file_info.get("match_lines", [])
-                    if str(line).isdigit() or isinstance(line, int)
-                ],
-                line_limit,
+                focus_lines,
+                self.DECISION_WINDOW_LINE_LIMIT,
+                max_windows,
             )
+            coverage_lines = {
+                str(tag): [int(line) for line in lines]
+                for tag, lines in dict(
+                    file_info.get("coverage_lines", {})
+                ).items()
+            }
 
-            required_for_decision = (
-                filepath in explicit_decision_paths
-                or filepath in required_source_paths
+            for source_line_start, evidence_lines in windows:
+                source_line_end = source_line_start + len(evidence_lines) - 1
+                window_coverage = sorted(
+                    tag
+                    for tag, lines in coverage_lines.items()
+                    if any(
+                        source_line_start <= line <= source_line_end
+                        for line in lines
+                    )
+                )
+                window_focus = sorted(
+                    line
+                    for line in focus_lines
+                    if source_line_start <= line <= source_line_end
+                )
+                window_candidates.append(
+                    {
+                        "file_info": file_info,
+                        "filepath": filepath,
+                        "all_lines": all_lines,
+                        "source_line_start": source_line_start,
+                        "evidence_lines": evidence_lines,
+                        "coverage_tags": window_coverage,
+                        "focus_lines": window_focus,
+                    }
+                )
+
+        selected_windows: List[Dict[str, Any]] = []
+        remaining_windows = list(window_candidates)
+        uncovered = set(required_coverage)
+
+        while uncovered and remaining_windows and len(selected_windows) < self.MAX_EVIDENCE_RECORDS:
+            best = max(
+                remaining_windows,
+                key=lambda item: (
+                    len(uncovered.intersection(set(item["coverage_tags"]))),
+                    int(item["file_info"].get("relevance_score", 0)),
+                    len(item["focus_lines"]),
+                ),
             )
-            base_reason = (
-                "explicit_decision_source"
-                if filepath in explicit_decision_paths
-                else "semantic_ranked_source"
+            added = uncovered.intersection(set(best["coverage_tags"]))
+            if not added:
+                break
+            selected_windows.append(best)
+            remaining_windows.remove(best)
+            uncovered.difference_update(added)
+
+        for item in sorted(
+            remaining_windows,
+            key=lambda value: (
+                -int(value["file_info"].get("relevance_score", 0)),
+                str(value["filepath"]).lower(),
+                int(value["source_line_start"]),
+            ),
+        ):
+            if len(selected_windows) >= self.MAX_EVIDENCE_RECORDS:
+                break
+            if item not in selected_windows:
+                selected_windows.append(item)
+
+        records: List[EvidenceRecord] = []
+        for item in selected_windows:
+            file_info = item["file_info"]
+            filepath = item["filepath"]
+            coverage_tags = list(item["coverage_tags"])
+            required_for_decision = bool(
+                set(coverage_tags).intersection(required_coverage)
             )
+            if not required_coverage:
+                required_for_decision = (
+                    len(records) < 2
+                    and str(file_info.get("artifact_kind", "")) != "documentation"
+                )
+
             match_reasons = [
                 str(reason)
                 for reason in file_info.get("match_reasons", [])
                 if str(reason).strip()
             ]
-            selection_reason = base_reason
-            if match_reasons:
-                selection_reason += ":" + "|".join(match_reasons[:4])
+            selection_reason = "coverage_ranked_window"
+            if coverage_tags:
+                selection_reason += ":" + ",".join(coverage_tags)
+            elif match_reasons:
+                selection_reason += ":" + "|".join(match_reasons[:3])
 
             records.append(
                 EvidenceRecord(
                     evidence_id=f"E{len(records) + 1}",
                     name=str(
-                        file_info.get(
-                            "name",
-                            os.path.basename(filepath),
-                        )
+                        file_info.get("name", os.path.basename(filepath))
                     ),
                     path=self._project_relative_path(project_path, filepath),
-                    lines=evidence_lines,
-                    total_lines=len(all_lines),
+                    lines=list(item["evidence_lines"]),
+                    total_lines=len(item["all_lines"]),
                     required_for_decision=required_for_decision,
                     selection_reason=selection_reason,
-                    source_line_start=source_line_start,
+                    source_line_start=int(item["source_line_start"]),
                     artifact_kind=str(
                         file_info.get("artifact_kind", "source")
                     ),
@@ -620,16 +846,8 @@ class AICollaborationLayer:
                         str(term)
                         for term in file_info.get("matched_terms", [])
                     ],
-                    focus_source_lines=[
-                        int(line)
-                        for line in file_info.get("match_lines", [])
-                        if (
-                            str(line).isdigit()
-                            and source_line_start
-                            <= int(line)
-                            <= source_line_start + len(evidence_lines) - 1
-                        )
-                    ],
+                    focus_source_lines=list(item["focus_lines"]),
+                    coverage_tags=coverage_tags,
                 )
             )
 
@@ -642,6 +860,20 @@ class AICollaborationLayer:
         return (
             project_context[: self.PROJECT_CONTEXT_MAX_CHARS]
             + "\n\n[Project documentation context truncated by the workspace.]"
+        )
+
+    def _compact_goal(self, goal: str) -> str:
+        normalized = (goal or "").strip()
+        if len(normalized) <= self.GOAL_MAX_CHARS:
+            return normalized
+
+        head = normalized[: self.GOAL_MAX_CHARS // 2]
+        tail = normalized[-self.GOAL_MAX_CHARS // 2 :]
+        return (
+            head
+            + "\n\n[Middle of owner goal omitted only for model transport; "
+            "deterministic workspace gates retain the complete goal.]\n\n"
+            + tail
         )
 
     @staticmethod
@@ -658,7 +890,8 @@ class AICollaborationLayer:
             sections.append(
                 "[Supplied source-line window: "
                 f"{record.source_line_start}-{record.source_line_end} "
-                f"of {record.total_lines}; relevance={record.relevance_score}]"
+                f"of {record.total_lines}; relevance={record.relevance_score}; "
+                f"coverage={','.join(record.coverage_tags) or 'supporting'}]"
             )
 
             for line_number, line in enumerate(
@@ -687,113 +920,69 @@ class AICollaborationLayer:
             (
                 f"- {record.evidence_id} | {record.path} | "
                 f"lines {record.source_line_start}-{record.source_line_end} | "
-                f"relevance {record.relevance_score} | "
+                f"coverage={','.join(record.coverage_tags) or 'supporting'} | "
                 + (
-                    "REQUIRED DECISION EVIDENCE"
+                    "REQUIRED"
                     if record.required_for_decision
-                    else "SUPPORTING EVIDENCE"
+                    else "SUPPORTING"
                 )
             )
             for record in records
         )
 
-        prompt = (
-            self._compact_project_context(project_context)
-            + "\n\n"
-            + "=" * 60
-            + "\nINVESTIGATION SUMMARY\n"
-            + "=" * 60
-            + "\n"
-            + str(investigation.get("summary", ""))
-            + "\n\n"
-            + "=" * 60
-            + "\nDECISION EVIDENCE MANIFEST\n"
-            + "=" * 60
-            + "\n"
-            + (manifest or "- None")
-            + "\n\n"
-            + "=" * 60
-            + "\nLINE-NUMBERED SOURCE EVIDENCE\n"
-            + "=" * 60
-            + "\n"
-            + self._numbered_evidence(records)
-            + "\n\n"
-            + "=" * 60
-            + "\nENGINEERING TASK\n"
-            + "=" * 60
-            + "\n"
-            + goal
-        )
+        sections = [
+            "ENGINEERING DECISION REQUEST",
+            "Return one JSON object matching the supplied JSON schema.",
+            "",
+            "OWNER GOAL",
+            self._compact_goal(goal),
+            "",
+            "INVESTIGATION SUMMARY",
+            str(investigation.get("summary", "")),
+            "",
+            "EVIDENCE MANIFEST",
+            manifest or "- None",
+            "",
+            "LINE-NUMBERED SOURCE EVIDENCE",
+            self._numbered_evidence(records),
+        ]
 
-        prompt += r'''
-
-Return exactly one JSON object. Do not use Markdown fences.
-
-Schema:
-{
-  "analysis": {
-    "evidence_summary": "string",
-    "evidence_references": [
-      {
-        "evidence_id": "E1",
-        "line_start": 1,
-        "line_end": 5,
-        "claim": "fact supported by those lines"
-      }
-    ],
-    "root_cause": ["string"],
-    "risks": ["string"],
-    "tradeoffs": ["string"],
-    "implementation_strategy": ["string"],
-    "assumptions": ["string"],
-    "unknowns": ["string"],
-    "confidence": "LOW|MEDIUM|HIGH"
-  },
-  "plan": {
-    "change_required": false,
-    "verification_only": false,
-    "decision_reason": "string",
-    "summary": "string",
-    "target_evidence_ids": [],
-    "implementation_tasks": [],
-    "verification_plan": [],
-    "rollback_plan": [],
-    "risks": [],
-    "expected_outcome": "string",
-    "estimated_impact": "LOW|MEDIUM|HIGH"
-  }
-}
-
-Rules:
-- Use only supplied project documentation and source evidence.
-- Refer to source files only by evidence IDs such as E1 or E2.
-- Cite only line ranges inside each evidence item's supplied source-line window.
-- The displayed line numbers are original source-file line numbers.
-- Do not reconstruct or invent paths.
-- Unknown is acceptable; never invent project facts.
-- If no defect or required change is established, set change_required to false.
-- Set verification_only to true when the owner explicitly requires a build,
-  verification, evaluation, learning, or a complete six-phase cycle even
-  though no source edit appears necessary.
-- A terminal no-action decision has no targets or execution steps.
-- A verification-only decision may keep evidence-backed targets and
-  verification steps but must not invent implementation edits.
-- A change plan must use only supplied evidence IDs as targets.
-- Every target evidence ID must also have a valid analysis citation.
-- Cite every item marked REQUIRED DECISION EVIDENCE.
-- Supporting evidence may be omitted when it is not needed for the decision.
-- A change plan requires implementation, verification, and rollback steps.
-- Keep the JSON concise.
-'''
-
-        if validation_feedback:
-            prompt += (
-                "\nThe previous response failed workspace validation. "
-                "Correct only these issues:\n"
-                + validation_feedback
+        compact_context = self._compact_project_context(project_context)
+        if compact_context.strip():
+            sections.extend(
+                [
+                    "",
+                    "PROJECT RECORD CONTEXT (SUPPORTING ONLY)",
+                    compact_context,
+                ]
             )
 
-        return prompt
+        sections.extend(
+            [
+                "",
+                "DECISION RULES",
+                "- Use only supplied evidence and project context.",
+                "- Cite original source-line numbers inside supplied windows.",
+                "- Cite every evidence item marked REQUIRED.",
+                "- Never invent paths, facts, defects, or citations.",
+                "- Unknown is valid when evidence is insufficient.",
+                "- A source change requires evidence-backed targets, the smallest "
+                "safe implementation, desktop verification, grouped device "
+                "verification when required, and rollback.",
+                "- Keep all strings concise.",
+            ]
+        )
+
+        if validation_feedback:
+            sections.extend(
+                [
+                    "",
+                    "VALIDATION FAILURES TO CORRECT",
+                    validation_feedback,
+                ]
+            )
+
+        return "\n".join(sections)
 
 
     @staticmethod
@@ -1096,6 +1285,7 @@ Rules:
                 validation_feedback,
             )
             max_tokens = self.MAX_REPAIR_OUTPUT_TOKENS
+            response_format: Any = {"type": "json_object"}
             print(
                 "Using Patch Engine v0.1: requesting only invalid "
                 "decision fields."
@@ -1109,6 +1299,9 @@ Rules:
                 validation_feedback,
             )
             max_tokens = self.MAX_OUTPUT_TOKENS
+            response_format = self.DECISION_JSON_SCHEMA
+
+        print(f"Decision prompt size: {len(prompt):,} characters")
 
         primary_model = self.model_router.resolve(
             "decision",
@@ -1127,46 +1320,50 @@ Rules:
             self.MAX_JSON_PROTOCOL_ATTEMPTS + 1,
         ):
             previous_metadata = (
-                self._structured_output_metadata(
-                    self.client
-                )
+                self._structured_output_metadata(self.client)
                 if protocol_attempt > 1
                 else {}
             )
             previous_done_reason = str(
                 previous_metadata.get("done_reason") or ""
             ).strip().lower()
+            previous_timed_out = bool(
+                previous_metadata.get("timed_out", False)
+            )
 
             if protocol_attempt == 1:
                 selected_model = candidates[0]
                 request_prompt = prompt
                 request_tokens = max_tokens
                 request_context = self.DECISION_CONTEXT_WINDOW
-                print(
-                    f"Selected decision model: "
-                    f"{selected_model}"
-                )
+                request_timeout = self.PRIMARY_DECISION_TIMEOUT
+                print(f"Selected decision model: {selected_model}")
                 print(
                     "Decision context window: "
                     f"{request_context} tokens"
                 )
             else:
-                # A length failure with prompt+output at the context boundary
-                # is not a model-quality failure. Retry the same faster model
-                # with a larger context instead of loading the 14B fallback.
                 if previous_done_reason == "length":
                     selected_model = candidates[0]
-                    retry_reason = "expanded context"
+                    retry_reason = "bounded context retry"
                 else:
-                    model_index = min(
-                        1,
-                        len(candidates) - 1,
-                    )
+                    model_index = min(1, len(candidates) - 1)
                     selected_model = candidates[model_index]
-                    retry_reason = "fallback model"
+                    retry_reason = (
+                        "timeout fallback model"
+                        if previous_timed_out
+                        else "JSON fallback model"
+                    )
 
-                request_prompt = (
-                    self._json_protocol_retry_prompt(
+                if previous_timed_out:
+                    request_prompt = (
+                        prompt
+                        + "\n\nTRANSPORT RETRY: The previous local model "
+                        "exceeded its deadline. Return the same decision in "
+                        "the most concise schema-valid form."
+                    )
+                else:
+                    request_prompt = self._json_protocol_retry_prompt(
                         prompt,
                         previous_error=(
                             protocol_failures[-1]
@@ -1175,58 +1372,71 @@ Rules:
                         ),
                         previous_metadata=previous_metadata,
                     )
-                )
+
                 request_tokens = max(
                     max_tokens,
                     self.JSON_PROTOCOL_RETRY_TOKENS,
                 )
-                request_context = (
-                    self.JSON_PROTOCOL_RETRY_CONTEXT_WINDOW
-                )
+                request_context = self.JSON_PROTOCOL_RETRY_CONTEXT_WINDOW
+                request_timeout = self.FALLBACK_DECISION_TIMEOUT
                 print(
-                    "Retrying malformed decision JSON using "
-                    f"{retry_reason}: {selected_model}"
+                    f"Retrying DECIDE using {retry_reason}: "
+                    f"{selected_model}"
                 )
                 print(
                     "Decision retry context window: "
                     f"{request_context} tokens"
                 )
 
-            response_text = self.client.structured_chat(
-                [
-                    {
-                        "role": "user",
-                        "content": request_prompt,
-                    }
-                ],
-                max_tokens=request_tokens,
-                temperature=0,
-                response_format={"type": "json_object"},
-                model=selected_model,
-                context_window=request_context,
-            )
+            try:
+                response_text = self.client.structured_chat(
+                    [
+                        {
+                            "role": "user",
+                            "content": request_prompt,
+                        }
+                    ],
+                    max_tokens=request_tokens,
+                    temperature=0,
+                    response_format=response_format,
+                    model=selected_model,
+                    context_window=request_context,
+                    read_timeout=request_timeout,
+                )
+            except StructuredRequestTimeout as error:
+                metadata = self._structured_output_metadata(self.client)
+                log_path = self._write_json_protocol_failure(
+                    model=selected_model,
+                    attempt=protocol_attempt,
+                    error=error,
+                    raw_response="",
+                    metadata=metadata,
+                )
+                protocol_failures.append(
+                    f"{error} Evidence: {log_path}"
+                )
+                print(
+                    "⚠ DECIDE model deadline exceeded; "
+                    f"evidence preserved at {log_path}"
+                )
+                unload = getattr(self.client, "unload_model", None)
+                if callable(unload):
+                    unload(selected_model)
+                if protocol_attempt < self.MAX_JSON_PROTOCOL_ATTEMPTS:
+                    continue
+                break
 
             try:
-                response_object = (
-                    self._extract_json_object(
-                        response_text
-                    )
-                )
+                response_object = self._extract_json_object(response_text)
                 break
             except ValueError as error:
-                metadata = (
-                    self._structured_output_metadata(
-                        self.client
-                    )
-                )
-                log_path = (
-                    self._write_json_protocol_failure(
-                        model=selected_model,
-                        attempt=protocol_attempt,
-                        error=error,
-                        raw_response=response_text,
-                        metadata=metadata,
-                    )
+                metadata = self._structured_output_metadata(self.client)
+                log_path = self._write_json_protocol_failure(
+                    model=selected_model,
+                    attempt=protocol_attempt,
+                    error=error,
+                    raw_response=response_text,
+                    metadata=metadata,
                 )
                 protocol_failures.append(
                     f"{error} Evidence: {log_path}"
@@ -1235,13 +1445,9 @@ Rules:
                 done_reason = str(
                     metadata.get("done_reason") or "unknown"
                 )
-                prompt_tokens = metadata.get(
-                    "prompt_eval_count"
-                )
+                prompt_tokens = metadata.get("prompt_eval_count")
                 output_tokens = metadata.get("eval_count")
-                requested_ctx = metadata.get(
-                    "requested_num_ctx"
-                )
+                requested_ctx = metadata.get("requested_num_ctx")
                 print(
                     "⚠ Decision model returned malformed JSON "
                     f"(done_reason={done_reason}, "
@@ -1249,27 +1455,18 @@ Rules:
                     f"output_tokens={output_tokens}, "
                     f"num_ctx={requested_ctx})."
                 )
-                print(
-                    f"Raw response evidence: {log_path}"
-                )
+                print(f"Raw response evidence: {log_path}")
 
-                if (
-                    protocol_attempt
-                    < self.MAX_JSON_PROTOCOL_ATTEMPTS
-                ):
-                    unload = getattr(
-                        self.client,
-                        "unload_model",
-                        None,
-                    )
+                if protocol_attempt < self.MAX_JSON_PROTOCOL_ATTEMPTS:
+                    unload = getattr(self.client, "unload_model", None)
                     if callable(unload):
                         unload(selected_model)
                     continue
 
         if response_object is None:
             raise RuntimeError(
-                "Decision JSON protocol failed after "
-                f"{self.MAX_JSON_PROTOCOL_ATTEMPTS} attempts.\n"
+                "DECIDE model transport/protocol failed after "
+                f"{self.MAX_JSON_PROTOCOL_ATTEMPTS} bounded attempts.\n"
                 + "\n".join(
                     f"- {failure}"
                     for failure in protocol_failures
@@ -1286,6 +1483,7 @@ Rules:
 
         self._last_decision_package = package
         return package
+
 
     @staticmethod
     def _goal_requires_verification_cycle(goal: str) -> bool:

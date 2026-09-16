@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v1.5.3 evidence hardening.
+"""Offline acceptance suite for AI Engineering Workspace v1.5.4 decision transport hardening.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -42,6 +42,7 @@ from integrations.ai_collaboration import (
     AICollaborationLayer,
     EvidenceRecord,
 )
+from integrations.openwebui_client import StructuredRequestTimeout
 from support.build_task_resolver import BuildTaskResolver
 from support.git_engine import GitEngine
 
@@ -1102,6 +1103,235 @@ def test_repair_prompt_exposes_valid_citation_bounds() -> None:
     assert "VALID SUPPLIED BOUNDS: 580-582" in prompt
     assert "L0580 | line 580" in prompt
 
+
+
+def test_phase7_multiregion_windows_cover_architecture() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        source = root / "app" / "src" / "main" / "kotlin" / "echo"
+        source.mkdir(parents=True)
+
+        main_lines = [f"// main filler {index}" for index in range(1, 1001)]
+        main_lines[99] = (
+            "val collectorMode by dataStore.data.map { "
+            "it[CollectorModeKey] ?: false }.collectAsState(false)"
+        )
+        main_lines[499] = (
+            "NavHost(navController, startDestination = "
+            "if (collectorMode) LIBRARY else HOME) {"
+        )
+        main_lines[519] = "composable(HOME) { HomeScreen() }"
+        main_lines[899] = (
+            "LaunchedEffect(collectorMode) { "
+            "if (!collectorMode) navController.navigate(HOME) }"
+        )
+        (source / "MainActivity.kt").write_text(
+            "\n".join(main_lines) + "\n",
+            encoding="utf-8",
+        )
+
+        settings_lines = [
+            f"// settings filler {index}" for index in range(1, 701)
+        ]
+        settings_lines[599] = (
+            "SwitchPreference(checked = collectorMode, "
+            "onCheckedChange = { enabled -> dataStore.edit { "
+            "it[CollectorModeKey] = enabled } })"
+        )
+        (source / "ContentSettings.kt").write_text(
+            "\n".join(settings_lines) + "\n",
+            encoding="utf-8",
+        )
+
+        key_lines = [f"// key filler {index}" for index in range(1, 401)]
+        key_lines[299] = (
+            'val CollectorModeKey = booleanPreferencesKey("collectorMode")'
+        )
+        (source / "PreferenceKeys.kt").write_text(
+            "\n".join(key_lines) + "\n",
+            encoding="utf-8",
+        )
+
+        investigation = investigate_request(
+            str(root),
+            phase7_regression_goal(),
+        )
+        assert investigation["adequate"] is True, investigation[
+            "adequacy_errors"
+        ]
+
+        collaboration = AICollaborationLayer(
+            NeverCallClient(),
+            FakeRouter(),
+        )
+        records = collaboration.prepare_evidence(
+            str(root),
+            investigation,
+            phase7_regression_goal(),
+        )
+        covered = {
+            tag for record in records for tag in record.coverage_tags
+        }
+        required = set(investigation["required_coverage"])
+        assert required.issubset(covered), (required, covered)
+        assert collaboration.validate_evidence_adequacy(
+            records,
+            phase7_regression_goal(),
+        ) == []
+
+        main_records = [
+            record for record in records if record.name == "MainActivity.kt"
+        ]
+        assert len(main_records) >= 2, [
+            (record.source_line_start, record.source_line_end)
+            for record in main_records
+        ]
+        supplied_main = "\n".join(
+            line for record in main_records for line in record.lines
+        )
+        assert "collectAsState" in supplied_main
+        assert "NavHost" in supplied_main
+        assert "HomeScreen" in supplied_main
+        assert "LaunchedEffect" in supplied_main
+
+        prompt = collaboration.build_decision_prompt(
+            "Historical documentation context. " * 500,
+            investigation,
+            phase7_regression_goal(),
+            records,
+        )
+        assert len(prompt) < 50000, len(prompt)
+        assert "Investigation Goal:" not in prompt
+
+
+def test_decision_timeout_retries_with_fallback_model() -> None:
+    class FallbackRouter:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+
+        def describe_routes(self):
+            return {"decision": ["model-a", "model-b"]}
+
+        def installed_models(self):
+            return {"model-a", "model-b"}
+
+    class TimeoutThenSuccessClient:
+        def __init__(self):
+            self.calls = []
+            self.unloaded = []
+            self.last_structured_response_metadata = {}
+
+        def structured_chat(self, *args, **kwargs):
+            self.calls.append(kwargs)
+            if len(self.calls) == 1:
+                self.last_structured_response_metadata = {
+                    "model": kwargs["model"],
+                    "timed_out": True,
+                    "timeout_seconds": kwargs["read_timeout"],
+                }
+                raise StructuredRequestTimeout(
+                    kwargs["model"],
+                    kwargs["read_timeout"],
+                )
+            return json.dumps(_decision_package(False))
+
+        def unload_model(self, model):
+            self.unloaded.append(model)
+            return True
+
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="Navigation.kt",
+        path="src/Navigation.kt",
+        lines=["fun navigation() = Unit"],
+        total_lines=1,
+        required_for_decision=True,
+        selection_reason="coverage_ranked_window",
+        source_line_start=1,
+        artifact_kind="source",
+        relevance_score=50,
+    )
+    client = TimeoutThenSuccessClient()
+    collaboration = AICollaborationLayer(client, FallbackRouter())
+    package = collaboration.request_decision_package(
+        "",
+        {"summary": "One source file selected."},
+        "Investigate Navigation.kt and determine whether a change is needed.",
+        [record],
+    )
+    assert package["plan"]["change_required"] is False
+    assert [call["model"] for call in client.calls] == [
+        "model-a",
+        "model-b",
+    ]
+    assert [call["read_timeout"] for call in client.calls] == [
+        collaboration.PRIMARY_DECISION_TIMEOUT,
+        collaboration.FALLBACK_DECISION_TIMEOUT,
+    ]
+    assert client.calls[0]["response_format"]["type"] == "object"
+    assert client.unloaded == ["model-a"]
+
+
+def test_double_decision_timeout_blocks_without_workspace_crash() -> None:
+    class FallbackRouter:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+
+        def describe_routes(self):
+            return {"decision": ["model-a", "model-b"]}
+
+        def installed_models(self):
+            return {"model-a", "model-b"}
+
+    class AlwaysTimeoutClient:
+        def __init__(self):
+            self.last_structured_response_metadata = {}
+
+        def structured_chat(self, *args, **kwargs):
+            self.last_structured_response_metadata = {
+                "model": kwargs["model"],
+                "timed_out": True,
+                "timeout_seconds": kwargs["read_timeout"],
+            }
+            raise StructuredRequestTimeout(
+                kwargs["model"],
+                kwargs["read_timeout"],
+            )
+
+        def unload_model(self, model):
+            return True
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "project"
+        source = root / "src"
+        source.mkdir(parents=True)
+        (source / "Navigation.kt").write_text(
+            "fun navigationCrashSurface() = Unit\n",
+            encoding="utf-8",
+        )
+        goal = "Investigate the navigation crash in Navigation.kt."
+        orchestrator = Orchestrator()
+        orchestrator.configure(goal)
+        result = orchestrator.run_foundation_cycle(
+            project_path=str(root),
+            project_context="",
+            investigation_runner=investigate_request,
+            collaboration=AICollaborationLayer(
+                AlwaysTimeoutClient(),
+                FallbackRouter(),
+            ),
+            analysis_engine=None,
+            planning_engine=None,
+            review_engine=None,
+        )
+        assert result.outcome == "BLOCKED"
+        assert orchestrator.current_phase() == "STOP"
+        assert any(
+            "timed out" in error.lower()
+            for error in result.validation_errors
+        ), result.validation_errors
+
+
 def main() -> int:
     tests = [
         test_build_resolution,
@@ -1118,11 +1348,14 @@ def main() -> int:
         test_source_line_windows_and_strict_citations,
         test_evidence_adequacy_blocks_documentation_only_code_decision,
         test_repair_prompt_exposes_valid_citation_bounds,
+        test_phase7_multiregion_windows_cover_architecture,
+        test_decision_timeout_retries_with_fallback_model,
+        test_double_decision_timeout_blocks_without_workspace_crash,
     ]
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v1.5.3 ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v1.5.4 ACCEPTANCE: PASS")
     return 0
 
 

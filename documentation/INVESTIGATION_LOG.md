@@ -402,3 +402,33 @@ Lesson learned: permanent engineering memory must be model-independent. A langua
 **Result:** Four new regression tests and the ten pre-existing lifecycle tests passed. No Echo Music source, build, Git, ADB, or phone state was touched.
 
 **Remaining requirement:** Repeat the acceptance suite on the user's Windows environment before rerunning the real Phase 7 investigation.
+
+---
+
+## 2026-07-17 — First Real Phase 7 Rerun on v1.5.3
+
+### Observed
+
+- UNDERSTAND ranked eight real Echo Music artifacts.
+- DECIDE evidence selected bounded windows from `PreferenceKeys.kt`, `LibraryScreen.kt`, `ContentSettings.kt`, and `MainActivity.kt`.
+- The adequacy gate reported `READY`.
+- `qwen3.5:9b-q4_K_M` was invoked through Ollama native structured output with a 12,288-token context.
+- No structured response arrived before the 900-second read timeout.
+- The Workspace unloaded the model in final cleanup and terminated with `Workspace failed`.
+
+### Classification
+
+- Echo Music defect status: not investigated to a valid DECIDE conclusion.
+- Workspace defect 1: no timeout retry/fallback path in DECIDE.
+- Workspace defect 2: adequacy did not prove the owner-required architecture surfaces in the exact supplied windows.
+- Echo Music source changes: none.
+- Build/APK/device work: none.
+
+### Corrective decision
+
+Implement v1.5.4 with architecture set-cover, multi-region evidence windows, explicit JSON schema output, compact prompt construction, bounded deadlines, fallback routing, persistent timeout logs, and safe `BLOCKED` termination.
+
+### Offline result
+
+Seventeen acceptance tests passed after the correction. Real Ollama and real Echo Music execution remain intentionally unverified until Windows-local acceptance succeeds.
+

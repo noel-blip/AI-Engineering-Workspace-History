@@ -281,3 +281,41 @@ Engineering impact: the workspace can preserve a verified cycle in permanent doc
 - All active Python modules compiled successfully.
 - Fourteen offline acceptance tests passed in an isolated environment.
 - No Echo Music or device work was performed.
+
+---
+
+# v1.5.4 — DECIDE Coverage and Timeout Recovery
+
+**Date:** 2026-07-17
+
+### Trigger
+
+The first real Echo Music Phase 7 rerun completed file ranking and then blocked for 900 seconds in a non-streaming Ollama structured request. The run terminated as a Workspace failure. The same run also proved that v1.5.3 could report `Evidence adequacy gate: READY` without deterministically demonstrating all owner-required navigation surfaces in the supplied source-line windows.
+
+### Changed
+
+- Added Collector Mode live-navigation architecture coverage tags for preference declaration, preference writing, preference observation, navigation graph construction, active-destination transition surfaces, and Online Home reachability.
+- Replaced top-score-only selection with greedy architecture set-cover before generic relevance filling.
+- Added multi-region evidence windows for large source files so distant relevant implementation regions can receive separate evidence IDs and original source-line bounds.
+- Made the final adequacy gate validate coverage in the actual supplied line windows, not merely in full files or filenames.
+- Removed duplicate full-goal text from the investigation summary.
+- Reduced project-record context and bounded the owner goal only for model transport while deterministic gates retain the complete goal.
+- Replaced generic JSON mode for the initial DECIDE request with an explicit Ollama JSON schema.
+- Reduced DECIDE context/output budgets to bounded values appropriate for local execution.
+- Added per-attempt deadlines, model fallback, timeout evidence logs, and safe model unloading.
+- Changed unrecoverable DECIDE transport/protocol failures from a top-level Workspace crash to an evidence-preserving `BLOCKED` stop.
+
+### Added tests
+
+- Multi-region Phase 7 evidence windows cover every required architecture surface.
+- A first DECIDE timeout retries with the configured fallback model.
+- Two DECIDE timeouts stop safely as `BLOCKED` without crashing the Workspace.
+- The compact DECIDE prompt avoids duplicated owner-goal content.
+
+### Verification
+
+- All active Python modules compiled successfully.
+- Seventeen offline acceptance tests passed.
+- Tests used temporary repositories and fake model transports only.
+- Echo Music source, Git state, APK, ADB state, and phone state were not modified.
+

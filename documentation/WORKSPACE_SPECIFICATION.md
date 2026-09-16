@@ -527,3 +527,46 @@ The validator must not silently clamp an out-of-window citation into validity.
 ### Repair rule
 
 A repair attempt must receive explicit valid bounds and real bounded excerpts for every selected evidence record. Invalid prior ranges must never define the only repair context.
+
+---
+
+## DECIDE Architecture Coverage and Transport Contract — v1.5.4
+
+### Architecture coverage
+
+For Collector Mode live-navigation investigations, UNDERSTAND must establish source evidence for all of these surfaces before DECIDE:
+
+1. preference declaration/persistence key;
+2. preference write path;
+3. live preference observation path;
+4. navigation graph or destination construction;
+5. active-destination transition surface;
+6. Online Home reachability surface.
+
+File names and full-file matches are insufficient. The final adequacy gate must verify that every required surface is represented in the exact source-line windows supplied to the model.
+
+### Multi-region evidence
+
+A large implementation file may produce multiple evidence IDs when relevant regions are too distant for one bounded window. Each window must preserve:
+
+- project-relative path;
+- original source-line bounds;
+- coverage tags;
+- relevance metadata;
+- strict citation containment.
+
+### Local-model transport
+
+The initial DECIDE request must:
+
+- use Ollama native structured output with thinking disabled;
+- supply an explicit JSON schema;
+- avoid duplicate copies of the complete owner goal;
+- use bounded context and output budgets;
+- record the prompt size and selected model;
+- enforce a bounded per-attempt deadline.
+
+A timed-out attempt must preserve evidence, unload the failed model when possible, and retry once using the configured fallback route. Exhausting the bounded attempts must return `BLOCKED` through the Orchestrator rather than terminate the Workspace as an unhandled failure.
+
+Transport recovery does not authorize EXECUTE. A valid, citation-checked DECIDE package and owner approval remain mandatory.
+

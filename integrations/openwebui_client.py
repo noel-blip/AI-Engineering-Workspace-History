@@ -5,6 +5,18 @@ from typing import Any, Dict, List, Optional
 import requests
 
 
+class StructuredRequestTimeout(RuntimeError):
+    """A bounded Ollama structured-output request exceeded its deadline."""
+
+    def __init__(self, model: str, timeout_seconds: int):
+        self.model = model
+        self.timeout_seconds = timeout_seconds
+        super().__init__(
+            f"Ollama structured request for {model} timed out after "
+            f"{timeout_seconds} seconds."
+        )
+
+
 class OpenWebUIClient:
     """Authenticated Open WebUI client used by every workspace engine."""
 
@@ -170,6 +182,7 @@ class OpenWebUIClient:
         keep_alive: Optional[Any] = None,
         model: Optional[str] = None,
         context_window: Optional[int] = None,
+        read_timeout: Optional[int] = None,
     ) -> str:
         """Request strict structured output directly from Ollama.
 
@@ -209,6 +222,7 @@ class OpenWebUIClient:
         if keep_alive is not None:
             payload["keep_alive"] = keep_alive
 
+        effective_read_timeout = int(read_timeout or self.read_timeout)
         print(
             "\nRequesting strict JSON from Ollama "
             "(native API, thinking disabled)..."
@@ -219,12 +233,19 @@ class OpenWebUIClient:
             response = requests.post(
                 f"{self.ollama_url}/api/chat",
                 json=payload,
-                timeout=(self.connect_timeout, self.read_timeout),
+                timeout=(self.connect_timeout, effective_read_timeout),
             )
         except requests.Timeout as error:
-            raise RuntimeError(
-                "Ollama structured request timed out after "
-                f"{self.read_timeout} seconds."
+            self.last_structured_response_metadata = {
+                "model": selected_model,
+                "timed_out": True,
+                "timeout_seconds": effective_read_timeout,
+                "requested_num_ctx": context_window,
+                "requested_num_predict": max_tokens,
+            }
+            raise StructuredRequestTimeout(
+                selected_model,
+                effective_read_timeout,
             ) from error
         except requests.RequestException as error:
             raise RuntimeError(

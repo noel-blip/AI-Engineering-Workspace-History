@@ -248,3 +248,15 @@ Evidence basis for this principle:
 8. If evidence is inadequate, the correct result is BLOCKED in UNDERSTAND—not a speculative DECIDE package.
 9. Offline acceptance must reproduce the real failure shape before a real project rerun.
 10. Runtime verification remains separate and must not be claimed from desktop evidence.
+
+---
+
+## Verified Knowledge — DECIDE Timeout and Evidence Coverage (2026-07-17)
+
+- A non-streaming local Ollama structured request can remain silent until its HTTP read deadline; silence is not evidence of progress or correctness.
+- Increasing a deadline alone is not a valid recovery strategy. The request must be bounded, logged, and routed through a finite fallback policy.
+- Generic JSON mode does not encode the Workspace decision contract. Supplying the actual JSON schema reduces protocol ambiguity and allows the prompt itself to remain smaller.
+- Evidence adequacy cannot be inferred from high relevance scores or named files. It must be checked against the architecture surfaces required by the owner and against the exact line windows sent to the model.
+- Large source files require multi-region evidence; one contiguous window can omit the code that joins state observation, navigation construction, and destination transitions.
+- A model transport failure is a Workspace orchestration failure, not an Echo Music defect. It must never trigger an Echo Music workaround or source modification.
+
