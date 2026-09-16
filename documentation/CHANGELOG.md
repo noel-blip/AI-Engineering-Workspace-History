@@ -1,8 +1,9 @@
 
-## v3.4.3 — 2026-07-18
-- Fixed the production execution-queue omission where a Gradle command embedded in the desktop verification plan was preserved as prose but never promoted to a BUILD task.
-- Explicit `gradlew.bat assembleArm64FossDebug` commands are now extracted from verification-plan entries while the full verification requirement remains intact.
-- Added exact Phase 7 BUILD-before-VERIFY acceptance and DAISY34 machine-preflight gates.
+## v3.4.4 — 2026-07-19
+- Fixed the exact production routing failure where the approved prompt said `RUNTIME CRASH FIX` while the deterministic implementation/review gate accepted only the literal phrase `runtime crash investigation`.
+- Runtime-crash routing now recognizes bounded Collector Mode crash goals by semantic crash anchors (`runtime crash`, `NullPointerException`, `Screens.getRoute`, or `MainActivity.kt:627`) plus the exact MainActivity task contract.
+- Added the exact user production prompt to offline acceptance and DAISY34 machine preflight; implementation and code review must make zero Ollama calls.
+- Preserved the v3.4.3 BUILD-before-VERIFY queue correction.
 
 ## v3.4.2 — 2026-07-18
 - Fixed the production T003 deterministic-implementation routing gap.

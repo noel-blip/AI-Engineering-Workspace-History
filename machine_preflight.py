@@ -297,23 +297,36 @@ def _exact_implementation_and_review_check(profile: dict, simulation_root: Path 
             ),
             payload={},
         )
-        patch = ImplementationEngine(client, router).generate_patch(str(project), goal, task)
-        _require(client.calls == 0, f"implementation attempted {client.calls} model call(s)")
-        _require(patch.model == "deterministic-runtime-crash-implementation", f"wrong implementation compiler: {patch.model}")
-        _require(len(patch.changes) == 1, f"expected one source change, got {len(patch.changes)}")
-        change = patch.changes[0]
-        _require(change.get("old_text") == EXPECTED_UNSAFE, f"wrong implementation old_text: {change.get('old_text')}")
-        _require(change.get("new_text") == EXPECTED_SAFE, f"wrong implementation new_text: {change.get('new_text')}")
-        _require(change.get("expected_occurrences") == 1, "implementation did not require exactly one occurrence")
+        goals = [
+            goal,
+            (
+                "PHASE 7 RUNTIME CRASH FIX — COLLECTOR MODE LIVE DISABLE\n"
+                "Known proven crash: java.lang.NullPointerException; "
+                "Screens.getRoute() called on a null object; MainActivity.kt:627. "
+                "Apply the already proven smallest safe correction, build the app, "
+                "verify the APK, and stop before phone verification."
+            ),
+        ]
+        for current_goal in goals:
+            patch = ImplementationEngine(client, router).generate_patch(
+                str(project), current_goal, task
+            )
+            _require(client.calls == 0, f"implementation attempted {client.calls} model call(s)")
+            _require(patch.model == "deterministic-runtime-crash-implementation", f"wrong implementation compiler: {patch.model}")
+            _require(len(patch.changes) == 1, f"expected one source change, got {len(patch.changes)}")
+            change = patch.changes[0]
+            _require(change.get("old_text") == EXPECTED_UNSAFE, f"wrong implementation old_text: {change.get('old_text')}")
+            _require(change.get("new_text") == EXPECTED_SAFE, f"wrong implementation new_text: {change.get('new_text')}")
+            _require(change.get("expected_occurrences") == 1, "implementation did not require exactly one occurrence")
 
-        review = CodeReviewEngine(client, router).review(
-            goal=goal,
-            task_description=task.description,
-            applied_changes=patch.changes,
-        )
-        _require(client.calls == 0, f"code review attempted {client.calls} model call(s)")
-        _require(review.approved is True, f"deterministic review blocked: {review.summary}")
-        _require(review.model == "deterministic-runtime-crash-code-review", f"wrong review model: {review.model}")
+            review = CodeReviewEngine(client, router).review(
+                goal=current_goal,
+                task_description=task.description,
+                applied_changes=patch.changes,
+            )
+            _require(client.calls == 0, f"code review attempted {client.calls} model call(s)")
+            _require(review.approved is True, f"deterministic review blocked: {review.summary}")
+            _require(review.model == "deterministic-runtime-crash-code-review", f"wrong review model: {review.model}")
 
         before = target.read_text(encoding="utf-8")
         _require(before.count(EXPECTED_UNSAFE) == 1, "temporary source lost the exact unsafe expression")

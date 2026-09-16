@@ -722,10 +722,13 @@ Rules:
         changes: Sequence[Dict[str, str]],
     ) -> Optional[CodeReviewResult]:
         lower = (goal or "").lower()
-        if not (
-            "runtime crash investigation" in lower
-            and "collector mode" in lower
-        ):
+        runtime_crash_goal = (
+            "runtime crash" in lower
+            or "nullpointerexception" in lower
+            or "screens.getroute" in lower
+            or "mainactivity.kt:627" in lower
+        )
+        if not (runtime_crash_goal and "collector mode" in lower):
             return None
         if len(changes) != 1:
             return CodeReviewResult(

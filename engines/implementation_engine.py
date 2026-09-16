@@ -660,8 +660,14 @@ Rules:
                 and ("null" in task_compact or "map" in task_compact)
             )
         )
+        runtime_crash_goal = (
+            "runtime crash" in lower
+            or "nullpointerexception" in lower
+            or "screens.getroute" in lower
+            or "mainactivity.kt:627" in lower
+        )
         return (
-            "runtime crash investigation" in lower
+            runtime_crash_goal
             and "collector mode" in lower
             and "mainactivity.kt" in " ".join(normalized_targets)
             and bounded_route_contract

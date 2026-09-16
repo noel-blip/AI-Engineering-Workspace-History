@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v3.4.3 production recovery release.
+"""Offline acceptance suite for AI Engineering Workspace v3.4.4 production recovery release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -5447,6 +5447,54 @@ def test_runtime_crash_exact_production_task_description_uses_no_model() -> None
         assert patch.changes[0]["new_text"] == "navigationItems.mapNotNull { it?.route }.toSet()"
 
 
+def test_runtime_crash_fix_goal_exact_production_prompt_uses_no_model() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        project = Path(temp)
+        target = Path("app/src/main/kotlin/com/music/echo/MainActivity.kt")
+        source = project / target
+        source.parent.mkdir(parents=True)
+        source.write_text(
+            "val navigationItemRoutes = remember(navigationItems) {\n"
+            "    navigationItems.map { it.route }.toSet()\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        goal = """PHASE 7 RUNTIME CRASH FIX — COLLECTOR MODE LIVE DISABLE
+
+Use the current Echo Music source and the preserved runtime evidence.
+
+Known proven crash:
+- java.lang.NullPointerException
+- Screens.getRoute() called on a null object
+- MainActivity.kt:627
+
+Apply the already proven smallest safe correction, build the app, verify the APK, and stop before phone verification."""
+        task = SimpleNamespace(
+            task_id="T003",
+            targets=[str(target)],
+            description=(
+                "In MainActivity.kt, replace exactly "
+                "navigationItems.map { it.route }.toSet() with "
+                "navigationItems.mapNotNull { it?.route }.toSet(). "
+                "Do not modify any other expression, file, route, or behavior."
+            ),
+            payload={},
+        )
+        client = NeverCallClient()
+        engine = ImplementationEngine(client, FakeRouter())
+        patch = engine.generate_patch(str(project), goal, task)
+        assert patch.model == "deterministic-runtime-crash-implementation"
+        assert patch.attempts == 0
+        assert len(patch.changes) == 1
+        review = CodeReviewEngine(client, FakeRouter()).review(
+            goal=goal,
+            task_description=task.description,
+            applied_changes=patch.changes,
+        )
+        assert review.approved is True
+        assert review.model == "deterministic-runtime-crash-code-review"
+
+
 def test_exact_runtime_crash_plan_runs_build_before_verify() -> None:
     with tempfile.TemporaryDirectory() as directory:
         outer = Path(directory) / "outer"
@@ -6078,6 +6126,7 @@ def main() -> int:
         test_runtime_crash_stage_b_compiles_without_model,
         test_runtime_crash_implementation_and_review_use_no_model,
         test_runtime_crash_exact_production_task_description_uses_no_model,
+        test_runtime_crash_fix_goal_exact_production_prompt_uses_no_model,
         test_exact_runtime_crash_plan_runs_build_before_verify,
         test_grouped_runtime_queue_excludes_desktop_and_closure_steps,
         test_grouped_device_block_fails_fast_on_captured_crash,
@@ -6086,7 +6135,7 @@ def main() -> int:
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v3.4.3 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v3.4.4 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

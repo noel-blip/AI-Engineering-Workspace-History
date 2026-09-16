@@ -1,8 +1,9 @@
 
-## v3.4.3 — 2026-07-18
-- Build commands may appear in an approved verification sentence, not only in implementation tasks or the owner goal.
-- Queue normalization must extract the command into BUILD and also preserve the original sentence as a verification requirement.
-- VERIFY must never execute before a required BUILD task has produced structured log and artifact evidence.
+## v3.4.4 — 2026-07-19
+- Deterministic routing must not depend on one literal owner-goal phrase when the task is already bounded by exact target, exact source expression, crash symbol, and source line.
+- `RUNTIME CRASH FIX` and `RUNTIME CRASH INVESTIGATION` are equivalent routing intents for this proven Collector Mode crash contract.
+- Acceptance must execute the exact production prompt, not only a paraphrased test goal.
+- BUILD-before-VERIFY remains mandatory.
 
 ## v3.4.2 — 2026-07-18
 - Fixed the production T003 deterministic-implementation routing gap.

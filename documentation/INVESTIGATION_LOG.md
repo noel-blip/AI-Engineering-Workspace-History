@@ -1,9 +1,9 @@
 
-## v3.4.3 — 2026-07-18
-- The v3.4.2 production run applied and reviewed the exact one-expression patch, then entered VERIFY without a BUILD task.
-- Verification correctly rejected the missing structured build evidence and rollback restored `MainActivity.kt` to SHA-256 `87A8F98F7D32CAC76040217C9653C6A7E1BAA2C608C2698A6BBE130302FD39E3`.
-- Root cause: queue construction scanned implementation tasks and the owner goal for Gradle commands, but not verification-plan entries.
-- Correction: verification-plan Gradle commands now create one canonical BUILD task before VERIFY.
+## v3.4.4 — 2026-07-19
+- The v3.4.3 production queue correctly contained BUILD before VERIFY, but T003 still selected `qwen2.5-coder:14b` and timed out.
+- Exact cause: `_runtime_crash_request` and deterministic code review required the literal goal phrase `runtime crash investigation`; the executed owner prompt used `PHASE 7 RUNTIME CRASH FIX`.
+- The target, exact task description, crash evidence, and source contract were all correct; source modification never occurred and the checkpoint was the only repository action.
+- Correction: semantic runtime-crash goal recognition plus exact production-prompt no-model acceptance and machine-preflight coverage.
 
 ## v3.4.2 — 2026-07-18
 - Fixed the production T003 deterministic-implementation routing gap.

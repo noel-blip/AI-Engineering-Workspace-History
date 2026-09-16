@@ -1,8 +1,9 @@
 
-## v3.4.3 — 2026-07-18
-- Production Phase 7 queue now guarantees BUILD before VERIFY when the approved desktop verification plan contains `gradlew.bat assembleArm64FossDebug`.
-- Exact one-expression implementation remains deterministic and model-free.
-- Failed v3.4.2 desktop verification rolled the source back safely; Echo Music source remains at the pre-change hash until a new approved run executes.
+## v3.4.4 — 2026-07-19
+- Exact production `RUNTIME CRASH FIX` prompts now route to the deterministic one-expression implementation and deterministic review with zero model calls.
+- The exact MainActivity target/task contract and semantic crash anchors prevent unrelated routing.
+- BUILD-before-VERIFY remains enforced from v3.4.3.
+- The failed v3.4.3 run did not modify Echo Music source; current `MainActivity.kt` remains at SHA-256 `87A8F98F7D32CAC76040217C9653C6A7E1BAA2C608C2698A6BBE130302FD39E3`.
 
 ## v3.4.2 — 2026-07-18
 - Fixed the production T003 deterministic-implementation routing gap.
@@ -11,7 +12,7 @@
 
 # AI Engineering Workspace Project State
 
-**Version:** v3.4.3 DAISY34 Machine-Validated Recovery
+**Version:** v3.4.4 DAISY34 Machine-Validated Recovery
 **Status:** Machine-profile validated for DAISY34 with isolated pre-install and post-install rollback gates.
 
 ## Verified capabilities
