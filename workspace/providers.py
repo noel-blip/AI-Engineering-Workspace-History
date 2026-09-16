@@ -507,6 +507,71 @@ def _response_contract_json_schema(contract: Mapping[str, Any]) -> Dict[str, Any
     return schema
 
 
+
+def _controller_owned_decision_normalization(
+    payload: Mapping[str, Any],
+    contract: Mapping[str, Any],
+    *,
+    purpose: str,
+) -> tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
+    """Stamp exact owner-owned decision fields after raw model output is preserved.
+
+    The local planner chooses engineering targets and checks. It does not author, shorten, or
+    paraphrase the owner's immutable GOAL_ACHIEVED checklist. When that checklist is sealed in
+    ``array_required_items``, the controller replaces the model copy with the exact ordered owner
+    values before deterministic response validation. The raw response remains on disk unchanged,
+    and a hash-only normalization receipt records whether the model omitted or altered the field.
+    """
+
+    normalized = dict(payload)
+    if purpose != "decision":
+        return normalized, None
+    required = dict(contract.get("array_required_items", {})).get("goal_achieved_condition")
+    if not isinstance(required, list) or not required:
+        return normalized, None
+    exact = [str(item) for item in required]
+    previous = normalized.get("goal_achieved_condition")
+    if previous == exact:
+        return normalized, None
+    previous_count = len(previous) if isinstance(previous, list) else None
+    previous_hash = None
+    if previous is not None:
+        previous_hash = sha256_bytes(canonical_json_bytes(previous))
+    normalized["goal_achieved_condition"] = exact
+    return normalized, {
+        "schema": "workspace-v7-controller-owned-decision-normalization-1",
+        "purpose": purpose,
+        "field": "goal_achieved_condition",
+        "reason": "exact_owner_success_criteria_are_controller_owned",
+        "model_item_count": previous_count,
+        "model_value_sha256": previous_hash,
+        "controller_item_count": len(exact),
+        "controller_value_sha256": sha256_bytes(canonical_json_bytes(exact)),
+        "created_utc": utc_now(),
+    }
+
+
+def _compact_protocol_repair_hint(error: ProviderProtocolError) -> str:
+    """Return a bounded repair hint without repeating schema-owned values.
+
+    The full closed schema is already sent through Ollama's top-level ``format`` field. Echoing
+    long missing arrays in the retry prompt can itself exceed the sealed request boundary.
+    """
+
+    details = error.details or {}
+    if details.get("kind") == "missing_controller_required_array_items":
+        key = str(details.get("key", "array"))
+        missing = int(details.get("missing_count", 0) or 0)
+        return (
+            f"Array {key!r} omitted {missing} schema-required item(s). "
+            "Return every item required by the supplied schema exactly once; do not copy values from this message."
+        )
+    text = str(error).strip() or "The previous response violated the response contract."
+    maximum = 512
+    if len(text) > maximum:
+        text = text[:maximum].rstrip() + "..."
+    return text
+
 def _validate_response_contract(payload: Mapping[str, Any], contract: Mapping[str, Any]) -> None:
     required = contract.get("required", [])
     missing = [key for key in required if key not in payload]
@@ -548,7 +613,13 @@ def _validate_response_contract(payload: Mapping[str, Any], contract: Mapping[st
         missing = [item for item in list(required_values) if item not in values]
         if missing:
             raise ProviderProtocolError(
-                f"Provider key {key!r} omitted controller-required items: {missing}"
+                f"Provider key {key!r} omitted {len(missing)} controller-required item(s).",
+                details={
+                    "kind": "missing_controller_required_array_items",
+                    "key": key,
+                    "missing_count": len(missing),
+                    "required_count": len(list(required_values)),
+                },
             )
 
     for rule in contract.get("conditional_array_min_items", []):
@@ -793,12 +864,16 @@ class OllamaProvider:
             attempt_dir.mkdir(parents=True, exist_ok=True)
             prompt = grounded_system_prompt
             if attempt > 1:
-                exact_error = str(last_protocol_error or "The previous response violated the response contract.")
+                repair_hint = _compact_protocol_repair_hint(
+                    last_protocol_error or ProviderProtocolError(
+                        "The previous response violated the response contract."
+                    )
+                )
                 prompt += (
                     "\n\nThis is the single protocol-repair retry. "
-                    f"The previous response failed deterministic validation: {exact_error} "
-                    "Correct that exact issue, preserve supported facts where possible, omit any fact that cannot be corrected from the numbered records, "
-                    "and return the required root keys directly with nothing else."
+                    f"The previous response failed deterministic validation: {repair_hint} "
+                    "Correct only that issue using the supplied closed schema, preserve supported facts where possible, "
+                    "omit any fact that cannot be corrected from the numbered records, and return the required root keys directly with nothing else."
                 )
             options: Dict[str, Any] = {"temperature": 0}
             if purpose in {"selection", "facts", "decision"}:
@@ -844,6 +919,7 @@ class OllamaProvider:
                 boundary_record = {
                     "status": "BLOCKED_PROVIDER_PROTOCOL",
                     "kind": "request_too_large",
+                    "attempt": attempt,
                     "request_sha256": request_sha,
                     "request_bytes": len(request_bytes),
                     "max_request_bytes": decision_boundary,
@@ -982,7 +1058,27 @@ class OllamaProvider:
                             "done_reason": envelope.get("done_reason"),
                         },
                     )
-                payload = _parse_json_content(content)
+                raw_payload = _parse_json_content(content)
+                payload, controller_normalization = _controller_owned_decision_normalization(
+                    raw_payload,
+                    response_contract,
+                    purpose=purpose,
+                )
+                if controller_normalization is not None:
+                    atomic_write_json(
+                        attempt_dir / "controller-normalization.json",
+                        controller_normalization,
+                    )
+                    live_event(
+                        "DECIDE",
+                        "owner finish checklist sealed",
+                        (
+                            "The controller restored the exact owner checklist; "
+                            f"model items={controller_normalization.get('model_item_count')}; "
+                            f"sealed items={controller_normalization.get('controller_item_count')}"
+                        ),
+                        data=controller_normalization,
+                    )
                 _validate_response_contract(payload, response_contract)
                 actual_model = str(envelope.get("model") or model)
                 if actual_model != model:

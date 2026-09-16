@@ -174,3 +174,12 @@ No missing gate may be replaced by a screenshot-only or model-authored PASS.
 - Oversized DECIDE requests fail before transport: required.
 - Runtime fingerprint preservation and direct DECIDE resume remain unchanged: required.
 - Real owner acceptance must prove the corrected request returns and the task reaches sealed owner approval without repeated Echo UNDERSTAND work: owner gate.
+
+## Gate-4 controller-owned finish checklist
+
+| Invariant | Positive proof | Negative/fault proof |
+|---|---|---|
+| Owner completion criteria are immutable controller input | A one-item model response is normalized to the exact ordered owner list and passes final validation with one transport call | Direct contract validation still rejects truncated criteria; model output remains preserved in raw evidence |
+| Protocol repair cannot overflow by repeating schema-owned arrays | Retry prompt identifies field/count without embedding required values | Long controller-owned target strings do not appear in the retry system message |
+| Current failed DECIDE work is preserved before redraw | Exact first protocol error and retry boundary record are archived with receipt | Approval, side effects, wrong phase, missing evidence, Git drift or target-byte drift block recovery |
+| Owner view is truthful | Retry capacity stop says the first draft was preserved and the correction packet was not sent | It no longer claims that no planner package was received after a completed first response |

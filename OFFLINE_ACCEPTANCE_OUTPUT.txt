@@ -1,4 +1,7 @@
-===== test_adopt_existing.py =====
+AI Engineering Workspace V7 construction acceptance
+Release: AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTROLLER-OWNED-GOAL-CRITERIA-AND-WORKSITE-ACCURACY-CANDIDATE-20260802
+
+===== CONSTRUCTION BATCH 1/6 =====
 test_adopt_review_diff_compares_head_to_current_owner_bytes (test_adopt_existing.AdoptExistingTests.test_adopt_review_diff_compares_head_to_current_owner_bytes) ... ok
 test_contract_rejects_invalid_adopt_hashes (test_adopt_existing.AdoptExistingTests.test_contract_rejects_invalid_adopt_hashes) ... ok
 test_decision_rejects_clean_adopt_path (test_adopt_existing.AdoptExistingTests.test_decision_rejects_clean_adopt_path) ... ok
@@ -7,12 +10,6 @@ test_owner_adopt_path_cannot_be_rewritten (test_adopt_existing.AdoptExistingTest
 test_parse_requires_explicit_owner_adopt_authorization (test_adopt_existing.AdoptExistingTests.test_parse_requires_explicit_owner_adopt_authorization) ... ok
 test_scope_accepts_unchanged_adopt_and_changed_modify (test_adopt_existing.AdoptExistingTests.test_scope_accepts_unchanged_adopt_and_changed_modify) ... ok
 test_task_request_duplicate_adopt_paths_rejected (test_adopt_existing.AdoptExistingTests.test_task_request_duplicate_adopt_paths_rejected) ... ok
-
-----------------------------------------------------------------------
-Ran 8 tests in 0.048s
-
-OK
-===== test_build_apk_faults.py =====
 test_android_tool_version_sort_handles_numeric_and_latest_directories (test_build_apk_faults.BuildApkFaultCertificationTests.test_android_tool_version_sort_handles_numeric_and_latest_directories) ... ok
 test_apk_metadata_requires_apk_extension (test_build_apk_faults.BuildApkFaultCertificationTests.test_apk_metadata_requires_apk_extension) ... ok
 test_archive_duplicate_member_blocks (test_build_apk_faults.BuildApkFaultCertificationTests.test_archive_duplicate_member_blocks) ... ok
@@ -34,12 +31,6 @@ test_wrong_output_filename_blocks_even_when_another_apk_exists (test_build_apk_f
 test_wrong_version_code_blocks (test_build_apk_faults.BuildApkFaultCertificationTests.test_wrong_version_code_blocks) ... ok
 test_wrong_version_name_blocks (test_build_apk_faults.BuildApkFaultCertificationTests.test_wrong_version_name_blocks) ... ok
 test_zero_byte_artifact_blocks (test_build_apk_faults.BuildApkFaultCertificationTests.test_zero_byte_artifact_blocks) ... ok
-
-----------------------------------------------------------------------
-Ran 21 tests in 6.230s
-
-OK
-===== test_build_device.py =====
 test_apk_metadata_unavailable_blocks (test_build_device.BuildVerifierTests.test_apk_metadata_unavailable_blocks) ... ok
 test_build_failure_blocks (test_build_device.BuildVerifierTests.test_build_failure_blocks) ... ok
 test_gradle_task_injection_rejected (test_build_device.BuildVerifierTests.test_gradle_task_injection_rejected) ... ok
@@ -54,12 +45,6 @@ test_manual_observation_noninteractive_executes_no_adb (test_build_device.Device
 test_process_death_after_launch_blocks (test_build_device.DeviceVerifierTests.test_process_death_after_launch_blocks) ... ok
 test_success_restores_exact_settings (test_build_device.DeviceVerifierTests.test_success_restores_exact_settings) ... ok
 test_unconfigured_fake_command_fails (test_build_device.DeviceVerifierTests.test_unconfigured_fake_command_fails) ... ok
-
-----------------------------------------------------------------------
-Ran 14 tests in 2.697s
-
-OK
-===== test_configuration_release_init.py =====
 test_all_five_local_routes_are_required (test_configuration_release_init.ConfigurationTests.test_all_five_local_routes_are_required) ... ok
 test_apply_without_commit_is_rejected (test_configuration_release_init.ConfigurationTests.test_apply_without_commit_is_rejected) ... ok
 test_first_byte_timeout_is_configurable_independently (test_configuration_release_init.ConfigurationTests.test_first_byte_timeout_is_configurable_independently) ... ok
@@ -99,21 +84,10 @@ test_single_session_launcher_quarantines_only_an_incomplete_unapproved_plan_befo
 test_windows_installer_is_ascii_compatible (test_configuration_release_init.ReleaseVerifierTests.test_windows_installer_is_ascii_compatible) ... ok
 test_windows_installer_preserves_existing_runtime_by_exact_tree_fingerprint (test_configuration_release_init.ReleaseVerifierTests.test_windows_installer_preserves_existing_runtime_by_exact_tree_fingerprint) ... ok
 test_windows_launchers_are_ascii_crlf (test_configuration_release_init.ReleaseVerifierTests.test_windows_launchers_are_ascii_crlf) ... ok
-
-----------------------------------------------------------------------
-Ran 39 tests in 0.108s
-
-OK
-===== test_construction_site.py =====
 test_owner_launcher_enters_one_construction_site_session (test_construction_site.ConstructionSiteTests.test_owner_launcher_enters_one_construction_site_session) ... ok
 test_raw_test_module_is_translated_into_visible_work (test_construction_site.ConstructionSiteTests.test_raw_test_module_is_translated_into_visible_work) ... ok
 test_real_model_acceptance_is_explained_without_engine_names (test_construction_site.ConstructionSiteTests.test_real_model_acceptance_is_explained_without_engine_names) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 0.000s
-
-OK
-===== test_device_faults.py =====
+test_retry_capacity_stop_is_described_after_first_draft (test_construction_site.ConstructionSiteTests.test_retry_capacity_stop_is_described_after_first_draft) ... ok
 test_disconnect_then_reconnect_selection (test_device_faults.DeviceDiscoveryTests.test_disconnect_then_reconnect_selection) ... ok
 test_expected_authorized_device_selected (test_device_faults.DeviceDiscoveryTests.test_expected_authorized_device_selected) ... ok
 test_expected_unauthorized_device_blocks_with_state (test_device_faults.DeviceDiscoveryTests.test_expected_unauthorized_device_blocks_with_state) ... ok
@@ -154,22 +128,17 @@ test_verification_and_restore_failures_are_both_recorded (test_device_faults.Dev
 test_wrong_transport_serial_blocks_before_settings (test_device_faults.DeviceFaultTests.test_wrong_transport_serial_blocks_before_settings) ... ok
 
 ----------------------------------------------------------------------
-Ran 38 tests in 0.129s
+Ran 124 tests in 8.746s
 
 OK
-===== test_evaluator_bundle.py =====
+
+===== CONSTRUCTION BATCH 2/6 =====
 test_goal_requires_every_gate (test_evaluator_bundle.EvaluatorTests.test_goal_requires_every_gate) ... ok
 test_missing_build_blocks_goal (test_evaluator_bundle.EvaluatorTests.test_missing_build_blocks_goal) ... ok
 test_binary_evidence_is_preserved_byte_for_byte (test_evaluator_bundle.EvidenceBundleTests.test_binary_evidence_is_preserved_byte_for_byte) ... ok
 test_bundle_redacts_detected_secret_and_records_original_hash (test_evaluator_bundle.EvidenceBundleTests.test_bundle_redacts_detected_secret_and_records_original_hash) ... ok
 test_bundle_round_trip (test_evaluator_bundle.EvidenceBundleTests.test_bundle_round_trip) ... ok
 test_bundle_tamper_is_detected (test_evaluator_bundle.EvidenceBundleTests.test_bundle_tamper_is_detected) ... ok
-
-----------------------------------------------------------------------
-Ran 6 tests in 0.013s
-
-OK
-===== test_file_evidence_boundaries.py =====
 test_apk_png_and_arbitrary_binary_are_preserved_exactly (test_file_evidence_boundaries.EvidenceBundleBoundaryTests.test_apk_png_and_arbitrary_binary_are_preserved_exactly) ... ok
 test_bundle_source_symlink_and_case_collision_block (test_file_evidence_boundaries.EvidenceBundleBoundaryTests.test_bundle_source_symlink_and_case_collision_block) ... ok
 test_delete_replace_reorder_timestamp_and_path_tampering_block (test_file_evidence_boundaries.EvidenceBundleBoundaryTests.test_delete_replace_reorder_timestamp_and_path_tampering_block) ... ok
@@ -189,12 +158,6 @@ test_symlink_inside_source_root_blocks (test_file_evidence_boundaries.FileEviden
 test_unreadable_source_blocks_with_typed_evidence_error (test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_unreadable_source_blocks_with_typed_evidence_error) ... ok
 test_windows_junction_detection_path_blocks (test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_windows_junction_detection_path_blocks) ... ok
 test_zero_chunk_boundary_blocks (test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_zero_chunk_boundary_blocks) ... ok
-
-----------------------------------------------------------------------
-Ran 19 tests in 0.042s
-
-OK
-===== test_gate4_contract_semantics.py =====
 test_contract_rejection_after_owner_approval_is_forbidden (test_gate4_contract_semantics.Gate4ContractSemanticTests.test_contract_rejection_after_owner_approval_is_forbidden) ... [UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
 [UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
 [UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
@@ -238,12 +201,6 @@ test_semantically_invalid_sealed_contract_can_be_rejected_without_echo_mutation 
 [UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
 [UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
 ok
-
-----------------------------------------------------------------------
-Ran 15 tests in 0.858s
-
-OK
-===== test_gate4_implementation_capacity.py =====
 test_controller_adopt_payload_is_exact (test_gate4_implementation_capacity.Gate4ImplementationCapacityTests.test_controller_adopt_payload_is_exact) ... ok
 test_controller_rejects_out_of_range_and_overlapping_line_edits (test_gate4_implementation_capacity.Gate4ImplementationCapacityTests.test_controller_rejects_out_of_range_and_overlapping_line_edits) ... ok
 test_controller_seals_exact_line_region_hash (test_gate4_implementation_capacity.Gate4ImplementationCapacityTests.test_controller_seals_exact_line_region_hash) ... ok
@@ -254,12 +211,6 @@ test_missing_target_prompt_preserves_create_capability (test_gate4_implementatio
 test_modify_contract_is_line_edit_only (test_gate4_implementation_capacity.Gate4ImplementationCapacityTests.test_modify_contract_is_line_edit_only) ... ok
 test_provider_uses_bounded_implementation_options_without_schema_duplication (test_gate4_implementation_capacity.Gate4ImplementationCapacityTests.test_provider_uses_bounded_implementation_options_without_schema_duplication) ... ok
 test_real_replay_records_both_length_exhaustions (test_gate4_implementation_capacity.Gate4ImplementationCapacityTests.test_real_replay_records_both_length_exhaustions) ... ok
-
-----------------------------------------------------------------------
-Ran 10 tests in 1.030s
-
-OK
-===== test_gate4_implementation_protocol.py =====
 test_adopt_contract_rejects_generated_content_key (test_gate4_implementation_protocol.Gate4ImplementationProtocolTests.test_adopt_contract_rejects_generated_content_key) ... ok
 test_blank_path_is_rejected (test_gate4_implementation_protocol.Gate4ImplementationProtocolTests.test_blank_path_is_rejected) ... ok
 test_contract_schema_closes_exact_target_and_fact_ids (test_gate4_implementation_protocol.Gate4ImplementationProtocolTests.test_contract_schema_closes_exact_target_and_fact_ids) ... ok
@@ -275,12 +226,6 @@ test_prose_instead_of_fact_id_is_rejected (test_gate4_implementation_protocol.Ga
 test_real_file_path_shape_is_rejected_before_orchestrator_parse (test_gate4_implementation_protocol.Gate4ImplementationProtocolTests.test_real_file_path_shape_is_rejected_before_orchestrator_parse) ... ok
 test_unauthorized_path_is_rejected (test_gate4_implementation_protocol.Gate4ImplementationProtocolTests.test_unauthorized_path_is_rejected) ... ok
 test_whitespace_path_is_rejected (test_gate4_implementation_protocol.Gate4ImplementationProtocolTests.test_whitespace_path_is_rejected) ... ok
-
-----------------------------------------------------------------------
-Ran 15 tests in 1.027s
-
-OK
-===== test_gate4_required_target_completeness.py =====
 test_current_incomplete_unapproved_contract_is_discovered_and_quarantined_without_hash_copy (test_gate4_required_target_completeness.Gate4RequiredTargetCompletenessTests.test_current_incomplete_unapproved_contract_is_discovered_and_quarantined_without_hash_copy) ... [UNDERSTAND] model facts started: adopted.txt chunk 1/1; completed_chunks=0
 [UNDERSTAND] checkpoint saved: adopted.txt chunk 1/1; returned_facts=1
 [UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=1
@@ -293,12 +238,24 @@ ok
 test_decision_contract_rejects_real_three_of_four_target_shape (test_gate4_required_target_completeness.Gate4RequiredTargetCompletenessTests.test_decision_contract_rejects_real_three_of_four_target_shape) ... ok
 test_decision_validator_rejects_missing_owner_goal_criterion (test_gate4_required_target_completeness.Gate4RequiredTargetCompletenessTests.test_decision_validator_rejects_missing_owner_goal_criterion) ... ok
 test_guarded_baseline_derives_all_four_owner_required_targets (test_gate4_required_target_completeness.Gate4RequiredTargetCompletenessTests.test_guarded_baseline_derives_all_four_owner_required_targets) ... ok
+test_exact_failed_decide_transaction_is_archived_before_redraw (test_gate4_controller_owned_goal.Gate4ControllerOwnedGoalTests.test_exact_failed_decide_transaction_is_archived_before_redraw) ... [UNDERSTAND] model facts started: adopted.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: adopted.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: new.txt chunk 1/1; completed_chunks=2
+[UNDERSTAND] checkpoint saved: new.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=3
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+ok
+test_protocol_repair_hint_does_not_repeat_schema_owned_values (test_gate4_controller_owned_goal.Gate4ControllerOwnedGoalTests.test_protocol_repair_hint_does_not_repeat_schema_owned_values) ... ok
+test_real_owner_goal_checklist_is_controller_stamped_without_retry (test_gate4_controller_owned_goal.Gate4ControllerOwnedGoalTests.test_real_owner_goal_checklist_is_controller_stamped_without_retry) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.154s
+Ran 72 tests in 4.372s
 
 OK
-===== test_git_contract_resume_faults.py =====
+
+===== CONSTRUCTION BATCH 3/6 =====
 test_every_owner_write_index_commit_ref_and_receipt_boundary_rolls_back_exactly (test_git_contract_resume_faults.ClosureRollbackTests.test_every_owner_write_index_commit_ref_and_receipt_boundary_rolls_back_exactly) ... ok
 test_decision_requires_exact_configured_document_target (test_git_contract_resume_faults.DocumentationSafetyTests.test_decision_requires_exact_configured_document_target) ... ok
 test_branch_index_staged_tracked_and_untracked_drift_block_independently (test_git_contract_resume_faults.GitBoundaryTests.test_branch_index_staged_tracked_and_untracked_drift_block_independently) ... [UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
@@ -414,10 +371,11 @@ test_learn_bundle_failure_rolls_back_then_resumes_without_duplicate_reachable_co
 ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 9.570s
+Ran 13 tests in 10.827s
 
 OK
-===== test_io_contracts.py =====
+
+===== CONSTRUCTION BATCH 4/6 =====
 test_before_hash_mismatch_blocks_materialization (test_io_contracts.ContractTests.test_before_hash_mismatch_blocks_materialization) ... ok
 test_create_and_delete_content_rules (test_io_contracts.ContractTests.test_create_and_delete_content_rules) ... ok
 test_documentation_target_requires_explicit_approval (test_io_contracts.ContractTests.test_documentation_target_requires_explicit_approval) ... ok
@@ -429,12 +387,6 @@ test_unsealed_contract_rejected (test_io_contracts.ContractTests.test_unsealed_c
 test_absolute_windows_path_rejected_on_any_platform (test_io_contracts.PathSafetyTests.test_absolute_windows_path_rejected_on_any_platform) ... ok
 test_parent_escape_rejected (test_io_contracts.PathSafetyTests.test_parent_escape_rejected) ... ok
 test_safe_join_stays_inside_root (test_io_contracts.PathSafetyTests.test_safe_join_stays_inside_root) ... ok
-
-----------------------------------------------------------------------
-Ran 11 tests in 0.008s
-
-OK
-===== test_live_progress.py =====
 test_construction_stream_is_throttled_and_rotates_plain_work_messages (test_live_progress.LiveProgressTests.test_construction_stream_is_throttled_and_rotates_plain_work_messages) ... ok
 test_construction_view_explains_real_capacity_stop_in_plain_language (test_live_progress.LiveProgressTests.test_construction_view_explains_real_capacity_stop_in_plain_language) ... ok
 test_construction_view_hides_model_telemetry_and_shows_physical_work (test_live_progress.LiveProgressTests.test_construction_view_hides_model_telemetry_and_shows_physical_work) ... ok
@@ -442,12 +394,6 @@ test_construction_view_shows_four_piece_checklist_and_real_checkpoint_count (tes
 test_live_view_is_silent_by_default (test_live_progress.LiveProgressTests.test_live_view_is_silent_by_default) ... ok
 test_live_view_never_requires_or_exposes_hidden_reasoning (test_live_progress.LiveProgressTests.test_live_view_never_requires_or_exposes_hidden_reasoning) ... ok
 test_live_view_prints_truthful_event_and_writes_jsonl (test_live_progress.LiveProgressTests.test_live_view_prints_truthful_event_and_writes_jsonl) ... ok
-
-----------------------------------------------------------------------
-Ran 7 tests in 0.005s
-
-OK
-===== test_local_acceptance.py =====
 test_every_unique_model_and_production_fact_route_are_checked (test_local_acceptance.LocalModelAcceptanceTests.test_every_unique_model_and_production_fact_route_are_checked) ... [LOCAL_MODEL_ACCEPTANCE] basic probe started: model=analysis-model; purpose=decision
 [LOCAL_MODEL_ACCEPTANCE] basic probe passed: model=analysis-model; purpose=decision
 [LOCAL_MODEL_ACCEPTANCE] production decision probe started: model=analysis-model; facts=24
@@ -474,12 +420,6 @@ test_production_probes_complete_before_switching_to_implementation_model (test_l
 [LOCAL_MODEL_ACCEPTANCE] basic probe started: model=implementation-model; purpose=implementation
 [LOCAL_MODEL_ACCEPTANCE] basic probe passed: model=implementation-model; purpose=implementation
 ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 1.588s
-
-OK
-===== test_orchestrator_integration.py =====
 test_baseline_guard_blocks_before_any_provider_call (test_orchestrator_integration.OrchestratorIntegrationTests.test_baseline_guard_blocks_before_any_provider_call) ... ok
 test_build_generated_unapproved_file_blocks_closure (test_orchestrator_integration.OrchestratorIntegrationTests.test_build_generated_unapproved_file_blocks_closure) ... [UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
 [UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
@@ -516,10 +456,11 @@ ok
 test_provider_failure_preserves_phase_for_resume (test_orchestrator_integration.OrchestratorIntegrationTests.test_provider_failure_preserves_phase_for_resume) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 2.680s
+Ran 29 tests in 4.418s
 
 OK
-===== test_process_repository.py =====
+
+===== CONSTRUCTION BATCH 5/6 =====
 test_idle_timeout_terminates_after_output_stops (test_process_repository.ProcessRunnerTests.test_idle_timeout_terminates_after_output_stops) ... ok
 test_invalid_argv_rejected (test_process_repository.ProcessRunnerTests.test_invalid_argv_rejected) ... ok
 test_stderr_flood_does_not_deadlock (test_process_repository.ProcessRunnerTests.test_stderr_flood_does_not_deadlock) ... ok
@@ -531,12 +472,6 @@ test_completed_target_only_closure_is_resumably_recognized (test_process_reposit
 test_isolated_snapshot_excludes_git_and_build (test_process_repository.RepositoryTests.test_isolated_snapshot_excludes_git_and_build) ... ok
 test_scope_validation_detects_unapproved_untracked_file (test_process_repository.RepositoryTests.test_scope_validation_detects_unapproved_untracked_file) ... ok
 test_target_only_commit_preserves_unrelated_owner_state (test_process_repository.RepositoryTests.test_target_only_commit_preserves_unrelated_owner_state) ... ok
-
-----------------------------------------------------------------------
-Ran 11 tests in 2.967s
-
-OK
-===== test_provider_process_faults.py =====
 test_spaces_unicode_and_shell_metacharacters_are_literal_argv (test_provider_process_faults.ProcessFaultTests.test_spaces_unicode_and_shell_metacharacters_are_literal_argv) ... ok
 test_timeout_log_and_json_receipt_capture_termination (test_provider_process_faults.ProcessFaultTests.test_timeout_log_and_json_receipt_capture_termination) ... ok
 test_timeout_terminates_child_and_grandchild_process_tree (test_provider_process_faults.ProcessFaultTests.test_timeout_terminates_child_and_grandchild_process_tree) ... ok
@@ -555,10 +490,11 @@ test_unavailable_loopback_port_blocks_and_preserves_transport_evidence_for_every
 test_wrong_model_retries_once_then_preserves_both_attempts (test_provider_process_faults.ProviderFaultTests.test_wrong_model_retries_once_then_preserves_both_attempts) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 9.262s
+Ran 27 tests in 12.267s
 
 OK
-===== test_providers_evidence.py =====
+
+===== CONSTRUCTION BATCH 6/6 =====
 test_android_activity_and_gradle_wrapper_satisfy_ui_and_build_roles (test_providers_evidence.EvidenceTests.test_android_activity_and_gradle_wrapper_satisfy_ui_and_build_roles) ... ok
 test_candidate_shortlist_pins_guarded_owner_paths_outside_score_cutoff (test_providers_evidence.EvidenceTests.test_candidate_shortlist_pins_guarded_owner_paths_outside_score_cutoff) ... ok
 test_complete_file_is_chunked_sequentially (test_providers_evidence.EvidenceTests.test_complete_file_is_chunked_sequentially) ... ok
@@ -605,22 +541,17 @@ test_ollama_schema_closes_selected_keys_over_exact_candidate_enum (test_provider
 test_real_truncated_evidence_key_is_rejected_by_closed_selection_contract (test_providers_evidence.SelectionProtocolTests.test_real_truncated_evidence_key_is_rejected_by_closed_selection_contract) ... ok
 test_score_reasons_copied_as_missing_evidence_are_rejected (test_providers_evidence.SelectionProtocolTests.test_score_reasons_copied_as_missing_evidence_are_rejected) ... ok
 test_selector_cannot_author_free_form_missing_evidence (test_providers_evidence.SelectionProtocolTests.test_selector_cannot_author_free_form_missing_evidence) ... ok
-
-----------------------------------------------------------------------
-Ran 46 tests in 6.749s
-
-OK
-===== test_self_test_runner.py =====
 test_failed_module_returns_nonzero_and_aggregates_remaining_modules (test_self_test_runner.IsolatedSelfTestRunnerTests.test_failed_module_returns_nonzero_and_aggregates_remaining_modules) ... ok
 test_module_timeout_is_bounded_and_reported (test_self_test_runner.IsolatedSelfTestRunnerTests.test_module_timeout_is_bounded_and_reported) ... ok
 test_modules_are_isolated_from_interpreter_global_state (test_self_test_runner.IsolatedSelfTestRunnerTests.test_modules_are_isolated_from_interpreter_global_state) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 2.839s
+Ran 49 tests in 9.228s
 
 OK
 
 ----------------------------------------------------------------------
-Ran 310 tests across 21 isolated modules
+Ran 314 tests across 22 isolated modules
 
 OK
+CONSTRUCTION OFFLINE ACCEPTANCE: PASS

@@ -1,39 +1,50 @@
-# AI Engineering Workspace V7 — Gate 4 Four-Piece Plan Completeness
+# AI Engineering Workspace V7 — Gate 4 Controller-Owned Finish Checklist
 
 Local-only, evidence-first engineering controller for Echo Music.
 
-Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-REQUIRED-TARGET-COMPLETENESS-AND-CONSTRUCTION-VIEW-REFINEMENT-CANDIDATE-20260802`
+Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTROLLER-OWNED-GOAL-CRITERIA-AND-WORKSITE-ACCURACY-CANDIDATE-20260802`
 
 ## Latest exact owner result
 
-The construction-site owner run passed safety rehearsals, both real local Ollama acceptance jobs, transactional installation, runtime preservation, and Echo read-only preflight. It preserved the same task, UNDERSTAND attempt 1, 49 checkpoints, and 207 facts.
+The `G4_FOUR_PIECE_FIX` construction-site run passed all safety rehearsals, both real local-worker acceptance jobs, transactional installation, runtime preservation, Echo read-only inspection, and automatic quarantine of the earlier incomplete three-piece contract. The same durable task resumed at `DECIDE` with UNDERSTAND attempt 1, 49 checkpoints, and 207 facts preserved.
 
-The real planner then sealed an incomplete three-piece plan that preserved `App.kt`, `CustomEqualizerAudioProcessor.kt`, and `EmbeddedArtworkFetcher.kt` but omitted the mandatory `MainActivity.kt` diagnostic removal. No owner approval existed and Echo Music was not modified.
+The real planner then streamed a four-target decision response, but its model-authored copy of `goal_achieved_condition` contained only one of the eleven immutable owner completion criteria. Deterministic validation rejected the shortened checklist. The single repair retry was not sent because its request was 15,550 bytes against the unchanged 14,336-byte boundary: the old error text repeated all ten long missing criteria even though those values already existed in the top-level closed schema.
+
+No contract, approval, Echo Music mutation, build, phone action, commit, or durable side effect occurred.
 
 ## Current correction
 
-For this guarded baseline job, deterministic controller code now requires all four exact source pieces:
+The exact owner completion checklist is now controller-owned:
+
+1. Raw model output remains preserved unchanged.
+2. The controller stamps the exact ordered owner criteria from the sealed response contract before final decision validation.
+3. A hash-only `controller-normalization.json` receipt records whether the planner omitted or altered the field.
+4. The saved decision is still compared against the exact task request.
+5. Protocol-repair prompts use bounded hints and never repeat schema-owned arrays.
+6. The exact current failed DECIDE attempt is archived before redraw only after task, phase, approval, side-effect, Git, target-byte, first-error, and retry-boundary guards pass.
+
+The four mandatory source pieces remain independently enforced:
 
 1. `App.kt` — ADOPT exact owner bytes.
-2. `MainActivity.kt` — MODIFY only the exact temporary diagnostic line.
+2. `MainActivity.kt` — MODIFY only the temporary diagnostic line.
 3. `CustomEqualizerAudioProcessor.kt` — ADOPT exact owner bytes.
 4. `EmbeddedArtworkFetcher.kt` — ADOPT exact owner bytes.
 
-The response schema and post-response validator both require all four paths, one target-local fact for every path, and the complete exact owner success-criteria set. A three-piece plan cannot be sealed.
+## Exact capacity evidence
 
-The active incomplete unapproved contract is discovered from durable task state and quarantined only after exact task, project, Git, target-byte, approval, and side-effect guards pass. A complete contract is never rejected by this recovery command.
-
-## Exact DECIDE capacity
-
-- request: 13295 bytes
-- SHA-256: `d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48`
-- unchanged boundary: 14336 bytes
-- remaining margin: 1041 bytes
-- exact owner success criteria remain once in the closed schema
+- First real decision request: 13,295 bytes
+- First request SHA-256: `d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48`
+- Boundary: 14,336 bytes
+- First-request margin: 1,041 bytes
+- Failed old retry: 15,550 bytes
+- Failed old retry SHA-256: `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`
+- Old retry excess: 1,214 bytes
+- Boundary raised: no
+- Corrected behavior: no retry is required merely to copy immutable owner criteria
 
 ## Construction-site owner view
 
-The main window shows the four physical app pieces, which one is repaired, which three are preserved, what is protected, and why a stop occurred. It reports the real 49 checkpoints, throttles repetitive worker activity messages, and does not display a false “applying” stage before approval. Full technical logs remain under `acceptance-logs/` and `runtime/live/`.
+The main window now explains that the owner finish checklist is stamped by the safety controller, not invented or copied by the planner. It distinguishes a first-request capacity stop from a correction-retry capacity stop, uses approximately 30-second generic heartbeats, and keeps full telemetry in background logs.
 
 ## Owner action
 
@@ -43,13 +54,13 @@ From a fresh extraction, run only:
 RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
 ```
 
-The launcher must pass Windows acceptance and both real local workers, install transactionally, inspect Echo read-only, quarantine only the incomplete unapproved plan, resume the same task at DECIDE, require all four pieces, and stop at:
+The launcher must archive the exact current failed DECIDE transaction, preserve the same task and UNDERSTAND evidence, redraw the four-piece plan, controller-seal all eleven owner completion criteria, independently review the candidate, and stop at:
 
 ```text
 BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL
 ```
 
-Do not approve the resulting contract until independent inspection proves `MainActivity.kt` removes only the exact diagnostic line, preserves the closing brace, and retains all grouped device obligations.
+Do not approve the resulting contract until independent inspection proves the exact one-line `MainActivity.kt` edit, all three byte-exact ADOPT targets, complete grouped device obligations, rollback, build, commit, and closure rules.
 
 ## Documentation
 

@@ -176,7 +176,7 @@ def _run_command(
                 print(friendly, flush=True)
                 last_visible = time.monotonic()
         now = time.monotonic()
-        if process.poll() is None and now - last_visible >= 15.0:
+        if process.poll() is None and now - last_visible >= 30.0:
             elapsed = int(now - started)
             print(f"    ... {heartbeat} ({elapsed}s elapsed)", flush=True)
             last_visible = now
@@ -288,10 +288,10 @@ def run() -> int:
             "WORKSPACE_LIVE_STYLE": "construction",
         }
         rc = _run_command(
-            title="5/6 - CHECKING THE SEALED PLAN AGAINST ALL FOUR REQUIRED APP PIECES",
+            title="5/6 - CLEARING ANY FAILED OR INCOMPLETE PLANNING DRAFT",
             explanation=(
-                "The controller compares the active sealed plan with today's exact four-piece job.",
-                "If one required piece is missing, only that unapproved plan is quarantined; the 49 checkpoints, 207 facts, Git state, and app bytes remain preserved.",
+                "The controller checks whether the previous attempt left an incomplete sealed plan or a failed planning transaction.",
+                "Only that unapproved DECIDE work is archived; the 49 checkpoints, 207 facts, Git state, and app bytes remain preserved.",
             ),
             command=(
                 sys.executable,
@@ -300,17 +300,17 @@ def run() -> int:
                 "--config", r"examples\config\workspace.local-ollama.json",
                 "--task", TASK_ID,
                 "--reason",
-                "The visible owner worksite proved that the sealed plan omitted MainActivity.kt even though the owner goal requires the exact diagnostic removal. Quarantine only the incomplete unapproved DECIDE transaction and redraw the same task with deterministic four-target completeness.",
+                "The owner worksite proved either an incomplete four-piece seal or the exact failed DECIDE transaction where the planner shortened the owner finish checklist and the single repair retry exceeded its request boundary. Archive only that unapproved planning work and redraw the same task with controller-owned exact criteria and deterministic four-target completeness.",
             ),
             cwd=INSTALLED_ROOT,
             raw_log=raw_log,
             kind="recovery",
-            heartbeat="the sealed plan is still being compared with the four required app pieces",
+            heartbeat="the previous planning attempt is still being verified before safe archival",
             env=baseline_env,
         )
         if rc != 0:
             return rc
-        print("    [DONE] Any incomplete sealed plan was quarantined; the completed inspection remains intact.", flush=True)
+        print("    [DONE] Any failed or incomplete planning draft was archived; the completed inspection remains intact.", flush=True)
         rc = _run_command(
             title="6/6 - RESUMING THE REAL JOB AT THE PLANNING TABLE",
             explanation=(

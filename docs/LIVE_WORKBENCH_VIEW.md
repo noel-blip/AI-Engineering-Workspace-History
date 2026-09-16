@@ -74,3 +74,9 @@ The technical layer remains authoritative. The visual layer is observational and
 - a timestamped `WORKSPACE_LIVE_LOG`.
 
 The same lower-level event system can still use its concise technical format when construction style is not enabled.
+
+## Controller-owned finish checklist
+
+The owner’s immutable `GOAL_ACHIEVED` criteria are not planning prose. The construction view therefore reports when the safety controller stamps the exact ordered owner checklist onto the decision after raw model output is preserved. It shows counts, not the long criteria text, and states that the planner cannot shorten or redefine completion.
+
+A request-capacity stop must identify whether it occurred before the first model transport or while preparing the single correction retry. After a completed first response, the view must never claim that the planner received nothing.

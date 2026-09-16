@@ -50,7 +50,7 @@
   {
     "gate": "Gate 4",
     "title": "Real Echo baseline contract",
-    "status": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
+    "status": "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN",
     "objective": "Use the same durable Echo baseline task to gather complete evidence, decide exact targets, materialize a safe candidate and stop before mutation for owner review.",
     "principal_files": [
       "workspace/evidence.py",
@@ -63,7 +63,9 @@
       "workspace/construction_site.py",
       "workspace/live_progress.py",
       "tests/test_gate4_required_target_completeness.py",
-      "docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md"
+      "docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md",
+      "tests/test_gate4_controller_owned_goal.py",
+      "docs/GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CORRECTION.md"
     ]
   },
   {

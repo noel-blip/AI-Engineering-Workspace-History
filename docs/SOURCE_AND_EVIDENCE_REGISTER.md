@@ -65,3 +65,9 @@ The full path-level source index is `context/source_index.json`; Echo and Worksp
 - Authority: VERIFIED_OWNER_RUNTIME_OUTPUT
 - Proves: safety and local-model acceptance passed; runtime preserved; same task resumed; planner sealed three targets and omitted `MainActivity.kt`; no approval or Echo mutation.
 - Replay: `GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json`
+
+## Gate-4 controller-owned goal-criteria evidence
+
+- `GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_REAL_EVIDENCE_REPLAY.json` — exact owner-visible failure shape: first streamed decision shortened the immutable finish checklist; old repair retry 15,550 bytes / SHA-256 `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`; no Echo mutation.
+- `docs/GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CORRECTION.md` — correction architecture, recovery boundary, presentation rules, and safety invariants.
+- `tests/test_gate4_controller_owned_goal.py` — raw-response preservation, controller normalization, bounded retry hint, and exact failed-DECIDE archival coverage.

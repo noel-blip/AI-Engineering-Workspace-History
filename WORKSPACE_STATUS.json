@@ -6,8 +6,8 @@
     "implementation": "qwen3.5:9b-q4_K_M"
   },
   "construction_compileall": "PASS",
-  "construction_output_sha256": "b78118ff1b43e09a4ed249a3a69d3f67b7c8fe92146b4866de35ca0a24e10b6f",
-  "construction_test_duration_seconds": 48.004,
+  "construction_output_sha256": "565d6ff56ee8ccb681c059e2206174099cc194d27a90081c9a31297927b23205",
+  "construction_test_duration_seconds": 49.858,
   "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
   "decision_limits": {
     "max_selected_facts": 24,
@@ -32,7 +32,11 @@
     "owner_success_criteria_closed_schema_copy": true,
     "boundary_raised": false,
     "required_target_count": 4,
-    "required_target_fact_count": 4
+    "required_target_fact_count": 4,
+    "latest_failed_retry_bytes": 15550,
+    "latest_failed_retry_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "latest_failed_retry_excess_bytes": 1214,
+    "owner_success_criteria_controller_stamped": true
   },
   "decision_protocol": {
     "blocked_requires_nonempty_blockers": true,
@@ -44,7 +48,11 @@
     "typed_nested_arrays": true,
     "all_owner_required_targets_mandatory": true,
     "one_required_fact_per_mandatory_target": true,
-    "exact_complete_owner_success_set": true
+    "exact_complete_owner_success_set": true,
+    "owner_goal_criteria_model_authored": false,
+    "owner_goal_criteria_controller_owned": true,
+    "raw_model_goal_copy_preserved_for_evidence": true,
+    "bounded_repair_hints": true
   },
   "fact_chunk_limits": {
     "records": 80,
@@ -56,26 +64,26 @@
     "num_predict": 1024
   },
   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
-  "gate4": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
+  "gate4": "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN",
   "gate4_echo_mutation": false,
-  "gate4_root_cause": "DECIDE_ALLOWED_A_THREE_OF_FOUR_TARGET_SUBSET_AND_REVIEW_VALIDATED_CANDIDATE_AGAINST_THE_INCOMPLETE_PLAN",
+  "gate4_root_cause": "IMMUTABLE_OWNER_GOAL_CRITERIA_WERE_MODEL_AUTHORED_AND_VERBOSE_REPAIR_REPEATED_SCHEMA_VALUES_UNTIL_REQUEST_OVERFLOW",
   "goal_achieved_for_release": false,
-  "next_gate": "Run the construction-site owner launcher; auto-discover and quarantine only the incomplete unapproved three-target contract; resume the same task at DECIDE; require all four source targets; stop for independent review.",
-  "offline_acceptance": "CONSTRUCTION_310_OF_310_PASS; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
-  "offline_test_count": 310,
+  "next_gate": "Run the construction-site owner launcher; archive only the exact failed DECIDE transaction; resume same task; controller-stamp exact owner criteria; require all four targets; stop for independent review.",
+  "offline_acceptance": "CONSTRUCTION_314_OF_314_PASS; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
+  "offline_test_count": 314,
   "owner_windows_acceptance": "PENDING OWNER RUN OF THIS EXACT SEALED RELEASE",
   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
-  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_FOUR_PIECE_CHECKLIST_REAL_49_CHECKPOINT_COUNT_THROTTLED_WORKER_MESSAGES_AND_SEPARATE_FULL_RAW_EVIDENCE",
+  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_CONTROLLER_OWNED_FINISH_CHECKLIST_FOUR_PIECE_CHECKLIST_30_SECOND_HEARTBEATS_AND_SEPARATE_RAW_EVIDENCE",
   "provider_deadlines": {
     "connect_seconds": 30,
     "first_byte_seconds": 900,
     "idle_seconds": 400,
     "wall_seconds": 1200
   },
-  "real_evidence_replay": "GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json",
-  "reason": "The latest real planner sealed three ADOPT targets and omitted the mandatory MainActivity.kt MODIFY. No approval or Echo mutation occurred.",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-REQUIRED-TARGET-COMPLETENESS-AND-CONSTRUCTION-VIEW-REFINEMENT-CANDIDATE-20260802",
-  "release_status": "GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_CANDIDATE",
+  "real_evidence_replay": "GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_REAL_EVIDENCE_REPLAY.json",
+  "reason": "The latest real planner completed a four-piece decision response but copied only one of eleven immutable owner finish criteria; the verbose repair retry then exceeded the request boundary. No Echo mutation occurred.",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTROLLER-OWNED-GOAL-CRITERIA-AND-WORKSITE-ACCURACY-CANDIDATE-20260802",
+  "release_status": "GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CANDIDATE",
   "runtime_preservation": {
     "mismatch_restores_previous_installation": true,
     "relative_path_size_sha256_fingerprint": true,
@@ -160,9 +168,21 @@
     "hidden_reasoning_exposed": false,
     "progress_failure_changes_verdict": false
   },
-  "gate4_status": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
-  "latest_blocker": "Corrected in construction: the 14,851-byte DECIDE packet duplicated owner success criteria. The exact replay is now 12,981 bytes under the unchanged 14,336-byte boundary.",
-  "next_authorized_action": "Run the construction-site owner launcher; do not approve any generated contract until independent review.",
+  "gate4_status": "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN",
+  "latest_blocker": {
+    "phase": "DECIDE",
+    "first_response_completed": true,
+    "model_goal_item_count": 1,
+    "required_goal_item_count": 11,
+    "retry_request_bytes": 15550,
+    "retry_max_bytes": 14336,
+    "retry_excess_bytes": 1214,
+    "retry_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "echo_mutation": false,
+    "approval": false,
+    "side_effects": []
+  },
+  "next_authorized_action": "Run the construction-site owner launcher; archive only the exact failed DECIDE transaction; resume same task; controller-stamp exact owner criteria; require all four targets; stop for independent review.",
   "construction_site_view": {
     "primary_owner_window": "plain-language physical work stages",
     "stages": [
@@ -193,11 +213,35 @@
     "observational_only": true
   },
   "latest_owner_result": {
-    "output": "Pasted text(87).txt",
-    "sha256": "d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04",
-    "plan_target_count": 3,
-    "missing_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
-    "approval": false,
+    "safety_rehearsals": "PASS",
+    "local_models": "PASS",
+    "transactional_install": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_read_only_preflight": "PASS",
+    "previous_incomplete_contract_quarantine": "PASS",
+    "decision_first_transport": "COMPLETED",
+    "decision_validation": "BLOCKED_INCOMPLETE_OWNER_CRITERIA",
+    "repair_retry": "BLOCKED_BEFORE_TRANSPORT_REQUEST_TOO_LARGE",
     "echo_mutation": false
-  }
+  },
+  "controller_owned_goal_criteria": {
+    "raw_model_output_preserved": true,
+    "exact_ordered_schema_values_stamped_before_validation": true,
+    "normalization_receipt": "controller-normalization.json",
+    "final_exact_task_validation": true,
+    "repair_hint_max_chars": 512,
+    "schema_owned_values_repeated_in_retry_prompt": false
+  },
+  "post_failure_decide_recovery": {
+    "exact_first_protocol_error_required": true,
+    "exact_retry_boundary_record_required": true,
+    "approval_forbidden": true,
+    "side_effects_forbidden": true,
+    "git_and_target_bytes_reverified": true,
+    "understand_preserved": true,
+    "failed_decide_archived": true
+  },
+  "module_count": 22,
+  "release_file_count": 162,
+  "manifest_verification": "PASS"
 }

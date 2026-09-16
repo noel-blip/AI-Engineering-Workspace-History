@@ -165,3 +165,13 @@ Every shipped file is represented. The two map files and `RELEASE_MANIFEST.json`
 | `workspace/self_test.py` | Deterministic Workspace runtime module for self test; model output cannot directly mutate the owner repository. | Gate 2, Gate 4, Gate 5, Gate 6, Gate 7, Gate 8 | ModuleResult, _WindowsKillOnCloseJob, _terminate_tree, _test_files, _run_module, run_isolated_suite | test_self_test_runner.py |
 | `workspace/state_store.py` | Deterministic Workspace runtime module for state store; model output cannot directly mutate the owner repository. | Gate 2, Gate 4, Gate 5, Gate 6, Gate 7, Gate 8 | StateStore | test_gate4_contract_semantics.py, test_git_contract_resume_faults.py |
 | `WORKSPACE_STATUS.json` | Machine-readable release status, evidence, configuration or certification record. | Supporting | architecture, checkpoint_preservation, configured_models, construction_compileall, construction_output_sha256, construction_test_duration_seconds, construction_test_output, decision_limits, decision_protocol, fact_chunk_limits, fact_output_limits, gate3, gate4, gate4_echo_mutation, gate4_root_cause, goal_achieved_for_release, next_gate, offline_acceptance, offline_test_count, owner_windows_acceptance | — |
+
+## Gate-4 controller-owned goal-criteria correction surfaces
+
+| Path | Responsibility | Gate evidence |
+|---|---|---|
+| `workspace/providers.py` | Preserves raw Ollama output, stamps exact controller-owned owner criteria before validation, emits normalization receipt, and bounds retry hints. | Gate 4 decision protocol |
+| `workspace/orchestrator.py` | Archives only the exact current failed DECIDE transaction after repository and evidence guards, then resumes the same task without rerunning UNDERSTAND. | Gate 4 recovery |
+| `workspace/live_progress.py` | Explains controller-stamped finish criteria and accurately distinguishes a first request from an oversized correction retry. | Owner observability |
+| `workspace/construction_site.py` | Runs the unified owner session, checks/archives failed or incomplete planning work, and throttles generic heartbeats. | Owner acceptance |
+| `tests/test_gate4_controller_owned_goal.py` | Replays the one-of-eleven criterion failure, proves no model retry is needed, proves bounded repair hints, and proves exact recovery. | Regression certification |

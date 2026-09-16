@@ -249,6 +249,21 @@ def _construction_message(stage: str, action: str, detail: str, data: Mapping[st
         lines.append(options[tick % len(options)] + f" ({elapsed}s elapsed)")
         return lines
 
+    if action_key == "owner finish checklist sealed":
+        model_count = data.get("model_item_count")
+        controller_count = data.get("controller_item_count")
+        lines.append(
+            "The safety controller stamped the owner's exact finish checklist onto the plan; "
+            f"the planner supplied {model_count} item(s), and {controller_count} owner item(s) are now sealed."
+        )
+        lines.append("The planner cannot shorten, rewrite, or invent the owner's definition of finished.")
+        return lines
+
+    if action_key == "failed planning attempt archived":
+        lines.append("The previous failed planning draft and its correction attempt were moved into the evidence archive.")
+        lines.append("The completed app inspection, checkpoints, verified facts, Git state, and app bytes remain in place.")
+        return lines
+
     if action_key == "model response complete":
         lines.append("The local worker finished its part. Deterministic safety checks are inspecting the result.")
         return lines
@@ -258,9 +273,15 @@ def _construction_message(stage: str, action: str, detail: str, data: Mapping[st
         if details.get("kind") == "request_too_large":
             actual = int(details.get("request_bytes", 0) or 0)
             maximum = int(details.get("max_request_bytes", 0) or 0)
+            attempt = int(details.get("attempt", 1) or 1)
             excess = max(0, actual - maximum)
-            lines.append("WORK STOPPED SAFELY before the planner received the package.")
-            lines.append(f"The sealed planning packet was {excess} bytes larger than its safety envelope.")
+            if attempt > 1:
+                lines.append("WORK STOPPED SAFELY while preparing the single correction retry.")
+                lines.append("The first planner draft was preserved, but it did not pass the deterministic checklist.")
+                lines.append(f"The correction packet was {excess} bytes larger than its safety envelope, so it was not sent.")
+            else:
+                lines.append("WORK STOPPED SAFELY before the planner received the package.")
+                lines.append(f"The sealed planning packet was {excess} bytes larger than its safety envelope.")
         else:
             lines.append("WORK STOPPED SAFELY before an unsafe step could continue.")
             lines.append(f"Reason: {detail}")

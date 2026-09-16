@@ -175,3 +175,13 @@ The owner launcher is also replaced by one construction-site session that filter
 - No approval existed, no side effect completed and Echo Music remained untouched.
 - Correction: deterministic four-target derivation, required-item schema validation, exact complete owner-criterion validation, one required fact per target, safe active-contract discovery/quarantine, real 49-checkpoint display, throttled work messages and corrected preapproval stage presentation.
 - Corrected DECIDE packet: 13,295 bytes / SHA-256 `d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48`; 1,041-byte margin; boundary unchanged.
+
+## Gate-4 controller-owned goal-criteria correction — 2026-08-02
+
+- Source package: `G4_FOUR_PIECE_FIX`
+- Owner evidence: first DECIDE response completed; 1/11 owner criteria returned; old retry 15,550 bytes; boundary 14,336; excess 1,214; retry SHA-256 `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`.
+- Echo Music mutation: none.
+- Construction compileall: PASS.
+- Construction tests: 314/314 PASS across all 22 modules.
+- New protection: controller-owned exact criteria, normalization receipt, bounded repair hints, exact failed-DECIDE archival, truthful retry worksite language, 30-second generic heartbeat.
+- Owner Windows acceptance and real local-model rerun: required before installation/resume authority.

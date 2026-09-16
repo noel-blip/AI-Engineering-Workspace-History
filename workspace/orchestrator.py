@@ -557,6 +557,212 @@ class WorkspaceOrchestrator:
         )
         return state
 
+    def _archive_failed_controller_goal_decide(
+        self,
+        *,
+        task_root: Path,
+        store: StateStore,
+        state: TaskState,
+        profile: ProjectProfile,
+        request: TaskRequest,
+        reason: str,
+    ) -> TaskState:
+        """Archive the exact current failed DECIDE attempt before a controller-owned retry.
+
+        The real owner run produced a valid streamed decision whose model-authored copy of the
+        immutable finish checklist was incomplete. The single repair retry then exceeded the
+        sealed request boundary because the old error text repeated every missing criterion.
+        This recovery accepts only that exact evidence shape and preserves UNDERSTAND.
+        """
+
+        approval_path = task_root / "approval" / "owner-approval.json"
+        if state.contract_path or state.contract_sha256:
+            raise ContractError("Failed-DECIDE recovery is forbidden while an active contract exists.")
+        if state.approval_path or approval_path.exists():
+            raise ContractError("Failed-DECIDE recovery is forbidden after owner approval.")
+        if state.completed_side_effects:
+            raise ContractError(
+                "Failed-DECIDE recovery is forbidden after any durable side effect.",
+                details={"completed_side_effects": list(state.completed_side_effects)},
+            )
+        if state.current_phase != Phase.DECIDE.value:
+            raise ContractError(
+                f"Failed-DECIDE recovery requires DECIDE, got {state.current_phase}."
+            )
+        if Phase.UNDERSTAND.value not in state.completed_phases or Phase.DECIDE.value in state.completed_phases:
+            raise ContractError("Failed-DECIDE recovery requires completed UNDERSTAND and incomplete DECIDE.")
+        if not isinstance(state.failure, Mapping) or state.failure.get("code") != "PROVIDER_PROTOCOL":
+            raise ContractError("Failed-DECIDE recovery requires the exact provider-protocol blocker.")
+        if not str(reason).strip():
+            raise ContractError("Failed-DECIDE recovery requires a non-blank evidence-backed reason.")
+
+        decision_calls = task_root / "provider_calls" / "decision"
+        first_error_path = decision_calls / "protocol-error.json"
+        retry_boundary_path = decision_calls / "retry-2" / "request-boundary-error.json"
+        if not first_error_path.is_file() or not retry_boundary_path.is_file():
+            raise ContractError(
+                "Failed-DECIDE recovery evidence is incomplete.",
+                details={
+                    "first_protocol_error_exists": first_error_path.is_file(),
+                    "retry_boundary_error_exists": retry_boundary_path.is_file(),
+                },
+            )
+        first_error = load_json(first_error_path)
+        retry_boundary = load_json(retry_boundary_path)
+        first_message = str(first_error.get("message", "")) if isinstance(first_error, Mapping) else ""
+        if "goal_achieved_condition" not in first_message or "controller-required" not in first_message:
+            raise ContractError(
+                "Failed-DECIDE recovery does not match the exact incomplete owner-checklist failure.",
+                details={"first_protocol_message": first_message},
+            )
+        if (
+            not isinstance(retry_boundary, Mapping)
+            or retry_boundary.get("kind") != "request_too_large"
+            or int(retry_boundary.get("request_bytes", 0) or 0)
+                <= int(retry_boundary.get("max_request_bytes", 0) or 0)
+        ):
+            raise ContractError(
+                "Failed-DECIDE recovery does not match the exact oversized protocol-repair retry.",
+                details={"retry_boundary": retry_boundary},
+            )
+
+        owner_root = Path(profile.project_root).resolve()
+        owner_state = GitRepository(owner_root).inspect()
+        self._verify_resume_baseline(state, owner_state)
+        if request.required_git_head and request.required_git_head.casefold() != owner_state.head.casefold():
+            raise EvidenceError("Task Git HEAD guard changed before failed-DECIDE recovery.")
+        if (
+            request.required_status_sha256
+            and request.required_status_sha256.casefold() != owner_state.status_sha256.casefold()
+        ):
+            raise EvidenceError("Task working-tree status changed before failed-DECIDE recovery.")
+        target_hash_failures: Dict[str, Dict[str, Optional[str]]] = {}
+        for relative, expected in sorted(request.required_file_sha256.items()):
+            current = safe_join(owner_root, relative)
+            actual = sha256_file(current) if current.is_file() else None
+            if actual is None or actual.casefold() != str(expected).casefold():
+                target_hash_failures[relative] = {
+                    "expected": str(expected).casefold(),
+                    "actual": actual,
+                }
+        if target_hash_failures:
+            raise EvidenceError(
+                "Guarded app bytes changed before failed-DECIDE recovery.",
+                details={"target_hash_failures": target_hash_failures},
+            )
+
+        archive_root = task_root / "decision_retry_archives"
+        archive_root.mkdir(parents=True, exist_ok=True)
+        sequence = len([item for item in archive_root.iterdir() if item.is_dir() and item.name.startswith("retry-")]) + 1
+        boundary_sha = str(retry_boundary.get("request_sha256", ""))
+        suffix = boundary_sha[:12] if boundary_sha else f"attempt-{state.phase_attempts.get(Phase.DECIDE.value, 0)}"
+        archive = archive_root / f"retry-{sequence:03d}-{suffix}"
+        if archive.exists():
+            raise ContractError(f"Failed-DECIDE archive already exists: {archive}")
+        stage = archive_root / f".stage-{sequence:03d}-{suffix}"
+        if stage.exists():
+            shutil.rmtree(stage)
+        stage.mkdir(parents=True)
+        active_items = [
+            Path("decision"),
+            Path("provider_calls") / "decision",
+            Path("failure.json"),
+        ]
+        copied: List[str] = []
+        for relative in active_items:
+            source = task_root / relative
+            if not source.exists():
+                continue
+            destination = stage / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if source.is_dir():
+                shutil.copytree(source, destination)
+            else:
+                shutil.copy2(source, destination)
+            copied.append(relative.as_posix())
+
+        archive_files = []
+        for path in sorted(stage.rglob("*"), key=lambda item: item.as_posix().casefold()):
+            if path.is_file():
+                archive_files.append({
+                    "path": path.relative_to(stage).as_posix(),
+                    "size_bytes": path.stat().st_size,
+                    "sha256": sha256_file(path),
+                })
+        receipt = {
+            "schema": "workspace-v7-controller-goal-decide-retry-1",
+            "task_id": state.task_id,
+            "project_id": state.project_id,
+            "reason": str(reason).strip(),
+            "created_utc": utc_now(),
+            "owner_git_head": owner_state.head,
+            "owner_status_sha256": owner_state.status_sha256,
+            "owner_index_sha256": owner_state.index_sha256,
+            "first_protocol_error_sha256": sha256_file(first_error_path),
+            "retry_boundary_error_sha256": sha256_file(retry_boundary_path),
+            "retry_request_sha256": boundary_sha or None,
+            "retry_request_bytes": int(retry_boundary.get("request_bytes", 0) or 0),
+            "retry_request_max_bytes": int(retry_boundary.get("max_request_bytes", 0) or 0),
+            "preserved_understand_checkpoint_count": int(state.evidence.get("checkpointed_chunks", 0)),
+            "preserved_fact_count": int(state.evidence.get("fact_count", 0)),
+            "copied_active_items": copied,
+            "archive_files": archive_files,
+        }
+        atomic_write_json(stage / "DECIDE_RETRY_RECEIPT.json", receipt)
+        stage.rename(archive)
+
+        removed: List[Path] = []
+        try:
+            for relative in active_items:
+                source = task_root / relative
+                if not source.exists():
+                    continue
+                if source.is_dir():
+                    shutil.rmtree(source)
+                else:
+                    source.unlink()
+                removed.append(relative)
+            state.current_phase = Phase.DECIDE.value
+            state.verdict = Verdict.PENDING.value
+            state.decision = {}
+            state.failure = None
+            store.save(state)
+        except BaseException:
+            for relative in removed:
+                archived = archive / relative
+                destination = task_root / relative
+                if not archived.exists():
+                    continue
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                if archived.is_dir():
+                    shutil.copytree(archived, destination, dirs_exist_ok=True)
+                else:
+                    shutil.copy2(archived, destination)
+            raise
+
+        atomic_write_json(task_root / "decision_retry_current.json", {
+            **receipt,
+            "archive_path": str(archive),
+            "state_sha256_after_recovery": state.state_sha256,
+            "next_phase": state.current_phase,
+        })
+        live_event(
+            "DECIDE",
+            "failed planning attempt archived",
+            (
+                "The incomplete model checklist and oversized repair retry were preserved as evidence; "
+                f"same task can redraw the plan with {state.evidence.get('checkpointed_chunks', 0)} checkpoints "
+                f"and {state.evidence.get('fact_count', 0)} facts."
+            ),
+            data={
+                "archive_path": str(archive),
+                "next_phase": state.current_phase,
+                "checkpointed_chunks": state.evidence.get("checkpointed_chunks", 0),
+                "fact_count": state.evidence.get("fact_count", 0),
+            },
+        )
+        return state
+
     def prepare_required_target_plan(self, task_id: str, reason: str) -> TaskState:
         """Reject only a current unapproved contract that omits owner-mandated baseline targets.
 
@@ -575,10 +781,19 @@ class WorkspaceOrchestrator:
         profile, request = self._load_inputs(task_root)
         self._enforce_request_policy(request)
         if not state.contract_path:
+            if state.failure is not None:
+                return self._archive_failed_controller_goal_decide(
+                    task_root=task_root,
+                    store=store,
+                    state=state,
+                    profile=profile,
+                    request=request,
+                    reason=reason,
+                )
             live_event(
                 "CONTRACT",
                 "required target recovery already clean",
-                "No active sealed plan exists; DECIDE can resume from preserved evidence.",
+                "No active sealed plan or failed DECIDE transaction exists; DECIDE can resume from preserved evidence.",
                 data={"task_id": task_id, "current_phase": state.current_phase},
             )
             return state

@@ -1,9 +1,9 @@
 {
   "schema": "workspace-v7-offline-acceptance-report-1",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-REQUIRED-TARGET-COMPLETENESS-AND-CONSTRUCTION-VIEW-REFINEMENT-CANDIDATE-20260802",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTROLLER-OWNED-GOAL-CRITERIA-AND-WORKSITE-ACCURACY-CANDIDATE-20260802",
   "compileall": "PASS",
-  "test_count": 310,
-  "module_count": 21,
+  "test_count": 314,
+  "module_count": 22,
   "module_results": [
     {
       "module": "test_adopt_existing.py",
@@ -35,7 +35,7 @@
     },
     {
       "module": "test_construction_site.py",
-      "tests": 3,
+      "tests": 4,
       "returncode": 0,
       "duration_seconds": 0.0,
       "timed_out": false
@@ -66,6 +66,13 @@
       "tests": 15,
       "returncode": 0,
       "duration_seconds": 0.858,
+      "timed_out": false
+    },
+    {
+      "module": "test_gate4_controller_owned_goal.py",
+      "tests": 3,
+      "returncode": 0,
+      "duration_seconds": 0.0,
       "timed_out": false
     },
     {
@@ -159,20 +166,25 @@
     "test_gate4_implementation_protocol.py": 15,
     "test_gate4_required_target_completeness.py": 4,
     "test_live_progress.py": 7,
-    "test_construction_site.py": 3,
-    "test_providers_evidence.py": 46
+    "test_construction_site.py": 4,
+    "test_providers_evidence.py": 46,
+    "test_gate4_controller_owned_goal.py": 3
   },
   "real_failure_replay": {
-    "owner_output_sha256": "d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04",
-    "observed_target_count": 3,
-    "required_target_count": 4,
-    "missing_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
-    "corrected_request_bytes": 13295,
-    "corrected_request_sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
+    "source": "GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_REAL_EVIDENCE_REPLAY.json",
+    "first_response_completed": true,
+    "model_goal_item_count": 1,
+    "required_goal_item_count": 11,
+    "failed_retry_request_bytes": 15550,
+    "failed_retry_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
     "request_boundary_bytes": 14336,
-    "remaining_margin_bytes": 1041
+    "retry_excess_bytes": 1214,
+    "corrected_first_request_bytes": 13295,
+    "corrected_first_request_sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
+    "controller_normalization_requires_retry": false,
+    "echo_mutation": false
   },
   "status": "PASS",
-  "construction_execution": "All 21 test modules passed in fresh Python processes; modules were executed in two bounded batches to avoid intentional process-tree fault fixtures retaining the outer Linux harness.",
+  "construction_execution": "All 314 tests across all 22 test modules passed. The modules were executed in six non-overlapping bounded batches because the external container command window is shorter than the complete intentional timeout/fault suite; every module and test is represented exactly once.",
   "owner_windows_rerun_required": true
 }

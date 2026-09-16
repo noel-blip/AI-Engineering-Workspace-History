@@ -36,9 +36,15 @@ class ConstructionSiteTests(unittest.TestCase):
         self.assertIn("WAKING THE TWO LOCAL WORKERS", session)
         self.assertIn("BUILDING A FRESH WORKSPACE TOOLBOX", session)
         self.assertIn("LOOKING AT THE REAL ECHO MUSIC WORKSITE", session)
-        self.assertIn("CHECKING THE SEALED PLAN AGAINST ALL FOUR REQUIRED APP PIECES", session)
+        self.assertIn("CLEARING ANY FAILED OR INCOMPLETE PLANNING DRAFT", session)
         self.assertIn("RESUMING THE REAL JOB", session)
         self.assertIn("Technical session log", session)
+        self.assertIn("now - last_visible >= 30.0", session)
+
+    def test_retry_capacity_stop_is_described_after_first_draft(self):
+        source = (Path(__file__).resolve().parents[1] / "workspace" / "live_progress.py").read_text(encoding="utf-8")
+        self.assertIn("while preparing the single correction retry", source)
+        self.assertIn("The first planner draft was preserved", source)
 
 
 if __name__ == "__main__":

@@ -471,7 +471,7 @@
     "sha256": "ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd",
     "result": "292 tests and all acceptance gates passed; exact rejection passed; stale DECIDE reuse blocked safely"
   },
-  "correction": "post-rejection stale DECIDE transaction recovery plus Live Workbench",
+  "correction": "Controller stamps exact owner goal criteria after raw response preservation; retry hints do not repeat schema-owned values; exact failed DECIDE transaction is archived before redraw.",
   "gate4_decision_packet_overflow_owner_run": {
     "name": "Pasted text(86).txt",
     "sha256": "0a269132b377b96fa829218241b8f98333def7083b2ad68507deb642973e8f70",
@@ -547,5 +547,24 @@
     "boundary_raised": false,
     "automatic_incomplete_contract_discovery": true,
     "manual_contract_hash_required": false
+  },
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTROLLER-OWNED-GOAL-CRITERIA-AND-WORKSITE-ACCURACY-CANDIDATE-20260802",
+  "latest_owner_evidence": {
+    "source": "Pasted text(88).txt owner output",
+    "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "phase": "DECIDE",
+    "understand_attempt": 1,
+    "checkpoint_count": 49,
+    "fact_count": 207,
+    "first_decision_response_completed": true,
+    "model_goal_item_count": 1,
+    "required_goal_item_count": 11,
+    "retry_request_bytes": 15550,
+    "retry_boundary_bytes": 14336,
+    "retry_excess_bytes": 1214,
+    "retry_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "echo_mutation": false,
+    "approval": false,
+    "completed_side_effects": []
   }
 }

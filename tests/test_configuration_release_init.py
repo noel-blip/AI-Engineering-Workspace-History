@@ -439,6 +439,9 @@ class ReleaseVerifierTests(unittest.TestCase):
             "docs/DOCUMENTATION_GOVERNANCE.md",
             "docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md",
             "GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json",
+            "docs/GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CORRECTION.md",
+            "GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_REAL_EVIDENCE_REPLAY.json",
+            "tests/test_gate4_controller_owned_goal.py",
             "docs/context/current_state.json",
             "docs/context/gate_matrix.json",
             "docs/context/workspace_file_map.json",
@@ -463,7 +466,7 @@ class ReleaseVerifierTests(unittest.TestCase):
         missing = [item for item in required if not (release_root / item).is_file()]
         self.assertEqual(missing, [])
         current = json.loads((release_root / "docs/context/current_state.json").read_text())
-        self.assertEqual(current["workspace"]["gates"]["4"], "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN")
+        self.assertEqual(current["workspace"]["gates"]["4"], "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN")
         echo_map = json.loads((release_root / "docs/echo-draft/context/file_map.json").read_text())
         self.assertGreaterEqual(len(echo_map), 1200)
 
@@ -471,7 +474,8 @@ class ReleaseVerifierTests(unittest.TestCase):
         release_root = Path(__file__).resolve().parents[1]
         session = (release_root / "workspace" / "construction_site.py").read_text(encoding="utf-8")
         self.assertIn("prepare-required-target-plan", session)
-        self.assertIn("ALL FOUR REQUIRED APP PIECES", session)
+        self.assertIn("FAILED OR INCOMPLETE PLANNING DRAFT", session)
+        self.assertIn("controller-owned exact criteria", session)
         self.assertNotIn("a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662", session)
         self.assertLess(
             session.index("prepare-required-target-plan"),

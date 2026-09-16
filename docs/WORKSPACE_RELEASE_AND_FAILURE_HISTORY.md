@@ -78,3 +78,14 @@ The owner did not approve. Echo was not modified. This release adds exact contra
 - No approval existed, no side effect completed and Echo Music remained untouched.
 - Correction: deterministic four-target derivation, required-item schema validation, exact complete owner-criterion validation, one required fact per target, safe active-contract discovery/quarantine, real 49-checkpoint display, throttled work messages and corrected preapproval stage presentation.
 - Corrected DECIDE packet: 13,295 bytes / SHA-256 `d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48`; 1,041-byte margin; boundary unchanged.
+
+## 2026-08-02 — Planner shortened immutable owner completion criteria
+
+- The four-piece correction owner run passed safety rehearsals, both local-worker practice jobs, transactional installation, runtime preservation, read-only preflight, and quarantine of the previous incomplete contract.
+- The same task resumed at DECIDE with UNDERSTAND attempt 1, 49 checkpoints, and 207 facts.
+- The real planner completed its first streamed response but emitted only one of eleven exact owner completion criteria.
+- Deterministic validation rejected that response.
+- The old repair prompt copied all ten missing long criteria into the retry system message and produced a 15,550-byte request against the unchanged 14,336-byte boundary.
+- Exact failed retry SHA-256: `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`.
+- Echo mutation, approval, build, phone action, commit and side effects: none.
+- Correction: immutable owner finish criteria are controller-stamped after raw response preservation; protocol-repair hints are bounded; exact failed DECIDE evidence is archived before redraw; worksite wording distinguishes first transport from retry preparation.

@@ -44,3 +44,7 @@ A semantically unsafe contract must remain impossible to approve or execute, but
 ## Active contract identity after the three-piece run
 
 The visible owner output proves an incomplete unapproved contract exists but does not print its exact contract SHA-256. This is not guessed or requested manually. The recovery command reads the active contract path/hash from sealed durable task state, verifies its identity and incompleteness, and refuses to act if it is complete, approved, drifted, or followed by side effects.
+
+## Resolved Workspace defect: model-authored owner finish checklist
+
+The owner completion criteria were already exact controller input but were also required as long model-authored output. A real planner returned only one of eleven criteria, and the old retry mechanism duplicated the ten missing values into the retry prompt until the request exceeded its boundary. The corrected boundary preserves raw output, stamps the exact owner list deterministically, records hashes/counts, and keeps final exact task validation. The model still chooses the bounded engineering plan; it does not define what the owner means by finished.

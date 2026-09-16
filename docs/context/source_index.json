@@ -10733,5 +10733,20 @@
       "no owner approval",
       "no Echo Music mutation"
     ]
-  }
+  },
+  "current_gate4_evidence": [
+    {
+      "path": "GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_REAL_EVIDENCE_REPLAY.json",
+      "authority": "VERIFIED_OWNER_OUTPUT_REPLAY",
+      "summary": "First decision response emitted one of eleven immutable owner criteria; old retry request 15550 bytes exceeded 14336 by 1214; no Echo mutation.",
+      "sha256": "983be96492097b68d8e57e47d33643739e3e1caf83d22eaa662ce2534896f4ac"
+    },
+    {
+      "path": "GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CORRECTION.patch",
+      "authority": "CONSTRUCTION_DIFF",
+      "sha256": null,
+      "summary": "Exact file-level correction diff from the four-piece candidate.",
+      "integrity_reference": "Exact size and SHA-256 are sealed by RELEASE_MANIFEST.json."
+    }
+  ]
 }
