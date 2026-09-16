@@ -451,7 +451,9 @@ class ExecutionEngine:
                 ),
                 target_files,
                 {
-                    "max_repairs": self.max_code_review_repairs,
+                    "max_repairs": (
+                        0 if verification_only else self.max_code_review_repairs
+                    ),
                     "existing_state_review": verification_only,
                 },
             )
@@ -1213,6 +1215,7 @@ class ExecutionEngine:
                 repair_attempts = 0
                 while (
                     not result.approved
+                    and not task.payload.get("existing_state_review")
                     and repair_attempts < int(
                         task.payload.get(
                             "max_repairs",

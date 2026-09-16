@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v2.3.0 verified APK provenance release.
+"""Offline acceptance suite for AI Engineering Workspace v2.4.0 deterministic verification-only review release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -3817,6 +3817,28 @@ fun MainContent() {
 }
 '''
     )
+    preference_source = (
+        repo / "app/src/main/kotlin/com/music/echo/constants/PreferenceKeys.kt"
+    )
+    preference_source.parent.mkdir(parents=True, exist_ok=True)
+    preference_source.write_text(
+        'package com.music.echo.constants\n\n'
+        'val CollectorModeKey = booleanPreferencesKey("collectorMode")\n',
+        encoding="utf-8",
+    )
+    settings_source = (
+        repo
+        / "app/src/main/kotlin/com/music/echo/ui/screens/settings/ContentSettings.kt"
+    )
+    settings_source.parent.mkdir(parents=True, exist_ok=True)
+    settings_source.write_text(
+        'package com.music.echo.ui.screens.settings\n\n'
+        'fun CollectorToggle(collectorMode: Boolean, '
+        'onCollectorModeChange: (Boolean) -> Unit) {\n'
+        '    onCollectorModeChange(!collectorMode)\n'
+        '}\n',
+        encoding="utf-8",
+    )
     (repo / "settings.gradle.kts").write_bytes(b'rootProject.name = "phase7"\n')
     (repo / ".gitignore").write_bytes(b"**/build/\n")
     fake_gradle = repo / "fake_gradle.py"
@@ -4303,9 +4325,16 @@ def test_already_fixed_up_to_date_apk_reaches_device_preflight() -> None:
             encoding="utf-8",
         )
 
+        preference_target = (
+            repo / "app/src/main/kotlin/com/music/echo/constants/PreferenceKeys.kt"
+        ).relative_to(outer).as_posix()
+        settings_target = (
+            repo
+            / "app/src/main/kotlin/com/music/echo/ui/screens/settings/ContentSettings.kt"
+        ).relative_to(outer).as_posix()
         plan = TestPlan(
             goal=phase7_execution_goal(),
-            target_files=[target],
+            target_files=[target, preference_target, settings_target],
             implementation_tasks=[],
             verification_plan=[
                 "Run gradlew.bat assembleArm64FossDebug.",
@@ -4332,6 +4361,92 @@ def test_already_fixed_up_to_date_apk_reaches_device_preflight() -> None:
         assert record["expected"] is True
         assert record["created_or_updated"] is False
         assert record["verified"] is True
+
+
+
+def _fixed_phase7_source_states() -> list[dict[str, str]]:
+    return [
+        {
+            "relative_path": (
+                "Echo-Music-main/app/src/main/kotlin/com/music/echo/MainActivity.kt"
+            ),
+            "content": '''val (collectorMode) = rememberPreference(CollectorModeKey, defaultValue = false)
+val previousCollectorMode = remember { mutableStateOf(collectorMode) }
+LaunchedEffect(collectorMode, currentRoute) {
+    if (collectorMode && (currentRoute == Screens.Home.route || currentRoute == Screens.ListenTogether.route)) {
+        navController.navigate(Screens.Library.route) {
+            popUpTo(Screens.Home.route) { inclusive = true }
+        }
+    } else if (previousCollectorMode.value && !collectorMode) {
+        navController.navigate(Screens.Home.route) {
+            popUpTo(navController.graph.startDestinationId)
+            launchSingleTop = true
+        }
+    }
+    previousCollectorMode.value = collectorMode
+}
+''',
+        },
+        {
+            "relative_path": (
+                "Echo-Music-main/app/src/main/kotlin/com/music/echo/constants/PreferenceKeys.kt"
+            ),
+            "content": 'val CollectorModeKey = booleanPreferencesKey("collectorMode")\n',
+        },
+        {
+            "relative_path": (
+                "Echo-Music-main/app/src/main/kotlin/com/music/echo/ui/screens/settings/ContentSettings.kt"
+            ),
+            "content": 'onClick = { onCollectorModeChange(!collectorMode) }\n',
+        },
+    ]
+
+
+def test_phase7_verify_only_current_state_review_uses_no_model() -> None:
+    engine = CodeReviewEngine(NeverCallClient(), FakeRouter())
+    result = engine.review_existing_state(
+        goal=phase7_execution_goal(),
+        task_description="Review current source state.",
+        source_states=_fixed_phase7_source_states(),
+    )
+    assert result.approved is True
+    assert result.model == "deterministic-phase7-current-state-review"
+    assert result.attempts == 0
+
+
+def test_phase7_verify_only_missing_anchor_blocks_without_model() -> None:
+    states = _fixed_phase7_source_states()
+    states[0]["content"] = states[0]["content"].replace(
+        "else if (previousCollectorMode.value && !collectorMode)",
+        "else if (!collectorMode)",
+    )
+    engine = CodeReviewEngine(NeverCallClient(), FakeRouter())
+    result = engine.review_existing_state(
+        goal=phase7_execution_goal(),
+        task_description="Review current source state.",
+        source_states=states,
+    )
+    assert result.approved is False
+    assert result.model == "deterministic-phase7-current-state-review"
+    assert result.attempts == 0
+    assert any("initial false" in finding.requirement.lower() for finding in result.findings)
+
+
+def test_verification_only_queue_disables_code_review_repairs() -> None:
+    plan = TestPlan(
+        goal=phase7_execution_goal(),
+        target_files=[state["relative_path"] for state in _fixed_phase7_source_states()],
+        implementation_tasks=[],
+        verification_plan=["Run gradlew.bat assembleArm64FossDebug."],
+        verification_only=True,
+    )
+    queue = ExecutionEngine().create_queue(plan)
+    review = next(
+        task for task in queue.tasks
+        if task.task_type == ExecutionTaskType.CODE_REVIEW
+    )
+    assert review.payload["existing_state_review"] is True
+    assert review.payload["max_repairs"] == 0
 
 
 
@@ -4408,13 +4523,16 @@ def main() -> int:
         test_missing_expected_apk_fails_build_contract,
         test_device_preflight_selects_exact_verified_expected_apk,
         test_device_preflight_rejects_unverified_build_artifact,
+        test_phase7_verify_only_current_state_review_uses_no_model,
+        test_phase7_verify_only_missing_anchor_blocks_without_model,
+        test_verification_only_queue_disables_code_review_repairs,
         test_already_fixed_up_to_date_apk_reaches_device_preflight,
         test_stage_b_factset_fingerprint_rejects_stale_package,
     ]
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v2.3.0 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v2.4.0 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

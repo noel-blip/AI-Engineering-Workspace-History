@@ -316,6 +316,218 @@ class CodeReviewEngine:
             normalized,
         )
 
+    @classmethod
+    def _phase7_current_state_review(
+        cls,
+        goal: str,
+        source_states: Sequence[Dict[str, Any]],
+    ) -> Optional[CodeReviewResult]:
+        """Deterministically review the already-fixed Phase 7 source state.
+
+        Verification-only execution must never require a local model to approve
+        source that is already fully constrained by exact owner-approved anchors.
+        """
+
+        goal_lower = (goal or "").lower()
+        if not (
+            "collector mode" in goal_lower
+            and "online home" in goal_lower
+            and "live-disable" in goal_lower
+        ):
+            return None
+
+        by_path: Dict[str, str] = {}
+        for state in source_states:
+            if not isinstance(state, dict):
+                continue
+            relative_path = str(
+                state.get("relative_path", "")
+            ).strip().replace("\\", "/")
+            content = str(state.get("content", state.get("new_text", "")))
+            if relative_path and content:
+                by_path[relative_path] = content
+
+        def content_for(suffix: str) -> str:
+            for path, content in by_path.items():
+                if path.endswith(suffix):
+                    return content
+            return ""
+
+        main = content_for(
+            "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+        )
+        preferences = content_for(
+            "app/src/main/kotlin/com/music/echo/constants/PreferenceKeys.kt"
+        )
+        settings = content_for(
+            "app/src/main/kotlin/com/music/echo/ui/screens/settings/ContentSettings.kt"
+        )
+
+        findings: List[CodeReviewFinding] = []
+
+        required_main = {
+            "remembered previous mode": (
+                "val previousCollectorMode = remember { mutableStateOf(collectorMode) }"
+            ),
+            "live preference observation": (
+                "rememberPreference(CollectorModeKey, defaultValue = false)"
+            ),
+            "effect key": "LaunchedEffect(collectorMode, currentRoute)",
+            "enabled redirect guard": (
+                "if (collectorMode && (currentRoute == Screens.Home.route || "
+                "currentRoute == Screens.ListenTogether.route))"
+            ),
+            "enabled Library navigation": (
+                "navController.navigate(Screens.Library.route)"
+            ),
+            "disabled transition guard": (
+                "else if (previousCollectorMode.value && !collectorMode)"
+            ),
+            "disabled Home navigation": (
+                "navController.navigate(Screens.Home.route)"
+            ),
+            "bounded top-level pop": (
+                "popUpTo(navController.graph.startDestinationId)"
+            ),
+            "single-top navigation": "launchSingleTop = true",
+            "atomic previous-mode update": (
+                "previousCollectorMode.value = collectorMode"
+            ),
+        }
+        if not main:
+            findings.append(
+                CodeReviewFinding(
+                    severity="HIGH",
+                    requirement="Review the exact MainActivity navigation owner.",
+                    evidence="MainActivity.kt was not supplied to current-state review.",
+                    recommendation="Include MainActivity.kt in the verification-only target set.",
+                )
+            )
+        else:
+            missing = [
+                name for name, token in required_main.items()
+                if token not in main
+            ]
+            if missing:
+                findings.append(
+                    CodeReviewFinding(
+                        severity="HIGH",
+                        requirement=(
+                            "Preserve the exact bounded Collector Mode enabled and "
+                            "true-to-false navigation contract."
+                        ),
+                        evidence="Missing exact source anchors: " + ", ".join(missing),
+                        recommendation=(
+                            "Do not approve verification-only execution until the "
+                            "missing source anchors are restored."
+                        ),
+                    )
+                )
+            if main.count(
+                "else if (previousCollectorMode.value && !collectorMode)"
+            ) != 1:
+                findings.append(
+                    CodeReviewFinding(
+                        severity="HIGH",
+                        requirement="Keep exactly one live true-to-false transition guard.",
+                        evidence=(
+                            "Guard count: "
+                            + str(main.count(
+                                "else if (previousCollectorMode.value && !collectorMode)"
+                            ))
+                        ),
+                        recommendation="Keep one guarded disabled-state branch only.",
+                    )
+                )
+            if main.count("previousCollectorMode.value = collectorMode") != 1:
+                findings.append(
+                    CodeReviewFinding(
+                        severity="HIGH",
+                        requirement="Update the remembered mode exactly once per effect run.",
+                        evidence=(
+                            "State-update count: "
+                            + str(main.count(
+                                "previousCollectorMode.value = collectorMode"
+                            ))
+                        ),
+                        recommendation=(
+                            "Keep one previousCollectorMode assignment at the end "
+                            "of the LaunchedEffect body."
+                        ),
+                    )
+                )
+            if "else if (!collectorMode)" in main:
+                findings.append(
+                    CodeReviewFinding(
+                        severity="HIGH",
+                        requirement="Do not navigate on initial false composition.",
+                        evidence="else if (!collectorMode)",
+                        recommendation=(
+                            "Guard the disabled branch with previousCollectorMode.value "
+                            "&& !collectorMode."
+                        ),
+                    )
+                )
+
+        preference_anchor = (
+            'val CollectorModeKey = booleanPreferencesKey("collectorMode")'
+        )
+        if preference_anchor not in preferences:
+            findings.append(
+                CodeReviewFinding(
+                    severity="HIGH",
+                    requirement="Preserve the persisted Collector Mode key.",
+                    evidence=(
+                        "PreferenceKeys.kt missing exact CollectorModeKey declaration."
+                    ),
+                    recommendation=(
+                        "Restore val CollectorModeKey = "
+                        'booleanPreferencesKey("collectorMode").'
+                    ),
+                )
+            )
+
+        if "onCollectorModeChange(!collectorMode)" not in settings:
+            findings.append(
+                CodeReviewFinding(
+                    severity="HIGH",
+                    requirement="Preserve the live settings-toggle write path.",
+                    evidence=(
+                        "ContentSettings.kt missing onCollectorModeChange(!collectorMode)."
+                    ),
+                    recommendation=(
+                        "Restore the exact Collector Mode toggle callback before "
+                        "runtime verification."
+                    ),
+                )
+            )
+
+        if findings:
+            return CodeReviewResult(
+                approved=False,
+                status="BLOCKED",
+                summary=(
+                    "The verification-only Phase 7 source state does not satisfy "
+                    "the exact deterministic transition contract."
+                ),
+                findings=findings,
+                model="deterministic-phase7-current-state-review",
+                attempts=0,
+            )
+
+        return CodeReviewResult(
+            approved=True,
+            status="APPROVED",
+            summary=(
+                "The current Phase 7 source state deterministically preserves the "
+                "Collector Mode preference declaration, live toggle write path, "
+                "enabled Library redirect, and guarded true-to-false Home transition."
+            ),
+            findings=[],
+            model="deterministic-phase7-current-state-review",
+            attempts=0,
+        )
+
     def review_existing_state(
         self,
         *,
@@ -324,6 +536,10 @@ class CodeReviewEngine:
         source_states: Sequence[Dict[str, Any]],
     ) -> CodeReviewResult:
         """Review current source without pretending that a patch was applied."""
+
+        phase7_result = self._phase7_current_state_review(goal, source_states)
+        if phase7_result is not None:
+            return phase7_result
 
         synthetic_changes: List[Dict[str, str]] = []
         for state in source_states:

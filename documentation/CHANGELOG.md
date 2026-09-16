@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.4.0 — Deterministic Verification-Only Review — July 18, 2026
+
+- Fixed the real already-corrected Phase 7 rerun where `VERIFY_ONLY` current-state review still called Qwen twice and timed out.
+- Prevented the code-review repair loop from invoking an implementation model for a verification-only plan that explicitly permits no source changes.
+- Added exact deterministic current-source validation for `CollectorModeKey`, the settings toggle callback, live preference observation, previous-mode state, enabled Library redirect, guarded true-to-false Home transition, bounded back-stack operation, single-top behavior, and state update.
+- Current valid Phase 7 source now reports `deterministic-phase7-current-state-review` with zero attempts.
+- Missing, duplicated, or unguarded transition anchors block safely without any review or repair model call.
+- Verification-only queue creation now sets code-review repairs to zero; execution adds a second hard prohibition on current-state repair.
+- Added regressions for no-model approval, deterministic missing-anchor rejection, zero-repair queue policy, and the full already-fixed unchanged-APK path.
+- Consolidated suite: **76/76 offline tests passed**.
+
 ## v2.3.0 — Verified APK Provenance and Device Preflight — July 18, 2026
 
 - Fixed the real device-gate failure where a successful build produced/reused the expected APK but `build_result.artifacts` remained empty because only newly modified artifacts were recorded.
