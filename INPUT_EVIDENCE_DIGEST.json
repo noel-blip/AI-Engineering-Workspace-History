@@ -1,5 +1,5 @@
 {
-  "schema": "workspace-v7-gate4-exact-key-correction-input-evidence-digest-1",
+  "schema": "workspace-v7-gate4-guarded-expansion-correction-input-evidence-digest-1",
   "source_archive": {
     "name": "AI_ENGINEERING_WORKSPACE_V7_LOCAL_ONLY_SCHEMA_GUARDED_BASELINE_CANDIDATE.zip",
     "sha256": "b676af3a7abc2b906330d2272bf3d9b91428a79e313f7d1dc3d13c833538bcb7"
@@ -36,11 +36,11 @@
     "qwen3.5:9b-q4_K_M"
   ],
   "construction_environment_accessed_live_owner_paths": false,
-  "architecture": "LOCAL_OLLAMA_ONLY_GATE3_ACCEPTED_PLUS_GATE4_EXACT_KEY_CORRECTION",
+  "architecture": "LOCAL_OLLAMA_ONLY_GATE3_ACCEPTED_PLUS_GATE4_GUARDED_EXPANSION_CORRECTION",
   "unverified_owner_gates": [
-    "Windows offline acceptance for this exact-key correction",
-    "real qwen2.5 exact-key selection under the compact bounded prompt",
+    "Windows staged-install acceptance for this guarded-expansion correction",
     "transactional replacement installation",
+    "installed Echo read-only preflight",
     "corrected real Echo baseline run reaching sealed owner approval",
     "real build, APK, device, target-only commit, rollback/resume, and evidence verification"
   ],
@@ -112,5 +112,30 @@
     "echo_modified": false,
     "classification": "TRUNCATED_EXACT_KEY_FROM_OVERSIZED_CONTEXT_PLUS_UNCONSTRAINED_ARRAY_ITEM_SCHEMA",
     "request_size_bytes": 526897
+  },
+  "gate4_third_run": {
+    "task_bundle_name": "GATE4_317_FILE_EXPANSION_EVIDENCE.zip",
+    "task_bundle_sha256": "288c651cdbe3939c25dff5821d33918b0f74ecde12c6a97d69fa9343b93ce713",
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_MISSING_EVIDENCE",
+    "model_selected_keys": 24,
+    "symbol_hop_1_additions": 138,
+    "symbol_hop_2_additions": 155,
+    "selected_files": 317,
+    "selected_bytes": 3348007,
+    "max_selected_files": 80,
+    "max_selected_bytes": 16777216,
+    "contract_created": false,
+    "echo_modified": false,
+    "classification": "TWO_HOP_SYMBOL_EXPANSION_FROM_ALL_MODEL_SELECTED_FILES_IGNORED_EXPLICIT_OWNER_SCOPE_ROOTS"
+  },
+  "gate4_guarded_expansion_replay": {
+    "replay_sha256": "644a33b62af934271da55f79b0b891df595b5cf2231f51308490bc4c51a8089f",
+    "guarded_roots": 4,
+    "direct_symbol_additions": 39,
+    "final_selected_files": 63,
+    "final_selected_bytes": 1591411,
+    "file_boundary_pass": true,
+    "byte_boundary_pass": true
   }
 }

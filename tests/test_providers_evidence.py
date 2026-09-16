@@ -424,6 +424,87 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(reasons["src/Guarded.kt"], "controller-required-path")
             self.assertEqual(reasons["src/Adopted.kt"], "controller-required-path")
 
+    def test_guarded_selection_expands_one_hop_only_from_explicit_owner_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            (root / "src" / "Guarded.kt").write_text(
+                "class Guarded { val direct: DirectDependency? = null }\n"
+            )
+            (root / "src" / "DirectDependency.kt").write_text(
+                "class DirectDependency { val transitive: TransitiveDependency? = null }\n"
+            )
+            (root / "src" / "TransitiveDependency.kt").write_text("class TransitiveDependency\n")
+            (root / "src" / "BroadSelected.kt").write_text(
+                "class BroadSelected { val unrelated: UnrelatedDependency? = null }\n"
+            )
+            (root / "src" / "UnrelatedDependency.kt").write_text("class UnrelatedDependency\n")
+            profile, request = self._profile_request(
+                root,
+                requested_roles=["source"],
+                required_file_sha256={"src/Guarded.kt": "0" * 64},
+                max_selected_files=5,
+            )
+            collector = EvidenceCollector(profile, request, root / "task")
+            records = collector.build_inventory()
+            broad = next(item for item in records if item.relative_path == "src/BroadSelected.kt")
+            manifest = collector.complete_selection([broad.key])
+            paths = {item.relative_path for item in manifest.selected}
+            self.assertEqual(
+                paths,
+                {"src/BroadSelected.kt", "src/Guarded.kt", "src/DirectDependency.kt"},
+            )
+            reasons = {entry["path"]: entry["reason"] for entry in manifest.additions}
+            self.assertIn("guarded-owner-one-hop:symbol-hop-1:DirectDependency<-src/Guarded.kt", reasons.values())
+
+    def test_guarded_selection_does_not_expand_twenty_four_unrelated_model_seeds(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            (root / "src" / "Guarded.kt").write_text(
+                "class Guarded { val direct: GuardedDependency? = null }\n"
+            )
+            (root / "src" / "GuardedDependency.kt").write_text("class GuardedDependency\n")
+            selected_paths = []
+            for index in range(24):
+                dependency = f"BroadDependency{index:02d}"
+                path = root / "src" / f"BroadSelected{index:02d}.kt"
+                path.write_text(f"class BroadSelected{index:02d} {{ val dependency: {dependency}? = null }}\n")
+                (root / "src" / f"{dependency}.kt").write_text(f"class {dependency}\n")
+                selected_paths.append(path.relative_to(root).as_posix())
+            profile, request = self._profile_request(
+                root,
+                requested_roles=["source"],
+                required_file_sha256={"src/Guarded.kt": "0" * 64},
+                max_selected_files=30,
+            )
+            collector = EvidenceCollector(profile, request, root / "task")
+            records = collector.build_inventory()
+            by_path = {item.relative_path: item for item in records}
+            manifest = collector.complete_selection([by_path[path].key for path in selected_paths])
+            paths = {item.relative_path for item in manifest.selected}
+            self.assertEqual(len(paths), 26)
+            self.assertIn("src/Guarded.kt", paths)
+            self.assertIn("src/GuardedDependency.kt", paths)
+            self.assertFalse(any("BroadDependency" in path for path in paths))
+
+    def test_general_selection_retains_two_hop_symbol_expansion(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            (root / "src" / "Root.kt").write_text("class Root { val direct: DirectNode? = null }\n")
+            (root / "src" / "DirectNode.kt").write_text(
+                "class DirectNode { val transitive: TransitiveNode? = null }\n"
+            )
+            (root / "src" / "TransitiveNode.kt").write_text("class TransitiveNode\n")
+            profile, request = self._profile_request(root, requested_roles=["source"])
+            collector = EvidenceCollector(profile, request, root / "task")
+            records = collector.build_inventory()
+            root_item = next(item for item in records if item.relative_path == "src/Root.kt")
+            manifest = collector.complete_selection([root_item.key])
+            paths = {item.relative_path for item in manifest.selected}
+            self.assertEqual(paths, {"src/Root.kt", "src/DirectNode.kt", "src/TransitiveNode.kt"})
+
     def test_selection_prompt_is_compact_and_omits_ranking_bloat(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

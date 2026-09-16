@@ -69,3 +69,6 @@ The selector may choose only exact inventory keys. It cannot declare evidence mi
 
 The controller now constructs a compact 24-record shortlist. Owner-guarded/adopted paths, configured documents, the build wrapper, and requested-role coverage are deterministic. The model may add integration surfaces only by returning exact keys from a per-call enum schema. Selection requests use an explicit 8,192-token local context; invalid key material is rejected before manifest construction.
 
+## Guarded evidence-graph roots
+
+When a task supplies exact `required_file_sha256` or `adopt_existing_paths`, those owner-guarded paths are the only symbol-expansion roots and expansion is one direct hop. Model-selected files and controller-required documents remain complete evidence, but they cannot recursively drag unrelated subsystems into a guarded baseline task. General tasks without explicit owner paths retain two-hop exploration.

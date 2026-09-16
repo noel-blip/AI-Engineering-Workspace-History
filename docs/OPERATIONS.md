@@ -79,3 +79,6 @@ Install this candidate transactionally, then rerun `RUN_ECHO_BASELINE_RECONCILIA
 
 Fresh-extract this candidate and run `RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd`. After `OWNER_ACCEPTANCE: PASS`, run `RUN_ECHO_BASELINE_RECONCILIATION.cmd`. Stop at `READY_FOR_OWNER_APPROVAL`; do not enter approval until the contract is reviewed.
 
+## Gate 4 guarded-expansion owner rerun
+
+Install this candidate with the transactional installer, run the installed Echo read-only preflight, then rerun `RUN_ECHO_BASELINE_RECONCILIATION.cmd`. Generic local-model acceptance does not need to be repeated because model routing, transport, schema handling, and model IDs are unchanged; the real reconciliation is the relevant selector integration test. Stop at `READY_FOR_OWNER_APPROVAL`.

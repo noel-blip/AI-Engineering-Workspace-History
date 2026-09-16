@@ -68,3 +68,6 @@ The first real baseline reconciliation exposed a false `MISSING_EVIDENCE` verdic
 
 The second real Gate 4 run exposed a shortened evidence key after a 526,897-byte selector request was evaluated in only about 2,050 prompt tokens. The correction closes selected keys over the exact candidate enum, bounds and compacts the shortlist, pins controller-required paths, and adds the exact observed suffix regression. Construction compilation passed and 218/218 unique tests passed in seven non-overlapping groups (39.769s aggregate). Echo Music was not accessed during construction.
 
+## Gate 4 guarded evidence-expansion correction
+
+The third real Gate 4 attempt proved that exact-key selection succeeded but deterministic two-hop expansion from all 24 selected files pulled 317 files into the evidence set. The correction uses the four explicit owner-guarded/ADOPT paths as one-hop graph roots for guarded tasks while preserving general-task behavior. Three new regressions raise the complete suite to 221 tests. The preserved real inventory replay falls from 317 files to 63 without changing limits or truncating files. Echo Music was not accessed or modified during construction.

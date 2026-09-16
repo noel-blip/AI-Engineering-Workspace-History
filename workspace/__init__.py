@@ -1,3 +1,3 @@
-"""AI Engineering Workspace V7 Gate 4 exact selection-key contract correction candidate."""
+"""AI Engineering Workspace V7 Gate 4 guarded evidence-expansion correction candidate."""
 
 __all__ = []

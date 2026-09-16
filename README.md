@@ -1,21 +1,23 @@
-# AI Engineering Workspace V7 — Gate 4 Exact Selection-Key Contract Correction Candidate
+# AI Engineering Workspace V7 — Gate 4 Guarded Evidence-Expansion Correction Candidate
 
 Evidence-first, local-only engineering controller for Echo Music and other Git-backed Android projects.
 
 ## Certification position
 
-Gate 3 remains owner-accepted and closed. The previous Gate 4 evidence-selection correction also passed 213/213 Windows tests, both real local Ollama probes, transactional installation, installed-copy verification, and Echo Music read-only preflight.
+Gate 3 remains owner-accepted and closed. The prior Gate 4 exact-key release passed 218/218 owner Windows tests, both real local Ollama probes, transactional installation, installed-copy verification, Echo Music read-only preflight, and `OWNER_ACCEPTANCE: PASS`.
 
-The next real baseline-reconciliation run failed closed in `UNDERSTAND` because the selection model returned `09f40cc4e`, a shortened suffix of the exact candidate key `1bc71be09f40cc4e` for `EnumDialog.kt`. The preserved request was 526,897 bytes while Ollama evaluated only about 2,050 prompt tokens, proving that the oversized 300-candidate prompt lost the owner goal and early candidates. No contract was created and Echo Music was not modified.
+The next real baseline-reconciliation run passed exact-key selection but failed closed in `UNDERSTAND`: deterministic two-hop symbol expansion from all 24 selected files produced 317 files, exceeding the configured 80-file boundary. The byte boundary was not exceeded. No contract, approval, phase completion, build, commit, device action, or Echo mutation occurred.
 
-This candidate consolidates the exact-key and prompt-boundary correction:
+This candidate applies one bounded correction:
 
-- the selector schema now restricts every `selected_keys` item to an exact enum of the current candidate keys;
-- runtime validation independently rejects shortened, invented, duplicate, empty, or wrong-type keys;
-- the candidate shortlist is capped at 24 and deterministically pins owner-guarded/adopted paths, project documents, the build wrapper, and requested-role coverage;
-- the selector prompt carries only compact key/path/role records and uses an explicit 8,192-token local context;
-- `complete_selection` deterministically includes all controller-required owner paths before model-selected expansion;
-- regression coverage reproduces and rejects the exact observed `09f40cc4e` failure.
+- guarded/ADOPT tasks use only their exact owner paths as symbol-expansion roots;
+- guarded expansion is one direct hop and is not recursive;
+- model-selected files and controller-required documents remain complete evidence but cannot expand unrelated subsystem graphs;
+- general tasks without explicit owner paths retain existing two-hop exploration;
+- existing 80-file and 16 MiB limits remain unchanged and fail closed;
+- three regressions raise the complete suite to 221 tests.
+
+A replay against the preserved real Echo inventory and exact model response reduces the observed evidence set from 317 files to 63 files and 1,591,411 bytes.
 
 ## Architecture
 
@@ -30,25 +32,27 @@ Lifecycle:
 UNDERSTAND → DECIDE → owner approval → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
 ```
 
-## Owner acceptance
+## Owner installation and Gate 4 rerun
 
-From a fresh extraction, with Ollama running:
+Close terminals or editors inside the installed `WorkspaceV7` directory. From a fresh extraction, run:
 
 ```bat
-RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd
+powershell -NoProfile -ExecutionPolicy Bypass -File "installer\INSTALL_WORKSPACE_V7.ps1"
 ```
 
-After `OWNER_ACCEPTANCE: PASS`, run:
+After `INSTALLATION_ACCEPTANCE: PASS`, run:
 
 ```bat
+call "C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7\RUN_ECHO_PREFLIGHT.cmd"
+cd /d "C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7"
 RUN_ECHO_BASELINE_RECONCILIATION.cmd
 ```
 
-The reconciliation must stop at `READY_FOR_OWNER_APPROVAL`. Do not approve, build, install an APK, or start Phase 8 until the sealed contract is reviewed.
+The reconciliation must stop at `READY_FOR_OWNER_APPROVAL`. Do not approve, build, install an APK, connect the phone, or start Phase 8 until the sealed contract is reviewed.
 
 ## Non-negotiable boundaries
 
 - No Echo mutation before a sealed contract and exact owner approval.
-- No phase-specific patch chain: this is one consolidated Gate 4 correction candidate.
+- No limit increase or source truncation to bypass evidence failures.
 - No cloud provider, API key, router service, or external repository access.
 - No runtime claim without preserved evidence.

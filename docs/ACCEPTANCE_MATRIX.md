@@ -58,3 +58,12 @@ No missing gate may be replaced by a screenshot-only or model-authored PASS.
 - Exact observed `09f40cc4e` suffix regression: required.
 - Real baseline run reaches sealed owner approval without Echo mutation: owner gate.
 
+## Gate 4 guarded evidence-expansion correction
+
+- Exact 317-file owner-runtime failure preserved: required.
+- Guarded/ADOPT paths are the only graph roots for guarded tasks: required.
+- Guarded expansion is one hop and non-recursive: required.
+- Twenty-four unrelated model seeds cannot expand their own graphs: required.
+- General tasks retain two-hop expansion: required.
+- Real-evidence replay remains within 80 files and 16 MiB: required.
+- Real baseline run reaches sealed owner approval without Echo mutation: owner gate.

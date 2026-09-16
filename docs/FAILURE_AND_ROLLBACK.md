@@ -37,3 +37,7 @@ Connection timeout, no-progress timeout, wall timeout, HTTP failure, Ollama erro
 ## Selector false-block recovery
 
 A selector protocol failure occurs before contract creation and before project mutation. Recovery is a fresh corrected release and a fresh reconciliation task; no Echo rollback is necessary.
+
+## Evidence-graph boundary recovery
+
+A guarded evidence graph that exceeds task limits blocks before fact extraction, contract creation, approval, or mutation. The correction must be installed transactionally and the baseline reconciliation restarted from a fresh task state. Echo rollback is unnecessary because no Echo side effect has occurred.

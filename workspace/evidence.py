@@ -353,13 +353,31 @@ class EvidenceCollector:
             else:
                 missing_roles.append(role)
 
-        # Two-hop exact symbol-neighbor expansion, but total evidence is processed sequentially.
+        # Exact symbol-neighbor expansion is deliberately scope-sensitive.
+        # Guarded/adoption tasks already identify the owner files whose current bytes
+        # define the task boundary. Expanding recursively from every model-selected
+        # document or integration surface can pull in the entire application graph,
+        # so guarded tasks use one hop from those explicit owner paths only. General
+        # investigation tasks retain the existing two-hop behavior.
         symbol_to_items: Dict[str, List[InventoryRecord]] = {}
         for item in self.inventory.values():
             for symbol in item.symbol_names:
                 symbol_to_items.setdefault(symbol, []).append(item)
-        frontier = list(selected.values())
-        for hop in range(1, 3):
+
+        guarded_paths = sorted({
+            *(path.replace("\\", "/") for path in self.request.adopt_existing_paths if path),
+            *(path.replace("\\", "/") for path in self.request.required_file_sha256 if path),
+        })
+        if guarded_paths:
+            expansion_mode = "guarded-owner-one-hop"
+            max_hops = 1
+            frontier = [by_path[path] for path in guarded_paths]
+        else:
+            expansion_mode = "general-two-hop"
+            max_hops = 2
+            frontier = list(selected.values())
+
+        for hop in range(1, max_hops + 1):
             next_frontier: List[InventoryRecord] = []
             for item in frontier:
                 for symbol in item.referenced_symbols:
@@ -374,7 +392,7 @@ class EvidenceCollector:
                     additions.append({
                         "key": neighbor.key,
                         "path": neighbor.relative_path,
-                        "reason": f"symbol-hop-{hop}:{symbol}<-{item.relative_path}",
+                        "reason": f"{expansion_mode}:symbol-hop-{hop}:{symbol}<-{item.relative_path}",
                     })
             frontier = next_frontier
             if not frontier:

@@ -62,3 +62,6 @@ Free-form selector strings cannot directly create a missing-evidence verdict. Un
 
 Evidence selectors cannot invent or shorten identifiers. Every selected key must be one exact value from the current per-call enum, must be unique, and must pass independent controller validation. Owner-required paths are deterministic and do not depend on model recall.
 
+## Guarded graph-expansion boundary
+
+Exact owner-hash and ADOPT paths define the graph roots for guarded tasks. The controller may add direct uniquely resolved symbol neighbors from those roots, but model-selected documents and unrelated integration files cannot become recursive expansion roots. Existing count/byte limits still fail closed, and selected files are always preserved completely.
