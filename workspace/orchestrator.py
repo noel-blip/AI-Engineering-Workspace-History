@@ -72,9 +72,10 @@ from .models import (
 from .process_runner import ProcessRunner
 from .providers import ProviderRouter
 from .protocol import (
-    DECISION_CONTRACT,
+    decision_response_contract,
     fact_response_contract,
-    IMPLEMENTATION_CONTRACT,
+    implementation_response_contract,
+    controller_adopt_payload,
     REVIEW_CONTRACT,
     SELECT_CONTRACT,
     selection_response_contract,
@@ -85,8 +86,11 @@ from .protocol import (
     implementation_prompt_payload,
     implementation_system_prompt,
     parse_proposed_changes,
+    seal_implementation_line_edits,
+    exact_diagnostic_removal_lines,
     review_prompt_payload,
     review_system_prompt,
+    select_decision_facts,
     selection_prompt_payload,
     selection_system_prompt,
 )
@@ -331,6 +335,199 @@ class WorkspaceOrchestrator:
         state.approval_path = str(approval_path)
         state.verdict = Verdict.PENDING.value
         store.save(state)
+        return state
+
+    def reject_contract(
+        self,
+        task_id: str,
+        expected_contract_sha256: str,
+        reason: str,
+    ) -> TaskState:
+        """Reject one exact unapproved contract and reopen only DECIDE.
+
+        UNDERSTAND evidence, fact checkpoints, the saved decision, and deterministic ADOPT
+        checkpoints remain intact. The rejected contract, candidate, model call, and review
+        are copied into an immutable rejection archive before active DECIDE artifacts are
+        removed. Echo Music is verified unchanged before any runtime state transition.
+        """
+
+        task_root = self._task_root(task_id)
+        store = self._state_store(task_root)
+        state = store.load()
+        if state is None or not state.contract_path:
+            raise ContractError("No sealed contract is available for rejection.")
+        self._verify_run_context(task_root)
+        profile, request = self._load_inputs(task_root)
+        self._enforce_request_policy(request)
+        approval_path = task_root / "approval" / "owner-approval.json"
+        if state.approval_path or approval_path.exists():
+            raise ContractError("An approved contract cannot be rejected by the pre-execution command.")
+        if state.verdict != Verdict.READY_FOR_OWNER_APPROVAL.value:
+            raise ContractError(
+                f"Contract rejection requires READY_FOR_OWNER_APPROVAL, got {state.verdict}."
+            )
+        if state.current_phase != Phase.EXECUTE.value:
+            raise ContractError(
+                f"Contract rejection requires the pre-EXECUTE boundary, got {state.current_phase}."
+            )
+        if state.completed_side_effects:
+            raise ContractError(
+                "Contract rejection is forbidden after any durable side effect.",
+                details={"completed_side_effects": list(state.completed_side_effects)},
+            )
+        contract = load_contract(state.contract_path)
+        expected = str(expected_contract_sha256).strip().lower()
+        if not expected or contract.contract_sha256.lower() != expected:
+            raise ContractError(
+                "Contract rejection hash does not match the exact sealed contract.",
+                details={
+                    "expected": expected or None,
+                    "actual": contract.contract_sha256,
+                },
+            )
+        if not str(reason).strip():
+            raise ContractError("Contract rejection requires a non-blank evidence-backed reason.")
+
+        owner_root = Path(profile.project_root).resolve()
+        owner_state = GitRepository(owner_root).inspect()
+        verify_contract_baseline(contract, owner_state)
+        target_hash_failures = {}
+        for target in contract.targets:
+            if target.before_sha256 is None:
+                continue
+            current_path = safe_join(owner_root, target.path)
+            current_hash = sha256_file(current_path) if current_path.is_file() else None
+            if current_hash != target.before_sha256:
+                target_hash_failures[target.path] = {
+                    "expected": target.before_sha256,
+                    "actual": current_hash,
+                }
+        if target_hash_failures:
+            raise ContractError(
+                "Echo Music target bytes changed before contract rejection.",
+                details={"target_hash_failures": target_hash_failures},
+            )
+
+        rejection_root = task_root / "contract_rejections"
+        rejection_root.mkdir(parents=True, exist_ok=True)
+        existing = sorted(
+            [item for item in rejection_root.iterdir() if item.is_dir() and item.name.startswith("rejected-")]
+        )
+        sequence = len(existing) + 1
+        archive = rejection_root / f"rejected-{sequence:03d}-{contract.contract_sha256[:12]}"
+        if archive.exists():
+            raise ContractError(f"Contract rejection archive already exists: {archive}")
+
+        decision_record = load_json(task_root / "decision" / "decision.json")
+        target_order = [
+            normalize_relative_path(str(item))
+            for item in decision_record.get("target_paths", [])
+        ] if isinstance(decision_record, dict) else []
+        active_items = [
+            Path("contract"),
+            Path("candidate"),
+            Path("decision") / "review.json",
+            Path("decision") / "review-provider.json",
+            Path("provider_calls") / "review",
+            Path("failure.json"),
+        ]
+        for target in contract.targets:
+            if target.action == "ADOPT":
+                continue
+            if target.path not in target_order:
+                raise ContractError(
+                    f"Rejected contract target is missing from its saved decision order: {target.path}"
+                )
+            index = target_order.index(target.path) + 1
+            active_items.extend([
+                Path("decision") / "implementation_checkpoints" / f"target-{index:03d}.json",
+                Path("provider_calls") / "implementation" / f"target-{index:03d}",
+            ])
+        stage = rejection_root / f".stage-{sequence:03d}-{contract.contract_sha256[:12]}"
+        if stage.exists():
+            shutil.rmtree(stage)
+        stage.mkdir(parents=True)
+        copied = []
+        for relative in active_items:
+            source = task_root / relative
+            if not source.exists():
+                continue
+            destination = stage / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if source.is_dir():
+                shutil.copytree(source, destination)
+            else:
+                shutil.copy2(source, destination)
+            copied.append(relative.as_posix())
+
+        archive_manifest = []
+        for path in sorted(stage.rglob("*"), key=lambda item: item.as_posix().casefold()):
+            if path.is_file():
+                archive_manifest.append({
+                    "path": path.relative_to(stage).as_posix(),
+                    "size_bytes": path.stat().st_size,
+                    "sha256": sha256_file(path),
+                })
+        receipt = {
+            "schema": "workspace-v7-contract-rejection-1",
+            "task_id": task_id,
+            "project_id": request.project_id,
+            "contract_id": contract.contract_id,
+            "contract_sha256": contract.contract_sha256,
+            "reason": str(reason).strip(),
+            "created_utc": utc_now(),
+            "owner_git_head": owner_state.head,
+            "owner_status_sha256": owner_state.status_sha256,
+            "owner_index_sha256": owner_state.index_sha256,
+            "preserved_understand_checkpoint_count": int(state.evidence.get("checkpointed_chunks", 0)),
+            "preserved_fact_count": int(state.evidence.get("fact_count", 0)),
+            "copied_active_items": copied,
+            "archive_files": archive_manifest,
+        }
+        atomic_write_json(stage / "REJECTION_RECEIPT.json", receipt)
+        stage.rename(archive)
+
+        removed: List[Path] = []
+        try:
+            for relative in active_items:
+                source = task_root / relative
+                if not source.exists():
+                    continue
+                if source.is_dir():
+                    shutil.rmtree(source)
+                else:
+                    source.unlink()
+                removed.append(relative)
+
+            if Phase.DECIDE.value in state.completed_phases:
+                state.completed_phases.remove(Phase.DECIDE.value)
+            state.current_phase = Phase.DECIDE.value
+            state.verdict = Verdict.PENDING.value
+            state.contract_path = None
+            state.contract_sha256 = None
+            state.approval_path = None
+            state.decision = {}
+            state.failure = None
+            store.save(state)
+        except BaseException:
+            for relative in removed:
+                archived = archive / relative
+                destination = task_root / relative
+                if not archived.exists():
+                    continue
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                if archived.is_dir():
+                    shutil.copytree(archived, destination, dirs_exist_ok=True)
+                else:
+                    shutil.copy2(archived, destination)
+            raise
+
+        atomic_write_json(task_root / "contract_rejection_current.json", {
+            **receipt,
+            "archive_path": str(archive),
+            "state_sha256_after_reopen": state.state_sha256,
+            "next_phase": state.current_phase,
+        })
         return state
 
     def status(self, task_id: str) -> Dict[str, Any]:
@@ -666,13 +863,28 @@ class WorkspaceOrchestrator:
         decision: Mapping[str, Any], profile: ProjectProfile, request: TaskRequest, facts: Sequence[Fact]
     ) -> Dict[str, Any]:
         status = str(decision.get("status", ""))
-        if status != "READY_FOR_IMPLEMENTATION":
-            blockers = decision.get("blockers") or []
-            raise EvidenceError("Engineering decision is not ready for implementation.", details={"status": status, "blockers": blockers})
+        if status not in {"READY_FOR_IMPLEMENTATION", "BLOCKED_MISSING_EVIDENCE"}:
+            raise ProviderProtocolError(f"Decision returned unsupported status: {status!r}")
         valid_fact_ids = {item.fact_id for item in facts}
-        cited = {str(item) for item in decision.get("fact_ids", [])}
+        raw_fact_ids = decision.get("fact_ids", [])
+        if not isinstance(raw_fact_ids, list):
+            raise ProviderProtocolError("Decision fact_ids must be an array.")
+        cited = {str(item) for item in raw_fact_ids}
         if not cited or not cited.issubset(valid_fact_ids):
             raise ProviderProtocolError("Decision cites empty or unknown evidence fact IDs.")
+        raw_blockers = decision.get("blockers", [])
+        if not isinstance(raw_blockers, list) or any(not isinstance(item, str) or not item.strip() for item in raw_blockers):
+            raise ProviderProtocolError("Decision blockers must be an array of non-blank strings.")
+        blockers = [item.strip() for item in raw_blockers]
+        if status == "BLOCKED_MISSING_EVIDENCE":
+            if not blockers:
+                raise ProviderProtocolError("BLOCKED_MISSING_EVIDENCE requires at least one exact blocker.")
+            raise EvidenceError(
+                "Engineering decision is not ready for implementation.",
+                details={"status": status, "blockers": blockers, "fact_ids": sorted(cited)},
+            )
+        if blockers:
+            raise ProviderProtocolError("READY_FOR_IMPLEMENTATION requires blockers to be empty.")
         target_paths = [normalize_relative_path(str(item)) for item in decision.get("target_paths", [])]
         if not target_paths or len(set(target_paths)) != len(target_paths):
             raise ProviderProtocolError("Decision target paths are empty or duplicated.")
@@ -746,6 +958,14 @@ class WorkspaceOrchestrator:
         goal = [str(item) for item in decision.get("goal_achieved_condition", []) if str(item).strip()]
         if not goal:
             raise ProviderProtocolError("Decision omitted exact GOAL_ACHIEVED conditions.")
+        if request.success_criteria:
+            owner_criteria = set(request.success_criteria)
+            unknown_goal_items = [item for item in goal if item not in owner_criteria]
+            if unknown_goal_items:
+                raise ProviderProtocolError(
+                    "Decision altered or invented owner GOAL_ACHIEVED criteria.",
+                    details={"unknown_goal_items": unknown_goal_items},
+                )
         result = dict(decision)
         result["target_paths"] = target_paths
         result["approved_paths"] = approved
@@ -753,6 +973,70 @@ class WorkspaceOrchestrator:
         result["desktop_checks"] = desktop
         result["goal_achieved_condition"] = goal
         return result
+
+    @staticmethod
+    def _owner_device_criteria(request: TaskRequest) -> List[str]:
+        markers = (
+            "device verification",
+            "on-device",
+            "phone verification",
+            "adb verification",
+            "runtime verification",
+        )
+        return [
+            criterion
+            for criterion in request.success_criteria
+            if any(marker in criterion.casefold() for marker in markers)
+        ]
+
+    @classmethod
+    def _controller_device_steps(
+        cls,
+        request: TaskRequest,
+        profile: ProjectProfile,
+        decision_steps: Sequence[Mapping[str, Any]],
+    ) -> List[DeviceStep]:
+        """Derive device obligations from exact owner criteria when they exist.
+
+        A model may propose navigation helpers, but it cannot downgrade or paraphrase an
+        owner-sealed grouped device criterion. Exact owner criteria become durable manual
+        observations, while launch and machine health checks remain controller-owned.
+        """
+
+        steps: List[DeviceStep] = []
+        if request.require_device and profile.launcher_activity:
+            steps.append(DeviceStep(
+                "launch_activity",
+                {"component": profile.launcher_activity},
+                True,
+            ))
+
+        owner_device_criteria = cls._owner_device_criteria(request)
+        if owner_device_criteria:
+            for criterion in owner_device_criteria:
+                steps.append(DeviceStep(
+                    "manual_observation",
+                    {
+                        "prompt": (
+                            criterion
+                            + "\nPerform the complete grouped sequence on the exact installed APK. "
+                              "Type PASS only after every stated observation is completed; otherwise type FAIL."
+                        )
+                    },
+                    True,
+                ))
+            return steps
+
+        for item in decision_steps:
+            action = str(item.get("action", ""))
+            if action == "launch_activity" and any(step.action == "launch_activity" for step in steps):
+                continue
+            steps.append(DeviceStep(
+                action=action,
+                args=dict(item.get("args") or {}),
+                required=bool(item.get("required", True)),
+            ))
+        return steps
 
     @staticmethod
     def _target_payload(owner_root: Path, selected_root: Path, path: str) -> Dict[str, Any]:
@@ -819,6 +1103,30 @@ class WorkspaceOrchestrator:
         facts = self._load_facts(Path(state.evidence["facts_path"]))
         decision_path = task_root / "decision" / "decision.json"
         decision_meta_path = task_root / "decision" / "decision-provider.json"
+        decision_facts = select_decision_facts(request, profile, manifest, facts)
+        decision_facts_path = task_root / "evidence" / "decision_facts.json"
+        atomic_write_json(decision_facts_path, [asdict(fact) for fact in decision_facts])
+        selected_paths = [
+            normalize_relative_path(str(item.get("relative_path", "")))
+            for item in manifest.get("selected", [])
+            if isinstance(item, Mapping) and str(item.get("relative_path", "")).strip()
+        ]
+        document_paths = {normalize_relative_path(path) for path in profile.document_paths}
+        build_wrapper_path = (
+            normalize_relative_path(profile.build_wrapper) if profile.build_wrapper else None
+        )
+        allowed_target_paths = [
+            path for path in selected_paths
+            if path != build_wrapper_path
+            and (path not in document_paths or request.allow_project_documentation)
+        ]
+        response_contract = decision_response_contract(
+            [fact.fact_id for fact in decision_facts],
+            allowed_target_paths,
+            sorted(document_paths) if request.allow_project_documentation else [],
+            sorted(_SUPPORTED_DEVICE_ACTIONS),
+            request.success_criteria,
+        )
         if decision_path.is_file() and decision_meta_path.is_file():
             decision = self._validate_decision(load_json(decision_path), profile, request, facts)
             decision_provider = load_json(decision_meta_path)
@@ -826,12 +1134,18 @@ class WorkspaceOrchestrator:
             decision_response = self.router.call_json(
                 purpose="decision",
                 system_prompt=decision_system_prompt(),
-                user_payload=decision_prompt_payload(request, profile, manifest, facts),
-                response_contract=DECISION_CONTRACT,
+                user_payload=decision_prompt_payload(request, profile, manifest, decision_facts),
+                response_contract=response_contract,
                 call_dir=task_root / "provider_calls" / "decision",
             )
             decision = self._validate_decision(decision_response.payload, profile, request, facts)
-            decision_provider = {"provider_id": decision_response.provider_id, "model": decision_response.actual_model}
+            decision_provider = {
+                "provider_id": decision_response.provider_id,
+                "model": decision_response.actual_model,
+                "decision_fact_count": len(decision_facts),
+                "decision_facts_path": str(decision_facts_path),
+                "decision_facts_sha256": sha256_file(decision_facts_path),
+            }
             atomic_write_json(decision_path, decision)
             atomic_write_json(decision_meta_path, decision_provider)
         selected_paths = {str(item.get("relative_path", "")) for item in manifest.get("selected", [])}
@@ -850,6 +1164,13 @@ class WorkspaceOrchestrator:
 
         valid_fact_ids = {item.fact_id for item in facts}
         cited_facts = [item for item in facts if item.fact_id in set(decision["fact_ids"])]
+        selected_path_by_key = {
+            str(item.get("key", "")): normalize_relative_path(str(item.get("relative_path", "")))
+            for item in manifest.get("selected", [])
+            if isinstance(item, Mapping)
+            and str(item.get("key", "")).strip()
+            and str(item.get("relative_path", "")).strip()
+        }
         owner_root = Path(profile.project_root).resolve()
         candidate_root = task_root / "candidate"
         if candidate_root.exists():
@@ -857,8 +1178,22 @@ class WorkspaceOrchestrator:
         all_changes = []
         implementation_identities = []
         for index, path in enumerate(decision["target_paths"], start=1):
+            target_facts = [
+                item for item in cited_facts
+                if selected_path_by_key.get(item.file_key) == path
+            ]
+            if not target_facts:
+                raise EvidenceError(
+                    f"Decision target has no target-local cited evidence facts: {path}"
+                )
+            target_fact_ids = {item.fact_id for item in target_facts}
             checkpoint_path = task_root / "decision" / "implementation_checkpoints" / f"target-{index:03d}.json"
             target_payload = self._target_payload(owner_root, task_root / "evidence" / "selected_source", path)
+            exact_delete_lines = (
+                exact_diagnostic_removal_lines(request.goal, str(target_payload.get("text") or ""))
+                if bool(target_payload.get("exists")) and path not in request.adopt_existing_paths
+                else []
+            )
             if checkpoint_path.is_file():
                 checkpoint = load_json(checkpoint_path)
                 if (
@@ -869,23 +1204,74 @@ class WorkspaceOrchestrator:
                     raise EvidenceError(f"Implementation checkpoint target or decision drifted: {path}")
                 payload = checkpoint.get("payload")
                 provider_identity = checkpoint.get("provider") or {}
+                if bool(target_payload.get("exists")) and path not in request.adopt_existing_paths:
+                    current_bytes = safe_join(owner_root, path).read_bytes()
+                    payload = seal_implementation_line_edits(
+                        payload,
+                        path,
+                        current_bytes,
+                        exact_delete_line_numbers=exact_delete_lines,
+                    )
             else:
                 narrowed = dict(decision)
                 narrowed["target_paths"] = [path]
-                implementation_response = self.router.call_json(
-                    purpose="implementation",
-                    system_prompt=implementation_system_prompt(),
-                    user_payload=implementation_prompt_payload(request, narrowed, cited_facts, [target_payload]),
-                    response_contract=IMPLEMENTATION_CONTRACT,
-                    call_dir=task_root / "provider_calls" / "implementation" / f"target-{index:03d}",
+                narrowed["fact_ids"] = sorted(target_fact_ids)
+                if path in request.adopt_existing_paths:
+                    payload = controller_adopt_payload(
+                        path,
+                        target_payload.get("before_sha256"),
+                        target_fact_ids,
+                    )
+                    provider_identity = {
+                        "provider_id": "workspace-controller",
+                        "model": "deterministic-owner-adopt",
+                        "mode": "controller-sealed-exact-owner-bytes",
+                    }
+                else:
+                    implementation_response = self.router.call_json(
+                        purpose="implementation",
+                        system_prompt=implementation_system_prompt(),
+                        user_payload=implementation_prompt_payload(
+                            request,
+                            narrowed,
+                            target_facts,
+                            [target_payload],
+                        ),
+                        response_contract=implementation_response_contract(
+                            path,
+                            target_fact_ids,
+                            target_exists=bool(target_payload.get("exists")),
+                            before_sha256=target_payload.get("before_sha256"),
+                            adopt_authorized=False,
+                            exact_delete_line_numbers=exact_delete_lines,
+                        ),
+                        call_dir=task_root / "provider_calls" / "implementation" / f"target-{index:03d}",
+                    )
+                    payload = dict(implementation_response.payload)
+                    provider_identity = {
+                        "provider_id": implementation_response.provider_id,
+                        "model": implementation_response.actual_model,
+                        "raw_payload_sha256": sha256_bytes(
+                            canonical_json_bytes(implementation_response.payload)
+                        ),
+                        "controller_sealed_line_edit_hashes": bool(target_payload.get("exists")),
+                    }
+                # Parse and semantic-seal before persisting so invalid output cannot
+                # become a resumable checkpoint.
+                if bool(target_payload.get("exists")) and path not in request.adopt_existing_paths:
+                    current_bytes = safe_join(owner_root, path).read_bytes()
+                    payload = seal_implementation_line_edits(
+                        payload,
+                        path,
+                        current_bytes,
+                        exact_delete_line_numbers=exact_delete_lines,
+                    )
+                parse_proposed_changes(
+                    payload,
+                    [path],
+                    target_fact_ids,
+                    request.adopt_existing_paths,
                 )
-                payload = implementation_response.payload
-                provider_identity = {
-                    "provider_id": implementation_response.provider_id,
-                    "model": implementation_response.actual_model,
-                }
-                # Parse before persisting so invalid output cannot become a resume checkpoint.
-                parse_proposed_changes(payload, [path], valid_fact_ids, request.adopt_existing_paths)
                 atomic_write_json(checkpoint_path, {
                     "path": path,
                     "before_sha256": target_payload.get("before_sha256"),
@@ -893,8 +1279,17 @@ class WorkspaceOrchestrator:
                     "provider": provider_identity,
                     "payload": payload,
                 })
-            implementation_identities.append((str(provider_identity.get("provider_id", "")), str(provider_identity.get("model", ""))))
-            all_changes.extend(parse_proposed_changes(payload, [path], valid_fact_ids, request.adopt_existing_paths))
+            implementation_identities.append((
+                str(provider_identity.get("provider_id", "")),
+                str(provider_identity.get("model", "")),
+            ))
+            all_changes.extend(parse_proposed_changes(
+                payload,
+                [path],
+                target_fact_ids,
+                request.adopt_existing_paths,
+            ))
+
         targets = materialize_candidate(owner_root, candidate_root, all_changes)
 
         review_records = [self._target_review_record(owner_root, candidate_root, target) for target in targets]
@@ -943,13 +1338,11 @@ class WorkspaceOrchestrator:
                 raise ProviderProtocolError("Review cited unknown fact IDs.")
 
         owner_state = GitRepository(owner_root).inspect()
-        steps = [DeviceStep(
-            action=str(item["action"]),
-            args=dict(item.get("args") or {}),
-            required=bool(item.get("required", True)),
-        ) for item in decision.get("device_steps", [])]
-        if request.require_device and profile.launcher_activity and not any(step.action == "launch_activity" for step in steps):
-            steps.insert(0, DeviceStep("launch_activity", {"component": profile.launcher_activity}, True))
+        steps = self._controller_device_steps(
+            request,
+            profile,
+            decision.get("device_steps", []),
+        )
         artifacts = [ArtifactSpec(
             relative_path=path,
             package_name=profile.package_name if path.casefold().endswith(".apk") else None,
@@ -980,7 +1373,11 @@ class WorkspaceOrchestrator:
             require_device=request.require_device,
             documentation_targets=decision["documentation_targets"],
             rollback_policy="Owner repository remains untouched until all sandbox desktop/device gates pass; closure restores original target bytes on any exception.",
-            goal_achieved_condition=list(dict.fromkeys([*request.success_criteria, *decision["goal_achieved_condition"]])),
+            goal_achieved_condition=(
+                list(request.success_criteria)
+                if request.success_criteria
+                else list(decision["goal_achieved_condition"])
+            ),
         )
         seal_contract(contract)
         contract_path = task_root / "contract" / "sealed-contract.json"

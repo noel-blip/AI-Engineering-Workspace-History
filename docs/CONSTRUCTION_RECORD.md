@@ -103,3 +103,43 @@ The correction adds an 80-record facts-chunk cap alongside the unchanged 4 KiB s
 The owner fact-record-density candidate passed 234/234 offline tests but stopped before installation when the Qwen 3.5 implementation probe returned HTTP 200 and streamed only reasoning tokens. The preserved partial envelope contains 1,843 thinking events, 8,271 reasoning characters, zero content characters, and no terminal event. Its reasoning text is identical to the earlier successful Gate 3 replay of the same 1,040-byte request, proving that default reasoning latency—not schema size, Echo evidence, or parsing—made the probe nondeterministic.
 
 The smallest production change adds top-level `think: false` to every strict structured Ollama request. Regression coverage verifies exact placement, omission from `options`, implementation-route behavior, fact-route behavior, and owner acceptance receipt visibility. No timeout, model, route, evidence, build, Git, installer, or device boundary was widened.
+
+
+## Gate 4 fact semantic-repair correction
+
+The real owner task completed 30 checkpoints and 144 facts before `MainActivity.kt` chunk 15 returned a schema-valid reversed interval (`1089-1070`). The individual record bounds were correct, but the cross-field order rule lived outside the provider's single protocol-repair loop. The correction moves all remaining deterministic fact semantics—ascending range, non-blank claim, and unique fact identity—into provider-contract validation and includes the exact validation error in the existing one-time retry prompt. No invalid range is automatically swapped. Existing task, chunk, and checkpoint identities remain unchanged.
+
+## Gate 4 decision-context and durable-runtime correction — 2026-08-02
+
+Real evidence: UNDERSTAND completed 49/49 chunks and 207 facts. The DECIDE provider request was 79,228 bytes, but Ollama reported `prompt_eval_count=2050`; the returned object used empty blockers, an invented fact ID, and untyped checks. The installed runtime was also proven to be replaced across correction installs.
+
+Correction scope: explicit DECIDE context/output bounds, deterministic 48-fact decision projection, exact closed DECIDE schema and semantic validation, production-sized decision owner-acceptance probe, runtime fingerprint preservation across transactional installation, and one-session acceptance/install/resume launcher.
+
+Construction verification: 247 tests passed in the construction environment. Echo Music was not mutated.
+
+## Gate 4 local-acceptance model-switch ordering correction — 2026-08-02
+
+The decision-context candidate passed 247 offline tests but owner local-model acceptance timed out before response headers on the 20,583-byte production decision probe. Installation and baseline resume did not start. Code inspection proved an avoidable qwen2.5 → qwen3.5 → qwen2.5 acceptance sequence immediately before the largest qwen2.5 probe; the exact OS-level cause of the timeout was not assumed.
+
+The correction groups all qwen2.5 basic/production decision/facts probes before loading qwen3.5, keeps all production limits and real runtime routes unchanged, and streams local-acceptance progress while preserving the command exit code and log. Construction compileall passed and 249/249 isolated tests passed. Echo Music was not accessed or modified during construction.
+
+
+## Gate 4 local-acceptance Windows redirection correction — 2026-08-02
+
+The model-switch-order candidate passed 249 offline tests but PowerShell rejected the literal caret-escaped fragment `2^>^&1` before any local-model process started. Installation and baseline resume did not start. The correction changes only the already quoted PowerShell redirection to `2>&1` and adds an exact regression test rejecting the proven bad fragment. No provider, model, timeout, runtime, Echo Music, Git, build, or device behavior changed. Construction compileall and 250/250 isolated tests are required.
+
+
+## Gate 4 decision prompt-capacity correction
+
+The direct owner diagnostic replayed the exact 20,583-byte production DECIDE request outside Workspace. Ollama loaded `qwen2.5-coder:14b` successfully and passed a basic structured request, then evaluated a 7,143-token production prompt on CPU for 1,200 seconds. The server reached sampler initialization only as the client deadline expired. This proves a prompt-evaluation capacity boundary rather than a Workspace transport, model-switch, service-availability, or schema-capability defect.
+
+The correction keeps all 49 checkpoints and 207 durable facts, selects at most 24 decision facts with direct coverage for every owner-authorized path and the build wrapper, projects each model-visible fact to `fact_id` / exact path / claim, keeps controller-only hashes and record metadata outside the prompt, avoids duplicating the exact `format` schema in decision prompt text, and fails before transport if a DECIDE request exceeds 14 KiB. The preserved real workload serializes to 12,446 bytes.
+
+Construction compilation passed. All 251 tests passed across the complete 15-module suite when each module was executed in a fresh interpreter process. No Echo Music repository, device, installed Workspace, or owner runtime path was accessed during construction.
+
+
+## Gate 4 implementation-context exhaustion correction — 2026-08-02
+
+The real path-protocol candidate passed 266/266 owner Windows tests, local-model acceptance, transactional installation, runtime preservation, and Echo preflight, then resumed the preserved task directly at DECIDE. The first implementation target returned valid JSON prefixes twice, but Ollama reported `done_reason=length`; prompt and output counts were 8067+125 and 8127+65, exactly exhausting the configured 8192-token context.
+
+The correction deterministically materializes owner-authorized ADOPT targets, projects existing MODIFY targets into bounded numbered excerpts, accepts line edits only, seals exact region hashes from owner bytes, caps implementation requests at 24 KiB, avoids prompt-schema duplication, and treats terminal length exhaustion as non-retryable. The preserved MainActivity projection is 8,938 bytes and includes the exact diagnostic line 462. Echo Music was not modified during construction.

@@ -120,3 +120,57 @@ No missing gate may be replaced by a screenshot-only or model-authored PASS.
 - Exact 1,843-event reasoning-only timeout evidence is preserved: required.
 - Timeouts, models, routes, evidence limits, and response limits remain unchanged: required.
 - Real owner acceptance and baseline resume reaching sealed owner approval remain owner-runtime gates.
+
+
+## Gate 4 fact semantic-repair correction
+
+- Exact observed `1089-1070` reversed range is rejected inside provider-contract validation: required.
+- One same-model repair retry receives the exact deterministic error: required.
+- A corrected second response passes and preserves both raw attempts: required.
+- A second invalid response fails closed and preserves both raw attempts: required.
+- Whitespace-only claims and duplicate fact identities are rejected before checkpoint creation: required.
+- Existing valid checkpoints remain reusable because task/chunk/checkpoint identities are unchanged: required.
+- Real resumed baseline reaches sealed owner approval without Echo mutation: owner gate.
+
+## Gate 4 decision-context and runtime-preservation additions
+
+| Boundary | Required evidence |
+|---|---|
+| Production DECIDE context | `num_ctx=8192`, `num_predict=1024`, `think=false`, bounded 48-fact payload |
+| Decision identity closure | Exact fact-ID and target-path enums; unknown identities rejected and repaired once |
+| Missing-evidence semantics | BLOCKED requires concrete nonblank blockers; READY requires none |
+| Nested decision shape | Checks/risks/goals are strings; device steps use the supported typed object shape |
+| Cross-install resume | Runtime tree path/size/SHA-256 fingerprint identical before and after installation |
+| Real task resume | Existing task enters DECIDE directly; no new UNDERSTAND provider calls |
+| Operator workflow | One launcher gates acceptance → install → resume and remains open for final output |
+
+## Gate 4 local-acceptance model-switch ordering correction
+
+- Production decision and facts probes execute before switching from the analysis model to the implementation model: required.
+- Acceptance cannot execute an analysis → implementation → analysis return-switch sequence: required.
+- Production decision request size, schema, context, generation bound, and deadlines remain unchanged: required.
+- Local-model progress is streamed and logged while the exact Python exit code is preserved: required.
+- Installation remains blocked on any local-model failure: required.
+- Existing 49 checkpoints and 207 facts remain in the prior installed runtime until a successful guarded installation: owner gate.
+
+
+## Gate 4 local-acceptance Windows redirection correction
+
+- `RUN_LOCAL_MODEL_ACCEPTANCE.cmd` must contain `2>&1 | Tee-Object`: required.
+- The proven invalid fragment `2^>^&1` must be absent: required.
+- Streaming output, complete log capture, and exact Python exit-code propagation remain required.
+- No installation or baseline resume occurs before local-model acceptance passes: required.
+- Existing 49 checkpoints and 207 facts remain preserved until successful guarded installation: owner gate.
+
+
+## Gate 4 decision prompt-capacity correction
+
+- The exact direct 20-minute timeout evidence and 7,143-token server progress are preserved: required.
+- DECIDE model-visible facts are limited to 24 and projected only as `fact_id`, exact path, and validated claim: required.
+- Full fact records, record ranges, hashes, manifest, and baseline guards remain durable controller evidence: required.
+- The exact response schema remains top-level `format` input and deterministic controller validation; it is not duplicated in decision prompt text: required.
+- Every owner-authorized path and the build wrapper retain direct fact coverage: required.
+- The preserved real Gate 4 DECIDE request is at most 14 KiB: required.
+- Oversized DECIDE requests fail before transport: required.
+- Runtime fingerprint preservation and direct DECIDE resume remain unchanged: required.
+- Real owner acceptance must prove the corrected request returns and the task reaches sealed owner approval without repeated Echo UNDERSTAND work: owner gate.

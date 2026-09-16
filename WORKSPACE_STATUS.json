@@ -1,46 +1,123 @@
 {
-  "schema": "workspace-v7-status-2",
-  "workspace_protocol": "7",
-  "release_status": "GATE4_BOUNDED_FACT_OUTPUT_AND_PROGRESS_CORRECTION_CANDIDATE",
-  "goal_achieved_for_release": false,
-  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_237_TESTS",
-  "offline_test_count": 237,
-  "owner_windows_acceptance": "PRIOR STRUCTURED-THINKING RELEASE OWNER_ACCEPTANCE PASS; REAL BASELINE COMPLETED 12 CHECKPOINTS THEN FAILED ON UNBOUNDED FACT OUTPUT; THIS CONSOLIDATED CORRECTION PENDING OWNER ACCEPTANCE",
   "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "checkpoint_preservation": "49 COMPLETED CHUNKS AND 207 FACTS MUST SURVIVE INSTALLATION BYTE-FOR-BYTE",
   "configured_models": {
     "analysis_decision_review": "qwen2.5-coder:14b",
     "implementation": "qwen3.5:9b-q4_K_M"
   },
+  "construction_compileall": "PASS",
+  "construction_output_sha256": "7547a18f423f37aff1b7dda66caa509762635eed13a29e9281ae37e26e5ad8d1",
+  "construction_test_duration_seconds": 60.652,
+  "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "decision_limits": {
+    "max_selected_facts": 24,
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "max_request_bytes": 14336,
+    "model_visible_fact_fields": [
+      "fact_id",
+      "path",
+      "claim"
+    ],
+    "format_schema_duplicated_in_prompt": false,
+    "think": false
+  },
+  "decision_protocol": {
+    "blocked_requires_nonempty_blockers": true,
+    "exact_fact_id_enum": true,
+    "exact_status_enum": true,
+    "exact_target_path_enum": true,
+    "ready_requires_empty_blockers": true,
+    "single_exact_error_protocol_repair": true,
+    "typed_nested_arrays": true
+  },
+  "fact_chunk_limits": {
+    "records": 80,
+    "source_bytes": 4096
+  },
+  "fact_output_limits": {
+    "max_claim_chars": 360,
+    "max_items_per_chunk": 6,
+    "num_predict": 1024
+  },
+  "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+  "gate4": "CONTRACT_REJECTED_CORRECTION_CANDIDATE",
+  "gate4_echo_mutation": false,
+  "gate4_root_cause": "SEALED_MAINACTIVITY_EDIT_DELETED_DIAGNOSTIC_AND_ADJACENT_STRUCTURAL_BRACE; GOAL_CRITERION_TRUNCATED; DEVICE_OBLIGATION_UNDERSPECIFIED",
+  "goal_achieved_for_release": false,
+  "next_gate": "Run the single-session owner launcher; acceptance, exact unsafe-contract rejection, runtime preservation and same-task DECIDE resume must pass before reviewing the corrected contract.",
+  "offline_acceptance": "OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED_289_TESTS",
+  "offline_test_count": 289,
+  "owner_windows_acceptance": "PENDING; CONSTRUCTION 289/289 PASS ACROSS 18 ISOLATED MODULES",
+  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+  "progress_reporting": "VISIBLE_FLUSHED_FACT_PROGRESS; ONE_SESSION ACCEPT_INSTALL_RESUME LAUNCHER",
   "provider_deadlines": {
     "connect_seconds": 30,
     "first_byte_seconds": 900,
     "idle_seconds": 400,
     "wall_seconds": 1200
   },
-  "fact_chunk_limits": {
-    "source_bytes": 4096,
-    "records": 80
+  "real_evidence_replay": "GATE4_CONTRACT_SEMANTIC_REAL_EVIDENCE_REPLAY.json",
+  "reason": "Independent owner review proved target-002 deleted lines 462-463, while only line 462 is the diagnostic. The contract also contained a truncated duplicate success criterion and only launch_activity for grouped device proof.",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTRACT-SEMANTIC-AND-DEVICE-COMPLETENESS-CORRECTION-CANDIDATE-20260802",
+  "release_status": "GATE4_CONTRACT_SEMANTIC_AND_DEVICE_COMPLETENESS_CORRECTION_CANDIDATE",
+  "runtime_preservation": {
+    "mismatch_restores_previous_installation": true,
+    "relative_path_size_sha256_fingerprint": true,
+    "transactional_backup_copy": true
   },
-  "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
-  "gate4": "BOUNDED_FACT_OUTPUT_AND_PROGRESS_CORRECTION_CANDIDATE",
-  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
-  "next_gate": "Run one final owner acceptance, then resume the existing durable baseline task; existing 12 checkpoints remain valid.",
-  "reason": "The exact failed facts response streamed 1,005 events and more than twenty repetitive facts from one 64-record chunk, then stopped mid-claim because the response contract did not bound fact count or claim length.",
-  "construction_compileall": "PASS",
-  "gate4_root_cause": "UNBOUNDED_FACT_ARRAY_AND_CLAIM_OUTPUT_CAUSED_REDUNDANT_LOCAL_CPU_GENERATION_AND_MID_JSON_STALL",
-  "gate4_echo_mutation": false,
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-BOUNDED-FACT-OUTPUT-AND-PROGRESS-CORRECTION-CANDIDATE-20260801",
-  "real_timeout_evidence_bundle_sha256": "d4b155dfc871dcbc7866f5501d3dc8d379dcce4d67360dfcc1a93671c46ec478",
-  "real_evidence_replay": "GATE4_BOUNDED_FACT_OUTPUT_REAL_EVIDENCE_REPLAY.json",
+  "schema": "workspace-v7-status-2",
   "structured_thinking": "DISABLED_TOP_LEVEL_OLLAMA_API_FIELD",
-  "fact_output_limits": {
-    "max_items_per_chunk": 6,
-    "max_claim_chars": 360,
-    "num_predict": 1024
+  "workspace_protocol": "7",
+  "local_acceptance_probe_order": [
+    "qwen2.5 basic decision",
+    "qwen2.5 production decision",
+    "qwen2.5 production facts",
+    "qwen3.5 implementation"
+  ],
+  "local_acceptance_progress": "STREAMED_AND_LOGGED_WITH_EXACT_EXIT_CODE",
+  "local_acceptance_launcher_redirection": "POWERSHELL_COMPATIBLE_2>&1_WITHOUT_CMD_CARETS",
+  "implementation_protocol": {
+    "exact_per_target_path_enum": true,
+    "exact_target_local_fact_id_enum": true,
+    "closed_change_object_keys": true,
+    "controller_materialized_owner_adopt": true,
+    "bounded_numbered_source_excerpts": true,
+    "line_edit_only_existing_modify": true,
+    "controller_sealed_region_hashes": true,
+    "request_max_bytes": 24576,
+    "num_ctx": 8192,
+    "num_predict": 768,
+    "schema_duplicated_in_prompt": false,
+    "length_exhaustion_retryable": false,
+    "create_capability_preserved": true
   },
-  "progress_reporting": "VISIBLE_FLUSHED_FACT_START_CHECKPOINT_REUSE_AND_SAVE_MESSAGES",
-  "checkpoint_preservation": "EXISTING_12_DURABLE_FACT_CHECKPOINTS_REMAIN_VALID",
-  "construction_test_duration_seconds": 51.836,
-  "construction_output_sha256": "f1ba942e6c2d36c820ebbce699b582b77e7c1bebb3bc0b0c19321a3be77ca9e3",
-  "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt"
+  "contract_semantic_protection": {
+    "exact_diagnostic_line_controller_derived": true,
+    "exact_start_end_line_enum": true,
+    "empty_replacement_only": true,
+    "structural_adjacent_line_widening_rejected": true,
+    "expected_safe_mainactivity_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "owner_success_criteria_exact_enum": true,
+    "final_goal_copied_from_task_request": true,
+    "controller_owned_grouped_device_obligation": true,
+    "contract_validation_requires_manual_observation": true
+  },
+  "contract_rejection": {
+    "exact_rejected_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+    "unapproved_only": true,
+    "pre_execute_only": true,
+    "git_and_target_hash_guarded": true,
+    "rejection_archive_before_removal": true,
+    "preserves_understand_checkpoints_and_facts": true,
+    "reopens_same_task_at_decide": true
+  },
+  "continuity_documentation": {
+    "workspace_gate_1_8_detailed": true,
+    "workspace_file_map": true,
+    "echo_phase_1_10_detailed_mirror": true,
+    "echo_all_1271_file_draft_map": true,
+    "machine_readable_context": true,
+    "echo_repository_write_deferred_until_clean_baseline": true
+  }
 }

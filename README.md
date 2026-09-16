@@ -1,60 +1,68 @@
-# AI Engineering Workspace V7 — Gate 4 Structured-Thinking Disable Correction Candidate
+# AI Engineering Workspace V7 — Gate 4 Contract Semantic and Device Completeness Correction Candidate
 
-Evidence-first, local-only engineering controller for Echo Music and other Git-backed Android projects.
+Local-only, evidence-first engineering controller for Echo Music.
 
-## Gate 4 bounded fact output and progress
+## Exact owner-review failure now resolved
 
-Real owner evidence proved that a dense repeated documentation chunk could generate an unbounded number of facts and stall mid-response. Fact extraction is now capped at six concise claims of at most 360 characters, uses a 1,024-token generation ceiling, preserves existing chunk/checkpoint identities, and prints visible per-chunk progress.
+The previous Gate-4 run safely stopped at `READY_FOR_OWNER_APPROVAL`, but independent
+review of the exact sealed contract proved it was not safe to approve:
 
-## Certification position
+- MainActivity target-002 deleted lines 462–463, removing both the temporary `Log.d`
+  and the required closing brace of `LaunchedEffect(enableHighRefreshRate)`.
+- The contract after hash matched the destructive two-line deletion.
+- A duplicated goal criterion was truncated to `blocks rather than g`.
+- Device proof was reduced to one `launch_activity` step despite the exact grouped
+  artwork/Dolby/Collector runtime criterion.
 
-Gate 3 remains owner-accepted and closed. The fact-record-density correction passed 234/234 owner-Windows offline tests, but local-model acceptance failed before installation on the `qwen3.5:9b-q4_K_M` implementation probe.
+No approval was entered and Echo Music was not modified.
 
-The exact preserved stream proves the 1,040-byte request returned HTTP 200 and then emitted 1,843 `message.thinking` events, 8,271 reasoning characters, and zero content characters. The same reasoning trace had completed in an earlier Gate 3 replay, but its variable generation time made the acceptance request nondeterministic against the 1,200-second wall deadline.
+## Smallest safe correction
 
-This candidate applies one bounded production correction:
+- The controller identifies the one exact diagnostic line from the owner goal and current
+  source. The implementation schema allows only line 462 → line 462 with an empty
+  replacement; widened ranges fail before candidate materialization.
+- The semantic sealer independently rejects structural-line deletion, overlap, drift and
+  nonempty replacement.
+- DECIDE may return only the owner's exact success criteria; truncation/paraphrase fails.
+- Final contract success criteria are copied from the task request.
+- Exact owner device criteria become controller-owned required manual observations in
+  addition to deterministic launch and health checks.
+- `reject-contract` can archive only the exact known unapproved contract after verifying
+  the full Git baseline and target hashes. It preserves all UNDERSTAND evidence and
+  reopens only DECIDE in the same durable task.
+- The single-session launcher passes acceptance, installs transactionally, rejects the
+  exact unsafe contract, and resumes the same task. It stops on any mismatch.
 
-- every strict structured Ollama `/api/chat` request carries top-level `"think": false`;
-- the control is not placed inside `options`;
-- JSON schema, deterministic validation, same-model repair retry, models, routes, contexts, timeouts, and byte limits remain unchanged;
-- owner acceptance receipt schema 5 reports `structured_thinking: disabled`;
-- all prior evidence-selection, fact-schema, dual-bound fact chunking, transport, Git, build, APK, device, rollback, and evidence protections remain intact.
+The expected safe MainActivity after SHA-256 is:
 
-No Echo Music file or device state was modified during construction.
+`3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`
 
-## Architecture
+## Permanent continuity documentation
 
-All model work goes directly to local Ollama at `127.0.0.1:11434`.
+This release includes detailed Gate 1–8, Workspace-file, release/failure, Echo Phase
+1–10, source, conflict, governance and current-state records. A complete Echo documentation
+draft maps all 1,271 files collected from the owner repository. The draft stays inside
+Workspace until Gate 5 closes; it must be added to Echo later as a separate documentation-only
+task so the protected baseline is not invalidated.
 
-- `qwen2.5-coder:14b` — evidence selection, fact extraction, decision, independent review.
-- `qwen3.5:9b-q4_K_M` — candidate implementation.
+## Owner action
 
-Lifecycle:
+From a fresh extraction, double-click only:
+
+```bat
+RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
+```
+
+The launcher must pass all 289 offline tests and both real local-model probes before
+transactional installation. It then archives the exact rejected contract and resumes the
+same task at DECIDE without repeating UNDERSTAND.
+
+Stop again at:
 
 ```text
-UNDERSTAND → DECIDE → owner approval → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
+BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL
 ```
 
-## Owner acceptance and Gate 4 resume
-
-Close terminals, editors, and File Explorer windows inside the installed `WorkspaceV7` directory. From a fresh extraction, run:
-
-```bat
-RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd
-```
-
-Only after `OWNER_ACCEPTANCE: PASS`, run:
-
-```bat
-cd /d "C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7"
-RUN_ECHO_BASELINE_RECONCILIATION.cmd
-```
-
-The launcher resumes the durable baseline task automatically. Stop at `BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL`. Do not approve, build, commit, install an APK, connect the phone, or start Phase 8 until the sealed contract is reviewed.
-
-## Non-negotiable boundaries
-
-- No Echo mutation before a sealed contract and exact owner approval.
-- No evidence-limit increase, source truncation, cloud provider, API key, or router service.
-- Thinking is disabled only for strict structured provider transactions.
-- No runtime claim without preserved evidence.
+Do not enter an approval phrase until the newly sealed contract is independently collected
+and reviewed. It must delete MainActivity line 462 only, preserve line 463, carry the full
+owner success criteria, and contain the grouped device obligation.

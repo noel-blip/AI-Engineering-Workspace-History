@@ -63,6 +63,15 @@ def build_parser() -> argparse.ArgumentParser:
     approve.add_argument("--task", required=True)
     approve.add_argument("--phrase", required=True)
 
+    reject = sub.add_parser(
+        "reject-contract",
+        help="Reject one exact unapproved contract and reopen only DECIDE",
+    )
+    reject.add_argument("--config", required=True)
+    reject.add_argument("--task", required=True)
+    reject.add_argument("--contract-sha256", required=True)
+    reject.add_argument("--reason", required=True)
+
     resume = sub.add_parser("resume-task", help="Resume the same durable task phase")
     resume.add_argument("--config", required=True)
     resume.add_argument("--task", required=True)
@@ -113,6 +122,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "approve-task":
             orchestrator = WorkspaceOrchestrator(args.config)
             state = orchestrator.approve(args.task, args.phrase)
+            _print_json(asdict(state))
+            return EXIT_OK
+        if args.command == "reject-contract":
+            orchestrator = WorkspaceOrchestrator(args.config)
+            state = orchestrator.reject_contract(
+                args.task,
+                args.contract_sha256,
+                args.reason,
+            )
             _print_json(asdict(state))
             return EXIT_OK
         if args.command == "resume-task":

@@ -226,6 +226,21 @@ def load_contract(path: Path | str) -> SealedContract:
     return contract
 
 
+def _sealed_device_criteria(goal_conditions: Sequence[str]) -> List[str]:
+    markers = (
+        "device verification",
+        "on-device",
+        "phone verification",
+        "adb verification",
+        "runtime verification",
+    )
+    return [
+        str(item)
+        for item in goal_conditions
+        if any(marker in str(item).casefold() for marker in markers)
+    ]
+
+
 def validate_contract(contract: SealedContract) -> None:
     if contract.protocol_version != CONTRACT_PROTOCOL_VERSION:
         raise ContractError(f"Unsupported contract protocol: {contract.protocol_version}")
@@ -297,6 +312,24 @@ def validate_contract(contract: SealedContract) -> None:
         raise ContractError("Exact GOAL_ACHIEVED conditions are required.")
     if contract.require_device and not contract.device_steps:
         raise ContractError("Device verification is required but no device steps are defined.")
+    if contract.require_device:
+        owner_device_criteria = _sealed_device_criteria(contract.goal_achieved_condition)
+        if owner_device_criteria:
+            manual_prompts = [
+                str(step.args.get("prompt", ""))
+                for step in contract.device_steps
+                if step.action == "manual_observation"
+            ]
+            missing_criteria = [
+                criterion
+                for criterion in owner_device_criteria
+                if not any(criterion in prompt for prompt in manual_prompts)
+            ]
+            if missing_criteria:
+                raise ContractError(
+                    "Owner-sealed device criteria are not represented by exact manual observation steps: "
+                    + "; ".join(missing_criteria)
+                )
     if contract.build_tasks and not contract.build_wrapper:
         raise ContractError("Build tasks exist without an exact build wrapper.")
     docs = {normalize_relative_path(item) for item in contract.documentation_targets}

@@ -8,6 +8,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from workspace.constants import (
+    DEFAULT_DECISION_FACT_MAX_ITEMS,
+    DEFAULT_DECISION_NUM_CTX,
+    DEFAULT_DECISION_NUM_PREDICT,
+    DEFAULT_DECISION_REQUEST_MAX_BYTES,
+    DEFAULT_IMPLEMENTATION_NUM_PREDICT,
     DEFAULT_FACT_CHUNK_BYTES,
     DEFAULT_FACT_CHUNK_RECORDS,
     DEFAULT_FACT_CLAIM_MAX_CHARS,
@@ -17,13 +22,17 @@ from workspace.constants import (
 from workspace.errors import EvidenceError, ProviderProtocolError, ProviderQuota, ProviderUnavailable
 from workspace.io_utils import canonical_json_bytes
 from workspace.evidence import EvidenceCollector
-from workspace.models import ProjectProfile, TaskRequest
+from workspace.models import Fact, ProjectProfile, TaskRequest
 from workspace.protocol import (
     SELECT_CONTRACT,
+    decision_prompt_payload,
+    decision_response_contract,
+    decision_system_prompt,
     fact_prompt_payload,
     fact_response_contract,
     fact_system_prompt,
     selection_prompt_payload,
+    select_decision_facts,
     selection_response_contract,
     selection_system_prompt,
 )
@@ -140,6 +149,8 @@ class ProviderTests(unittest.TestCase):
             {"facts": [{"start_record": 9, "end_record": 10, "claim": "too early"}]},
             {"facts": [{"start_record": 10, "end_record": 21, "claim": "too late"}]},
             {"facts": [{"start_record": 10, "end_record": 10, "claim": ""}]},
+            {"facts": [{"start_record": 10, "end_record": 10, "claim": "   "}]},
+            {"facts": [{"start_record": 18, "end_record": 12, "claim": "reversed"}]},
             {"facts": [{"start_record": 10, "end_record": 10, "claim": "x", "excerpt": "forbidden"}]},
         ]
         for payload in invalid_payloads:
@@ -153,6 +164,19 @@ class ProviderTests(unittest.TestCase):
                         response_contract=contract,
                         call_dir=Path(temp),
                     )
+
+    def test_fact_contract_rejects_duplicate_semantic_fact(self):
+        duplicate = {"start_record": 10, "end_record": 12, "claim": "same fact"}
+        with tempfile.TemporaryDirectory() as temp:
+            provider = DeterministicFakeProvider({"facts": {"facts": [duplicate, dict(duplicate)]}})
+            with self.assertRaisesRegex(ProviderProtocolError, r"duplicates an earlier item"):
+                provider.call_json(
+                    purpose="facts",
+                    system_prompt="strict",
+                    user_payload={},
+                    response_contract=fact_response_contract(10, 20),
+                    call_dir=Path(temp),
+                )
 
     def test_ollama_fact_schema_closes_items_and_uses_explicit_context(self):
         _OllamaFixtureHandler.response_model = "fixture-model"
@@ -253,7 +277,14 @@ class ProviderTests(unittest.TestCase):
             request = _OllamaFixtureHandler.last_request
             self.assertIs(request["think"], False)
             self.assertNotIn("think", request["options"])
-            self.assertEqual(request["options"], {"temperature": 0})
+            self.assertEqual(
+                request["options"],
+                {
+                    "temperature": 0,
+                    "num_ctx": DEFAULT_DECISION_NUM_CTX,
+                    "num_predict": DEFAULT_IMPLEMENTATION_NUM_PREDICT,
+                },
+            )
         finally:
             server.shutdown()
             server.server_close()
@@ -285,6 +316,87 @@ class ProviderTests(unittest.TestCase):
                 self.assertEqual(len(_OllamaFixtureHandler.requests), 2)
                 self.assertTrue((root / "protocol-error.json").is_file())
                 self.assertTrue((root / "retry-2" / "response-envelope.raw.ndjson").is_file())
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_ollama_fact_protocol_retry_repairs_real_reversed_range(self):
+        real_bad = {
+            "facts": [
+                {"start_record": 1050, "end_record": 1056, "claim": "BottomSheetPlayer route guard."},
+                {"start_record": 1089, "end_record": 1070, "claim": "Bottom inset box styling."},
+            ]
+        }
+        repaired = {
+            "facts": [
+                {"start_record": 1050, "end_record": 1056, "claim": "BottomSheetPlayer route guard."},
+                {"start_record": 1058, "end_record": 1070, "claim": "Bottom inset box styling."},
+            ]
+        }
+        _OllamaFixtureHandler.response_model = "fixture-model"
+        _OllamaFixtureHandler.response_payloads = [real_bad, repaired]
+        _OllamaFixtureHandler.requests = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local", f"http://127.0.0.1:{server.server_port}", {"facts": "fixture-model"}
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                result = provider.call_json(
+                    purpose="facts",
+                    system_prompt="strict",
+                    user_payload={"records": [{"record": value, "text": "x"} for value in range(1050, 1120)]},
+                    response_contract=fact_response_contract(1050, 1119),
+                    call_dir=root,
+                )
+                self.assertEqual(result.payload, repaired)
+                self.assertEqual(len(_OllamaFixtureHandler.requests), 2)
+                repair_prompt = _OllamaFixtureHandler.requests[1]["messages"][0]["content"]
+                self.assertIn(
+                    "facts[1].start_record must be less than or equal to facts[1].end_record",
+                    repair_prompt,
+                )
+                summary = json.loads((root / "attempt-summary.json").read_text())
+                self.assertEqual([item["status"] for item in summary["attempts"]], [
+                    "BLOCKED_PROVIDER_PROTOCOL", "PASS"
+                ])
+                self.assertTrue((root / "response-envelope.raw.ndjson").is_file())
+                self.assertTrue((root / "retry-2" / "response-envelope.raw.ndjson").is_file())
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_ollama_fact_protocol_repeated_reversed_range_fails_closed(self):
+        bad = {"facts": [{"start_record": 1089, "end_record": 1070, "claim": "bad range"}]}
+        _OllamaFixtureHandler.response_model = "fixture-model"
+        _OllamaFixtureHandler.response_payloads = [bad, bad]
+        _OllamaFixtureHandler.requests = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local", f"http://127.0.0.1:{server.server_port}", {"facts": "fixture-model"}
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                with self.assertRaisesRegex(ProviderProtocolError, r"start_record must be less than or equal") as caught:
+                    provider.call_json(
+                        purpose="facts",
+                        system_prompt="strict",
+                        user_payload={"records": [{"record": value, "text": "x"} for value in range(1050, 1120)]},
+                        response_contract=fact_response_contract(1050, 1119),
+                        call_dir=root,
+                    )
+                self.assertEqual(len(caught.exception.details["attempts"]), 2)
+                self.assertEqual(len(_OllamaFixtureHandler.requests), 2)
+                self.assertTrue((root / "response-envelope.raw.ndjson").is_file())
+                self.assertTrue((root / "retry-2" / "response-envelope.raw.ndjson").is_file())
+                summary = json.loads((root / "attempt-summary.json").read_text())
+                self.assertEqual(summary["status"], "BLOCKED_PROVIDER_PROTOCOL")
         finally:
             server.shutdown()
             server.server_close()
@@ -449,6 +561,256 @@ class ProviderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, self.assertRaises(ProviderQuota):
             router.call_json(purpose="facts", system_prompt="x", user_payload={}, response_contract=FACT_CONTRACT, call_dir=Path(temp))
 
+
+
+
+    def test_decision_contract_rejects_empty_blockers_unknown_fact_ids_and_untyped_checks(self):
+        contract = decision_response_contract(
+            ["fact-1", "fact-2"],
+            ["src/Adopted.kt", "src/Main.kt"],
+            ["PROJECT_STATE.md"],
+            ["launch_activity", "manual_observation"],
+        )
+        valid = {
+            "status": "READY_FOR_IMPLEMENTATION",
+            "target_paths": ["src/Adopted.kt", "src/Main.kt"],
+            "approved_paths": ["src/Adopted.kt", "src/Main.kt"],
+            "risks": ["Preserve adopted bytes."],
+            "desktop_checks": ["Run the exact build."],
+            "device_steps": [],
+            "documentation_targets": [],
+            "goal_achieved_condition": ["Every deterministic gate passes."],
+            "fact_ids": ["fact-1"],
+            "blockers": [],
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            response = DeterministicFakeProvider({"decision": valid}).call_json(
+                purpose="decision",
+                system_prompt="strict",
+                user_payload={},
+                response_contract=contract,
+                call_dir=Path(temp),
+            )
+            self.assertEqual(response.payload, valid)
+        invalid = [
+            {**valid, "status": "BLOCKED_MISSING_EVIDENCE", "target_paths": [], "approved_paths": [], "blockers": []},
+            {**valid, "blockers": ["not allowed while ready"]},
+            {**valid, "fact_ids": ["invented-fact"]},
+            {**valid, "target_paths": ["src/Unknown.kt"]},
+            {**valid, "desktop_checks": [{"description": "wrong shape"}]},
+        ]
+        for payload in invalid:
+            with self.subTest(payload=payload), tempfile.TemporaryDirectory() as temp:
+                with self.assertRaises(ProviderProtocolError):
+                    DeterministicFakeProvider({"decision": payload}).call_json(
+                        purpose="decision",
+                        system_prompt="strict",
+                        user_payload={},
+                        response_contract=contract,
+                        call_dir=Path(temp),
+                    )
+
+    def test_ollama_decision_uses_explicit_context_output_bound_and_repairs_empty_blockers(self):
+        valid = {
+            "status": "READY_FOR_IMPLEMENTATION",
+            "target_paths": ["src/Adopted.kt", "src/Main.kt"],
+            "approved_paths": ["src/Adopted.kt", "src/Main.kt"],
+            "risks": ["Preserve adopted bytes."],
+            "desktop_checks": ["Run the exact build."],
+            "device_steps": [],
+            "documentation_targets": [],
+            "goal_achieved_condition": ["Every deterministic gate passes."],
+            "fact_ids": ["fact-1"],
+            "blockers": [],
+        }
+        _OllamaFixtureHandler.response_model = "fixture-model"
+        _OllamaFixtureHandler.response_payloads = [
+            {**valid, "status": "BLOCKED_MISSING_EVIDENCE", "target_paths": [], "approved_paths": [], "blockers": []},
+            valid,
+        ]
+        _OllamaFixtureHandler.requests = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local",
+                f"http://127.0.0.1:{server.server_port}",
+                {"decision": "fixture-model"},
+                high_risk_allowed=True,
+                allow_sensitive_payload=True,
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                result = provider.call_json(
+                    purpose="decision",
+                    system_prompt="strict",
+                    user_payload={"facts": [{"fact_id": "fact-1", "claim": "bounded"}]},
+                    response_contract=decision_response_contract(
+                        ["fact-1"],
+                        ["src/Adopted.kt", "src/Main.kt"],
+                        [],
+                        ["launch_activity"],
+                    ),
+                    call_dir=Path(temp),
+                )
+            self.assertEqual(result.payload, valid)
+            self.assertEqual(len(_OllamaFixtureHandler.requests), 2)
+            first = _OllamaFixtureHandler.requests[0]
+            second = _OllamaFixtureHandler.requests[1]
+            self.assertEqual(first["options"]["num_ctx"], DEFAULT_DECISION_NUM_CTX)
+            self.assertEqual(first["options"]["num_predict"], DEFAULT_DECISION_NUM_PREDICT)
+            self.assertEqual(first["format"]["properties"]["status"]["enum"], [
+                "READY_FOR_IMPLEMENTATION", "BLOCKED_MISSING_EVIDENCE"
+            ])
+            self.assertIn("blockers", first["format"]["required"])
+            self.assertEqual(first["format"]["properties"]["desktop_checks"]["items"]["type"], "string")
+            self.assertIn("must contain at least 1 items", second["messages"][0]["content"])
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_ollama_decision_request_over_capacity_boundary_fails_before_transport(self):
+        provider = OllamaProvider(
+            "local",
+            "http://127.0.0.1:9",
+            {"decision": "fixture-model"},
+            high_risk_allowed=True,
+            allow_sensitive_payload=True,
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with self.assertRaises(ProviderProtocolError):
+                provider.call_json(
+                    purpose="decision",
+                    system_prompt="strict",
+                    user_payload={"facts": [{"fact_id": "fact-1", "path": "src/Main.kt", "claim": "x" * (20 * 1024)}]},
+                    response_contract=decision_response_contract(
+                        ["fact-1"],
+                        ["src/Main.kt"],
+                        [],
+                        ["launch_activity"],
+                    ),
+                    call_dir=root,
+                )
+            boundary = json.loads((root / "request-boundary-error.json").read_text(encoding="utf-8"))
+            self.assertEqual(boundary["kind"], "request_too_large")
+            self.assertEqual(boundary["max_request_bytes"], DEFAULT_DECISION_REQUEST_MAX_BYTES)
+            self.assertGreater(boundary["request_bytes"], DEFAULT_DECISION_REQUEST_MAX_BYTES)
+
+    def test_real_gate4_decision_workload_is_capacity_safe_without_losing_controller_required_evidence(self):
+        replay_path = Path(__file__).resolve().parents[1] / "GATE4_DECISION_EMPTY_BLOCKERS_REAL_EVIDENCE_REPLAY.json"
+        replay = json.loads(replay_path.read_text(encoding="utf-8"))
+        request = TaskRequest(**replay["task_request"])
+        profile = ProjectProfile(**replay["project_profile"])
+        facts = [Fact(**item) for item in replay["facts"]]
+        selected = select_decision_facts(
+            request,
+            profile,
+            replay["selection_manifest"],
+            facts,
+        )
+        self.assertEqual(len(selected), DEFAULT_DECISION_FACT_MAX_ITEMS)
+        selected_ids = {fact.fact_id for fact in selected}
+        self.assertTrue(set(replay["capacity_safe_required_fact_ids"]).issubset(selected_ids))
+
+        path_by_key = {
+            item["key"]: item["relative_path"].replace("\\", "/")
+            for item in replay["selection_manifest"]["selected"]
+        }
+        covered_paths = {path_by_key[fact.file_key] for fact in selected}
+        expected_direct_coverage = set(request.adopt_existing_paths)
+        expected_direct_coverage.add(profile.build_wrapper)
+        self.assertTrue(expected_direct_coverage.issubset(covered_paths))
+
+        payload = decision_prompt_payload(request, profile, replay["selection_manifest"], selected)
+        self.assertEqual(
+            set(payload),
+            {
+                "goal",
+                "owner_adopt_existing_paths",
+                "forbidden_scope",
+                "success",
+                "require_device",
+                "allow_project_documentation",
+                "controller_verified_baseline",
+                "build",
+                "missing_roles",
+                "facts",
+                "rules",
+            },
+        )
+        self.assertTrue(all(set(item) == {"fact_id", "path", "claim"} for item in payload["facts"]))
+        self.assertNotIn("baseline_guards", payload)
+        self.assertNotIn("evidence_manifest", payload)
+        self.assertLess(len(canonical_json_bytes(payload)), 12 * 1024)
+        self.assertLess(len(canonical_json_bytes(payload)), replay["original_decision_request_bytes"] // 6)
+
+        selected_paths = [
+            item["relative_path"].replace("\\", "/")
+            for item in replay["selection_manifest"]["selected"]
+        ]
+        document_paths = set(profile.document_paths)
+        allowed_targets = [
+            path for path in selected_paths
+            if path != profile.build_wrapper and path not in document_paths
+        ]
+        valid_response = {
+            "status": "READY_FOR_IMPLEMENTATION",
+            "target_paths": list(request.adopt_existing_paths) + [
+                "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+            ],
+            "approved_paths": list(request.adopt_existing_paths) + [
+                "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+            ],
+            "risks": ["Preserve adopted bytes and remove only the temporary diagnostic."],
+            "desktop_checks": ["Run the configured build and verify the expected APK."],
+            "device_steps": [],
+            "documentation_targets": [],
+            "goal_achieved_condition": ["Every deterministic gate passes."],
+            "fact_ids": [replay["capacity_safe_required_fact_ids"][0]],
+            "blockers": [],
+        }
+        _OllamaFixtureHandler.response_model = "fixture-model"
+        _OllamaFixtureHandler.response_payload = valid_response
+        _OllamaFixtureHandler.response_payloads = []
+        _OllamaFixtureHandler.requests = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local",
+                f"http://127.0.0.1:{server.server_port}",
+                {"decision": "fixture-model"},
+                high_risk_allowed=True,
+                allow_sensitive_payload=True,
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                provider.call_json(
+                    purpose="decision",
+                    system_prompt=decision_system_prompt(),
+                    user_payload=payload,
+                    response_contract=decision_response_contract(
+                        [fact.fact_id for fact in selected],
+                        allowed_targets,
+                        sorted(document_paths),
+                        ["launch_activity", "manual_observation"],
+                    ),
+                    call_dir=Path(temp),
+                )
+                request_bytes = (Path(temp) / "request.raw.json").read_bytes()
+            self.assertLessEqual(len(request_bytes), DEFAULT_DECISION_REQUEST_MAX_BYTES)
+            request_json = json.loads(request_bytes)
+            self.assertEqual(request_json["options"]["num_ctx"], DEFAULT_DECISION_NUM_CTX)
+            self.assertEqual(request_json["options"]["num_predict"], DEFAULT_DECISION_NUM_PREDICT)
+            self.assertIn("format", request_json)
+            self.assertNotIn(
+                "The response must validate against this exact JSON schema",
+                request_json["messages"][0]["content"],
+            )
+        finally:
+            server.shutdown()
+            server.server_close()
 
 
 

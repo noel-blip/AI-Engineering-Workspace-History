@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from workspace.contracts import approval_phrase, load_contract
-from workspace.errors import ProviderQuota, ProviderUnavailable
+from workspace.errors import ProviderProtocolError, ProviderQuota, ProviderUnavailable
 from workspace.evidence_bundle import verify_evidence_bundle
 from workspace.io_utils import atomic_write_json, canonical_json_bytes, sha256_bytes, sha256_file, utc_now
 from workspace.models import Verdict
@@ -20,10 +20,19 @@ from helpers import DEFAULT_BUILD_WRAPPER, init_repo, run_git, write_python_buil
 class FixtureProvider:
     provider_id = "fixture"
 
-    def __init__(self, *, unavailable: bool = False, quota_on_second_fact_once: bool = False):
+    def __init__(
+        self,
+        *,
+        unavailable: bool = False,
+        quota_on_second_fact_once: bool = False,
+        protocol_on_decision_once: bool = False,
+    ):
         self.unavailable = unavailable
         self.quota_on_second_fact_once = quota_on_second_fact_once
+        self.protocol_on_decision_once = protocol_on_decision_once
         self.fact_calls = 0
+        self.decision_calls = 0
+        self.implementation_calls = 0
         self.quota_used = False
 
     def call_json(self, *, purpose, system_prompt, user_payload, response_contract, call_dir):
@@ -54,8 +63,22 @@ class FixtureProvider:
                 }]
             }
         elif purpose == "decision":
-            fact_id = user_payload["facts"][0]["fact_id"]
+            self.decision_calls += 1
+            if self.protocol_on_decision_once and self.decision_calls == 1:
+                raise ProviderProtocolError("fixture decision protocol failure")
             target_paths = ["app.txt", *user_payload.get("owner_adopt_existing_paths", [])]
+            fact_ids = []
+            for target_path in target_paths:
+                match = next(
+                    (
+                        item["fact_id"]
+                        for item in user_payload["facts"]
+                        if item.get("path") == target_path
+                    ),
+                    None,
+                )
+                if match is not None:
+                    fact_ids.append(match)
             payload = {
                 "status": "READY_FOR_IMPLEMENTATION",
                 "target_paths": target_paths,
@@ -64,27 +87,29 @@ class FixtureProvider:
                 "desktop_checks": ["exact build and archive verification"],
                 "device_steps": [],
                 "documentation_targets": [],
-                "goal_achieved_condition": ["artifact exists and owner target-only commit closes"],
-                "fact_ids": [fact_id],
+                "goal_achieved_condition": [
+                    user_payload["success"][0]
+                    if user_payload.get("success")
+                    else "artifact exists and owner target-only commit closes"
+                ],
+                "fact_ids": fact_ids,
+                "blockers": [],
             }
         elif purpose == "implementation":
-            target = user_payload["targets"][0]
+            self.implementation_calls += 1
+            target = user_payload["target"]
             fact_id = user_payload["facts"][0]["fact_id"]
-            if target["path"] in user_payload.get("owner_adopt_existing_paths", []):
-                change = {
-                    "path": target["path"],
-                    "action": "ADOPT",
-                    "rationale_fact_ids": [fact_id],
-                    "before_sha256": target["before_sha256"],
-                }
-            else:
-                change = {
-                    "path": "app.txt",
-                    "action": "MODIFY",
-                    "rationale_fact_ids": [fact_id],
-                    "before_sha256": target["before_sha256"],
+            change = {
+                "path": target["path"],
+                "action": "MODIFY",
+                "rationale_fact_ids": [fact_id],
+                "before_sha256": target["before_sha256"],
+                "line_edits": [{
+                    "start_line": 1,
+                    "end_line": 1,
                     "replacement_text": "after\n",
-                }
+                }],
+            }
             payload = {"changes": [change]}
         elif purpose == "review":
             fact_id = user_payload["facts"][0]["fact_id"]
@@ -241,6 +266,11 @@ class OrchestratorIntegrationTests(unittest.TestCase):
             contract = load_contract(state.contract_path)
             actions = {target.path: target.action for target in contract.targets}
             self.assertEqual(actions, {"app.txt": "MODIFY", "adopted.txt": "ADOPT", "new.txt": "ADOPT"})
+            self.assertEqual(
+                provider.implementation_calls,
+                1,
+                "Owner-authorized ADOPT targets must not consume implementation model calls.",
+            )
             orchestrator.approve(state.task_id, approval_phrase(contract))
             completed = orchestrator.resume(state.task_id)
             self.assertEqual(completed.verdict, Verdict.GOAL_ACHIEVED.value, completed.failure)
@@ -288,6 +318,46 @@ class OrchestratorIntegrationTests(unittest.TestCase):
             self.assertEqual(completed_understand.verdict, Verdict.READY_FOR_OWNER_APPROVAL.value, completed_understand.failure)
             total_chunks = completed_understand.evidence["checkpointed_chunks"]
             self.assertEqual(provider.fact_calls, total_chunks + 1)
+
+
+    def test_decide_failure_resumes_without_repeating_understand_provider_calls(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            provider = FixtureProvider(protocol_on_decision_once=True)
+            owner, config, profile, request, runtime, provider, router = self._fixture(root, provider)
+            orchestrator = WorkspaceOrchestrator(config, router=router)
+            blocked = orchestrator.start(profile, request)
+            self.assertEqual(blocked.current_phase, "DECIDE")
+            self.assertEqual(blocked.verdict, "BLOCKED_PROVIDER_PROTOCOL")
+            completed_fact_calls = provider.fact_calls
+            self.assertGreater(completed_fact_calls, 0)
+            resumed = orchestrator.resume(blocked.task_id)
+            self.assertEqual(resumed.verdict, Verdict.READY_FOR_OWNER_APPROVAL.value, resumed.failure)
+            self.assertEqual(provider.fact_calls, completed_fact_calls)
+            self.assertEqual(provider.decision_calls, 2)
+
+    def test_decision_validator_rejects_blocked_status_without_exact_blockers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            owner, config, profile_path, request_path, runtime, provider, router = self._fixture(root)
+            from workspace.configuration import load_project_profile, load_task_request
+            from workspace.models import Fact
+            profile = load_project_profile(profile_path)
+            request = load_task_request(request_path)
+            facts = [Fact(
+                fact_id="f-valid",
+                file_key="key",
+                start_record=1,
+                end_record=1,
+                claim="valid",
+                excerpt_sha256="0" * 64,
+            )]
+            with self.assertRaises(ProviderProtocolError):
+                WorkspaceOrchestrator._validate_decision({
+                    "status": "BLOCKED_MISSING_EVIDENCE",
+                    "fact_ids": ["f-valid"],
+                    "blockers": [],
+                }, profile, request, facts)
 
     def test_build_generated_unapproved_file_blocks_closure(self):
         with tempfile.TemporaryDirectory() as temp:

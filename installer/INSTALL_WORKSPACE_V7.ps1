@@ -24,6 +24,36 @@ function Test-SameOrChild([string]$Candidate, [string]$Root) {
         $candidateFull.StartsWith($rootFull + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)
 }
 
+function Get-TreeFingerprint([string]$Root) {
+    if (-not (Test-Path -LiteralPath $Root)) {
+        return $null
+    }
+    $resolved = (Resolve-Path -LiteralPath $Root).Path.TrimEnd('\')
+    $records = @()
+    $totalBytes = [int64]0
+    Get-ChildItem -LiteralPath $resolved -Recurse -File -Force |
+        Sort-Object FullName |
+        ForEach-Object {
+            $relative = $_.FullName.Substring($resolved.Length).TrimStart('\').Replace('\', '/')
+            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
+            $records += "$relative`t$($_.Length)`t$hash"
+            $totalBytes += [int64]$_.Length
+        }
+    $payload = [Text.Encoding]::UTF8.GetBytes(($records -join "`n"))
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $digest = ([BitConverter]::ToString($sha.ComputeHash($payload))).Replace('-', '').ToLowerInvariant()
+    }
+    finally {
+        $sha.Dispose()
+    }
+    return [PSCustomObject]@{
+        file_count = $records.Count
+        total_bytes = $totalBytes
+        sha256 = $digest
+    }
+}
+
 New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 Start-Transcript -Path $LogPath -Force | Out-Null
 
@@ -80,6 +110,11 @@ try {
     & $Python.Source (Join-Path $Stage "main.py") self-test --start-dir (Join-Path $Stage "tests")
     if ($LASTEXITCODE -ne 0) { Fail "Staged offline acceptance failed." }
 
+    $RuntimeFingerprintBefore = Get-TreeFingerprint (Join-Path $InstallRoot "runtime")
+    if ($null -ne $RuntimeFingerprintBefore) {
+        Write-Host "Existing runtime detected: files=$($RuntimeFingerprintBefore.file_count) bytes=$($RuntimeFingerprintBefore.total_bytes) sha256=$($RuntimeFingerprintBefore.sha256)"
+    }
+
     $MovedExisting = $false
     if (Test-Path -LiteralPath $InstallRoot) {
         Move-Item -LiteralPath $InstallRoot -Destination $Backup
@@ -87,6 +122,22 @@ try {
     }
     try {
         Move-Item -LiteralPath $Stage -Destination $InstallRoot
+        if ($MovedExisting -and $null -ne $RuntimeFingerprintBefore) {
+            $BackupRuntime = Join-Path $Backup "runtime"
+            $InstalledRuntime = Join-Path $InstallRoot "runtime"
+            if (-not (Test-Path -LiteralPath $BackupRuntime)) {
+                Fail "Previous runtime disappeared from the transactional backup."
+            }
+            Copy-Item -LiteralPath $BackupRuntime -Destination $InstalledRuntime -Recurse -Force
+            $RuntimeFingerprintAfter = Get-TreeFingerprint $InstalledRuntime
+            if ($null -eq $RuntimeFingerprintAfter -or
+                $RuntimeFingerprintAfter.file_count -ne $RuntimeFingerprintBefore.file_count -or
+                $RuntimeFingerprintAfter.total_bytes -ne $RuntimeFingerprintBefore.total_bytes -or
+                $RuntimeFingerprintAfter.sha256 -ne $RuntimeFingerprintBefore.sha256) {
+                Fail "Runtime preservation fingerprint mismatch; previous installation will be restored."
+            }
+            Write-Host "RUNTIME_PRESERVATION: PASS files=$($RuntimeFingerprintAfter.file_count) bytes=$($RuntimeFingerprintAfter.total_bytes) sha256=$($RuntimeFingerprintAfter.sha256)"
+        }
     }
     catch {
         if (Test-Path -LiteralPath $InstallRoot) {

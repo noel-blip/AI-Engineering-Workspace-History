@@ -89,4 +89,14 @@ Install this candidate transactionally, run the installed Echo read-only preflig
 
 ## Structured-thinking acceptance receipt
 
-`RUN_LOCAL_MODEL_ACCEPTANCE.cmd` must report schema `workspace-v7-local-model-acceptance-6`, `structured_thinking: disabled`, `think: false`, `fact_output_max_items: 6`, `fact_claim_max_chars: 360`, and `fact_num_predict: 1024`. If any probe times out, emits malformed JSON, returns the wrong model identity, or does not produce that receipt, installation must not begin.
+`RUN_LOCAL_MODEL_ACCEPTANCE.cmd` must report schema `workspace-v7-local-model-acceptance-7`, `structured_thinking: disabled`, `think: false`, `fact_output_max_items: 6`, `fact_claim_max_chars: 360`, `fact_num_predict: 1024`, and the deterministic fact semantics list (`ascending_record_range`, `non_blank_claim`, `unique_fact_identity`, `single_exact_error_protocol_repair`). If any probe times out, emits malformed JSON, returns the wrong model identity, or does not produce that receipt, installation must not begin.
+
+## Guarded one-session correction workflow
+
+For a correction release that must preserve an existing task, run only:
+
+```bat
+RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
+```
+
+The launcher starts reconciliation only after owner acceptance and installation succeed. A valid cross-install resume prints `RUNTIME_PRESERVATION: PASS`. For the current Gate 4 task, any new `[UNDERSTAND] model facts started:` line after installation indicates checkpoint preservation failed and the run must be stopped.

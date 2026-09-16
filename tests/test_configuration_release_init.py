@@ -276,6 +276,30 @@ class ReleaseVerifierTests(unittest.TestCase):
         self.assertIn(b"INSTALLATION_ACCEPTANCE: FAIL", installer)
 
 
+    def test_windows_installer_preserves_existing_runtime_by_exact_tree_fingerprint(self):
+        release_root = Path(__file__).resolve().parents[1]
+        installer = (release_root / "installer" / "INSTALL_WORKSPACE_V7.ps1").read_text(encoding="ascii")
+        self.assertIn("Get-TreeFingerprint", installer)
+        self.assertIn('Join-Path $InstallRoot "runtime"', installer)
+        self.assertIn('Join-Path $Backup "runtime"', installer)
+        self.assertIn("Runtime preservation fingerprint mismatch", installer)
+        self.assertIn("RUNTIME_PRESERVATION: PASS", installer)
+        self.assertLess(installer.index("$RuntimeFingerprintBefore"), installer.index("Move-Item -LiteralPath $InstallRoot"))
+        self.assertLess(installer.index("Move-Item -LiteralPath $Stage"), installer.index("RUNTIME_PRESERVATION: PASS"))
+
+    def test_single_session_launcher_gates_install_before_baseline_resume(self):
+        release_root = Path(__file__).resolve().parents[1]
+        launcher = (release_root / "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd").read_text(encoding="ascii")
+        self.assertIn("RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd", launcher)
+        self.assertIn("if errorlevel 1", launcher)
+        self.assertIn("BASELINE RECONCILIATION WAS NOT STARTED", launcher)
+        self.assertIn("RUN_ECHO_BASELINE_RECONCILIATION.cmd", launcher)
+        self.assertLess(
+            launcher.index("RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd"),
+            launcher.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"),
+        )
+        self.assertIn("pause", launcher.casefold())
+
     def test_baseline_orchestrator_reports_fact_progress(self):
         release_root = Path(__file__).resolve().parents[1]
         orchestrator = (release_root / "workspace" / "orchestrator.py").read_text(encoding="utf-8")
@@ -295,6 +319,23 @@ class ReleaseVerifierTests(unittest.TestCase):
         ]:
             launcher = (release_root / name).read_text(encoding="utf-8")
             self.assertIn(local_config, launcher)
+
+    def test_local_model_launcher_streams_progress_and_preserves_exit_code(self):
+        release_root = Path(__file__).resolve().parents[1]
+        launcher = (release_root / "RUN_LOCAL_MODEL_ACCEPTANCE.cmd").read_text(encoding="ascii")
+        self.assertIn("Tee-Object", launcher)
+        self.assertIn("WORKSPACE_LOCAL_ACCEPTANCE_LOG", launcher)
+        self.assertIn("exit $LASTEXITCODE", launcher)
+        self.assertIn("See the typed provider failure above", launcher)
+        self.assertIn("2>&1 | Tee-Object", launcher)
+        self.assertNotIn("2^>^&1", launcher)
+        self.assertNotIn('> "%LOG%" 2>&1', launcher)
+
+    def test_local_model_launcher_uses_powershell_compatible_redirection(self):
+        release_root = Path(__file__).resolve().parents[1]
+        launcher = (release_root / "RUN_LOCAL_MODEL_ACCEPTANCE.cmd").read_text(encoding="ascii")
+        self.assertIn("2>&1 | Tee-Object", launcher)
+        self.assertNotIn("2^>^&1", launcher)
 
     def test_release_contains_no_rejected_router_architecture_references(self):
         release_root = Path(__file__).resolve().parents[1]
@@ -356,6 +397,56 @@ class ReleaseVerifierTests(unittest.TestCase):
         self.assertLess(launcher.index("RUN_OFFLINE_ACCEPTANCE.cmd"), launcher.index("RUN_LOCAL_MODEL_ACCEPTANCE.cmd"))
         self.assertLess(launcher.index("RUN_LOCAL_MODEL_ACCEPTANCE.cmd"), launcher.index("INSTALL_WORKSPACE_V7.ps1"))
         self.assertLess(launcher.index("INSTALL_WORKSPACE_V7.ps1"), launcher.index("RUN_ECHO_PREFLIGHT.cmd"))
+
+    def test_detailed_continuity_documentation_is_shipped(self):
+        release_root = Path(__file__).resolve().parents[1]
+        required = [
+            "docs/MASTER_SYSTEM_VISION.md",
+            "docs/WORKSPACE_GATE_1_8_DETAILED_LEDGER.md",
+            "docs/WORKSPACE_FILE_RESPONSIBILITY_MAP.md",
+            "docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md",
+            "docs/ECHO_MUSIC_PHASE_1_10_DETAILED_MIRROR.md",
+            "docs/CURRENT_OPERATIONAL_HANDOFF.md",
+            "docs/SOURCE_AND_EVIDENCE_REGISTER.md",
+            "docs/CONFLICT_AND_UNKNOWN_REGISTER.md",
+            "docs/DOCUMENTATION_GOVERNANCE.md",
+            "docs/context/current_state.json",
+            "docs/context/gate_matrix.json",
+            "docs/context/workspace_file_map.json",
+            "docs/context/echo_phase_matrix.json",
+            "docs/context/source_index.json",
+            "docs/echo-draft/PRODUCT_MASTER_VISION.md",
+            "docs/echo-draft/PHASE_1_10_DETAILED_LEDGER.md",
+            "docs/echo-draft/FEATURE_AND_ARCHITECTURE_MAP.md",
+            "docs/echo-draft/FILE_RESPONSIBILITY_MAP.md",
+            "docs/echo-draft/AUDIO_ENGINEERING_VISION.md",
+            "docs/echo-draft/UI_UX_CUSTOMIZATION_AND_POLISHING_VISION.md",
+            "docs/echo-draft/VERIFIED_BASELINE.md",
+            "docs/echo-draft/FUTURE_PHASES_AND_BACKLOG.md",
+            "docs/echo-draft/WORKSPACE_INTEGRATION.md",
+            "docs/echo-draft/HISTORY_CONFLICTS_AND_GAPS.md",
+            "docs/echo-draft/context/current_state.json",
+            "docs/echo-draft/context/phase_matrix.json",
+            "docs/echo-draft/context/file_map.json",
+            "docs/echo-draft/context/feature_map.json",
+            "docs/echo-draft/context/verification_matrix.json",
+        ]
+        missing = [item for item in required if not (release_root / item).is_file()]
+        self.assertEqual(missing, [])
+        current = json.loads((release_root / "docs/context/current_state.json").read_text())
+        self.assertEqual(current["workspace"]["gates"]["4"], "REOPENED_DECIDE_CONTRACT_CORRECTION_REQUIRED")
+        echo_map = json.loads((release_root / "docs/echo-draft/context/file_map.json").read_text())
+        self.assertGreaterEqual(len(echo_map), 1200)
+
+    def test_single_session_launcher_rejects_exact_unsafe_contract_before_resume(self):
+        release_root = Path(__file__).resolve().parents[1]
+        launcher = (release_root / "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd").read_text(encoding="ascii")
+        unsafe_hash = "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662"
+        self.assertIn("reject-contract", launcher)
+        self.assertIn(unsafe_hash, launcher)
+        self.assertIn("EXACT CONTRACT REJECTION FAILED", launcher)
+        self.assertLess(launcher.index("reject-contract"), launcher.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
+
 
     def test_release_unexpected_file_blocks(self):
         with tempfile.TemporaryDirectory() as temp:

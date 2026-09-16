@@ -16,7 +16,15 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Protocol, Sequence
 
-from .constants import DEFAULT_FACT_NUM_PREDICT
+from .constants import (
+    DEFAULT_DECISION_NUM_CTX,
+    DEFAULT_DECISION_NUM_PREDICT,
+    DEFAULT_DECISION_REQUEST_MAX_BYTES,
+    DEFAULT_IMPLEMENTATION_NUM_CTX,
+    DEFAULT_IMPLEMENTATION_NUM_PREDICT,
+    DEFAULT_IMPLEMENTATION_REQUEST_MAX_BYTES,
+    DEFAULT_FACT_NUM_PREDICT,
+)
 from .errors import ProviderProtocolError, ProviderQuota, ProviderUnavailable
 from .io_utils import atomic_write_bytes, atomic_write_json, atomic_write_text, canonical_json_bytes, sha256_bytes, utc_now
 
@@ -301,6 +309,26 @@ def _contract_value_json_schema(raw_spec: Mapping[str, Any], *, path: str) -> Di
             if maximum < 0:
                 raise ProviderProtocolError(f"Response contract max_length for {path} is invalid.")
             schema["maxLength"] = maximum
+    if type_name == "array":
+        raw_items = spec.get("items")
+        if raw_items is not None:
+            if not isinstance(raw_items, Mapping):
+                raise ProviderProtocolError(f"Response contract array item specification is invalid for {path}.")
+            schema["items"] = _contract_value_json_schema(raw_items, path=f"{path}[]")
+        if "min_items" in spec:
+            minimum = int(spec["min_items"])
+            if minimum < 0:
+                raise ProviderProtocolError(f"Response contract min_items for {path} is invalid.")
+            schema["minItems"] = minimum
+        if "max_items" in spec:
+            maximum = int(spec["max_items"])
+            if maximum < 0:
+                raise ProviderProtocolError(f"Response contract max_items for {path} is invalid.")
+            schema["maxItems"] = maximum
+        if "minItems" in schema and "maxItems" in schema and schema["maxItems"] < schema["minItems"]:
+            raise ProviderProtocolError(f"Response contract array range for {path} is invalid.")
+        if bool(spec.get("unique_items", False)):
+            schema["uniqueItems"] = True
     if type_name == "object":
         required = [str(item) for item in spec.get("required", [])]
         allowed_value = spec.get("allowed")
@@ -347,6 +375,23 @@ def _validate_contract_value(value: Any, raw_spec: Mapping[str, Any], *, path: s
             raise ProviderProtocolError(f"Provider value {path} is shorter than the allowed minimum.")
         if "max_length" in spec and len(value) > int(spec["max_length"]):
             raise ProviderProtocolError(f"Provider value {path} exceeds the allowed maximum length.")
+        if bool(spec.get("non_blank", False)) and not value.strip():
+            raise ProviderProtocolError(f"Provider value {path} must contain non-whitespace text.")
+    if type_name == "array":
+        if "min_items" in spec and len(value) < int(spec["min_items"]):
+            raise ProviderProtocolError(f"Provider value {path} must contain at least {int(spec['min_items'])} items.")
+        if "max_items" in spec and len(value) > int(spec["max_items"]):
+            raise ProviderProtocolError(f"Provider value {path} must contain at most {int(spec['max_items'])} items.")
+        if bool(spec.get("unique_items", False)):
+            fingerprints = [json.dumps(item, ensure_ascii=False, sort_keys=True, separators=(",", ":")) for item in value]
+            if len(fingerprints) != len(set(fingerprints)):
+                raise ProviderProtocolError(f"Provider value {path} must not contain duplicate items.")
+        raw_items = spec.get("items")
+        if raw_items is not None:
+            if not isinstance(raw_items, Mapping):
+                raise ProviderProtocolError(f"Response contract array item specification is invalid for {path}.")
+            for index, item in enumerate(value):
+                _validate_contract_value(item, raw_items, path=f"{path}[{index}]")
     if type_name == "object":
         required = [str(item) for item in spec.get("required", [])]
         missing = [key for key in required if key not in value]
@@ -386,6 +431,14 @@ def _response_contract_json_schema(contract: Mapping[str, Any]) -> Dict[str, Any
     for key in sorted(keys):
         type_name = types.get(key)
         properties[key] = {"type": json_types[type_name]} if type_name in json_types else {}
+
+    for key, raw_values in dict(contract.get("string_enums", {})).items():
+        if properties.get(key, {}).get("type") != "string":
+            raise ProviderProtocolError(f"Response contract string_enums references non-string key: {key}")
+        values = [str(item) for item in raw_values]
+        if not values or len(set(values)) != len(values):
+            raise ProviderProtocolError(f"Response contract string enum for {key} must be non-empty and unique.")
+        properties[key]["enum"] = values
 
     array_items = dict(contract.get("array_items", {}))
     for key, raw_spec in array_items.items():
@@ -433,6 +486,10 @@ def _validate_response_contract(payload: Mapping[str, Any], contract: Mapping[st
         if key in payload and type_name in type_map and not isinstance(payload[key], type_map[type_name]):
             raise ProviderProtocolError(f"Provider key {key!r} must be {type_name}.")
 
+    for key, raw_values in dict(contract.get("string_enums", {})).items():
+        if key in payload and payload[key] not in [str(item) for item in raw_values]:
+            raise ProviderProtocolError(f"Provider key {key!r} is not one exact allowed value: {payload[key]!r}.")
+
     for key, raw_spec in dict(contract.get("array_items", {})).items():
         if key not in payload or not isinstance(payload[key], list):
             continue
@@ -446,11 +503,90 @@ def _validate_response_contract(payload: Mapping[str, Any], contract: Mapping[st
     for key, maximum in dict(contract.get("array_max_items", {})).items():
         if key in payload and isinstance(payload[key], list) and len(payload[key]) > int(maximum):
             raise ProviderProtocolError(f"Provider key {key!r} must contain at most {int(maximum)} items.")
+
+    for rule in contract.get("conditional_array_min_items", []):
+        if not isinstance(rule, Mapping):
+            raise ProviderProtocolError("Response contract conditional minimum rule is invalid.")
+        when_key = str(rule.get("when_key", ""))
+        array_key = str(rule.get("array_key", ""))
+        minimum = int(rule.get("min_items", 0))
+        if payload.get(when_key) == rule.get("equals"):
+            values = payload.get(array_key)
+            if not isinstance(values, list) or len(values) < minimum:
+                raise ProviderProtocolError(
+                    f"Provider key {array_key!r} must contain at least {minimum} items when "
+                    f"{when_key!r} is {rule.get('equals')!r}."
+                )
+    for rule in contract.get("conditional_array_max_items", []):
+        if not isinstance(rule, Mapping):
+            raise ProviderProtocolError("Response contract conditional maximum rule is invalid.")
+        when_key = str(rule.get("when_key", ""))
+        array_key = str(rule.get("array_key", ""))
+        maximum = int(rule.get("max_items", 0))
+        if payload.get(when_key) == rule.get("equals"):
+            values = payload.get(array_key)
+            if not isinstance(values, list) or len(values) > maximum:
+                raise ProviderProtocolError(
+                    f"Provider key {array_key!r} must contain at most {maximum} items when "
+                    f"{when_key!r} is {rule.get('equals')!r}."
+                )
     for key in contract.get("array_unique_items", []):
         if key in payload and isinstance(payload[key], list):
             values = payload[key]
-            if len(values) != len(set(values)):
+            try:
+                unique_count = len({json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) for value in values})
+            except (TypeError, ValueError) as exc:
+                raise ProviderProtocolError(f"Provider key {key!r} contains a value that cannot be compared for uniqueness.") from exc
+            if len(values) != unique_count:
                 raise ProviderProtocolError(f"Provider key {key!r} must not contain duplicate items.")
+
+    for key, raw_pairs in dict(contract.get("array_item_integer_order", {})).items():
+        values = payload.get(key)
+        if not isinstance(values, list):
+            continue
+        pairs = list(raw_pairs)
+        for pair in pairs:
+            if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+                raise ProviderProtocolError(f"Response contract integer-order rule for {key!r} is invalid.")
+            lower_key, upper_key = str(pair[0]), str(pair[1])
+            for index, item in enumerate(values):
+                if not isinstance(item, dict):
+                    continue
+                lower = item.get(lower_key)
+                upper = item.get(upper_key)
+                if (
+                    not isinstance(lower, int)
+                    or isinstance(lower, bool)
+                    or not isinstance(upper, int)
+                    or isinstance(upper, bool)
+                ):
+                    continue
+                if lower > upper:
+                    raise ProviderProtocolError(
+                        f"Provider value {key}[{index}].{lower_key} must be less than or equal to "
+                        f"{key}[{index}].{upper_key}."
+                    )
+
+    for key, raw_fields in dict(contract.get("array_item_unique_by", {})).items():
+        values = payload.get(key)
+        if not isinstance(values, list):
+            continue
+        fields = [str(field) for field in raw_fields]
+        if not fields:
+            raise ProviderProtocolError(f"Response contract unique-by rule for {key!r} is empty.")
+        seen = set()
+        for index, item in enumerate(values):
+            if not isinstance(item, dict) or any(field not in item for field in fields):
+                continue
+            fingerprint = tuple(
+                json.dumps(item[field], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                for field in fields
+            )
+            if fingerprint in seen:
+                raise ProviderProtocolError(
+                    f"Provider value {key}[{index}] duplicates an earlier item across fields {fields}."
+                )
+            seen.add(fingerprint)
 
 
 def _decode_ollama_response(raw: bytes, *, expected_model: str) -> tuple[Dict[str, Any], int]:
@@ -586,12 +722,22 @@ class OllamaProvider:
 
         schema = _response_contract_json_schema(response_contract)
         schema_text = json.dumps(schema, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-        grounded_system_prompt = (
-            f"{system_prompt.rstrip()}\n\n"
-            "Return exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. "
-            "The response must validate against this exact JSON schema:\n"
-            f"{schema_text}"
-        )
+        if purpose in {"decision", "implementation"}:
+            # Ollama already receives the exact closed schema through the top-level format field.
+            # Repeating it inside bounded decision or implementation prompts wastes scarce local
+            # context and can leave too few tokens to finish the JSON object.
+            grounded_system_prompt = (
+                f"{system_prompt.rstrip()}\n\n"
+                "Return exactly one JSON object matching the supplied response schema. "
+                "Do not add prose, markdown, code fences, or wrapper objects."
+            )
+        else:
+            grounded_system_prompt = (
+                f"{system_prompt.rstrip()}\n\n"
+                "Return exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. "
+                "The response must validate against this exact JSON schema:\n"
+                f"{schema_text}"
+            )
         attempts: List[Dict[str, Any]] = []
         last_protocol_error: Optional[ProviderProtocolError] = None
 
@@ -600,18 +746,30 @@ class OllamaProvider:
             attempt_dir.mkdir(parents=True, exist_ok=True)
             prompt = grounded_system_prompt
             if attempt > 1:
+                exact_error = str(last_protocol_error or "The previous response violated the response contract.")
                 prompt += (
-                    "\n\nThis is the single protocol-repair retry. The previous response violated the schema. "
-                    "Return the required root keys directly and nothing else."
+                    "\n\nThis is the single protocol-repair retry. "
+                    f"The previous response failed deterministic validation: {exact_error} "
+                    "Correct that exact issue, preserve supported facts where possible, omit any fact that cannot be corrected from the numbered records, "
+                    "and return the required root keys directly with nothing else."
                 )
             options: Dict[str, Any] = {"temperature": 0}
-            if purpose in {"selection", "facts"}:
-                # Selection and numbered fact prompts must remain fully visible instead of
-                # silently falling back to Ollama's approximately 2K-token default context.
-                options["num_ctx"] = 8192
+            if purpose in {"selection", "facts", "decision"}:
+                # Evidence selection, numbered facts, and bounded decisions must remain fully visible
+                # instead of silently falling back to a roughly 2K-token context.
+                options["num_ctx"] = DEFAULT_DECISION_NUM_CTX
+            if purpose == "implementation":
+                options["num_ctx"] = DEFAULT_IMPLEMENTATION_NUM_CTX
             if purpose == "facts":
                 # Bound local generation after the response schema has bounded fact count and claim length.
                 options["num_predict"] = DEFAULT_FACT_NUM_PREDICT
+            if purpose == "decision":
+                # The decision schema is output-bounded; prevent an unnecessarily long local generation.
+                options["num_predict"] = DEFAULT_DECISION_NUM_PREDICT
+            if purpose == "implementation":
+                # Bounded line edits are small; reserve enough output for one strict object without
+                # allowing whole-file generations.
+                options["num_predict"] = DEFAULT_IMPLEMENTATION_NUM_PREDICT
             request_payload = {
                 "model": model,
                 # Every Workspace provider call is a strict structured-output transaction.
@@ -629,13 +787,19 @@ class OllamaProvider:
             }
             request_bytes = canonical_json_bytes(request_payload)
             request_sha = sha256_bytes(request_bytes)
-            if len(request_bytes) > self.max_request_bytes:
+            if purpose == "decision":
+                decision_boundary = DEFAULT_DECISION_REQUEST_MAX_BYTES
+            elif purpose == "implementation":
+                decision_boundary = DEFAULT_IMPLEMENTATION_REQUEST_MAX_BYTES
+            else:
+                decision_boundary = self.max_request_bytes
+            if len(request_bytes) > decision_boundary:
                 boundary_record = {
                     "status": "BLOCKED_PROVIDER_PROTOCOL",
                     "kind": "request_too_large",
                     "request_sha256": request_sha,
                     "request_bytes": len(request_bytes),
-                    "max_request_bytes": self.max_request_bytes,
+                    "max_request_bytes": decision_boundary,
                 }
                 atomic_write_json(attempt_dir / "request-boundary-error.json", boundary_record)
                 atomic_write_json(call_dir / "attempt-summary.json", {"attempts": [boundary_record], "status": "BLOCKED_PROVIDER_PROTOCOL"})
@@ -719,11 +883,25 @@ class OllamaProvider:
             raw_path = attempt_dir / "response-envelope.raw.ndjson"
             atomic_write_bytes(raw_path, raw)
             content_path: Optional[Path] = None
+            non_retryable_protocol = False
             try:
                 envelope, event_count = _decode_ollama_response(raw, expected_model=model)
                 content = envelope["message"]["content"]
                 content_path = attempt_dir / "response-content.txt"
                 atomic_write_text(content_path, content)
+                if str(envelope.get("done_reason", "")).casefold() == "length":
+                    non_retryable_protocol = True
+                    raise ProviderProtocolError(
+                        "Ollama exhausted the configured context/output capacity before completing JSON.",
+                        details={
+                            "kind": "generation_length_exhausted",
+                            "prompt_eval_count": envelope.get("prompt_eval_count"),
+                            "eval_count": envelope.get("eval_count"),
+                            "num_ctx": options.get("num_ctx"),
+                            "num_predict": options.get("num_predict"),
+                            "done_reason": envelope.get("done_reason"),
+                        },
+                    )
                 payload = _parse_json_content(content)
                 _validate_response_contract(payload, response_contract)
                 actual_model = str(envelope.get("model") or model)
@@ -815,9 +993,12 @@ class OllamaProvider:
                 "requested_model": model,
                 "purpose": purpose,
                 "duration_seconds": transport.duration_seconds,
+                "details": protocol_error.details,
             }
             attempts.append(error_record)
             atomic_write_json(attempt_dir / "protocol-error.json", error_record)
+            if non_retryable_protocol:
+                break
 
         atomic_write_json(call_dir / "attempt-summary.json", {"attempts": attempts, "status": "BLOCKED_PROVIDER_PROTOCOL"})
         final = last_protocol_error or ProviderProtocolError("Ollama response violated the provider protocol.")

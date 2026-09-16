@@ -77,3 +77,8 @@ The exact replay distinguishes source-byte size from record-density overhead. Ca
 ## Gate 4 Qwen 3.5 reasoning-only timeout evidence
 
 `GATE4_QWEN35_STRUCTURED_THINKING_REAL_EVIDENCE_REPLAY.json` records the exact 1,040-byte implementation request, the 275,660-byte partial NDJSON stream, 1,843 thinking events, 8,271 reasoning characters, zero content characters, and no terminal event. It also compares the reasoning trace with the earlier successful Gate 3 replay of the same request. The replay proves the missing top-level thinking control and the reasoning-only stream; it does not claim owner-runtime success after correction.
+
+
+## Gate 4 reversed fact-range evidence
+
+The preserved `GATE4_REVERSED_FACT_RANGE_EVIDENCE.zip` bundle has SHA-256 `4BAFE19605C7113D8B66BFF593B3FADD97F989DDCCD90F40F30FDF7840ADC0F`. It proves the real task retained 30 checkpoints and 144 facts, then `MainActivity.kt` chunk 15 (records 1050–1119) returned a second fact with `start_record=1089` and `end_record=1070`. The 45,578-byte raw NDJSON response completed normally and passed the old JSON shape/bounds contract; the later evidence validator rejected the reversed interval before checkpoint creation. No Echo side effect, contract, approval, build, commit, APK, or device action occurred.

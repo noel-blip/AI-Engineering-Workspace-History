@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+from collections import Counter
+from copy import deepcopy
 from dataclasses import asdict
+import math
+import re
 from typing import Any, Dict, Iterable, List, Mapping, Sequence
 
 from .errors import ProviderProtocolError
+from .io_utils import sha256_bytes
 from .constants import (
     DEFAULT_FACT_CLAIM_MAX_CHARS,
+    DEFAULT_DECISION_FACT_MAX_ITEMS,
     DEFAULT_FACT_MAX_ITEMS,
     DEFAULT_SELECTION_MAX_ITEMS,
 )
@@ -88,14 +94,23 @@ def fact_response_contract(
                         "type": "string",
                         "min_length": 1,
                         "max_length": int(claim_max_length),
+                        "non_blank": True,
                     },
                 },
             }
+        },
+        "array_item_integer_order": {
+            "facts": [["start_record", "end_record"]],
+        },
+        "array_item_unique_by": {
+            "facts": ["start_record", "end_record", "claim"],
         },
     }
 
 
 FACT_CONTRACT = fact_response_contract()
+_DECISION_STATUSES = ["READY_FOR_IMPLEMENTATION", "BLOCKED_MISSING_EVIDENCE"]
+
 DECISION_CONTRACT = {
     "required": [
         "status",
@@ -107,6 +122,7 @@ DECISION_CONTRACT = {
         "documentation_targets",
         "goal_achieved_condition",
         "fact_ids",
+        "blockers",
     ],
     "allowed": [
         "status",
@@ -130,13 +146,639 @@ DECISION_CONTRACT = {
         "documentation_targets": "array",
         "goal_achieved_condition": "array",
         "fact_ids": "array",
+        "blockers": "array",
     },
 }
+
+_DECISION_TOKEN_RE = re.compile(r"[A-Za-z0-9_]+")
+_DECISION_STOP_WORDS = frozenset({
+    "the", "and", "for", "with", "that", "this", "from", "into", "only", "must", "when",
+    "after", "before", "current", "existing", "exact", "owner", "verified", "verification",
+    "without", "every", "all", "any", "one", "work", "working", "file", "files", "source",
+    "state", "path", "paths", "project", "echo", "music", "app", "should", "required",
+    "requires", "remains", "preserve", "preserved", "change", "changes", "changing", "result",
+    "results", "using", "used", "does", "not", "are", "was", "were", "has", "have", "its",
+    "their", "then", "than", "while", "through", "across", "plus", "or",
+})
+
+
+def _decision_tokens(value: str) -> set[str]:
+    expanded = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", str(value))
+    return {
+        token.casefold()
+        for token in _DECISION_TOKEN_RE.findall(expanded)
+        if len(token) >= 3 and token.casefold() not in _DECISION_STOP_WORDS
+    }
+
+
+def select_decision_facts(
+    request: TaskRequest,
+    profile: ProjectProfile,
+    manifest: Mapping[str, Any],
+    facts: Sequence[Fact],
+    *,
+    max_items: int = DEFAULT_DECISION_FACT_MAX_ITEMS,
+) -> List[Fact]:
+    """Select a deterministic, context-bounded fact set for the DECIDE model.
+
+    UNDERSTAND remains complete and durable. DECIDE receives the most relevant validated facts,
+    rather than silently truncating the full fact corpus inside Ollama's context window.
+    """
+
+    limit = int(max_items)
+    if limit < 1:
+        raise ProviderProtocolError("Decision fact maximum must be positive.")
+    path_by_key = {
+        str(item.get("key", "")): str(item.get("relative_path", "")).replace("\\", "/")
+        for item in manifest.get("selected", [])
+        if isinstance(item, Mapping)
+    }
+    if not path_by_key:
+        raise ProviderProtocolError("Decision fact selection requires a non-empty evidence manifest.")
+    exact_paths = {
+        str(path).replace("\\", "/")
+        for path in set(request.adopt_existing_paths).union(request.required_file_sha256)
+    }
+    goal_text = " ".join([
+        request.goal,
+        *request.success_criteria,
+        *sorted(exact_paths),
+        *profile.build_tasks,
+        *profile.artifact_paths,
+        profile.package_name or "",
+    ])
+    goal_terms = _decision_tokens(goal_text)
+    fact_terms = [_decision_tokens(f"{fact.claim} {path_by_key.get(fact.file_key, '')}") for fact in facts]
+    document_frequency: Counter[str] = Counter()
+    for tokens in fact_terms:
+        document_frequency.update(tokens)
+    fact_count = max(1, len(facts))
+    emphasized_phrases = [
+        phrase
+        for phrase in (
+            "high refresh", "log.d", "collector mode", "online home", "embedded artwork",
+            "equalizer", "eac3", "apk", "gradle", "commit", "runtime", "crash", "anr",
+            "adopt", "channel counts", "multichannel",
+        )
+        if phrase in goal_text.casefold()
+    ]
+    exact_names: List[str] = []
+    for path in sorted(exact_paths):
+        name = path.rsplit("/", 1)[-1].casefold()
+        exact_names.extend([name, name.rsplit(".", 1)[0]])
+
+    def score(index: int, fact: Fact) -> float:
+        tokens = fact_terms[index]
+        overlap = tokens.intersection(goal_terms)
+        value = sum(
+            (1.0 + math.log((fact_count + 1) / (document_frequency[token] + 1))) * 8.0
+            for token in overlap
+        )
+        claim = fact.claim.casefold()
+        for phrase in emphasized_phrases:
+            if phrase in claim:
+                value += 20.0
+        for name in exact_names:
+            if name and name in claim:
+                value += 8.0
+        return value
+
+    ranked = sorted(
+        enumerate(facts),
+        key=lambda pair: (-score(pair[0], pair[1]), pair[1].fact_id),
+    )
+    selected: Dict[str, Fact] = {}
+
+    # Guarantee direct evidence coverage for every exact owner target and the build wrapper.
+    required_coverage = sorted(exact_paths)
+    if profile.build_wrapper:
+        required_coverage.append(profile.build_wrapper.replace("\\", "/"))
+    for required_path in required_coverage:
+        candidates = [
+            (index, fact)
+            for index, fact in enumerate(facts)
+            if path_by_key.get(fact.file_key, "") == required_path
+        ]
+        if candidates:
+            index, fact = sorted(candidates, key=lambda pair: (-score(pair[0], pair[1]), pair[1].fact_id))[0]
+            selected[fact.fact_id] = fact
+
+    for _, fact in ranked:
+        if len(selected) >= limit:
+            break
+        selected.setdefault(fact.fact_id, fact)
+    return [selected[key] for key in sorted(selected)]
+
+
+def decision_response_contract(
+    valid_fact_ids: Sequence[str],
+    allowed_target_paths: Sequence[str],
+    document_paths: Sequence[str],
+    supported_device_actions: Sequence[str],
+    owner_success_criteria: Sequence[str] = (),
+) -> Dict[str, Any]:
+    """Build a closed, bounded DECIDE response contract over exact known identities."""
+
+    fact_ids = [str(item) for item in valid_fact_ids]
+    targets = [str(item).replace("\\", "/") for item in allowed_target_paths]
+    documents = [str(item).replace("\\", "/") for item in document_paths]
+    actions = [str(item) for item in supported_device_actions]
+    if not fact_ids or len(set(fact_ids)) != len(fact_ids):
+        raise ProviderProtocolError("Decision contract fact IDs must be non-empty and unique.")
+    if not targets or len(set(targets)) != len(targets):
+        raise ProviderProtocolError("Decision contract target paths must be non-empty and unique.")
+    if len(set(documents)) != len(documents) or len(set(actions)) != len(actions):
+        raise ProviderProtocolError("Decision contract enums must be unique.")
+    text_item = {"type": "string", "min_length": 1, "max_length": 360, "non_blank": True}
+    contract = {
+        "required": list(DECISION_CONTRACT["required"]),
+        "allowed": list(DECISION_CONTRACT["allowed"]),
+        "types": dict(DECISION_CONTRACT["types"]),
+        "string_enums": {"status": list(_DECISION_STATUSES)},
+        "array_items": {
+            "target_paths": {"type": "string", "enum": targets},
+            "approved_paths": {"type": "string", "enum": targets},
+            "risks": dict(text_item),
+            "desktop_checks": dict(text_item),
+            "device_steps": {
+                "type": "object",
+                "required": ["action", "args", "required"],
+                "allowed": ["action", "args", "required"],
+                "properties": {
+                    "action": {"type": "string", "enum": actions},
+                    "args": {"type": "object"},
+                    "required": {"type": "boolean"},
+                },
+            },
+            "documentation_targets": (
+                {"type": "string", "enum": documents} if documents else {"type": "string"}
+            ),
+            "goal_achieved_condition": (
+                {"type": "string", "enum": [str(item) for item in owner_success_criteria]}
+                if owner_success_criteria
+                else dict(text_item)
+            ),
+            "fact_ids": {"type": "string", "enum": fact_ids},
+            "blockers": dict(text_item),
+        },
+        "array_min_items": {
+            "desktop_checks": 1,
+            "goal_achieved_condition": 1,
+            "fact_ids": 1,
+        },
+        "array_max_items": {
+            "target_paths": len(targets),
+            "approved_paths": len(targets),
+            "risks": 8,
+            "desktop_checks": 12,
+            "device_steps": 16,
+            "documentation_targets": len(documents),
+            "goal_achieved_condition": (
+                len(owner_success_criteria) if owner_success_criteria else 12
+            ),
+            "fact_ids": len(fact_ids),
+            "blockers": 8,
+        },
+        "array_unique_items": [
+            "target_paths", "approved_paths", "documentation_targets", "fact_ids", "blockers",
+        ],
+        "conditional_array_min_items": [
+            {
+                "when_key": "status",
+                "equals": "BLOCKED_MISSING_EVIDENCE",
+                "array_key": "blockers",
+                "min_items": 1,
+            }
+        ],
+        "conditional_array_max_items": [
+            {
+                "when_key": "status",
+                "equals": "READY_FOR_IMPLEMENTATION",
+                "array_key": "blockers",
+                "max_items": 0,
+            }
+        ],
+    }
+    return contract
+
+
 IMPLEMENTATION_CONTRACT = {
     "required": ["changes"],
     "allowed": ["changes"],
     "types": {"changes": "array"},
 }
+
+
+def implementation_response_contract(
+    target_path: str,
+    valid_fact_ids: Iterable[str],
+    *,
+    target_exists: bool,
+    before_sha256: str | None,
+    adopt_authorized: bool,
+    exact_delete_line_numbers: Iterable[int] = (),
+) -> Dict[str, Any]:
+    """Close one implementation response over the controller's exact current target.
+
+    Owner-authorized ADOPT targets are controller-materialized and normally do not need
+    a provider call. When this contract is used for acceptance or replay, it still closes
+    every field over the exact target. Existing non-ADOPT targets are line-edit only so
+    a local model never has to reproduce an entire large source file.
+    """
+
+    path = str(target_path).replace("\\", "/")
+    if not path or not path.strip() or path != path.strip():
+        raise ProviderProtocolError("Implementation target path must be one exact non-blank relative path.")
+    facts = sorted({str(item) for item in valid_fact_ids if str(item).strip()})
+    if not facts:
+        raise ProviderProtocolError("Implementation response contract requires validated fact IDs.")
+    if adopt_authorized and not target_exists:
+        raise ProviderProtocolError("Owner-authorized ADOPT target is missing.")
+    if target_exists:
+        before = str(before_sha256 or "")
+        if not before or not before.strip():
+            raise ProviderProtocolError("Existing implementation target requires an exact before SHA-256.")
+        actions = ["ADOPT"] if adopt_authorized else ["MODIFY"]
+    else:
+        before = None
+        actions = ["CREATE"]
+
+    required = ["path", "action", "rationale_fact_ids"]
+    allowed = ["path", "action", "rationale_fact_ids"]
+    properties: Dict[str, Any] = {
+        "path": {"type": "string", "enum": [path]},
+        "action": {"type": "string", "enum": actions},
+        "rationale_fact_ids": {
+            "type": "array",
+            "items": {"type": "string", "enum": facts},
+            "min_items": 1,
+            "unique_items": True,
+        },
+    }
+    if target_exists:
+        required.append("before_sha256")
+        allowed.append("before_sha256")
+        properties["before_sha256"] = {"type": "string", "enum": [before]}
+
+    exact_delete_lines = sorted({
+        int(item) for item in exact_delete_line_numbers
+        if isinstance(item, int) and not isinstance(item, bool) and int(item) >= 1
+    })
+
+    if adopt_authorized:
+        # ADOPT seals exact owner bytes and must never carry generated content.
+        pass
+    elif target_exists:
+        required.append("line_edits")
+        allowed.append("line_edits")
+        start_spec: Dict[str, Any] = {"type": "integer", "minimum": 1}
+        end_spec: Dict[str, Any] = {"type": "integer", "minimum": 1}
+        replacement_spec: Dict[str, Any] = {"type": "string"}
+        max_items = 64
+        if exact_delete_lines:
+            # Diagnostic-only tasks are closed over controller-derived exact source lines.
+            start_spec = {"type": "integer", "enum": exact_delete_lines}
+            end_spec = {"type": "integer", "enum": exact_delete_lines}
+            replacement_spec = {"type": "string", "enum": [""]}
+            max_items = len(exact_delete_lines)
+        properties["line_edits"] = {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["start_line", "end_line", "replacement_text"],
+                "allowed": ["start_line", "end_line", "replacement_text"],
+                "properties": {
+                    "start_line": start_spec,
+                    "end_line": end_spec,
+                    "replacement_text": replacement_spec,
+                },
+            },
+            "min_items": 1,
+            "max_items": max_items,
+        }
+    else:
+        required.append("create_text")
+        allowed.append("create_text")
+        properties["create_text"] = {"type": "string"}
+
+    return {
+        "required": ["changes"],
+        "allowed": ["changes"],
+        "types": {"changes": "array"},
+        "array_min_items": {"changes": 1},
+        "array_max_items": {"changes": 1},
+        "array_items": {
+            "changes": {
+                "type": "object",
+                "required": required,
+                "allowed": allowed,
+                "properties": properties,
+            }
+        },
+    }
+
+
+def controller_adopt_payload(
+    target_path: str,
+    before_sha256: str | None,
+    rationale_fact_ids: Iterable[str],
+) -> Dict[str, Any]:
+    """Build the only valid owner-authorized ADOPT payload without a model call."""
+
+    path = str(target_path).replace("\\", "/")
+    before = str(before_sha256 or "")
+    facts = sorted({str(item) for item in rationale_fact_ids if str(item).strip()})
+    if not path or not path.strip() or path != path.strip():
+        raise ProviderProtocolError("Controller ADOPT target must be one exact non-blank relative path.")
+    if len(before) != 64 or not re.fullmatch(r"[0-9a-fA-F]{64}", before):
+        raise ProviderProtocolError("Controller ADOPT requires one exact SHA-256 before hash.")
+    if not facts:
+        raise ProviderProtocolError("Controller ADOPT requires target-local validated fact IDs.")
+    return {
+        "changes": [{
+            "path": path,
+            "action": "ADOPT",
+            "before_sha256": before.lower(),
+            "rationale_fact_ids": facts,
+        }]
+    }
+
+
+_IMPLEMENTATION_STOPWORDS = {
+    "about", "after", "again", "against", "also", "and", "any", "before", "being",
+    "between", "both", "build", "bytes", "change", "changes", "code", "current",
+    "decision", "during", "each", "exact", "file", "files", "from", "goal", "into",
+    "only", "owner", "preserve", "project", "return", "source", "target", "targets",
+    "that", "the", "their", "then", "this", "through", "unrelated", "verified",
+    "while", "with", "without",
+}
+
+
+def _implementation_terms(value: str) -> set[str]:
+    expanded = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", str(value))
+    terms: set[str] = set()
+    for token in re.findall(r"[A-Za-z][A-Za-z0-9_.-]*", expanded):
+        lowered = token.casefold()
+        if "." in lowered and len(lowered) >= 3:
+            terms.add(lowered)
+        for part in re.split(r"[._-]+", lowered):
+            if len(part) >= 3 and part not in _IMPLEMENTATION_STOPWORDS:
+                terms.add(part)
+    return terms
+
+
+
+_LOGGING_CALL_PATTERN = re.compile(
+    r"\b(?:Log\.(?:v|d|i|w|e|wtf)|System\.out\.println|println)\b",
+    re.IGNORECASE,
+)
+
+
+def exact_diagnostic_removal_lines(owner_goal: str, source_text: str) -> List[int]:
+    """Derive one exact diagnostic-line deletion from explicit owner language.
+
+    The policy activates only when the owner requests diagnostic removal and preservation
+    of unrelated bytes, and names a logging API present in the source. Ambiguity blocks.
+    """
+
+    goal = str(owner_goal)
+    normalized = goal.casefold()
+    if "remove" not in normalized or "diagnostic" not in normalized:
+        return []
+    if "preserv" not in normalized or (
+        "unrelated byte" not in normalized and "only" not in normalized
+    ):
+        return []
+
+    named_calls = {
+        match.group(0).casefold()
+        for match in _LOGGING_CALL_PATTERN.finditer(goal)
+    }
+    if not named_calls:
+        return []
+
+    goal_terms = _implementation_terms(goal)
+    candidates: List[tuple[int, int, str]] = []
+    for line_number, line in enumerate(str(source_text).splitlines(), start=1):
+        lowered = line.casefold()
+        if not any(call in lowered for call in named_calls):
+            continue
+        overlap = len(goal_terms.intersection(_implementation_terms(line)))
+        candidates.append((overlap, line_number, line))
+
+    if not candidates:
+        raise ProviderProtocolError(
+            "Owner goal requires an exact diagnostic removal, but no named diagnostic line exists."
+        )
+    best_score = max(item[0] for item in candidates)
+    best = [item for item in candidates if item[0] == best_score]
+    if len(best) != 1:
+        raise ProviderProtocolError(
+            "Owner diagnostic-removal goal is ambiguous across multiple source lines.",
+            details={
+                "candidate_lines": [item[1] for item in best],
+                "logging_calls": sorted(named_calls),
+            },
+        )
+    _, line_number, line = best[0]
+    stripped = line.strip()
+    if not stripped or stripped in {"{", "}", "};"}:
+        raise ProviderProtocolError(
+            "Controller-selected diagnostic line is structural rather than diagnostic."
+        )
+    return [line_number]
+
+
+def _bounded_source_excerpts(
+    text: str,
+    owner_goal: str,
+    facts: Sequence[Fact],
+    *,
+    radius: int = 8,
+    max_windows: int = 6,
+    max_characters: int = 12 * 1024,
+) -> List[Dict[str, Any]]:
+    """Select deterministic numbered source windows relevant to one target.
+
+    The complete source remains controller evidence. The model sees only bounded windows
+    selected from owner language plus target-local validated fact claims. Rare matching
+    source terms rank above broad common terms, and fact ranges are retained as fallback
+    anchors. No source byte is modified by this projection.
+    """
+
+    lines = text.splitlines()
+    if not lines:
+        return []
+    query_text = " ".join([owner_goal, *[fact.claim for fact in facts]])
+    query_terms = _implementation_terms(query_text)
+    line_terms = [_implementation_terms(line) for line in lines]
+    frequencies: Counter[str] = Counter()
+    for terms in line_terms:
+        frequencies.update(terms)
+
+    scored: List[tuple[float, int]] = []
+    line_count = len(lines)
+    for index, terms in enumerate(line_terms, start=1):
+        overlap = query_terms.intersection(terms)
+        if not overlap:
+            continue
+        score = sum(math.log((line_count + 1) / (frequencies[term] + 1)) + 1.0 for term in overlap)
+        normalized_line = " ".join(re.findall(r"[a-z0-9]+", lines[index - 1].casefold()))
+        normalized_query = " ".join(re.findall(r"[a-z0-9]+", query_text.casefold()))
+        if "log d" in normalized_line and "log d" in normalized_query:
+            score += 12.0
+        if "refresh rate" in normalized_line and "refresh rate" in normalized_query:
+            score += 12.0
+        scored.append((score, index))
+
+    centers: List[int] = []
+    for _, index in sorted(scored, key=lambda item: (-item[0], item[1])):
+        if any(abs(index - existing) <= radius for existing in centers):
+            continue
+        centers.append(index)
+        if len(centers) >= max_windows:
+            break
+
+    # Validated fact ranges are durable fallback anchors even when their wording has
+    # little lexical overlap. Lexical matches remain first so an exact diagnostic line
+    # is not displaced by a broad or stale range.
+    for fact in facts:
+        start = max(1, int(fact.start_record))
+        end = min(line_count, int(fact.end_record))
+        if start > end:
+            continue
+        center = (start + end) // 2
+        if any(abs(center - existing) <= radius for existing in centers):
+            continue
+        centers.append(center)
+        if len(centers) >= max_windows:
+            break
+
+    if not centers:
+        raise ProviderProtocolError("No bounded implementation context could be derived from target-local evidence.")
+
+    ranges = sorted(
+        (max(1, center - radius), min(line_count, center + radius))
+        for center in centers
+    )
+    merged: List[List[int]] = []
+    for start, end in ranges:
+        if not merged or start > merged[-1][1] + 1:
+            merged.append([start, end])
+        else:
+            merged[-1][1] = max(merged[-1][1], end)
+
+    excerpts: List[Dict[str, Any]] = []
+    used = 0
+    for start, end in merged:
+        numbered = "\n".join(f"{line_number}: {lines[line_number - 1]}" for line_number in range(start, end + 1))
+        encoded = numbered.encode("utf-8")
+        if excerpts and used + len(encoded) > max_characters:
+            break
+        if not excerpts and len(encoded) > max_characters:
+            encoded = encoded[:max_characters]
+            numbered = encoded.decode("utf-8", "ignore")
+        excerpts.append({
+            "start_line": start,
+            "end_line": end,
+            "numbered_text": numbered,
+        })
+        used += len(numbered.encode("utf-8"))
+    return excerpts
+
+
+def bounded_implementation_target(
+    target: Mapping[str, Any],
+    owner_goal: str,
+    facts: Sequence[Fact],
+) -> Dict[str, Any]:
+    """Project one exact target into a bounded provider-visible representation."""
+
+    path = str(target.get("path", "")).replace("\\", "/")
+    exists = bool(target.get("exists"))
+    projected: Dict[str, Any] = {
+        "path": path,
+        "exists": exists,
+        "before_sha256": target.get("before_sha256"),
+    }
+    if not exists:
+        return projected
+    source_text = target.get("text")
+    if not isinstance(source_text, str):
+        raise ProviderProtocolError(f"Existing implementation target has no decoded source text: {path}")
+    projected["encoding"] = target.get("encoding")
+    projected["line_count"] = len(source_text.splitlines())
+    projected["source_excerpts"] = _bounded_source_excerpts(source_text, owner_goal, facts)
+    exact_delete_lines = exact_diagnostic_removal_lines(owner_goal, source_text)
+    if exact_delete_lines:
+        projected["controller_exact_edit_policy"] = {
+            "mode": "DELETE_EXACT_DIAGNOSTIC_LINES",
+            "line_numbers": exact_delete_lines,
+            "replacement_text": "",
+        }
+    return projected
+
+
+def seal_implementation_line_edits(
+    payload: Mapping[str, Any],
+    target_path: str,
+    current_bytes: bytes,
+    *,
+    exact_delete_line_numbers: Iterable[int] = (),
+) -> Dict[str, Any]:
+    """Seal model-authored line ranges with controller-derived exact region hashes."""
+
+    sealed = deepcopy(dict(payload))
+    changes = sealed.get("changes")
+    if not isinstance(changes, list) or len(changes) != 1 or not isinstance(changes[0], dict):
+        raise ProviderProtocolError("Implementation sealing requires exactly one change object.")
+    change = changes[0]
+    path = str(change.get("path", "")).replace("\\", "/")
+    if path != str(target_path).replace("\\", "/"):
+        raise ProviderProtocolError(f"Implementation sealing target mismatch: {path}")
+    if str(change.get("action", "")).upper() != "MODIFY":
+        return sealed
+    edits = change.get("line_edits")
+    if not isinstance(edits, list) or not edits:
+        raise ProviderProtocolError(f"MODIFY requires at least one bounded line edit: {path}")
+
+    lines = current_bytes.splitlines(keepends=True)
+    exact_delete_lines = sorted({
+        int(item) for item in exact_delete_line_numbers
+        if isinstance(item, int) and not isinstance(item, bool) and int(item) >= 1
+    })
+    previous_end = 0
+    for index, edit in enumerate(edits):
+        if not isinstance(edit, dict):
+            raise ProviderProtocolError(f"Line edit must be an object: {path}")
+        start = edit.get("start_line")
+        end = edit.get("end_line")
+        if (
+            not isinstance(start, int) or isinstance(start, bool)
+            or not isinstance(end, int) or isinstance(end, bool)
+        ):
+            raise ProviderProtocolError(f"Line edit bounds must be integers: {path}")
+        if start < 1 or end < start or end > len(lines):
+            raise ProviderProtocolError(
+                f"Line edit bounds are outside the exact current target: {path} {start}-{end}"
+            )
+        if start <= previous_end:
+            raise ProviderProtocolError(f"Line edits overlap or are not strictly ordered: {path}")
+        if exact_delete_lines:
+            if start != end or start not in exact_delete_lines:
+                raise ProviderProtocolError(
+                    f"Diagnostic-only edit must delete one exact controller-authorized line: "
+                    f"{path} {start}-{end}; allowed={exact_delete_lines}"
+                )
+            if str(edit.get("replacement_text", "")) != "":
+                raise ProviderProtocolError(
+                    f"Diagnostic-only edit must use an empty replacement: {path} line {start}"
+                )
+        previous_end = end
+        region = b"".join(lines[start - 1:end])
+        edit["expected_region_sha256"] = sha256_bytes(region)
+    return sealed
+
 REVIEW_CONTRACT = {
     "required": ["approved", "findings", "fact_ids"],
     "allowed": ["approved", "findings", "fact_ids"],
@@ -192,6 +834,9 @@ def fact_prompt_payload(request: TaskRequest, chunk: Any) -> Dict[str, Any]:
             "Merge adjacent records that support one engineering conclusion into one fact.",
             "Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.",
             "Return claims plus contiguous record-number ranges only.",
+            "For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.",
+            "Do not return duplicate facts with the same start_record, end_record, and claim.",
+            "Every claim must contain non-whitespace text.",
             "Do not copy or paraphrase source as an excerpt field.",
             "Every claim must be directly supported by its exact record range.",
             "Return an empty facts array when this chunk has no relevant fact.",
@@ -216,34 +861,53 @@ def decision_prompt_payload(
     manifest: Mapping[str, Any],
     facts: Sequence[Fact],
 ) -> Dict[str, Any]:
+    """Project durable validated facts into the smallest decision-safe model payload.
+
+    Full fact records, record ranges, excerpt hashes, baseline hashes, and the complete evidence
+    manifest remain durable controller evidence. DECIDE receives only exact fact IDs, paths, and
+    claims needed to choose bounded targets and verification gates.
+    """
+
+    path_by_key = {
+        str(item.get("key", "")): str(item.get("relative_path", "")).replace("\\", "/")
+        for item in manifest.get("selected", [])
+        if isinstance(item, Mapping)
+    }
+    compact_facts = []
+    for fact in facts:
+        path = path_by_key.get(fact.file_key)
+        if not path:
+            raise ProviderProtocolError(
+                f"Decision fact {fact.fact_id} references an unknown evidence key."
+            )
+        compact_facts.append({
+            "fact_id": fact.fact_id,
+            "path": path,
+            "claim": fact.claim,
+        })
     return {
-        "owner_goal": request.goal,
-        "requested_roles": request.requested_roles,
-        "forbidden_scope": request.forbidden_scope,
+        "goal": request.goal,
         "owner_adopt_existing_paths": request.adopt_existing_paths,
-        "baseline_guards": {
-            "required_git_head": request.required_git_head,
-            "required_status_sha256": request.required_status_sha256,
-            "required_file_sha256": request.required_file_sha256,
+        "forbidden_scope": request.forbidden_scope,
+        "success": request.success_criteria,
+        "require_device": request.require_device,
+        "allow_project_documentation": request.allow_project_documentation,
+        "controller_verified_baseline": True,
+        "build": {
+            "wrapper": profile.build_wrapper,
+            "tasks": profile.build_tasks,
+            "artifacts": profile.artifact_paths,
+            "package": profile.package_name,
+            "activity": profile.launcher_activity,
         },
-        "owner_success_criteria": request.success_criteria,
-        "project_contract": {
-            "project_type": profile.project_type,
-            "build_wrapper": profile.build_wrapper,
-            "build_tasks": profile.build_tasks,
-            "artifact_paths": profile.artifact_paths,
-            "package_name": profile.package_name,
-            "launcher_activity": profile.launcher_activity,
-        },
-        "evidence_manifest": manifest,
-        "facts": [asdict(fact) for fact in facts],
+        "missing_roles": list(manifest.get("missing_roles", [])),
+        "facts": compact_facts,
         "rules": [
-            "Use only supplied fact IDs.",
-            "Return BLOCKED_MISSING_EVIDENCE when any target, integration surface, build contract, runtime check, or success criterion is unproved.",
-            "READY_FOR_IMPLEMENTATION requires the smallest safe bounded target set.",
-            "Do not widen scope beyond the owner goal.",
-            "Every owner_adopt_existing_paths entry must be included in target_paths and preserved as the exact current working-tree bytes.",
-            "Device steps must be explicit machine-observable actions; subjective checks must be marked manual_observation.",
+            "Use only supplied fact IDs and schema-allowed paths.",
+            "BLOCKED_MISSING_EVIDENCE requires exact nonempty blockers; READY_FOR_IMPLEMENTATION requires blockers=[].",
+            "Choose the smallest safe target set and never widen scope.",
+            "Every owner_adopt_existing_paths item must be targeted and preserved byte-for-byte.",
+            "Do not claim build, device, or runtime success beyond supplied facts.",
         ],
     }
 
@@ -261,30 +925,55 @@ def implementation_prompt_payload(
     facts: Sequence[Fact],
     target_files: Sequence[Mapping[str, Any]],
 ) -> Dict[str, Any]:
+    if len(target_files) != 1:
+        raise ProviderProtocolError("Implementation prompt requires exactly one controller-authorized target.")
+    target = bounded_implementation_target(target_files[0], request.goal, facts)
+    if target["exists"]:
+        action_rules = [
+            "For MODIFY, return one or more exact line_edits using the numbered source excerpts. Do not return whole-file replacement text.",
+            "Every line edit must use exact source line numbers visible in source_excerpts.",
+            "When target.controller_exact_edit_policy is present, use only its exact line numbers, "
+            "use start_line=end_line for each listed line, and use its exact replacement_text.",
+            "The controller derives and seals exact region hashes from the current owner bytes after validation.",
+            "Do not edit outside the supplied excerpts.",
+        ]
+    else:
+        action_rules = [
+            "For CREATE, return complete UTF-8 create_text for this exact missing target.",
+            "Do not return line_edits, replacement_text, or any additional file.",
+        ]
     return {
         "owner_goal": request.goal,
-        "owner_adopt_existing_paths": request.adopt_existing_paths,
-        "decision": decision,
-        "facts": [asdict(fact) for fact in facts],
-        "targets": list(target_files),
+        "decision": {
+            "status": decision.get("status"),
+            "target_paths": list(decision.get("target_paths", [])),
+            "fact_ids": [fact.fact_id for fact in facts],
+        },
+        "facts": [
+            {
+                "fact_id": fact.fact_id,
+                "start_record": fact.start_record,
+                "end_record": fact.end_record,
+                "claim": fact.claim,
+            }
+            for fact in facts
+        ],
+        "target": target,
         "rules": [
-            "Return only the smallest changes required by the decision.",
-            "For paths listed in owner_adopt_existing_paths, return action ADOPT with before_sha256 and rationale_fact_ids only; return no content. The controller seals the exact current bytes without rewriting them.",
-            "For MODIFY, return complete UTF-8 replacement_text for the one requested target. The controller derives exact hashes and rejects unchanged bytes.",
-            "For CREATE, return complete UTF-8 create_text.",
-            "For DELETE, return no content.",
-            "ADOPT is forbidden for paths not explicitly listed in owner_adopt_existing_paths.",
-            "Do not modify files not listed by the decision.",
-            "Every change must cite supporting fact IDs.",
-            "Do not claim build or device success.",
+            "Return only the smallest change required for this exact target.",
+            *action_rules,
+            "Every change must cite only the supplied target-local fact IDs.",
+            "Do not claim build, device, runtime, or repository mutation success.",
         ],
     }
 
 
 def implementation_system_prompt() -> str:
     return (
-        "You produce an exact candidate implementation without touching the repository. Return strict JSON only. "
-        "Use the provided complete current source and return complete candidate bytes. No ellipses, placeholders, TODOs, or unrelated refactors."
+        "You produce one bounded candidate change without touching the repository. Return strict JSON only. "
+        "For existing targets, use only exact numbered source excerpts and line edits; for missing targets, use create_text. "
+        "Use only target-local facts. No prose, markdown, code fences, ellipses, placeholders, TODOs, "
+        "whole-file rewrites of existing targets, or unrelated refactors."
     )
 
 
@@ -332,8 +1021,14 @@ def parse_proposed_changes(
     for raw in raw_changes:
         if not isinstance(raw, dict):
             raise ProviderProtocolError("Each implementation change must be an object.")
-        path = str(raw.get("path", "")).replace("\\", "/")
-        action = str(raw.get("action", "")).upper()
+        raw_path = raw.get("path")
+        if not isinstance(raw_path, str) or not raw_path.strip():
+            raise ProviderProtocolError("Implementation target path must be a non-blank string.")
+        path = raw_path.replace("\\", "/")
+        raw_action = raw.get("action")
+        if not isinstance(raw_action, str) or not raw_action.strip():
+            raise ProviderProtocolError(f"Implementation action must be a non-blank string: {path}")
+        action = raw_action.upper()
         if path not in allowed:
             raise ProviderProtocolError(f"Implementation widened target scope: {path}")
         if path in seen:
@@ -343,7 +1038,10 @@ def parse_proposed_changes(
         if path not in required_adopt and action == "ADOPT":
             raise ProviderProtocolError(f"ADOPT was not explicitly authorized by the owner: {path}")
         seen.add(path)
-        fact_ids = [str(item) for item in raw.get("rationale_fact_ids", [])]
+        raw_fact_ids = raw.get("rationale_fact_ids")
+        if not isinstance(raw_fact_ids, list):
+            raise ProviderProtocolError(f"Implementation rationale_fact_ids must be an array: {path}")
+        fact_ids = [str(item) for item in raw_fact_ids]
         if not fact_ids or any(item not in valid_fact_ids for item in fact_ids):
             raise ProviderProtocolError(f"Implementation cites unknown or empty fact IDs: {path}")
         line_edits = []
