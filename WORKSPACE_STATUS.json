@@ -6,8 +6,8 @@
     "implementation": "qwen3.5:9b-q4_K_M"
   },
   "construction_compileall": "PASS",
-  "construction_output_sha256": "298edab2bfba5f241f11b5ba14c5e87b97f0d184b35fb2a7125a2ffb7a0ba5b4",
-  "construction_test_duration_seconds": 49.741,
+  "construction_output_sha256": "b78118ff1b43e09a4ed249a3a69d3f67b7c8fe92146b4866de35ca0a24e10b6f",
+  "construction_test_duration_seconds": 48.004,
   "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
   "decision_limits": {
     "max_selected_facts": 24,
@@ -23,14 +23,16 @@
     "think": false,
     "real_failed_request_bytes": 14851,
     "real_failed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
-    "corrected_request_bytes": 12981,
-    "corrected_request_sha256": "0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287",
-    "remaining_margin_bytes": 1355,
+    "corrected_request_bytes": 13295,
+    "corrected_request_sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
+    "remaining_margin_bytes": 1041,
     "owner_success_criteria_duplicated_in_user_payload": false,
     "owner_success_criteria_exact_once_in_response_schema": true,
     "owner_success_criteria_user_payload_copy": false,
     "owner_success_criteria_closed_schema_copy": true,
-    "boundary_raised": false
+    "boundary_raised": false,
+    "required_target_count": 4,
+    "required_target_fact_count": 4
   },
   "decision_protocol": {
     "blocked_requires_nonempty_blockers": true,
@@ -39,7 +41,10 @@
     "exact_target_path_enum": true,
     "ready_requires_empty_blockers": true,
     "single_exact_error_protocol_repair": true,
-    "typed_nested_arrays": true
+    "typed_nested_arrays": true,
+    "all_owner_required_targets_mandatory": true,
+    "one_required_fact_per_mandatory_target": true,
+    "exact_complete_owner_success_set": true
   },
   "fact_chunk_limits": {
     "records": 80,
@@ -51,26 +56,26 @@
     "num_predict": 1024
   },
   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
-  "gate4": "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_VIEW_CANDIDATE",
+  "gate4": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
   "gate4_echo_mutation": false,
-  "gate4_root_cause": "EXACT_OWNER_SUCCESS_CRITERIA_WERE_SERIALIZED_TWICE_AND_REAL_DECIDE_REQUEST_EXCEEDED_14_KIB_BY_515_BYTES",
+  "gate4_root_cause": "DECIDE_ALLOWED_A_THREE_OF_FOUR_TARGET_SUBSET_AND_REVIEW_VALIDATED_CANDIDATE_AGAINST_THE_INCOMPLETE_PLAN",
   "goal_achieved_for_release": false,
-  "next_gate": "Run the construction-site owner launcher; quarantine the real request-too-large DECIDE transaction; resume the same task at DECIDE; regenerate a safe contract; stop for independent review.",
-  "offline_acceptance": "CONSTRUCTION_304_OF_304_PASS; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
-  "offline_test_count": 304,
+  "next_gate": "Run the construction-site owner launcher; auto-discover and quarantine only the incomplete unapproved three-target contract; resume the same task at DECIDE; require all four source targets; stop for independent review.",
+  "offline_acceptance": "CONSTRUCTION_310_OF_310_PASS; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
+  "offline_test_count": 310,
   "owner_windows_acceptance": "PENDING OWNER RUN OF THIS EXACT SEALED RELEASE",
   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
-  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_PRIMARY_VIEW_PLUS_FULL_RAW_SESSION_AND_JSONL_EVIDENCE; NO_HIDDEN_REASONING",
+  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_FOUR_PIECE_CHECKLIST_REAL_49_CHECKPOINT_COUNT_THROTTLED_WORKER_MESSAGES_AND_SEPARATE_FULL_RAW_EVIDENCE",
   "provider_deadlines": {
     "connect_seconds": 30,
     "first_byte_seconds": 900,
     "idle_seconds": 400,
     "wall_seconds": 1200
   },
-  "real_evidence_replay": "GATE4_DECISION_DUPLICATED_SUCCESS_REAL_EVIDENCE_REPLAY.json",
-  "reason": "Real owner run resumed the same task and blocked before transport because the exact success criteria appeared in both the user payload and closed response schema, producing 14,851 bytes against a 14,336-byte boundary.",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PACKET-COMPACTION-AND-CONSTRUCTION-SITE-VIEW-CANDIDATE-20260802",
-  "release_status": "GATE4_DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_VIEW_CANDIDATE",
+  "real_evidence_replay": "GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json",
+  "reason": "The latest real planner sealed three ADOPT targets and omitted the mandatory MainActivity.kt MODIFY. No approval or Echo mutation occurred.",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-REQUIRED-TARGET-COMPLETENESS-AND-CONSTRUCTION-VIEW-REFINEMENT-CANDIDATE-20260802",
+  "release_status": "GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_CANDIDATE",
   "runtime_preservation": {
     "mismatch_restores_previous_installation": true,
     "relative_path_size_sha256_fingerprint": true,
@@ -155,7 +160,7 @@
     "hidden_reasoning_exposed": false,
     "progress_failure_changes_verdict": false
   },
-  "gate4_status": "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_PENDING_OWNER_RUN",
+  "gate4_status": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
   "latest_blocker": "Corrected in construction: the 14,851-byte DECIDE packet duplicated owner success criteria. The exact replay is now 12,981 bytes under the unchanged 14,336-byte boundary.",
   "next_authorized_action": "Run the construction-site owner launcher; do not approve any generated contract until independent review.",
   "construction_site_view": {
@@ -186,5 +191,13 @@
     "full_raw_log": "acceptance-logs/construction-site-<timestamp>.log",
     "structured_event_log": "runtime/live/baseline-live-<timestamp>.jsonl",
     "observational_only": true
+  },
+  "latest_owner_result": {
+    "output": "Pasted text(87).txt",
+    "sha256": "d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04",
+    "plan_target_count": 3,
+    "missing_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+    "approval": false,
+    "echo_mutation": false
   }
 }

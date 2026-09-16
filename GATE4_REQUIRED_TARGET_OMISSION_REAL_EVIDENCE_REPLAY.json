@@ -1,0 +1,81 @@
+{
+  "schema": "workspace-v7-gate4-required-target-omission-real-evidence-replay-1",
+  "created_utc": "2026-08-02",
+  "owner_output": {
+    "name": "Pasted text(87).txt",
+    "sha256": "d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04",
+    "size_bytes": 31427
+  },
+  "preserved_state": {
+    "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "understand_attempts": 1,
+    "checkpointed_chunks": 49,
+    "fact_count": 207,
+    "git_head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
+    "git_status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9",
+    "approval_present": false,
+    "completed_side_effects": [],
+    "echo_modified": false
+  },
+  "observed_incomplete_plan": {
+    "status": "READY_FOR_OWNER_APPROVAL",
+    "target_paths": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ],
+    "missing_required_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+    "visible_evidence": "Repair map accepted: 3 exact pieces are in the job.",
+    "classification": "DECISION_TARGET_SET_INCOMPLETE"
+  },
+  "proven_root_cause": [
+    "DECIDE response schema allowed any subset of schema-enumerated target paths.",
+    "Post-response validation required ADOPT paths but did not require every exact required_file_sha256 path for guarded baseline reconciliation.",
+    "Independent review checked the produced candidate against the incomplete plan, but did not prove plan completeness against the owner request.",
+    "Owner success-criteria validation rejected unknown text but did not reject an omitted criterion."
+  ],
+  "correction": {
+    "required_target_paths": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ],
+    "required_fact_ids": [
+      "82fac14678daeedc6ef5",
+      "8a840ef528d0cef0024b",
+      "8c443888afb660d38d4c",
+      "a9f726a130b9d89642fd"
+    ],
+    "required_actions": {
+      "App.kt": "ADOPT",
+      "MainActivity.kt": "MODIFY",
+      "CustomEqualizerAudioProcessor.kt": "ADOPT",
+      "EmbeddedArtworkFetcher.kt": "ADOPT"
+    },
+    "schema_requires_all_targets": true,
+    "validator_requires_all_targets": true,
+    "schema_requires_all_target_facts": true,
+    "validator_requires_exact_complete_owner_criteria": true,
+    "current_incomplete_contract_auto_discovery": true,
+    "manual_contract_hash_required": false,
+    "same_task_resume": true,
+    "understand_rerun": false
+  },
+  "corrected_decision_request": {
+    "bytes": 13295,
+    "sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
+    "boundary_bytes": 14336,
+    "margin_bytes": 1041,
+    "boundary_raised": false,
+    "owner_success_criteria_in_user_payload": false,
+    "owner_success_criteria_exact_in_closed_schema": true
+  },
+  "construction_view_refinement": {
+    "shows_four_piece_checklist": true,
+    "displays_preserved_checkpoints": 49,
+    "model_stream_message_interval_seconds": 30,
+    "raw_stream_events_preserved_in_jsonl": true,
+    "duplicate_preapproval_execute_heading_removed": true
+  }
+}

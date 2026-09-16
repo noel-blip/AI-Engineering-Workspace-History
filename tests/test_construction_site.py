@@ -36,7 +36,7 @@ class ConstructionSiteTests(unittest.TestCase):
         self.assertIn("WAKING THE TWO LOCAL WORKERS", session)
         self.assertIn("BUILDING A FRESH WORKSPACE TOOLBOX", session)
         self.assertIn("LOOKING AT THE REAL ECHO MUSIC WORKSITE", session)
-        self.assertIn("CLEARING THE FAILED PLANNING DRAFT", session)
+        self.assertIn("CHECKING THE SEALED PLAN AGAINST ALL FOUR REQUIRED APP PIECES", session)
         self.assertIn("RESUMING THE REAL JOB", session)
         self.assertIn("Technical session log", session)
 

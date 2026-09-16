@@ -10,7 +10,7 @@ import re
 from typing import Any, Dict, Iterable, List, Mapping, Sequence
 
 from .errors import ProviderProtocolError
-from .io_utils import sha256_bytes
+from .io_utils import normalize_relative_path, sha256_bytes
 from .constants import (
     DEFAULT_FACT_CLAIM_MAX_CHARS,
     DEFAULT_DECISION_FACT_MAX_ITEMS,
@@ -270,12 +270,100 @@ def select_decision_facts(
     return [selected[key] for key in sorted(selected)]
 
 
+
+def is_guarded_baseline_reconciliation(request: TaskRequest) -> bool:
+    """Return True when the owner has defined one exact dirty-baseline closure job.
+
+    This mode is intentionally narrow: the request must commit verified state, supply exact
+    guarded file hashes, and explicitly describe a baseline reconciliation. In this mode the
+    controller, not the model, owns source-target completeness.
+    """
+
+    goal = " ".join(str(request.goal).casefold().split())
+    return bool(
+        request.commit_verified_state
+        and request.required_file_sha256
+        and "reconcile" in goal
+        and "baseline" in goal
+    )
+
+
+def required_decision_target_paths(request: TaskRequest) -> List[str]:
+    """Derive exact owner-mandated source targets for DECIDE.
+
+    ADOPT targets are always mandatory. For an exact dirty-baseline reconciliation, every
+    file protected by ``required_file_sha256`` is also mandatory because the requested clean
+    target-only commit cannot be achieved while omitting one of those guarded dirty files.
+    """
+
+    ordered: List[str] = []
+    if is_guarded_baseline_reconciliation(request):
+        ordered.extend(normalize_relative_path(path) for path in request.required_file_sha256)
+    ordered.extend(normalize_relative_path(path) for path in request.adopt_existing_paths)
+    seen: set[str] = set()
+    result: List[str] = []
+    for path in ordered:
+        if path in seen:
+            continue
+        seen.add(path)
+        result.append(path)
+    return result
+
+
+def required_decision_fact_ids(
+    request: TaskRequest,
+    manifest: Mapping[str, Any],
+    facts: Sequence[Fact],
+    required_paths: Sequence[str],
+) -> List[str]:
+    """Choose one deterministic target-local fact for every mandatory source target."""
+
+    path_by_key = {
+        str(item.get("key", "")): normalize_relative_path(str(item.get("relative_path", "")))
+        for item in manifest.get("selected", [])
+        if isinstance(item, Mapping)
+        and str(item.get("key", "")).strip()
+        and str(item.get("relative_path", "")).strip()
+    }
+    goal_terms = _decision_tokens(request.goal)
+    emphasized = (
+        "high refresh", "log.d", "diagnostic", "collector mode", "online home",
+        "embedded artwork", "equalizer", "eac3", "multichannel", "adopt",
+    )
+    selected: List[str] = []
+    for required_path in required_paths:
+        candidates = [fact for fact in facts if path_by_key.get(fact.file_key) == required_path]
+        if not candidates:
+            raise ProviderProtocolError(
+                f"Mandatory target has no bounded decision fact: {required_path}"
+            )
+        basename = required_path.rsplit("/", 1)[-1].casefold()
+        stem = basename.rsplit(".", 1)[0]
+
+        def score(fact: Fact) -> tuple[int, str]:
+            claim = fact.claim.casefold()
+            value = len(_decision_tokens(fact.claim).intersection(goal_terms)) * 10
+            if basename and basename in claim:
+                value += 30
+            if stem and stem in claim:
+                value += 20
+            for phrase in emphasized:
+                if phrase in request.goal.casefold() and phrase in claim:
+                    value += 40
+            return (value, fact.fact_id)
+
+        chosen = sorted(candidates, key=lambda fact: (-score(fact)[0], score(fact)[1]))[0]
+        selected.append(chosen.fact_id)
+    return sorted(set(selected))
+
 def decision_response_contract(
     valid_fact_ids: Sequence[str],
     allowed_target_paths: Sequence[str],
     document_paths: Sequence[str],
     supported_device_actions: Sequence[str],
     owner_success_criteria: Sequence[str] = (),
+    required_target_paths: Sequence[str] = (),
+    required_fact_ids: Sequence[str] = (),
 ) -> Dict[str, Any]:
     """Build a closed, bounded DECIDE response contract over exact known identities."""
 
@@ -283,6 +371,14 @@ def decision_response_contract(
     targets = [str(item).replace("\\", "/") for item in allowed_target_paths]
     documents = [str(item).replace("\\", "/") for item in document_paths]
     actions = [str(item) for item in supported_device_actions]
+    required_targets = [str(item).replace("\\", "/") for item in required_target_paths]
+    required_facts = [str(item) for item in required_fact_ids]
+    if not set(required_targets).issubset(set(targets)):
+        raise ProviderProtocolError("Required decision targets must be inside the exact target enum.")
+    if not set(required_facts).issubset(set(fact_ids)):
+        raise ProviderProtocolError("Required decision facts must be inside the exact fact enum.")
+    if len(set(required_targets)) != len(required_targets) or len(set(required_facts)) != len(required_facts):
+        raise ProviderProtocolError("Required decision target and fact identities must be unique.")
     if not fact_ids or len(set(fact_ids)) != len(fact_ids):
         raise ProviderProtocolError("Decision contract fact IDs must be non-empty and unique.")
     if not targets or len(set(targets)) != len(targets):
@@ -322,9 +418,11 @@ def decision_response_contract(
             "blockers": dict(text_item),
         },
         "array_min_items": {
+            "target_paths": len(required_targets),
+            "approved_paths": len(required_targets),
             "desktop_checks": 1,
-            "goal_achieved_condition": 1,
-            "fact_ids": 1,
+            "goal_achieved_condition": len(owner_success_criteria) if owner_success_criteria else 1,
+            "fact_ids": max(1, len(required_facts)),
         },
         "array_max_items": {
             "target_paths": len(targets),
@@ -340,8 +438,15 @@ def decision_response_contract(
             "blockers": 8,
         },
         "array_unique_items": [
-            "target_paths", "approved_paths", "documentation_targets", "fact_ids", "blockers",
+            "target_paths", "approved_paths", "documentation_targets",
+            "goal_achieved_condition", "fact_ids", "blockers",
         ],
+        "array_required_items": {
+            "target_paths": required_targets,
+            "approved_paths": required_targets,
+            "fact_ids": required_facts,
+            "goal_achieved_condition": [str(item) for item in owner_success_criteria],
+        },
         "conditional_array_min_items": [
             {
                 "when_key": "status",
@@ -860,6 +965,8 @@ def decision_prompt_payload(
     profile: ProjectProfile,
     manifest: Mapping[str, Any],
     facts: Sequence[Fact],
+    required_target_paths: Sequence[str] = (),
+    required_fact_ids: Sequence[str] = (),
 ) -> Dict[str, Any]:
     """Project durable validated facts into the smallest decision-safe model payload.
 
@@ -888,17 +995,14 @@ def decision_prompt_payload(
     return {
         "goal": request.goal,
         "owner_adopt_existing_paths": request.adopt_existing_paths,
+        "controller_required_modify_paths": [
+            path for path in required_target_paths if path not in set(request.adopt_existing_paths)
+        ],
+        "controller_required_fact_ids": list(required_fact_ids),
         "forbidden_scope": request.forbidden_scope,
-        # Exact owner success criteria are already sealed once in the top-level response
-        # schema. Repeating the same long strings here wastes local-model context and
-        # caused the real 14,851-byte Gate-4 request to cross the 14-KiB boundary. The
-        # model still receives every exact criterion through the closed schema enum,
-        # while this compact count tells it that all enum values are required.
-        "owner_success_criteria_in_schema": True,
-        "owner_success_criteria_count": len(request.success_criteria),
+        # Exact owner success criteria are sealed once in the top-level response schema.
         "require_device": request.require_device,
         "allow_project_documentation": request.allow_project_documentation,
-        "controller_verified_baseline": True,
         "build": {
             "wrapper": profile.build_wrapper,
             "tasks": profile.build_tasks,
@@ -911,8 +1015,9 @@ def decision_prompt_payload(
         "rules": [
             "Use only supplied fact IDs and schema-allowed paths.",
             "BLOCKED_MISSING_EVIDENCE requires exact nonempty blockers; READY_FOR_IMPLEMENTATION requires blockers=[].",
-            "Choose the smallest safe target set and never widen scope.",
-            "Every owner_adopt_existing_paths item must be targeted and preserved byte-for-byte.",
+            "target_paths and approved_paths must contain every owner_adopt_existing_paths and controller_required_modify_paths item exactly once; choose no other source path.",
+            "fact_ids must contain every controller_required_fact_ids item.",
+            "Every owner_adopt_existing_paths item is preserved byte-for-byte.",
             "Do not claim build, device, or runtime success beyond supplied facts.",
             "Copy every exact owner success criterion from the supplied response schema exactly once; do not paraphrase it.",
         ],

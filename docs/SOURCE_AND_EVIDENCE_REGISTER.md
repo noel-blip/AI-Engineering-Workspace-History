@@ -56,3 +56,12 @@ The full path-level source index is `context/source_index.json`; Echo and Worksp
 - SHA-256: `ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd`
 - Authority: exact owner Windows runtime output.
 - Proves 292/292 tests, both real-model probes, installation, runtime preservation and preflight passed; exact unsafe-contract archival passed; immediate DECIDE resume then blocked because stale rejected decision output remained active.
+
+
+## 2026-08-02 owner construction-site run — incomplete target plan
+
+- Source: `Pasted text(87).txt`
+- SHA-256: `d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04`
+- Authority: VERIFIED_OWNER_RUNTIME_OUTPUT
+- Proves: safety and local-model acceptance passed; runtime preserved; same task resumed; planner sealed three targets and omitted `MainActivity.kt`; no approval or Echo mutation.
+- Replay: `GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json`

@@ -296,12 +296,12 @@ class ReleaseVerifierTests(unittest.TestCase):
         self.assertIn("RUN_LOCAL_MODEL_ACCEPTANCE.cmd", session)
         self.assertIn("INSTALL_WORKSPACE_V7.ps1", session)
         self.assertIn("RUN_ECHO_PREFLIGHT.cmd", session)
-        self.assertIn("reject-contract", session)
+        self.assertIn("prepare-required-target-plan", session)
         self.assertIn("RUN_ECHO_BASELINE_RECONCILIATION.cmd", session)
         self.assertLess(session.index("RUN_OFFLINE_ACCEPTANCE.cmd"), session.index("RUN_LOCAL_MODEL_ACCEPTANCE.cmd"))
         self.assertLess(session.index("RUN_LOCAL_MODEL_ACCEPTANCE.cmd"), session.index("INSTALL_WORKSPACE_V7.ps1"))
         self.assertLess(session.index("INSTALL_WORKSPACE_V7.ps1"), session.index("RUN_ECHO_PREFLIGHT.cmd"))
-        self.assertLess(session.index("reject-contract"), session.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
+        self.assertLess(session.index("prepare-required-target-plan"), session.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
         self.assertIn("pause", launcher.casefold())
 
     def test_baseline_orchestrator_reports_fact_progress(self):
@@ -437,6 +437,8 @@ class ReleaseVerifierTests(unittest.TestCase):
             "docs/SOURCE_AND_EVIDENCE_REGISTER.md",
             "docs/CONFLICT_AND_UNKNOWN_REGISTER.md",
             "docs/DOCUMENTATION_GOVERNANCE.md",
+            "docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md",
+            "GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json",
             "docs/context/current_state.json",
             "docs/context/gate_matrix.json",
             "docs/context/workspace_file_map.json",
@@ -461,18 +463,20 @@ class ReleaseVerifierTests(unittest.TestCase):
         missing = [item for item in required if not (release_root / item).is_file()]
         self.assertEqual(missing, [])
         current = json.loads((release_root / "docs/context/current_state.json").read_text())
-        self.assertEqual(current["workspace"]["gates"]["4"], "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_PENDING_OWNER_RUN")
+        self.assertEqual(current["workspace"]["gates"]["4"], "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN")
         echo_map = json.loads((release_root / "docs/echo-draft/context/file_map.json").read_text())
         self.assertGreaterEqual(len(echo_map), 1200)
 
-    def test_single_session_launcher_rejects_exact_unsafe_contract_before_resume(self):
+    def test_single_session_launcher_quarantines_only_an_incomplete_unapproved_plan_before_resume(self):
         release_root = Path(__file__).resolve().parents[1]
         session = (release_root / "workspace" / "construction_site.py").read_text(encoding="utf-8")
-        unsafe_hash = "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662"
-        self.assertIn("reject-contract", session)
-        self.assertIn(unsafe_hash, session)
-        self.assertIn("CLEARING THE FAILED PLANNING DRAFT", session)
-        self.assertLess(session.index("reject-contract"), session.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
+        self.assertIn("prepare-required-target-plan", session)
+        self.assertIn("ALL FOUR REQUIRED APP PIECES", session)
+        self.assertNotIn("a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662", session)
+        self.assertLess(
+            session.index("prepare-required-target-plan"),
+            session.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"),
+        )
 
 
     def test_release_unexpected_file_blocks(self):

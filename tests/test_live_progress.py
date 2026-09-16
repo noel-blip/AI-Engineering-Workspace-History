@@ -84,7 +84,7 @@ class LiveProgressTests(unittest.TestCase):
         text = output.getvalue()
         self.assertIn("DRAWING THE SMALLEST REPAIR PLAN", text)
         self.assertIn("49 saved checkpoints and 207 verified facts", text)
-        self.assertIn("local worker is still active", text)
+        self.assertIn("matching the verified notes", text)
         self.assertNotIn("qwen2.5", text)
         self.assertNotIn("KiB", text)
         self.assertNotIn("streamed events", text)
@@ -115,6 +115,70 @@ class LiveProgressTests(unittest.TestCase):
         self.assertIn("Echo Music is untouched", text)
         self.assertNotIn("PROVIDER_PROTOCOL", text)
 
+
+    def test_construction_view_shows_four_piece_checklist_and_real_checkpoint_count(self):
+        output = io.StringIO()
+        required = [
+            "app/App.kt",
+            "app/MainActivity.kt",
+            "app/CustomEqualizerAudioProcessor.kt",
+            "app/EmbeddedArtworkFetcher.kt",
+        ]
+        with patch.dict(
+            os.environ,
+            {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_STYLE": "construction"},
+            clear=True,
+        ), patch("workspace.live_progress._LAST_CONSTRUCTION_STAGE", ""), redirect_stdout(output):
+            event(
+                "DECIDE",
+                "bounded evidence loaded",
+                "reusing durable evidence",
+                data={"checkpointed_chunks": 49, "all_fact_count": 207},
+            )
+            event(
+                "DECIDE",
+                "target plan validated",
+                "four exact targets",
+                data={
+                    "target_paths": required,
+                    "required_target_paths": required,
+                    "adopt_paths": [required[0], required[2], required[3]],
+                    "modify_paths": [required[1]],
+                },
+            )
+        text = output.getvalue()
+        self.assertIn("49 saved checkpoints and 207 verified facts", text)
+        self.assertIn("4/4 owner-mandated app pieces", text)
+        self.assertIn("[REPAIR] MainActivity.kt", text)
+        self.assertIn("[KEEP] EmbeddedArtworkFetcher.kt", text)
+
+    def test_construction_stream_is_throttled_and_rotates_plain_work_messages(self):
+        output = io.StringIO()
+        with patch.dict(
+            os.environ,
+            {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_STYLE": "construction"},
+            clear=True,
+        ), patch("workspace.live_progress._CONSTRUCTION_STREAM_LAST", {}), patch(
+            "workspace.live_progress._CONSTRUCTION_STREAM_TICK", {}
+        ), redirect_stdout(output):
+            model_stream(
+                purpose="decision", model="qwen", elapsed_seconds=5,
+                response_bytes=100, event_count=2,
+            )
+            model_stream(
+                purpose="decision", model="qwen", elapsed_seconds=10,
+                response_bytes=200, event_count=4,
+            )
+            model_stream(
+                purpose="decision", model="qwen", elapsed_seconds=36,
+                response_bytes=300, event_count=6,
+            )
+        text = output.getvalue()
+        self.assertEqual(text.count("elapsed)"), 2)
+        self.assertIn("matching the verified notes", text)
+        self.assertIn("MainActivity.kt receives only", text)
+        self.assertNotIn("streamed events", text)
+        self.assertNotIn("qwen", text)
 
 
 if __name__ == "__main__":

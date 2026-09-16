@@ -165,3 +165,13 @@ The real owner run of the post-rejection recovery candidate passed 298/298 Windo
 The correction removes only the duplicate user-payload strings. The exact criteria remain once in the schema, independently validated after response. Exact replay produces 12,981 bytes, SHA-256 `0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287`, leaving 1,355 bytes without widening the boundary.
 
 The owner launcher is also replaced by one construction-site session that filters raw technical output into concrete project actions while preserving complete logs. Echo Music was not accessed or modified during construction.
+
+
+## 2026-08-02 — Construction view exposed an incomplete three-piece contract
+
+- The owner-facing construction view worked: it made safety drills, local-worker activity, staging, read-only inspection, planning, candidate assembly, review and sealing understandable without raw code.
+- The same view exposed a critical truth before approval: the planner accepted only three ADOPT pieces and omitted `MainActivity.kt`, so the requested diagnostic removal was absent.
+- The independent reviewer checked the candidate against the incomplete plan and therefore could not detect the owner-scope omission.
+- No approval existed, no side effect completed and Echo Music remained untouched.
+- Correction: deterministic four-target derivation, required-item schema validation, exact complete owner-criterion validation, one required fact per target, safe active-contract discovery/quarantine, real 49-checkpoint display, throttled work messages and corrected preapproval stage presentation.
+- Corrected DECIDE packet: 13,295 bytes / SHA-256 `d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48`; 1,041-byte margin; boundary unchanged.

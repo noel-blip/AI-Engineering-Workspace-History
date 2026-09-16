@@ -287,3 +287,8 @@ Exit authorizes Phase 9 on a frozen, known-good Workspace.
 ### Gate 4 addendum — exact rejection of a semantically invalid seal
 
 Owner evidence proved the unsafe contract could not be rejected because full semantic validation ran before exact-hash archival. Gate 4 now requires two distinct boundaries: full semantic validation for approval/execution, and cryptographic-seal plus state/Git/target identity validation for rejection. The same task must reopen DECIDE without repeating UNDERSTAND.
+
+
+### Gate 4 addendum — owner-required target completeness
+
+A real owner run proved that an allowed-path enum is not a complete-scope guarantee: the planner returned three valid ADOPT targets while omitting the mandatory `MainActivity.kt` MODIFY. Gate 4 now requires deterministic derivation of every exact source target from the guarded baseline, a required target-local fact for each path, closed-schema required-item enforcement, independent controller completeness validation, and complete exact owner success criteria. Review cannot compensate for an incomplete plan because it evaluates only the candidate it receives. The active incomplete unapproved contract must be discovered and quarantined without manual hash copying, while approval, side effects, Git drift, target drift, or a complete contract block recovery.

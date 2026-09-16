@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import Iterable, Optional, Sequence
 
 TASK_ID = "echo-baseline-reconciliation-20260801-production-facts"
-REJECTED_CONTRACT_SHA256 = "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662"
 INSTALLED_ROOT = Path(r"C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7")
 
 _TEST_WORK = {
@@ -34,6 +33,7 @@ _TEST_WORK = {
     "test_gate4_contract_semantics.py": "Checking that unsafe plans and wrong line boundaries are rejected before work begins.",
     "test_gate4_implementation_capacity.py": "Checking that a huge source file is reduced to one safe repair window.",
     "test_gate4_implementation_protocol.py": "Checking that the repair worker can touch only the exact authorized file and line.",
+    "test_gate4_required_target_completeness.py": "Checking that the four owner-required app pieces can never be reduced to a three-piece plan.",
     "test_git_contract_resume_faults.py": "Practicing power loss, interruption, rollback, and exact resume without losing work.",
     "test_io_contracts.py": "Checking that every planned file write matches its before-and-after seal.",
     "test_live_progress.py": "Checking that this construction view reports only real work and never invents progress.",
@@ -283,35 +283,34 @@ def run() -> int:
         if rc != 0:
             return rc
 
-        rc = _run_command(
-            title="5/6 - CLEARING THE FAILED PLANNING DRAFT, NOT THE COMPLETED INSPECTION",
-            explanation=(
-                "Only the failed DECIDE transaction is quarantined.",
-                "The same task, 49 checkpoints, 207 verified facts, Git state, and app bytes stay preserved.",
-            ),
-            command=(
-                sys.executable,
-                "main.py",
-                "reject-contract",
-                "--config", r"examples\config\workspace.local-ollama.json",
-                "--task", TASK_ID,
-                "--contract-sha256", REJECTED_CONTRACT_SHA256,
-                "--reason",
-                "Recover the exact post-rejection DECIDE transaction after the real 14,851-byte planning packet exceeded its 14-KiB boundary. Preserve UNDERSTAND and regenerate DECIDE with the compact non-duplicated owner-success projection.",
-            ),
-            cwd=INSTALLED_ROOT,
-            raw_log=raw_log,
-            kind="recovery",
-            heartbeat="the failed planning draft is still being sealed into the evidence archive",
-        )
-        if rc != 0:
-            return rc
-        print("    [DONE] Failed planning artifacts quarantined; completed inspection remains intact.", flush=True)
-
         baseline_env = {
             "WORKSPACE_LIVE_VIEW": "1",
             "WORKSPACE_LIVE_STYLE": "construction",
         }
+        rc = _run_command(
+            title="5/6 - CHECKING THE SEALED PLAN AGAINST ALL FOUR REQUIRED APP PIECES",
+            explanation=(
+                "The controller compares the active sealed plan with today's exact four-piece job.",
+                "If one required piece is missing, only that unapproved plan is quarantined; the 49 checkpoints, 207 facts, Git state, and app bytes remain preserved.",
+            ),
+            command=(
+                sys.executable,
+                "main.py",
+                "prepare-required-target-plan",
+                "--config", r"examples\config\workspace.local-ollama.json",
+                "--task", TASK_ID,
+                "--reason",
+                "The visible owner worksite proved that the sealed plan omitted MainActivity.kt even though the owner goal requires the exact diagnostic removal. Quarantine only the incomplete unapproved DECIDE transaction and redraw the same task with deterministic four-target completeness.",
+            ),
+            cwd=INSTALLED_ROOT,
+            raw_log=raw_log,
+            kind="recovery",
+            heartbeat="the sealed plan is still being compared with the four required app pieces",
+            env=baseline_env,
+        )
+        if rc != 0:
+            return rc
+        print("    [DONE] Any incomplete sealed plan was quarantined; the completed inspection remains intact.", flush=True)
         rc = _run_command(
             title="6/6 - RESUMING THE REAL JOB AT THE PLANNING TABLE",
             explanation=(

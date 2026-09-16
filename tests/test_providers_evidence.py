@@ -28,6 +28,9 @@ from workspace.protocol import (
     SELECT_CONTRACT,
     decision_prompt_payload,
     decision_response_contract,
+    is_guarded_baseline_reconciliation,
+    required_decision_fact_ids,
+    required_decision_target_paths,
     decision_system_prompt,
     fact_prompt_payload,
     fact_response_contract,
@@ -706,19 +709,21 @@ class ProviderTests(unittest.TestCase):
         profile = ProjectProfile(**replay["replay"]["project_profile"])
         manifest = replay["replay"]["manifest"]
         facts = [Fact(**item) for item in replay["replay"]["decision_facts"]]
+        self.assertTrue(is_guarded_baseline_reconciliation(task))
+        required_targets = required_decision_target_paths(task)
+        required_facts = required_decision_fact_ids(task, manifest, facts, required_targets)
         document_paths = {item.replace("\\", "/") for item in profile.document_paths}
-        build_wrapper = profile.build_wrapper.replace("\\", "/") if profile.build_wrapper else None
-        selected_paths = [item["relative_path"].replace("\\", "/") for item in manifest["selected"]]
-        allowed_targets = [
-            item for item in selected_paths
-            if item != build_wrapper and (item not in document_paths or task.allow_project_documentation)
-        ]
+        allowed_targets = list(required_targets)
+        if task.allow_project_documentation:
+            allowed_targets.extend(path for path in sorted(document_paths) if path not in allowed_targets)
         contract = decision_response_contract(
             [fact.fact_id for fact in facts],
             allowed_targets,
             sorted(document_paths),
             sorted(_SUPPORTED_DEVICE_ACTIONS),
             task.success_criteria,
+            required_targets,
+            required_facts,
         )
         schema = _response_contract_json_schema(contract)
         system_prompt = (
@@ -726,60 +731,53 @@ class ProviderTests(unittest.TestCase):
             + "\n\nReturn exactly one JSON object matching the supplied response schema. "
               "Do not add prose, markdown, code fences, or wrapper objects."
         )
-        compact_user = decision_prompt_payload(task, profile, manifest, facts)
-        self.assertNotIn("success", compact_user)
-        self.assertTrue(compact_user["owner_success_criteria_in_schema"])
-        self.assertEqual(compact_user["owner_success_criteria_count"], len(task.success_criteria))
-
-        def request_bytes(user_payload):
-            return canonical_json_bytes({
-                "model": replay["replay"]["model"],
-                "think": False,
-                "stream": True,
-                "format": schema,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
-                ],
-                "options": {
-                    "temperature": 0,
-                    "num_ctx": DEFAULT_DECISION_NUM_CTX,
-                    "num_predict": DEFAULT_DECISION_NUM_PREDICT,
-                },
-            })
-
-        old_rules = [
-            item for item in compact_user["rules"]
-            if not item.startswith("Copy every exact owner success criterion")
-        ]
-        # Preserve the exact historical insertion order because the user message is a
-        # JSON string inside the canonical outer request. This reproduces the real hash.
-        duplicated_user = {
-            "goal": compact_user["goal"],
-            "owner_adopt_existing_paths": compact_user["owner_adopt_existing_paths"],
-            "forbidden_scope": compact_user["forbidden_scope"],
-            "success": task.success_criteria,
-            "require_device": compact_user["require_device"],
-            "allow_project_documentation": compact_user["allow_project_documentation"],
-            "controller_verified_baseline": compact_user["controller_verified_baseline"],
-            "build": compact_user["build"],
-            "missing_roles": compact_user["missing_roles"],
-            "facts": compact_user["facts"],
-            "rules": old_rules,
-        }
-        old_bytes = request_bytes(duplicated_user)
-        new_bytes = request_bytes(compact_user)
-        self.assertEqual(len(old_bytes), replay["input_evidence"]["observed_request_bytes"])
-        self.assertEqual(hashlib.sha256(old_bytes).hexdigest(), replay["input_evidence"]["observed_request_sha256"])
-        self.assertEqual(len(new_bytes), replay["correction"]["corrected_request_bytes"])
-        self.assertEqual(hashlib.sha256(new_bytes).hexdigest(), replay["correction"]["corrected_request_sha256"])
-        self.assertLessEqual(len(new_bytes), DEFAULT_DECISION_REQUEST_MAX_BYTES)
-        self.assertEqual(
-            DEFAULT_DECISION_REQUEST_MAX_BYTES - len(new_bytes),
-            replay["correction"]["remaining_margin_bytes"],
+        compact_user = decision_prompt_payload(
+            task,
+            profile,
+            manifest,
+            facts,
+            required_targets,
+            required_facts,
         )
-        goal_schema = schema["properties"]["goal_achieved_condition"]["items"]
-        self.assertEqual(goal_schema["enum"], task.success_criteria)
+        self.assertNotIn("success", compact_user)
+        serialized_user = json.dumps(compact_user, ensure_ascii=False)
+        for criterion in task.success_criteria:
+            self.assertNotIn(criterion, serialized_user)
+
+        request_bytes = canonical_json_bytes({
+            "model": replay["replay"]["model"],
+            "think": False,
+            "stream": True,
+            "format": schema,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": json.dumps(compact_user, ensure_ascii=False)},
+            ],
+            "options": {
+                "temperature": 0,
+                "num_ctx": DEFAULT_DECISION_NUM_CTX,
+                "num_predict": DEFAULT_DECISION_NUM_PREDICT,
+            },
+        })
+        self.assertEqual(len(request_bytes), 13295)
+        self.assertEqual(
+            hashlib.sha256(request_bytes).hexdigest(),
+            "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
+        )
+        self.assertLessEqual(len(request_bytes), DEFAULT_DECISION_REQUEST_MAX_BYTES)
+        self.assertEqual(DEFAULT_DECISION_REQUEST_MAX_BYTES - len(request_bytes), 1041)
+        self.assertEqual(
+            schema["properties"]["goal_achieved_condition"]["items"]["enum"],
+            task.success_criteria,
+        )
+        self.assertEqual(
+            contract["array_required_items"]["target_paths"],
+            required_targets,
+        )
+        self.assertEqual(
+            contract["array_required_items"]["fact_ids"],
+            required_facts,
+        )
 
     def test_real_gate4_decision_workload_is_capacity_safe_without_losing_controller_required_evidence(self):
         replay_path = Path(__file__).resolve().parents[1] / "GATE4_DECISION_EMPTY_BLOCKERS_REAL_EVIDENCE_REPLAY.json"
@@ -797,62 +795,82 @@ class ProviderTests(unittest.TestCase):
         selected_ids = {fact.fact_id for fact in selected}
         self.assertTrue(set(replay["capacity_safe_required_fact_ids"]).issubset(selected_ids))
 
+        required_targets = required_decision_target_paths(request)
+        required_facts = required_decision_fact_ids(
+            request,
+            replay["selection_manifest"],
+            selected,
+            required_targets,
+        )
+        self.assertEqual(
+            required_targets,
+            [
+                "app/src/main/kotlin/com/music/echo/App.kt",
+                "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+                "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+                "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+            ],
+        )
+        self.assertEqual(len(required_facts), 4)
+
         path_by_key = {
             item["key"]: item["relative_path"].replace("\\", "/")
             for item in replay["selection_manifest"]["selected"]
         }
         covered_paths = {path_by_key[fact.file_key] for fact in selected}
-        expected_direct_coverage = set(request.adopt_existing_paths)
+        expected_direct_coverage = set(required_targets)
         expected_direct_coverage.add(profile.build_wrapper)
         self.assertTrue(expected_direct_coverage.issubset(covered_paths))
 
-        payload = decision_prompt_payload(request, profile, replay["selection_manifest"], selected)
+        payload = decision_prompt_payload(
+            request,
+            profile,
+            replay["selection_manifest"],
+            selected,
+            required_targets,
+            required_facts,
+        )
         self.assertEqual(
             set(payload),
             {
                 "goal",
                 "owner_adopt_existing_paths",
+                "controller_required_modify_paths",
+                "controller_required_fact_ids",
                 "forbidden_scope",
-                "owner_success_criteria_in_schema",
-                "owner_success_criteria_count",
                 "require_device",
                 "allow_project_documentation",
-                "controller_verified_baseline",
                 "build",
                 "missing_roles",
                 "facts",
                 "rules",
             },
         )
+        self.assertEqual(
+            payload["controller_required_modify_paths"],
+            ["app/src/main/kotlin/com/music/echo/MainActivity.kt"],
+        )
+        self.assertEqual(payload["controller_required_fact_ids"], required_facts)
         self.assertTrue(all(set(item) == {"fact_id", "path", "claim"} for item in payload["facts"]))
         self.assertNotIn("baseline_guards", payload)
         self.assertNotIn("evidence_manifest", payload)
         self.assertLess(len(canonical_json_bytes(payload)), 12 * 1024)
         self.assertLess(len(canonical_json_bytes(payload)), replay["original_decision_request_bytes"] // 6)
 
-        selected_paths = [
-            item["relative_path"].replace("\\", "/")
-            for item in replay["selection_manifest"]["selected"]
-        ]
-        document_paths = set(profile.document_paths)
-        allowed_targets = [
-            path for path in selected_paths
-            if path != profile.build_wrapper and path not in document_paths
-        ]
+        document_paths = {item.replace("\\", "/") for item in profile.document_paths}
+        allowed_targets = list(required_targets)
+        if request.allow_project_documentation:
+            allowed_targets.extend(path for path in sorted(document_paths) if path not in allowed_targets)
         valid_response = {
             "status": "READY_FOR_IMPLEMENTATION",
-            "target_paths": list(request.adopt_existing_paths) + [
-                "app/src/main/kotlin/com/music/echo/MainActivity.kt"
-            ],
-            "approved_paths": list(request.adopt_existing_paths) + [
-                "app/src/main/kotlin/com/music/echo/MainActivity.kt"
-            ],
+            "target_paths": list(required_targets),
+            "approved_paths": list(required_targets),
             "risks": ["Preserve adopted bytes and remove only the temporary diagnostic."],
             "desktop_checks": ["Run the configured build and verify the expected APK."],
             "device_steps": [],
             "documentation_targets": [],
-            "goal_achieved_condition": ["Every deterministic gate passes."],
-            "fact_ids": [replay["capacity_safe_required_fact_ids"][0]],
+            "goal_achieved_condition": list(request.success_criteria),
+            "fact_ids": list(required_facts),
             "blockers": [],
         }
         _OllamaFixtureHandler.response_model = "fixture-model"
@@ -880,6 +898,9 @@ class ProviderTests(unittest.TestCase):
                         allowed_targets,
                         sorted(document_paths),
                         ["launch_activity", "manual_observation"],
+                        request.success_criteria,
+                        required_targets,
+                        required_facts,
                     ),
                     call_dir=Path(temp),
                 )

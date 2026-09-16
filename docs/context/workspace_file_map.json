@@ -56,8 +56,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 2699,
-    "sha256": "56951ff45946c1f4bebeea21d1ec26b2e48c85133e2311883dd1d7ee928f00f5"
+    "size_bytes": 3136,
+    "sha256": "d2c7d2f837e6368385f6ae2ab7a2582d4b44c667f71c463c733345d4910aa876"
   },
   {
     "path": "docs/CONSTRUCTION_RECORD.md",
@@ -76,8 +76,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 16909,
-    "sha256": "1d1f30a546cd6e386e2181ecd852b8ce54e98b88b5c71648878d2f11094bc6f0"
+    "size_bytes": 18050,
+    "sha256": "35857074564b3940067d4034cbe8801396d079ef98fe9a0e9ee07a51c767c326"
   },
   {
     "path": "docs/context/current_state.json",
@@ -106,8 +106,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 2878,
-    "sha256": "31e0d36cf6f796cb2b37cd91cb1b6ecff0ba7d1b7428a9147dba125ea5b64cde"
+    "size_bytes": 3529,
+    "sha256": "47c203dd7a3ac3921f3aefea4c15449614ef83a931bd2604f5fc66df7b27851b"
   },
   {
     "path": "docs/context/echo_phase_matrix.json",
@@ -146,8 +146,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 4178,
-    "sha256": "f2ae087ffa2bda3c035c49ac3e1f98ad3beaab6185ef7e8882820ea63de053d4"
+    "size_bytes": 4347,
+    "sha256": "e3b4ef2a72fe2c2d61ac68401b472b3da47a6294dfd32beb10e4f4469a7d32b2"
   },
   {
     "path": "docs/context/source_index.json",
@@ -155,7 +155,8 @@
     "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [
       "master_archive_sha256",
-      "historical_artifacts"
+      "historical_artifacts",
+      "latest_owner_evidence"
     ],
     "gate_coverage": [
       "Gate 1",
@@ -169,8 +170,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 555540,
-    "sha256": "ccbc7cc208f5fedcb1322f05cdcf835a14beff931a2da746a1e7ccae89a4788d"
+    "size_bytes": 555543,
+    "sha256": "7b777e5facf1702ef8adacaf32596fe8ce1351639de080777a2235df014e466f"
   },
   {
     "path": "docs/context/workspace_file_map.json",
@@ -212,8 +213,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 2527,
-    "sha256": "7de0b64576682bc9b287f15d5fe606919b193b2ea05170dd7a1e9351ff28cf5a"
+    "size_bytes": 2516,
+    "sha256": "f213149141d4b2798fe61e690d029a13f802d9ede14b3f1f32ec65ef627828ab"
   },
   {
     "path": "docs/DOCUMENTATION_GOVERNANCE.md",
@@ -295,8 +296,7 @@
       "playback",
       "privacy-security",
       "settings",
-      "technical-metadata",
-      "ui-compose"
+      "technical-metadata"
     ],
     "gate_coverage": [
       "Gate 6",
@@ -689,8 +689,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 4581,
-    "sha256": "3cc7fd94ed544ced88e98e35eed38f5ddfcb6b5251921c3cb3a574ecedcc369b"
+    "size_bytes": 4915,
+    "sha256": "04a26243b530450ccc03fffe3b2a5002bf62a27da9c7b607b176ef1aad1e6834"
   },
   {
     "path": "docs/GATE4_DECISION_PROMPT_CAPACITY_CORRECTION.md",
@@ -860,6 +860,21 @@
     "execution_authority": "documentation-or-evidence",
     "size_bytes": 4526,
     "sha256": "20c017b01115454775241eccbf94e48eed423291f907eb7322f2affa7ed931df"
+  },
+  {
+    "path": "docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md",
+    "type": ".md",
+    "responsibility": "Permanent correction report for the real incomplete target plan and construction-view refinement.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "documentation-or-evidence",
+    "size_bytes": 4012,
+    "sha256": "aad8b35c7cc787b2c5a2249a4ff171d2135493e98ec57beff2bf92387a890577"
   },
   {
     "path": "docs/GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_CORRECTION.md",
@@ -1037,8 +1052,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 2897,
-    "sha256": "a0a7931c516a9dc7dff3c1d38c9a12d6aef0235bb67bd9e9dccce2981c704ebd"
+    "size_bytes": 3371,
+    "sha256": "0981c33b0143f28ba8e7cc54322852bcca8d4235b48678c1d4a927f3d9794c49"
   },
   {
     "path": "docs/WORKSPACE_FILE_RESPONSIBILITY_MAP.md",
@@ -1080,8 +1095,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 10524,
-    "sha256": "31472b5dbaeb9e437b07301f398495773d741e843269ddc90b949e9c7c18fe74"
+    "size_bytes": 11351,
+    "sha256": "665a7477f4475253e5bf691991c515325d10649788fe481ef9f1c899fba32b58"
   },
   {
     "path": "docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md",
@@ -1100,8 +1115,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 4680,
-    "sha256": "1dddc4cccae9caf9315e7dd3c1adde6f4a976bc1da5b1cf6d013351d2c8ec60e"
+    "size_bytes": 5821,
+    "sha256": "b50ac9b80880d2b6f4fd108a39e5e53d1fd0e6a8c2349f94a48f019b82fc7c54"
   },
   {
     "path": "examples/config/workspace.local-ollama.json",
@@ -1332,7 +1347,12 @@
     "path": "GATE4_DECISION_DUPLICATED_SUCCESS_REAL_EVIDENCE_REPLAY.json",
     "type": ".json",
     "responsibility": "Exact replay of the 14,851-byte owner DECIDE failure and 12,981-byte corrected packet.",
-    "important_symbols": [],
+    "important_symbols": [
+      "schema",
+      "input_evidence",
+      "replay",
+      "correction"
+    ],
     "gate_coverage": [
       "Gate 4"
     ],
@@ -1380,8 +1400,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 107562,
-    "sha256": "2628e80666ecfdfe378d10663a5edd5a5d4e0ac0ba00b176d859579b67f1bf42"
+    "size_bytes": 107906,
+    "sha256": "046b5627ecdb831c8799af0676ef2f36d2bddf825ef634515a9d79f901ccacb9"
   },
   {
     "path": "GATE4_DIRECT_OLLAMA_DECISION_CAPACITY_REAL_EVIDENCE_REPLAY.json",
@@ -1472,12 +1492,7 @@
       "old_boundary",
       "corrected_boundary",
       "exact_new_rejection",
-      "checkpoint_preservation",
-      "echo_mutated",
-      "contract_created",
-      "approval_created",
-      "build_started",
-      "device_used"
+      "checkpoint_preservation"
     ],
     "gate_coverage": [
       "Gate 4"
@@ -1711,6 +1726,45 @@
     "sha256": "606523d00bda05f9a449f7c9d0720af825ddead2ce4301313ae894570f088d43"
   },
   {
+    "path": "GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch",
+    "type": ".patch",
+    "responsibility": "Reviewable unified patch for four-target completeness, safe active-plan recovery, and owner-view refinement.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence",
+    "size_bytes": 119569,
+    "sha256": "ef8faa11bf733501bb977f1b1edc44ca49c1954429096c20afc2b5ed6c126c23"
+  },
+  {
+    "path": "GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json",
+    "type": ".json",
+    "responsibility": "Machine-readable replay of the real three-of-four target omission and exact deterministic correction.",
+    "important_symbols": [
+      "schema",
+      "created_utc",
+      "owner_output",
+      "preserved_state",
+      "observed_incomplete_plan",
+      "proven_root_cause",
+      "correction",
+      "corrected_decision_request",
+      "construction_view_refinement"
+    ],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [
+      "test_gate4_required_target_completeness.py",
+      "test_providers_evidence.py"
+    ],
+    "execution_authority": "documentation-or-evidence",
+    "size_bytes": 3408,
+    "sha256": "e969b17339330497a1b966433544147ef30b6788af9dd9373bddcd0b720e3630"
+  },
+  {
     "path": "GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_REAL_EVIDENCE_REPLAY.json",
     "type": ".json",
     "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
@@ -1785,25 +1839,15 @@
       "gate4_first_run",
       "gate4_fourth_run",
       "gate4_guarded_expansion_replay",
-      "gate4_latest_real_fact_body_timeout",
-      "gate4_ninth_owner_acceptance",
-      "gate4_production_fact_replay",
-      "gate4_reversed_fact_range_run",
-      "gate4_runtime_installation_failure",
-      "gate4_second_run",
-      "gate4_seventh_owner_acceptance",
-      "gate4_sixth_owner_acceptance",
-      "gate4_structured_thinking_replay",
-      "gate4_third_run",
-      "gate4_windows_crlf_fixture_correction"
+      "gate4_latest_real_fact_body_timeout"
     ],
     "gate_coverage": [
       "Supporting"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 22369,
-    "sha256": "ead687f17204c516b34b001f81cca4653e6af9638fbcdbbe42b0b2dfb158355b"
+    "size_bytes": 23806,
+    "sha256": "3998cbeef95a2f3c3e12015b2934fd2b1238ca55f4d79fb406b2e0560e569070"
   },
   {
     "path": "installer/INSTALL_WORKSPACE_V7.ps1",
@@ -1843,8 +1887,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 16434,
-    "sha256": "298edab2bfba5f241f11b5ba14c5e87b97f0d184b35fb2a7125a2ffb7a0ba5b4"
+    "size_bytes": 66301,
+    "sha256": "b78118ff1b43e09a4ed249a3a69d3f67b7c8fe92146b4866de35ca0a24e10b6f"
   },
   {
     "path": "OFFLINE_ACCEPTANCE_REPORT.json",
@@ -1858,6 +1902,7 @@
       "module_count",
       "module_results",
       "focused_gate4_tests",
+      "real_failure_replay",
       "status",
       "construction_execution",
       "owner_windows_rerun_required"
@@ -1867,8 +1912,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 4321,
-    "sha256": "ad27eeca5b6d26e43379ed1fb59e44e47d10ce8c5d6edddad4316c02113c9df2"
+    "size_bytes": 4736,
+    "sha256": "f1424c2db21afd79d8099e14bce039fce2c77ce3ad0a5f496d40952116f3cf05"
   },
   {
     "path": "README.md",
@@ -1880,8 +1925,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 3191,
-    "sha256": "d6a89970378694ca88892b1192323835062680d122d569d6d84e12544fb02831"
+    "size_bytes": 3209,
+    "sha256": "b5127719d2f01ead0e70952f842bb7e9bfeeae4ca7b6fafb36072efdb460cdb1"
   },
   {
     "path": "RELEASE_MANIFEST.json",
@@ -2144,8 +2189,8 @@
       "test_configuration_release_init.py"
     ],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 24884,
-    "sha256": "d748afd8a477b17cac2ce5fb616effabf44d81170109a84bf882d9e29cfaccf4"
+    "size_bytes": 25127,
+    "sha256": "58ab917d3474477f238c51194b3571b60cb69a88c133339fb01997c4f14c5047"
   },
   {
     "path": "tests/test_construction_site.py",
@@ -2166,8 +2211,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 2024,
-    "sha256": "880fdba344a94a9447ca99969271b5dbaa198709154ce3fcaa0ebc8d960fa3a5"
+    "size_bytes": 2051,
+    "sha256": "cc72bfab8ed5b84fc8f83b2489d2cd3892b855766fb6aa1ce2b3166390fdcc48"
   },
   {
     "path": "tests/test_device_faults.py",
@@ -2311,6 +2356,23 @@
     "sha256": "7dac3ab46a8bb9b61b064fc0f2d5d81f03edfc82dcf49bc657cf53fe9069e4c9"
   },
   {
+    "path": "tests/test_gate4_required_target_completeness.py",
+    "type": ".py",
+    "responsibility": "Regression coverage proving all four owner-required baseline targets, complete owner criteria, and safe automatic incomplete-plan quarantine.",
+    "important_symbols": [
+      "Gate4RequiredTargetCompletenessTests"
+    ],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [
+      "test_gate4_required_target_completeness.py"
+    ],
+    "execution_authority": "test-only",
+    "size_bytes": 7644,
+    "sha256": "ceac819d16ad91ba721546f5c93713c09966b12ef06399161f796ebeefa7a877"
+  },
+  {
     "path": "tests/test_git_contract_resume_faults.py",
     "type": ".py",
     "responsibility": "Isolated positive, negative, fault-injection and regression coverage for git contract resume faults.",
@@ -2386,8 +2448,8 @@
       "test_live_progress.py"
     ],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 4809,
-    "sha256": "55c2d360afff0ee4144f27049b510140f28f74255f66cfa6ef39b34775d05878"
+    "size_bytes": 7524,
+    "sha256": "30f6c33addaadd704143db623bbab4e0f67f89ee1f71cce95cd520267e00bc8c"
   },
   {
     "path": "tests/test_local_acceptance.py",
@@ -2514,8 +2576,8 @@
       "test_providers_evidence.py"
     ],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 70080,
-    "sha256": "dc0ce14e55b985c6cf629c86aba6a1e7a2eb830ca701f8c9703ccca0b4b09e43"
+    "size_bytes": 69996,
+    "sha256": "021b4fcbc5c05192784eef6c070a668bd98356c950e7bd946744d658c46b9926"
   },
   {
     "path": "tests/test_self_test_runner.py",
@@ -2625,11 +2687,12 @@
       "Gate 8"
     ],
     "tests_covering": [
-      "test_provider_process_faults.py"
+      "test_configuration_release_init.py",
+      "test_gate4_required_target_completeness.py"
     ],
     "execution_authority": "deterministic-controller",
-    "size_bytes": 7999,
-    "sha256": "1fb96772daa19b4f616293af6f302c2bab1752f740b6a291f298764e153fa83e"
+    "size_bytes": 8632,
+    "sha256": "859264d9c2f243de505e50ae762a98fef2923c6924daa5612820b5382caf8ea9"
   },
   {
     "path": "workspace/configuration.py",
@@ -2678,8 +2741,8 @@
       "test_providers_evidence.py"
     ],
     "execution_authority": "deterministic-controller",
-    "size_bytes": 1339,
-    "sha256": "f2e1e6bca43d75a5d06f5445ba094afeefc281e8e31e498f623c11c207c1e63d"
+    "size_bytes": 1347,
+    "sha256": "935c79cafcc6c66d8c0d7fe92e0219bcad60c9cd850398a871554779285aeb7e"
   },
   {
     "path": "workspace/construction_site.py",
@@ -2695,10 +2758,13 @@
     "gate_coverage": [
       "Gate 4"
     ],
-    "tests_covering": [],
+    "tests_covering": [
+      "test_construction_site.py",
+      "test_configuration_release_init.py"
+    ],
     "execution_authority": "deterministic-controller",
-    "size_bytes": 15113,
-    "sha256": "70c1b3ae80a0819c1152fe15fe9b7220dffaa78ac29c010b1bd7bffe733bdb98"
+    "size_bytes": 15290,
+    "sha256": "443af7b430c019d8f5ef837afde5d3bde66363991f6ab7120f995b11d2ccb009"
   },
   {
     "path": "workspace/contracts.py",
@@ -2989,8 +3055,8 @@
       "test_configuration_release_init.py"
     ],
     "execution_authority": "deterministic-controller",
-    "size_bytes": 11446,
-    "sha256": "0ce81714434915a2052e4ea6fc548b613571d97a6db930dff4c0e3b9a3a0fb20"
+    "size_bytes": 15462,
+    "sha256": "28613326fce28a646ec76fe7f4b6f810d6428547c21c876abac98da7789dd5e8"
   },
   {
     "path": "workspace/local_acceptance.py",
@@ -3071,12 +3137,13 @@
     ],
     "tests_covering": [
       "test_orchestrator_integration.py",
+      "test_gate4_required_target_completeness.py",
       "test_gate4_contract_semantics.py",
       "test_git_contract_resume_faults.py"
     ],
     "execution_authority": "deterministic-controller",
-    "size_bytes": 109182,
-    "sha256": "c1e27f6400667b02e9a11a4c2cb378d896abe0342c0e6e3e1620f4a30cf23af4"
+    "size_bytes": 116122,
+    "sha256": "20c70bb3c2cb116ab4bfe273118aaccb814a6f9098367da6c761328de1ea868a"
   },
   {
     "path": "workspace/process_runner.py",
@@ -3132,6 +3199,9 @@
       "fact_response_contract",
       "_decision_tokens",
       "select_decision_facts",
+      "is_guarded_baseline_reconciliation",
+      "required_decision_target_paths",
+      "required_decision_fact_ids",
       "decision_response_contract",
       "implementation_response_contract",
       "controller_adopt_payload",
@@ -3156,19 +3226,14 @@
       "Gate 4"
     ],
     "tests_covering": [
-      "test_gate4_implementation_protocol.py",
-      "test_evaluator_bundle.py",
-      "test_gate4_contract_semantics.py",
-      "test_provider_process_faults.py",
-      "test_local_acceptance.py",
-      "test_orchestrator_integration.py",
+      "test_providers_evidence.py",
+      "test_gate4_required_target_completeness.py",
       "test_gate4_implementation_capacity.py",
-      "test_adopt_existing.py",
-      "test_providers_evidence.py"
+      "test_gate4_implementation_protocol.py"
     ],
     "execution_authority": "deterministic-controller",
-    "size_bytes": 43804,
-    "sha256": "86d9afbc0453ab99a61f19a0ad35760307d1b3976c1da86959e52c6b4da33665"
+    "size_bytes": 48477,
+    "sha256": "84259d899b107a6e0b2c7a57d5d2db91c38ef02d8ed705367e0358581db86e70"
   },
   {
     "path": "workspace/providers.py",
@@ -3201,12 +3266,13 @@
     "tests_covering": [
       "test_providers_evidence.py",
       "test_provider_process_faults.py",
+      "test_gate4_required_target_completeness.py",
       "test_gate4_implementation_capacity.py",
       "test_gate4_implementation_protocol.py"
     ],
     "execution_authority": "deterministic-controller",
-    "size_bytes": 56290,
-    "sha256": "1bc72d834de6e0a329c5430d1db379611776cad4df4fca4835c5e3ab7ef9b730"
+    "size_bytes": 56716,
+    "sha256": "749382daa850b00f3a8973de87a341465ce8b77c6de621266b07bd77f007f74b"
   },
   {
     "path": "workspace/release_verify.py",
@@ -3349,24 +3415,14 @@
       "next_gate",
       "offline_acceptance",
       "offline_test_count",
-      "owner_windows_acceptance",
-      "phase8_gate",
-      "progress_reporting",
-      "provider_deadlines",
-      "real_evidence_replay",
-      "reason",
-      "release_id",
-      "release_status",
-      "runtime_preservation",
-      "schema",
-      "structured_thinking"
+      "owner_windows_acceptance"
     ],
     "gate_coverage": [
       "Supporting"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 8218,
-    "sha256": "48199fadf395b96f02f68b644ba34e16b393dca4a63620af5967b48d17d0f294"
+    "size_bytes": 8767,
+    "sha256": "9c7152b4f59459fa2a3ff45bfbff5a5a5e65551659194b47362636a2928d01a2"
   }
 ]

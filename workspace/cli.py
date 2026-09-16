@@ -72,6 +72,14 @@ def build_parser() -> argparse.ArgumentParser:
     reject.add_argument("--contract-sha256", required=True)
     reject.add_argument("--reason", required=True)
 
+    prepare_targets = sub.add_parser(
+        "prepare-required-target-plan",
+        help="Reject only a current unapproved plan that omits owner-mandated baseline targets",
+    )
+    prepare_targets.add_argument("--config", required=True)
+    prepare_targets.add_argument("--task", required=True)
+    prepare_targets.add_argument("--reason", required=True)
+
     resume = sub.add_parser("resume-task", help="Resume the same durable task phase")
     resume.add_argument("--config", required=True)
     resume.add_argument("--task", required=True)
@@ -131,6 +139,11 @@ def main(argv: list[str] | None = None) -> int:
                 args.contract_sha256,
                 args.reason,
             )
+            _print_json(asdict(state))
+            return EXIT_OK
+        if args.command == "prepare-required-target-plan":
+            orchestrator = WorkspaceOrchestrator(args.config)
+            state = orchestrator.prepare_required_target_plan(args.task, args.reason)
             _print_json(asdict(state))
             return EXIT_OK
         if args.command == "resume-task":

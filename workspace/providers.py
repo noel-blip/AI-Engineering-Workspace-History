@@ -541,6 +541,16 @@ def _validate_response_contract(payload: Mapping[str, Any], contract: Mapping[st
         if key in payload and isinstance(payload[key], list) and len(payload[key]) > int(maximum):
             raise ProviderProtocolError(f"Provider key {key!r} must contain at most {int(maximum)} items.")
 
+    for key, required_values in dict(contract.get("array_required_items", {})).items():
+        values = payload.get(key)
+        if not isinstance(values, list):
+            continue
+        missing = [item for item in list(required_values) if item not in values]
+        if missing:
+            raise ProviderProtocolError(
+                f"Provider key {key!r} omitted controller-required items: {missing}"
+            )
+
     for rule in contract.get("conditional_array_min_items", []):
         if not isinstance(rule, Mapping):
             raise ProviderProtocolError("Response contract conditional minimum rule is invalid.")

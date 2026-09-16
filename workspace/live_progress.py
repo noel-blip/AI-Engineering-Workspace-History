@@ -19,6 +19,8 @@ _LOCK = threading.Lock()
 _PROCESS_STARTED = time.monotonic()
 _TRUTHY = {"1", "true", "yes", "on"}
 _LAST_CONSTRUCTION_STAGE = ""
+_CONSTRUCTION_STREAM_LAST: dict[str, int] = {}
+_CONSTRUCTION_STREAM_TICK: dict[str, int] = {}
 
 
 def is_enabled() -> bool:
@@ -66,10 +68,10 @@ def _construction_stage_title(stage: str) -> Optional[str]:
         "REVIEW": "4. SECOND INSPECTOR CHECK",
         "CONTRACT": "5. SEALING THE JOB PLAN",
         "OWNER GATE": "6. WAITING AT THE OWNER SAFETY GATE",
-        "EXECUTE": "6. APPLYING THE APPROVED JOB TO A SAFE COPY",
-        "BUILD_AND_VERIFY": "7. BUILDING AND CHECKING THE APK",
-        "EVALUATE": "8. CHECKING THE FINISHED WORK",
-        "LEARN": "9. PACKING EVIDENCE AND CLOSING THE JOB",
+        "EXECUTE": "7. APPLYING THE APPROVED JOB TO A SAFE COPY",
+        "BUILD_AND_VERIFY": "8. BUILDING AND CHECKING THE APK",
+        "EVALUATE": "9. CHECKING THE FINISHED WORK",
+        "LEARN": "10. PACKING EVIDENCE AND CLOSING THE JOB",
     }.get(stage)
 
 
@@ -100,11 +102,29 @@ def _construction_message(stage: str, action: str, detail: str, data: Mapping[st
 
     if action_key == "target plan validated":
         paths = [str(item) for item in data.get("target_paths", [])]
-        names = ", ".join(_basename(item) for item in paths)
-        lines.append(f"Repair map accepted: {len(paths)} exact pieces are in the job.")
-        if names:
-            lines.append(f"Pieces: {names}")
-        lines.append("Everything outside those pieces remains locked.")
+        required = [str(item) for item in data.get("required_target_paths", [])]
+        adopt = {str(item) for item in data.get("adopt_paths", [])}
+        modify = {str(item) for item in data.get("modify_paths", [])}
+        required_present = [path for path in required if path in paths]
+        lines.append(
+            f"Required job checklist: {len(required_present)}/{len(required)} owner-mandated app pieces are accounted for."
+        )
+        for path in required:
+            if path in adopt:
+                verb = "KEEP"
+                explanation = "preserve the already verified bytes"
+            elif path in modify:
+                verb = "REPAIR"
+                explanation = "remove only the temporary diagnostic line"
+            else:
+                verb = "HANDLE"
+                explanation = "follow the sealed owner instruction"
+            mark = "OK" if path in paths else "MISSING"
+            lines.append(f"[{mark}] [{verb}] {_basename(path)} - {explanation}.")
+        optional = [path for path in paths if path not in required]
+        if optional:
+            lines.append("Optional evidence-backed documents: " + ", ".join(_basename(path) for path in optional))
+        lines.append("Everything outside this checklist remains locked.")
         return lines
 
     if action_key == "controller sealing adopt":
@@ -156,6 +176,23 @@ def _construction_message(stage: str, action: str, detail: str, data: Mapping[st
         lines.append("The exact rejected plan is being locked away without touching the app.")
         return lines
 
+    if action_key == "incomplete plan identified":
+        missing = [str(item) for item in data.get("missing_required_target_paths", [])]
+        lines.append("The sealed plan is incomplete, so it cannot be approved.")
+        if missing:
+            lines.append("Missing required piece: " + ", ".join(_basename(path) for path in missing))
+        lines.append("Only the unapproved plan will be quarantined; the completed inspection stays.")
+        return lines
+
+    if action_key == "required target plan already complete":
+        required = [str(item) for item in data.get("required_target_paths", [])]
+        lines.append(f"The current sealed plan already contains all {len(required)} required app pieces.")
+        return lines
+
+    if action_key == "required target recovery already clean":
+        lines.append("No active incomplete plan remains. The same task can continue from preserved evidence.")
+        return lines
+
     if action_key in {"request started", "protocol repair started"}:
         purpose = str(data.get("purpose", "work")).casefold()
         descriptions = {
@@ -175,8 +212,41 @@ def _construction_message(stage: str, action: str, detail: str, data: Mapping[st
         return lines
 
     if action_key == "model stream active":
+        purpose = str(data.get("purpose", "work")).casefold()
         elapsed = int(float(data.get("elapsed_seconds", 0.0) or 0.0))
-        lines.append(f"The local worker is still active... {elapsed} seconds elapsed.")
+        last = _CONSTRUCTION_STREAM_LAST.get(purpose, -10_000)
+        if elapsed - last < 30:
+            return lines
+        _CONSTRUCTION_STREAM_LAST[purpose] = elapsed
+        tick = _CONSTRUCTION_STREAM_TICK.get(purpose, 0)
+        _CONSTRUCTION_STREAM_TICK[purpose] = tick + 1
+        messages = {
+            "decision": [
+                "The planner is matching the verified notes to all four locked app pieces.",
+                "The planner is checking that MainActivity.kt receives only the one-line diagnostic removal.",
+                "The planner is laying out the build, phone, rollback, and finish checks.",
+                "The planner is checking that no unrelated source file enters the job.",
+            ],
+            "implementation": [
+                "The repair worker is looking only at the numbered window around the diagnostic line.",
+                "The worker is preparing a one-line removal while the rest of MainActivity.kt stays locked.",
+                "The controller is checking the exact before-and-after seals for the bounded edit.",
+            ],
+            "review": [
+                "The second inspector is comparing every prepared piece with its original seal.",
+                "The inspector is checking that the closing brace and navigation logic remain untouched.",
+                "The inspector is checking that the build and phone verification plan is complete.",
+                "The inspector is checking that no unrelated byte slipped into the safe copy.",
+            ],
+            "facts": [
+                "The evidence reader is turning one bounded page into verified notes without dropping records.",
+            ],
+            "selection": [
+                "The evidence reader is matching the requested job to the smallest relevant file set.",
+            ],
+        }
+        options = messages.get(purpose, ["The local worker is still completing its assigned job."])
+        lines.append(options[tick % len(options)] + f" ({elapsed}s elapsed)")
         return lines
 
     if action_key == "model response complete":

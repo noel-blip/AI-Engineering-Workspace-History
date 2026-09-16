@@ -10720,18 +10720,18 @@
     }
   ],
   "latest_owner_evidence": {
-    "name": "Pasted text(85).txt",
-    "sha256": "ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd",
+    "name": "Pasted text(87).txt",
+    "sha256": "d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04",
     "date": "2026-08-02",
     "authority": "EXACT_OWNER_RUNTIME_OUTPUT",
     "proves": [
-      "292/292 owner Windows tests PASS",
-      "real local models PASS",
-      "transactional installation PASS",
-      "runtime preservation PASS",
-      "Echo read-only preflight PASS",
-      "unsafe contract archival PASS",
-      "immediate DECIDE resume blocked on stale truncated decision"
+      "construction-site owner view operated",
+      "safety/local-model/install/runtime/preflight passed",
+      "same task and evidence preserved",
+      "planner sealed only 3 of 4 required targets",
+      "MainActivity.kt was omitted",
+      "no owner approval",
+      "no Echo Music mutation"
     ]
   }
 }

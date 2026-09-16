@@ -513,5 +513,39 @@
     "technical_evidence_preserved_separately": true,
     "raw_session_log": "acceptance-logs/construction-site-<timestamp>.log",
     "structured_live_log": "runtime/live/baseline-live-<timestamp>.jsonl"
+  },
+  "gate4_required_target_omission_owner_run": {
+    "name": "Pasted text(87).txt",
+    "sha256": "d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04",
+    "size_bytes": 31427,
+    "safety_rehearsals": "PASS",
+    "local_models": "PASS",
+    "transactional_install": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_readonly_preflight": "PASS",
+    "same_task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "understand_attempts": 1,
+    "checkpointed_chunks": 49,
+    "fact_count": 207,
+    "observed_plan_targets": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ],
+    "missing_required_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+    "owner_approval_present": false,
+    "echo_modified": false,
+    "replay_file": "GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json"
+  },
+  "gate4_required_target_completeness_correction": {
+    "required_target_count": 4,
+    "required_fact_count": 4,
+    "request_bytes": 13295,
+    "request_sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
+    "boundary_bytes": 14336,
+    "remaining_margin_bytes": 1041,
+    "boundary_raised": false,
+    "automatic_incomplete_contract_discovery": true,
+    "manual_contract_hash_required": false
   }
 }

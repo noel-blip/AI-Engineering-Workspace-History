@@ -39,3 +39,8 @@ Phase 9 and 10 names exist, but exact files/features/priorities are unapproved. 
 ## Resolved Workspace defect: invalid contract rejection loader
 
 A semantically unsafe contract must remain impossible to approve or execute, but exact owner rejection must still be able to archive it. The earlier implementation used one full semantic loader for both operations, making rejection unreachable. The corrected architecture uses full semantic loading for every normal consumer and seal-only loading solely for exact, unapproved, pre-execution rejection.
+
+
+## Active contract identity after the three-piece run
+
+The visible owner output proves an incomplete unapproved contract exists but does not print its exact contract SHA-256. This is not guessed or requested manually. The recovery command reads the active contract path/hash from sealed durable task state, verifies its identity and incompleteness, and refuses to act if it is complete, approved, drifted, or followed by side effects.

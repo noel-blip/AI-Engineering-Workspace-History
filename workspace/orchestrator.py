@@ -92,6 +92,9 @@ from .protocol import (
     review_prompt_payload,
     review_system_prompt,
     select_decision_facts,
+    required_decision_target_paths,
+    required_decision_fact_ids,
+    is_guarded_baseline_reconciliation,
     selection_prompt_payload,
     selection_system_prompt,
 )
@@ -554,6 +557,75 @@ class WorkspaceOrchestrator:
         )
         return state
 
+    def prepare_required_target_plan(self, task_id: str, reason: str) -> TaskState:
+        """Reject only a current unapproved contract that omits owner-mandated baseline targets.
+
+        This recovery command discovers the current seal from durable state, verifies that no
+        approval or side effect exists, and refuses to reject a complete contract. It exists so
+        an owner does not need to copy a technical hash merely to quarantine a demonstrably
+        incomplete source-target plan.
+        """
+
+        task_root = self._task_root(task_id)
+        store = self._state_store(task_root)
+        state = store.load()
+        if state is None:
+            raise ContractError(f"Task state does not exist: {task_id}")
+        self._verify_run_context(task_root)
+        profile, request = self._load_inputs(task_root)
+        self._enforce_request_policy(request)
+        if not state.contract_path:
+            live_event(
+                "CONTRACT",
+                "required target recovery already clean",
+                "No active sealed plan exists; DECIDE can resume from preserved evidence.",
+                data={"task_id": task_id, "current_phase": state.current_phase},
+            )
+            return state
+        contract = load_contract_for_rejection(state.contract_path)
+        required = set(required_decision_target_paths(request))
+        actual = {normalize_relative_path(target.path) for target in contract.targets}
+        missing = sorted(required.difference(actual), key=str.casefold)
+        document_paths = {normalize_relative_path(path) for path in profile.document_paths}
+        unexpected_source = sorted(
+            actual.difference(required).difference(document_paths), key=str.casefold
+        )
+        action_defects: Dict[str, Dict[str, str]] = {}
+        adopt = {normalize_relative_path(path) for path in request.adopt_existing_paths}
+        for target in contract.targets:
+            path = normalize_relative_path(target.path)
+            if path not in required:
+                continue
+            expected_action = "ADOPT" if path in adopt else "MODIFY"
+            if target.action != expected_action:
+                action_defects[path] = {"expected": expected_action, "actual": target.action}
+        if not missing and not unexpected_source and not action_defects:
+            live_event(
+                "CONTRACT",
+                "required target plan already complete",
+                f"All {len(required)} owner-mandated source pieces are present in the current seal.",
+                data={"required_target_paths": sorted(required), "contract_sha256": contract.contract_sha256},
+            )
+            return state
+        if not str(reason).strip():
+            raise ContractError("Required-target recovery requires a non-blank evidence-backed reason.")
+        detailed_reason = (
+            f"{str(reason).strip()} Missing required targets={missing}; "
+            f"unexpected source targets={unexpected_source}; action defects={action_defects}."
+        )
+        live_event(
+            "CONTRACT",
+            "incomplete plan identified",
+            f"The current seal is missing {len(missing)} required source piece(s).",
+            data={
+                "missing_required_target_paths": missing,
+                "unexpected_source_targets": unexpected_source,
+                "action_defects": action_defects,
+                "contract_sha256": contract.contract_sha256,
+            },
+        )
+        return self.reject_contract(task_id, contract.contract_sha256, detailed_reason)
+
     def reject_contract(
         self,
         task_id: str,
@@ -796,12 +868,13 @@ class WorkspaceOrchestrator:
             while True:
                 self._verify_run_context(Path(state.task_root))
                 phase = state.current_phase
-                live_event(
-                    phase,
-                    "phase active",
-                    f"task={state.task_id}; attempt={int(state.phase_attempts.get(phase, 0)) + 1}",
-                    data={"task_id": state.task_id, "phase": phase, "completed_phases": list(state.completed_phases)},
-                )
+                if not (phase == Phase.EXECUTE.value and not state.approval_path):
+                    live_event(
+                        phase,
+                        "phase active",
+                        f"task={state.task_id}; attempt={int(state.phase_attempts.get(phase, 0)) + 1}",
+                        data={"task_id": state.task_id, "phase": phase, "completed_phases": list(state.completed_phases)},
+                    )
                 if phase == Phase.UNDERSTAND.value:
                     self._understand(state, store, profile, request)
                 elif phase == Phase.DECIDE.value:
@@ -1118,7 +1191,12 @@ class WorkspaceOrchestrator:
 
     @staticmethod
     def _validate_decision(
-        decision: Mapping[str, Any], profile: ProjectProfile, request: TaskRequest, facts: Sequence[Fact]
+        decision: Mapping[str, Any],
+        profile: ProjectProfile,
+        request: TaskRequest,
+        facts: Sequence[Fact],
+        required_target_paths: Sequence[str] = (),
+        required_fact_ids: Sequence[str] = (),
     ) -> Dict[str, Any]:
         status = str(decision.get("status", ""))
         if status not in {"READY_FOR_IMPLEMENTATION", "BLOCKED_MISSING_EVIDENCE"}:
@@ -1130,6 +1208,12 @@ class WorkspaceOrchestrator:
         cited = {str(item) for item in raw_fact_ids}
         if not cited or not cited.issubset(valid_fact_ids):
             raise ProviderProtocolError("Decision cites empty or unknown evidence fact IDs.")
+        missing_required_facts = sorted(set(required_fact_ids).difference(cited))
+        if missing_required_facts:
+            raise ProviderProtocolError(
+                "Decision omitted controller-required target-local evidence facts.",
+                details={"missing_required_fact_ids": missing_required_facts},
+            )
         raw_blockers = decision.get("blockers", [])
         if not isinstance(raw_blockers, list) or any(not isinstance(item, str) or not item.strip() for item in raw_blockers):
             raise ProviderProtocolError("Decision blockers must be an array of non-blank strings.")
@@ -1146,6 +1230,13 @@ class WorkspaceOrchestrator:
         target_paths = [normalize_relative_path(str(item)) for item in decision.get("target_paths", [])]
         if not target_paths or len(set(target_paths)) != len(target_paths):
             raise ProviderProtocolError("Decision target paths are empty or duplicated.")
+        mandatory_targets = {normalize_relative_path(item) for item in required_target_paths}
+        missing_required_targets = sorted(mandatory_targets.difference(target_paths), key=str.casefold)
+        if missing_required_targets:
+            raise ProviderProtocolError(
+                "Decision omitted owner-mandated baseline targets.",
+                details={"missing_required_target_paths": missing_required_targets},
+            )
         required_adopt = {normalize_relative_path(item) for item in request.adopt_existing_paths}
         missing_adopt = sorted(required_adopt.difference(target_paths), key=str.casefold)
         if missing_adopt:
@@ -1218,11 +1309,18 @@ class WorkspaceOrchestrator:
             raise ProviderProtocolError("Decision omitted exact GOAL_ACHIEVED conditions.")
         if request.success_criteria:
             owner_criteria = set(request.success_criteria)
+            goal_set = set(goal)
             unknown_goal_items = [item for item in goal if item not in owner_criteria]
-            if unknown_goal_items:
+            missing_goal_items = [item for item in request.success_criteria if item not in goal_set]
+            if unknown_goal_items or missing_goal_items or len(goal) != len(request.success_criteria):
                 raise ProviderProtocolError(
-                    "Decision altered or invented owner GOAL_ACHIEVED criteria.",
-                    details={"unknown_goal_items": unknown_goal_items},
+                    "Decision must carry the exact complete owner GOAL_ACHIEVED criteria set.",
+                    details={
+                        "unknown_goal_items": unknown_goal_items,
+                        "missing_goal_items": missing_goal_items,
+                        "expected_count": len(request.success_criteria),
+                        "actual_count": len(goal),
+                    },
                 )
         result = dict(decision)
         result["target_paths"] = target_paths
@@ -1368,7 +1466,11 @@ class WorkspaceOrchestrator:
             "DECIDE",
             "bounded evidence loaded",
             f"reusing {state.evidence.get('checkpointed_chunks', 0)} checkpoints and {state.evidence.get('fact_count', 0)} facts; decision projection={len(decision_facts)} facts",
-            data={"decision_fact_count": len(decision_facts), "all_fact_count": state.evidence.get("fact_count", 0)},
+            data={
+                "checkpointed_chunks": state.evidence.get("checkpointed_chunks", 0),
+                "decision_fact_count": len(decision_facts),
+                "all_fact_count": state.evidence.get("fact_count", 0),
+            },
         )
         selected_paths = [
             normalize_relative_path(str(item.get("relative_path", "")))
@@ -1379,38 +1481,68 @@ class WorkspaceOrchestrator:
         build_wrapper_path = (
             normalize_relative_path(profile.build_wrapper) if profile.build_wrapper else None
         )
-        allowed_target_paths = [
-            path for path in selected_paths
-            if path != build_wrapper_path
-            and (path not in document_paths or request.allow_project_documentation)
-        ]
+        required_targets = required_decision_target_paths(request)
+        required_facts = required_decision_fact_ids(
+            request, manifest, decision_facts, required_targets
+        )
+        selected_path_set = set(selected_paths)
+        missing_required_evidence = sorted(
+            set(required_targets).difference(selected_path_set), key=str.casefold
+        )
+        if missing_required_evidence:
+            raise EvidenceError(
+                "Owner-mandated baseline target was not acquired as evidence.",
+                details={"missing_required_target_paths": missing_required_evidence},
+            )
+        if is_guarded_baseline_reconciliation(request):
+            allowed_target_paths = [
+                path for path in selected_paths
+                if path in set(required_targets)
+                or (request.allow_project_documentation and path in document_paths)
+            ]
+        else:
+            allowed_target_paths = [
+                path for path in selected_paths
+                if path != build_wrapper_path
+                and (path not in document_paths or request.allow_project_documentation)
+            ]
         response_contract = decision_response_contract(
             [fact.fact_id for fact in decision_facts],
             allowed_target_paths,
             sorted(document_paths) if request.allow_project_documentation else [],
             sorted(_SUPPORTED_DEVICE_ACTIONS),
             request.success_criteria,
+            required_targets,
+            required_facts,
         )
         if decision_path.is_file() and decision_meta_path.is_file():
             live_event("DECIDE", "revalidating saved decision", "no model call will be repeated unless the saved transaction was rejected")
-            decision = self._validate_decision(load_json(decision_path), profile, request, facts)
+            decision = self._validate_decision(
+                load_json(decision_path), profile, request, facts, required_targets, required_facts
+            )
             decision_provider = load_json(decision_meta_path)
         else:
             live_event("DECIDE", "engineering decision requested", "local analysis model is selecting exact target paths and verification obligations")
             decision_response = self.router.call_json(
                 purpose="decision",
                 system_prompt=decision_system_prompt(),
-                user_payload=decision_prompt_payload(request, profile, manifest, decision_facts),
+                user_payload=decision_prompt_payload(
+                    request, profile, manifest, decision_facts, required_targets, required_facts
+                ),
                 response_contract=response_contract,
                 call_dir=task_root / "provider_calls" / "decision",
             )
-            decision = self._validate_decision(decision_response.payload, profile, request, facts)
+            decision = self._validate_decision(
+                decision_response.payload, profile, request, facts, required_targets, required_facts
+            )
             decision_provider = {
                 "provider_id": decision_response.provider_id,
                 "model": decision_response.actual_model,
                 "decision_fact_count": len(decision_facts),
                 "decision_facts_path": str(decision_facts_path),
                 "decision_facts_sha256": sha256_file(decision_facts_path),
+                "controller_required_target_paths": list(required_targets),
+                "controller_required_fact_ids": list(required_facts),
             }
             atomic_write_json(decision_path, decision)
             atomic_write_json(decision_meta_path, decision_provider)
@@ -1418,7 +1550,13 @@ class WorkspaceOrchestrator:
             "DECIDE",
             "target plan validated",
             f"targets={len(decision['target_paths'])}; paths={', '.join(decision['target_paths'])}",
-            data={"target_paths": list(decision["target_paths"]), "fact_ids": list(decision["fact_ids"])},
+            data={
+                "target_paths": list(decision["target_paths"]),
+                "required_target_paths": list(required_targets),
+                "adopt_paths": list(request.adopt_existing_paths),
+                "modify_paths": [path for path in required_targets if path not in set(request.adopt_existing_paths)],
+                "fact_ids": list(decision["fact_ids"]),
+            },
         )
         selected_paths = {str(item.get("relative_path", "")) for item in manifest.get("selected", [])}
         unsupported_targets = []
