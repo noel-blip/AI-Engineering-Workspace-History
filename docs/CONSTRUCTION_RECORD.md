@@ -194,3 +194,19 @@ The owner launcher is also replaced by one construction-site session that filter
 - Smallest change: allow an absent attempt only for the exact immutable legacy retry seal; explicit wrong attempts and every different identity remain blocked.
 - Added evidence: real replay JSON, focused acceptance tests, durable receipt field `legacy_attempt_field_missing`.
 - Owner Windows acceptance: pending for this exact release.
+
+## Gate 4 — False ADOPT-authorization review correction candidate
+
+Input evidence: `G4_REVIEW_BLOCK_EVIDENCE_20260803-210215.zip`, SHA-256 `db8f9c32adaa634164de90988b6977802263d0b2f12bb71120bfddab25e5f868`. All 553 listed evidence files matched `SHA256SUMS.txt`.
+
+Implemented layers:
+
+- exact false-review recovery under all existing task/approval/side-effect/Git/four-target guards;
+- closed independent-review response schema and deterministic semantic validation;
+- explicit controller authorization matrix for ADOPT and MODIFY targets;
+- one bounded semantic retry restricted to the exact owner-ADOPT authorization contradiction;
+- controller-owned desktop build proof that removes stale artifacts and requires a fresh APK;
+- actual final grouped device verification plan included in the review payload;
+- plain-language Construction View translation for exact false-review archival.
+
+Construction verification: 332/332 tests passed across 23 isolated modules; compileall passed. Exact Windows acceptance and real Ollama acceptance remain required for this release.

@@ -362,7 +362,7 @@ def run() -> int:
         rc = _run_command(
             title="5/6 - CLEARING ANY FAILED OR INCOMPLETE PLANNING DRAFT",
             explanation=(
-                "The controller checks whether the previous attempt left an incomplete sealed plan or a failed planning transaction.",
+                "The controller checks whether the previous attempt left an incomplete plan, failed planning transaction, or exact false inspector block.",
                 "Only that unapproved DECIDE work is archived; the 49 checkpoints, 207 facts, Git state, and app bytes remain preserved.",
             ),
             command=(
@@ -372,7 +372,7 @@ def run() -> int:
                 "--config", r"examples\config\workspace.local-ollama.json",
                 "--task", TASK_ID,
                 "--reason",
-                "The owner worksite proved either an incomplete four-piece seal or the exact failed DECIDE transaction where the planner shortened the owner finish checklist and the single repair retry exceeded its request boundary. Archive only that unapproved planning work and redraw the same task with controller-owned exact criteria and deterministic four-target completeness.",
+                "The owner worksite proved either an incomplete four-piece seal, the exact failed owner-checklist retry, or the exact false independent-review claim that explicitly authorized ADOPT pieces were unauthorized. Archive only that unapproved DECIDE work and redraw the same task with controller-owned exact criteria, explicit ADOPT authorization, deterministic four-target completeness, and independent semantic review.",
             ),
             cwd=INSTALLED_ROOT,
             raw_log=raw_log,

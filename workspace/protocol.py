@@ -884,11 +884,158 @@ def seal_implementation_line_edits(
         edit["expected_region_sha256"] = sha256_bytes(region)
     return sealed
 
+_REVIEW_FINDING_CODES = [
+    "COMPILE_RISK",
+    "FACT_CONTRADICTION",
+    "MISSING_INTEGRATION",
+    "MISSING_VERIFICATION",
+    "PLACEHOLDER_CODE",
+    "UNSAFE_STATE_CHANGE",
+    "UNSUPPORTED_BEHAVIOR",
+]
+
+# Compatibility alias for callers/tests that only need the top-level shape. Production review
+# uses ``review_response_contract`` so paths, fact IDs, and finding codes are closed exactly.
 REVIEW_CONTRACT = {
     "required": ["approved", "findings", "fact_ids"],
     "allowed": ["approved", "findings", "fact_ids"],
     "types": {"approved": "boolean", "findings": "array", "fact_ids": "array"},
 }
+
+
+def review_response_contract(
+    final_targets: Sequence[Mapping[str, Any]],
+    valid_fact_ids: Iterable[str],
+) -> Dict[str, Any]:
+    """Return a closed independent-review response contract.
+
+    Scope authorization, target actions, and exact hashes are controller-owned. The independent
+    reviewer may report only concrete semantic/integration/verification defects on one of the
+    already-authorized targets; it cannot reinterpret an explicit ADOPT diff as unauthorized.
+    """
+
+    paths = sorted({normalize_relative_path(str(item.get("path", ""))) for item in final_targets})
+    if not paths or any(not path for path in paths):
+        raise ProviderProtocolError("Independent review requires exact non-blank target paths.")
+    fact_ids = sorted({str(item) for item in valid_fact_ids if str(item)})
+    finding_properties: Dict[str, Any] = {
+        "code": {"type": "string", "enum": list(_REVIEW_FINDING_CODES)},
+        "path": {"type": "string", "enum": paths},
+        "description": {
+            "type": "string",
+            "min_length": 1,
+            "max_length": 600,
+            "non_blank": True,
+        },
+        "fact_id": {"type": "string", "min_length": 1, "non_blank": True},
+    }
+    fact_item: Dict[str, Any] = {"type": "string", "min_length": 1, "non_blank": True}
+    if fact_ids:
+        finding_properties["fact_id"]["enum"] = fact_ids
+        fact_item["enum"] = fact_ids
+    return {
+        "required": ["approved", "findings", "fact_ids"],
+        "allowed": ["approved", "findings", "fact_ids"],
+        "types": {"approved": "boolean", "findings": "array", "fact_ids": "array"},
+        "array_items": {
+            "findings": {
+                "type": "object",
+                "required": ["code", "path", "description", "fact_id"],
+                "allowed": ["code", "path", "description", "fact_id"],
+                "properties": finding_properties,
+            },
+            "fact_ids": fact_item,
+        },
+        "array_max_items": {"findings": 16, "fact_ids": max(16, len(fact_ids))},
+        "array_unique_items": ["fact_ids"],
+        "array_item_unique_by": {"findings": ["code", "path", "description", "fact_id"]},
+        "conditional_array_max_items": [
+            {"when_key": "approved", "equals": True, "array_key": "findings", "max_items": 0},
+            {"when_key": "approved", "equals": True, "array_key": "fact_ids", "max_items": 0},
+        ],
+        "conditional_array_min_items": [
+            {"when_key": "approved", "equals": False, "array_key": "findings", "min_items": 1},
+            {"when_key": "approved", "equals": False, "array_key": "fact_ids", "min_items": 1},
+        ],
+    }
+
+
+def validate_review_response(
+    payload: Mapping[str, Any],
+    request: TaskRequest,
+    final_targets: Sequence[Mapping[str, Any]],
+    valid_fact_ids: Iterable[str],
+) -> None:
+    """Reject independent-review responses that contradict controller-owned authorization.
+
+    This is a protocol validator, not an approval override. Concrete compile, integration,
+    behavior, state, placeholder, fact, or verification findings remain blocking. Only a claim
+    that an explicitly owner-authorized ADOPT target is unauthorized is invalid protocol.
+    """
+
+    if set(payload) != {"approved", "findings", "fact_ids"}:
+        raise ProviderProtocolError("Independent review response must use only the closed root keys.")
+    findings = payload.get("findings")
+    declared_fact_ids = payload.get("fact_ids")
+    approved = payload.get("approved")
+    if not isinstance(approved, bool) or not isinstance(findings, list) or not isinstance(declared_fact_ids, list):
+        raise ProviderProtocolError("Independent review response has an invalid root shape.")
+    if len(findings) > 16 or len(declared_fact_ids) > 16:
+        raise ProviderProtocolError("Independent review response exceeds the bounded finding count.")
+    if any(not isinstance(item, str) or not item for item in declared_fact_ids):
+        raise ProviderProtocolError("Independent review fact_ids must contain only non-blank strings.")
+    if len(set(declared_fact_ids)) != len(declared_fact_ids):
+        raise ProviderProtocolError("Independent review fact_ids must be unique.")
+    if approved and (findings or declared_fact_ids):
+        raise ProviderProtocolError("Approved independent review must contain no findings or fact IDs.")
+    if not approved and (not findings or not declared_fact_ids):
+        raise ProviderProtocolError("Blocking independent review requires findings and their fact IDs.")
+
+    valid = {str(item) for item in valid_fact_ids}
+    action_by_path = {
+        normalize_relative_path(str(item.get("path", ""))): str(item.get("action", "")).upper()
+        for item in final_targets
+    }
+    owner_adopt = {normalize_relative_path(path) for path in request.adopt_existing_paths}
+    finding_fact_ids: List[str] = []
+    forbidden_authorization_phrases = (
+        "not explicitly authorized",
+        "not authorized",
+        "unauthorized",
+        "outside the owner goal",
+        "outside owner_goal",
+        "not in owner_goal",
+        "not permitted by owner_goal",
+    )
+    for index, finding in enumerate(findings):
+        if not isinstance(finding, Mapping):
+            raise ProviderProtocolError(f"Independent review finding {index} must be an object.")
+        if set(finding) != {"code", "path", "description", "fact_id"}:
+            raise ProviderProtocolError(f"Independent review finding {index} must use only closed finding keys.")
+        path = normalize_relative_path(str(finding.get("path", "")))
+        code = str(finding.get("code", ""))
+        fact_id = str(finding.get("fact_id", ""))
+        description = str(finding.get("description", "")).strip()
+        if path not in action_by_path:
+            raise ProviderProtocolError(f"Independent review widened target scope: {path}")
+        if code not in _REVIEW_FINDING_CODES:
+            raise ProviderProtocolError(f"Independent review used unsupported finding code: {code}")
+        if fact_id not in valid:
+            raise ProviderProtocolError(f"Independent review cited unknown fact ID: {fact_id}")
+        if not description or len(description) > 600:
+            raise ProviderProtocolError("Independent review finding description must be non-blank and at most 600 characters.")
+        if path in owner_adopt and action_by_path.get(path) == "ADOPT":
+            folded = description.casefold()
+            if any(phrase in folded for phrase in forbidden_authorization_phrases):
+                raise ProviderProtocolError(
+                    "Independent review contradicted explicit owner ADOPT authorization.",
+                    details={"path": path, "code": code, "kind": "owner_adopt_authorization_contradiction"},
+                )
+        finding_fact_ids.append(fact_id)
+    if set(map(str, declared_fact_ids)) != set(finding_fact_ids):
+        raise ProviderProtocolError(
+            "Independent review fact_ids must equal the exact finding fact-ID set."
+        )
 
 
 def selection_prompt_payload(request: TaskRequest, candidates: Sequence[Any]) -> Dict[str, Any]:
@@ -1094,26 +1241,57 @@ def review_prompt_payload(
     decision: Mapping[str, Any],
     facts: Sequence[Fact],
     final_targets: Sequence[Mapping[str, Any]],
+    *,
+    controller_verification_plan: Mapping[str, Any] | None = None,
+    controller_protocol_correction: str | None = None,
 ) -> Dict[str, Any]:
-    return {
+    authorization = []
+    owner_adopt = {normalize_relative_path(path) for path in request.adopt_existing_paths}
+    for raw in final_targets:
+        path = normalize_relative_path(str(raw.get("path", "")))
+        action = str(raw.get("action", "")).upper()
+        authorization.append({
+            "path": path,
+            "action": action,
+            "authorization_basis": (
+                "OWNER_EXPLICIT_EXACT_CURRENT_BYTES"
+                if path in owner_adopt and action == "ADOPT"
+                else "CONTROLLER_BOUNDED_TARGET"
+            ),
+            "before_sha256": raw.get("before_sha256"),
+            "after_sha256": raw.get("after_sha256"),
+        })
+    payload: Dict[str, Any] = {
         "owner_goal": request.goal,
         "owner_adopt_existing_paths": request.adopt_existing_paths,
+        "controller_authorization": authorization,
         "decision": decision,
+        "controller_verification_plan": dict(controller_verification_plan or {}),
         "facts": [asdict(fact) for fact in facts],
         "final_targets": list(final_targets),
         "review_rules": [
-            "Block unsupported behavior, missing integration surfaces, unrelated changes, placeholder code, compile risks, unsafe state changes, and success criteria not represented by verification.",
-            "Approve only when the candidate is the smallest evidence-supported implementation.",
-            "Cite fact IDs for every substantive finding.",
+            "Controller-owned scope fact: every final_targets path and action is already authorized and hash-checked before this review.",
+            "An ADOPT diff is intentionally measured from Git HEAD to the exact current owner bytes. Its additions, deletions, or new-file shape are expected and cannot be blocked merely as unauthorized or outside owner_goal.",
+            "For ADOPT targets, block only a concrete compile, integration, behavior, unsafe-state, placeholder, fact-contradiction, or missing-verification defect supported by a supplied fact.",
+            "For MODIFY targets, inspect the bounded diff for concrete semantic or verification defects; deterministic code separately enforces exact line scope and hashes.",
+            "Review the controller_verification_plan as the actual build/device plan. Do not treat a weaker model-authored device_steps or a pre-existing artifact mentioned by the planner as the final sealed verification plan.",
+            "Use one closed finding code from the response schema, one exact target path, one supplied fact ID, and a concrete description for every finding.",
+            "Approve only when no concrete supported finding remains. Approved=true requires findings=[] and fact_ids=[].",
             "Do not repair or rewrite source in the review response.",
         ],
     }
+    if controller_protocol_correction:
+        payload["controller_protocol_correction"] = str(controller_protocol_correction)[:512]
+    return payload
 
 
 def review_system_prompt() -> str:
     return (
         "You are an independent blocking code reviewer. Return strict JSON only. "
-        "You may approve or block; you may not generate a repair."
+        "Scope authorization and exact hashes are controller-owned, not reviewer-authored. "
+        "Treat explicit ADOPT targets as authorized exact current owner bytes even when their Git diff adds code or a new file. "
+        "You may approve or report only concrete semantic, integration, compile, state, placeholder, fact, or verification defects; "
+        "you may not generate a repair."
     )
 
 

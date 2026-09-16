@@ -1,23 +1,39 @@
-AI Engineering Workspace V7 — exact construction verification
-Candidate: Gate 4 current durable retry signature recovery
+AI Engineering Workspace V7 — construction acceptance
+Release ID: AI-ENGINEERING-WORKSPACE-V7-GATE4-INDEPENDENT-REVIEW-AUTHORIZATION-AND-VERIFICATION-PLAN-CORRECTION-CANDIDATE-20260803
 
-Compileall: PASS
+Python compileall: PASS
+Isolated test modules: 23/23 PASS
+Tests: 332/332 PASS
 
-Changed-scope targeted suites:
-- test_gate4_controller_owned_goal.py: 10/10 PASS
-- test_construction_site.py: 7/7 PASS
-- Total targeted: 17/17 PASS
+test_adopt_existing.py: 8/8 PASS
+test_build_apk_faults.py: 21/21 PASS
+test_build_device.py: 14/14 PASS
+test_configuration_release_init.py: 39/39 PASS
+test_construction_site.py: 7/7 PASS
+test_device_faults.py: 38/38 PASS
+test_evaluator_bundle.py: 6/6 PASS
+test_file_evidence_boundaries.py: 19/19 PASS
+test_gate4_contract_semantics.py: 15/15 PASS
+test_gate4_controller_owned_goal.py: 10/10 PASS
+test_gate4_implementation_capacity.py: 10/10 PASS
+test_gate4_implementation_protocol.py: 15/15 PASS
+test_gate4_required_target_completeness.py: 4/4 PASS
+test_gate4_review_authorization.py: 8/8 PASS
+test_git_contract_resume_faults.py: 13/13 PASS
+test_io_contracts.py: 11/11 PASS
+test_live_progress.py: 7/7 PASS
+test_local_acceptance.py: 3/3 PASS
+test_orchestrator_integration.py: 8/8 PASS
+test_process_repository.py: 11/11 PASS
+test_provider_process_faults.py: 16/16 PASS
+test_providers_evidence.py: 46/46 PASS
+test_self_test_runner.py: 3/3 PASS
 
-Supporting safety suites executed in this construction environment:
-- 19 modules selected
-- 252 tests executed
-- 248 PASS
-- 4 process/timing tests FAIL in this Linux Python 3.13 container
+Focused real-failure correction: test_gate4_review_authorization.py 8/8 PASS
+Evidence replay: GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_REAL_EVIDENCE_REPLAY.json
+Evidence archive SHA-256: db8f9c32adaa634164de90988b6977802263d0b2f12bb71120bfddab25e5f868
+Evidence SHA256SUMS verification: 553/553 PASS
 
-The same four failures reproduce unchanged in the unmodified G4_LEGACY_ATTEMPT_FIX base tree:
-- test_process_repository.ProcessRunnerTests.test_idle_timeout_terminates_after_output_stops
-- test_provider_process_faults.ProcessFaultTests.test_timeout_log_and_json_receipt_capture_termination
-- test_provider_process_faults.ProcessFaultTests.test_timeout_terminates_child_and_grandchild_process_tree
-- test_self_test_runner.IsolatedSelfTestRunnerTests.test_modules_are_isolated_from_interpreter_global_state
-
-These four tests are unchanged by this correction. The complete release now contains 324 tests. Exact Windows owner acceptance and real local-model acceptance remain required before installation/resume claims for this candidate.
+Exact Windows owner acceptance: PENDING FOR THIS RELEASE
+Real local Ollama acceptance: PENDING FOR THIS RELEASE
+Echo Music mutation during construction: NONE

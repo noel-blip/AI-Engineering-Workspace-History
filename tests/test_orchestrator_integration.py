@@ -118,7 +118,7 @@ class FixtureProvider:
             payload = {"changes": [change]}
         elif purpose == "review":
             fact_id = user_payload["facts"][0]["fact_id"]
-            payload = {"approved": True, "findings": [], "fact_ids": [fact_id]}
+            payload = {"approved": True, "findings": [], "fact_ids": []}
         else:
             raise ProviderUnavailable(f"unknown fixture purpose: {purpose}")
 

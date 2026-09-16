@@ -33,3 +33,13 @@ Successful recovery records `exact-legacy-state-boundary-signature` and `legacy_
 Run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from a fresh extraction of `G4_LEGACY_ATTEMPT_FIX.zip`.
 
 Do not approve any resulting contract. Return the final visible output for independent contract inspection.
+
+## 2026-08-03 — Exact independent-review authorization correction
+
+The `G4_CURRENT_SIGNATURE_FIX` owner run passed 324/324 Windows tests, both real local-model checks, transactional installation, runtime preservation, and Echo read-only preflight. Stage 5 archived the exact prior failed DECIDE transaction. The same task resumed with UNDERSTAND attempt 1, 49 checkpoints, and 207 facts, produced all four required targets, and materialized the correct one-line `MainActivity.kt` candidate hash `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`.
+
+The independent reviewer then blocked `App.kt` and `EmbeddedArtworkFetcher.kt` as allegedly unauthorized, despite the exact review request listing both in `owner_adopt_existing_paths` and sealing both as `ADOPT` with equal before/after hashes. The cited fact described artwork extraction and did not support authorization. No contract, approval, Echo mutation, build, phone action, commit, or side effect occurred.
+
+The current correction closes review codes, paths, and supplied fact IDs; makes controller-owned ADOPT authorization explicit; permits one bounded correction only for the exact authorization contradiction; preserves concrete findings as blockers; and adds exact recovery for this evidence-sealed false-review transaction. For guarded baseline reconciliation, the controller now owns stale-artifact removal, exact Gradle execution, fresh APK identity, four-target scope/hashes, rollback, and the grouped device plan presented to the reviewer.
+
+Exact next action: run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from `G4_REVIEW_AUTHORIZATION_FIX`. Do not approve the resulting contract. Return the complete technical session log for independent contract inspection.

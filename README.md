@@ -1,6 +1,22 @@
-# Current Stage-5 Durable Signature Correction
+# Gate 4 Independent Review Authorization Correction
 
-The latest Windows owner log proved that the active durable DECIDE failure carries request SHA-256 `7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044`, not only the earlier documented `3ff87d1b...` seal. This release recognizes both exact evidence-backed signatures as a closed set while retaining all phase, approval, side-effect, Git, and four-target byte guards. The current signature is recorded as `durable-owner-checklist-retry-v2`.
+Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-INDEPENDENT-REVIEW-AUTHORIZATION-AND-VERIFICATION-PLAN-CORRECTION-CANDIDATE-20260803`
+
+The latest owner run passed 324/324 Windows tests, both real local-model acceptance jobs, transactional installation, exact runtime preservation, Echo read-only preflight, and exact stale-DECIDE recovery. The same task resumed with 49 checkpoints and 207 facts, produced the complete four-target candidate, and preserved the correct one-line `MainActivity.kt` deletion.
+
+The independent reviewer then falsely treated explicitly owner-authorized `ADOPT` diffs in `App.kt` and `EmbeddedArtworkFetcher.kt` as unauthorized. No contract, approval, Echo mutation, build, phone action, commit, or side effect occurred.
+
+This release:
+
+- closes review findings over exact codes, target paths, and supplied fact IDs;
+- makes the owner ADOPT authorization matrix explicit and controller-owned;
+- permits one bounded review correction only for the exact authorization contradiction;
+- preserves concrete compile/integration/behavior/state/fact/verification findings as blockers;
+- archives only the exact current false-review transaction after all Git/byte/approval/side-effect guards pass;
+- replaces model-authored stale-APK build claims with controller-owned stale-artifact removal, exact Gradle build, fresh APK verification, target-scope verification, rollback, and grouped device obligations;
+- sends the actual final controller verification plan to the independent reviewer.
+
+Run only `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from a fresh extraction. Do not approve the resulting contract until it is independently inspected.
 
 # AI Engineering Workspace V7 — Gate 4 Legacy Retry Recovery
 

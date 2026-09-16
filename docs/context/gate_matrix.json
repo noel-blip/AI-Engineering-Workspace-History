@@ -50,7 +50,7 @@
   {
     "gate": "Gate 4",
     "title": "Real Echo baseline contract",
-    "status": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
+    "status": "INDEPENDENT_REVIEW_AUTHORIZATION_AND_CONTROLLER_VERIFICATION_PLAN_CORRECTION_PENDING_OWNER_RUN",
     "objective": "Use the same durable Echo baseline task to gather complete evidence, decide exact targets, materialize a safe candidate and stop before mutation for owner review.",
     "principal_files": [
       "workspace/evidence.py",

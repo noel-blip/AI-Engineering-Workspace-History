@@ -82,3 +82,16 @@ The full path-level source index is `context/source_index.json`; Echo and Worksp
 - Historical `G4_FOUR_PIECE_FIX/workspace/providers.py` — proves the old request-boundary record omitted `attempt`; SHA-256 `749382daa850b00f3a8973de87a341465ce8b77c6de621266b07bd77f007f74b`.
 
 - `GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_REAL_EVIDENCE_REPLAY.json` — complete owner-log replay proving 322/322 Windows acceptance, successful local-model/install/preflight gates, and the active Stage-5 durable SHA-256 `7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044` with no task or Echo mutation.
+
+## 2026-08-03 false independent-review evidence
+
+- Archive: `G4_REVIEW_BLOCK_EVIDENCE_20260803-210215.zip`
+- Archive SHA-256: `db8f9c32adaa634164de90988b6977802263d0b2f12bb71120bfddab25e5f868`
+- Internal hash manifest: 553/553 entries verified, zero errors.
+- Failure SHA-256: `5bfb17b313d27bdfa2d7b77889ff7edc225ffb77c18d2c8ca65a1447ce41019e`
+- Decision SHA-256: `b87c7e29512f50ba6d540d2e78c50b8f2bf08567f626b63d229a82be6c26f2c9`
+- Review SHA-256: `dee7105f6f039bb86b1407c5f141ba04b1c11ce399a1037a7b7013a8df09dee5`
+- Review request SHA-256: `3d534ab52e4fa4245fb133749f987971004a528cae5866dcbf29c64b078e86d9`
+- Review response SHA-256: `36596a69528bb410f39e2c55257146daf6fc6c850f4e4aecccdde889cef97f7e`
+- Candidate `MainActivity.kt` SHA-256: `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`
+- Classification: `VERIFIED_REPORT` and `VERIFIED_SOURCE` from the exact durable task snapshot; no Echo mutation.

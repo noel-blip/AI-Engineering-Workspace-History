@@ -175,3 +175,15 @@ Every shipped file is represented. The two map files and `RELEASE_MANIFEST.json`
 | `workspace/live_progress.py` | Explains controller-stamped finish criteria and accurately distinguishes a first request from an oversized correction retry. | Owner observability |
 | `workspace/construction_site.py` | Runs the unified owner session, checks/archives failed or incomplete planning work, and throttles generic heartbeats. | Owner acceptance |
 | `tests/test_gate4_controller_owned_goal.py` | Replays the one-of-eleven criterion failure, proves no model retry is needed, proves bounded repair hints, and proves exact recovery. | Regression certification |
+
+## Gate-4 independent-review authorization correction surfaces
+
+| Path | Responsibility | Gate evidence |
+|---|---|---|
+| `workspace/protocol.py` | Closes review finding codes, exact target paths, supplied fact IDs, root/finding keys, and rejects contradiction of explicit owner ADOPT authorization while preserving concrete blockers. | Gate 4 review protocol |
+| `workspace/orchestrator.py` | Archives only the exact false-review transaction, supplies the controller authorization/verification plan, allows one bounded exact semantic review correction, and seals stale-artifact/fresh-build obligations. | Gate 4 recovery and contract planning |
+| `workspace/construction_site.py` | Recognizes the exact false inspector block as a Stage-5 recoverable shape without hiding the technical stop. | Owner observability |
+| `workspace/live_progress.py` | Explains false-review archival in physical-work language without exposing hidden reasoning or model telemetry. | Owner observability |
+| `tests/test_gate4_review_authorization.py` | Proves closed review protocol, concrete findings remain blocking, exact false-review recovery, wrong-hash fail-closed behavior, and stale APK cannot serve as build proof. | Regression certification |
+| `GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_REAL_EVIDENCE_REPLAY.json` | Machine-readable exact replay of the 2026-08-03 false review, target authorization matrix, candidate seals, and correction boundary. | Real owner evidence |
+| `docs/GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_CORRECTION.md` | Human-readable evidence, root cause, correction, retained blockers, and next owner boundary. | Gate 4 handoff |

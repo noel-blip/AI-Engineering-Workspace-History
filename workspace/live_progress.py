@@ -287,6 +287,11 @@ def _construction_message(stage: str, action: str, detail: str, data: Mapping[st
         lines.append("The completed app inspection, checkpoints, verified facts, Git state, and app bytes remain in place.")
         return lines
 
+    if action_key == "false authorization review archived":
+        lines.append("The inspector's false claim that owner-authorized KEEP pieces were unauthorized has been archived as evidence.")
+        lines.append("The completed app inspection, checkpoints, verified facts, Git state, and app bytes remain in place.")
+        return lines
+
     if action_key == "model response complete":
         lines.append("The local worker finished its part. Deterministic safety checks are inspecting the result.")
         return lines

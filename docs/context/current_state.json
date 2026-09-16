@@ -1,5 +1,5 @@
 {
-  "current_gate4_status": "CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY_PENDING_OWNER_RUN",
+  "current_gate4_status": "INDEPENDENT_REVIEW_AUTHORIZATION_AND_CONTROLLER_VERIFICATION_PLAN_CORRECTION_PENDING_OWNER_RUN",
   "echo": {
     "baseline_reconciliation": "PENDING_SAFE_CONTRACT",
     "guarded_paths": [
@@ -15,24 +15,30 @@
     "required_status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9"
   },
   "evidence_freeze": "2026-08-02",
-  "gate4_status": "CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY_PENDING_OWNER_RUN",
-  "latest_blocker": "Stage 5 compared the active durable 15,550-byte boundary receipt against only the earlier 3ff87d1b request seal. The actual preserved state uses exact SHA-256 7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044. No task state or Echo file changed.",
+  "gate4_status": "INDEPENDENT_REVIEW_AUTHORIZATION_AND_CONTROLLER_VERIFICATION_PLAN_CORRECTION_PENDING_OWNER_RUN",
+  "latest_blocker": "The independent reviewer falsely claimed that App.kt and EmbeddedArtworkFetcher.kt were unauthorized even though the exact review request listed both as owner-authorized ADOPT targets with sealed equal before/after hashes. The same decision also contained a stale old-APK desktop claim, so the controller now owns the final desktop/device verification plan.",
   "latest_owner_run": {
-    "active_request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
-    "attempt_field_present": false,
-    "echo_mutated": false,
-    "echo_read_only_preflight": "PASS",
+    "package": "G4_CURRENT_SIGNATURE_FIX",
+    "offline_acceptance": "324/324 PASS",
     "local_models": "PASS",
-    "max_request_bytes": 14336,
-    "offline_acceptance": "322/322 PASS",
-    "package": "G4_LEGACY_ATTEMPT_FIX",
-    "request_bytes": 15550,
+    "transactional_install": "PASS",
     "runtime_preservation": "PASS",
-    "stage5": "BLOCKED_CONTRACT_INVALID",
-    "transactional_install": "PASS"
+    "echo_read_only_preflight": "PASS",
+    "stage5": "PASS_EXACT_FAILED_DECIDE_ARCHIVE",
+    "same_task": true,
+    "understand_attempt": 1,
+    "checkpoints": 49,
+    "facts": 207,
+    "four_target_plan": "PASS",
+    "owner_criteria": "11/11",
+    "candidate_mainactivity_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "review": "FAILED_FALSE_ADOPT_AUTHORIZATION",
+    "echo_mutated": false,
+    "approval": false,
+    "side_effects": []
   },
-  "next_action": "Run G4_CURRENT_SIGNATURE_FIX owner launcher; do not approve the resulting contract.",
-  "next_authorized_action": "Run the exact current-signature recovery release; archive only the exact known 7095139b durable DECIDE failure; preserve 49 checkpoints and 207 facts; redraw all four targets; stop for independent contract review.",
+  "next_action": "Run G4_REVIEW_AUTHORIZATION_FIX owner launcher; do not approve the resulting contract.",
+  "next_authorized_action": "Archive only the exact evidence-sealed false review transaction, preserve UNDERSTAND/49 checkpoints/207 facts/Git/four target bytes, redraw and independently review the same four-target candidate under the closed authorization protocol and controller verification plan, then stop for owner inspection.",
   "prohibited": [
     "approve rejected contract",
     "rerun UNDERSTAND",
@@ -53,23 +59,22 @@
       "status": "BLOCKED_PROVIDER_PROTOCOL"
     }
   },
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CURRENT-DURABLE-RETRY-SIGNATURE-RECOVERY-CANDIDATE-20260803",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INDEPENDENT-REVIEW-AUTHORIZATION-AND-VERIFICATION-PLAN-CORRECTION-CANDIDATE-20260803",
   "schema": "echo-workspace-continuity-state-1",
   "workspace": {
     "bad_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
     "construction_acceptance": {
-      "broader_passed": 248,
-      "broader_total": 252,
+      "isolated_modules": 23,
+      "tests_total": 332,
+      "passed": 332,
+      "failed": 0,
       "compileall": "PASS",
-      "module_count": 22,
       "owner_windows": "PENDING",
-      "release_verify": "PENDING_MANIFEST_RESEAL",
-      "targeted_passed": 17,
-      "targeted_total": 17,
-      "tests_total": 324
+      "real_local_models": "PENDING",
+      "release_verify": "PASS"
     },
-    "construction_test_count": 324,
-    "construction_test_status": "TARGETED_17_OF_17_PASS; BROADER_248_OF_252_PASS; FOUR_LINUX_TIMING_FAILURES_REPRODUCE_IN_BASE; WINDOWS_PENDING",
+    "construction_test_count": 332,
+    "construction_test_status": "332/332 PASS ACROSS 23 ISOLATED MODULES; EXACT WINDOWS OWNER ACCEPTANCE PENDING",
     "controller_owned_goal_criteria": {
       "exact_ordered_task_criteria_stamped_before_validation": true,
       "final_task_exact_set_validation": true,
@@ -150,7 +155,33 @@
       "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
       "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
     ],
-    "task_id": "echo-baseline-reconciliation-20260801-production-facts"
+    "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "review_protocol": {
+      "closed_codes_paths_supplied_fact_ids": true,
+      "explicit_controller_authorization_matrix": true,
+      "one_exact_semantic_retry": true,
+      "concrete_findings_block": true
+    },
+    "controller_owned_verification_plan": {
+      "stale_apk_removed": true,
+      "exact_gradle_build": true,
+      "fresh_apk_identity": true,
+      "four_target_scope": true,
+      "rollback": true,
+      "grouped_device_plan_reviewed": true
+    }
   },
-  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CURRENT-DURABLE-RETRY-SIGNATURE-RECOVERY-CANDIDATE-20260803"
+  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CURRENT-DURABLE-RETRY-SIGNATURE-RECOVERY-CANDIDATE-20260803",
+  "proven_review_root_cause": {
+    "review_request_explicit_owner_adopt_paths": true,
+    "four_target_action_matrix_complete": true,
+    "false_review_paths": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ],
+    "cited_fact_id": "82fac14678daeedc6ef5",
+    "cited_fact_supports_authorization_claim": false,
+    "workspace_layer": "independent review authorization/protocol",
+    "echo_defect": false
+  }
 }

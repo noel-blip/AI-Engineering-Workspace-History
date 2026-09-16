@@ -106,8 +106,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 5259,
-    "sha256": "1eda71b3acf5ff120031fa8b9217b9dc18cb7fd3b8e0729ad8dc01a08e2b6aa2"
+    "size_bytes": 8486,
+    "sha256": "8a5f7b4af6c116c0dd893c1cd0a43671078a7a9aac8ded06100aefee1f7e8026"
   },
   {
     "path": "docs/context/echo_phase_matrix.json",
@@ -842,6 +842,21 @@
     "execution_authority": "documentation-or-evidence",
     "size_bytes": 1676,
     "sha256": "5a0e1b55f85f1ba7e3f1e642d60503e184ae311306ba44d0b768f1ff155af3e2"
+  },
+  {
+    "path": "docs/GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_CORRECTION.md",
+    "type": ".md",
+    "responsibility": "Human-readable evidence, correction boundary, and owner handoff for Gate 4.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [
+      "test_gate4_review_authorization.py"
+    ],
+    "execution_authority": "documentation-or-evidence",
+    "size_bytes": 4074,
+    "sha256": "7f3bfd348c5bf69da4aabfc04f0cf115bb9f8cadbfc3134b3ee7ea3c827e37d2"
   },
   {
     "path": "docs/GATE4_GUARDED_EVIDENCE_EXPANSION_CORRECTION.md",
@@ -1614,6 +1629,36 @@
     "sha256": "887a425278844406c7c51cf890cdbdf00b0a64ef96207e829ae9a645a702cd8d"
   },
   {
+    "path": "GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_CORRECTION.patch",
+    "type": ".patch",
+    "responsibility": "Reviewable unified patch for the independent-review authorization and controller verification-plan correction.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [
+      "test_gate4_review_authorization.py"
+    ],
+    "execution_authority": "documentation-or-evidence",
+    "size_bytes": 63430,
+    "sha256": "55894e9afbad13e2f0de24e720ca8abd49a6f068ce141cfb49f3aac5a37dc0b4"
+  },
+  {
+    "path": "GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_REAL_EVIDENCE_REPLAY.json",
+    "type": ".json",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [
+      "test_gate4_review_authorization.py"
+    ],
+    "execution_authority": "documentation-or-evidence",
+    "size_bytes": 5917,
+    "sha256": "debb747c0de51046d1f5b72dd3b4c23b5d0bcd6f5e209e1dd71d841c38e974e7"
+  },
+  {
     "path": "GATE4_IMPLEMENTATION_CONTEXT_EXHAUSTION_CORRECTION.patch",
     "type": ".patch",
     "responsibility": "Exact cumulative correction patch retained for audit and rollback review.",
@@ -1983,8 +2028,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 25014,
-    "sha256": "b4f5bfd63b8f0dc0af49d04359580912a5099c9a2842d035dc2891f6a96bd885"
+    "size_bytes": 26605,
+    "sha256": "c79ff1b87d268647158360ef1c4f107bb3dfe43f250223502f2e0f942d3416ee"
   },
   {
     "path": "installer/INSTALL_WORKSPACE_V7.ps1",
@@ -2024,8 +2069,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 2812,
-    "sha256": "61db6f7e99f6688978cbd96537e3c1117292699c6ed30bfe10546076570a54e8"
+    "size_bytes": 1662,
+    "sha256": "7b6063a5662f06a2c76b7ad1160dc7046769ce6ffdadb81453d45ad751aafd08"
   },
   {
     "path": "OFFLINE_ACCEPTANCE_REPORT.json",
@@ -2049,8 +2094,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 5181,
-    "sha256": "6d9c4bc8bc305534f88273d81c31d5a1d1fc6ff62a8a8c075dcf9a5fbf5b0a32"
+    "size_bytes": 5004,
+    "sha256": "9e012a4574263124cd012896f64bb91a56d75b3b20867de7ec71e3dc26e22ba0"
   },
   {
     "path": "README.md",
@@ -2062,8 +2107,8 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 3900,
-    "sha256": "d34e529f4155f70ce5a8178b00ef8612869a2def88bc048c5bd66c9b0eb3227a"
+    "size_bytes": 5614,
+    "sha256": "2a07d3dfe7c4714f6abffbb4d8f9c74ef8683c8acb4d962db8a8a8f2a4b9ef76"
   },
   {
     "path": "RUN_ECHO_BASELINE_RECONCILIATION.cmd",
@@ -2665,6 +2710,23 @@
     "sha256": "ceac819d16ad91ba721546f5c93713c09966b12ef06399161f796ebeefa7a877"
   },
   {
+    "path": "tests/test_gate4_review_authorization.py",
+    "type": ".py",
+    "responsibility": "Regression coverage for the Gate-4 independent-review authorization and verification-plan correction.",
+    "important_symbols": [
+      "Gate4ReviewAuthorizationTests"
+    ],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [
+      "test_gate4_review_authorization.py"
+    ],
+    "execution_authority": "test-only",
+    "size_bytes": 16511,
+    "sha256": "8dfd56e1c69fe8c213d03b16fb359cbb76c84f8266191c112f5e0ab3fed1ee2c"
+  },
+  {
     "path": "tests/test_git_contract_resume_faults.py",
     "type": ".py",
     "responsibility": "Deterministic offline acceptance and fault-injection coverage.",
@@ -2795,14 +2857,8 @@
     "type": ".py",
     "responsibility": "Deterministic offline acceptance and fault-injection coverage.",
     "important_symbols": [
-      "test_complete_six_phase_flow_and_resume",
-      "test_complete_flow_can_adopt_exact_dirty_and_untracked_owner_bytes",
-      "test_baseline_guard_blocks_before_any_provider_call",
-      "test_provider_failure_preserves_phase_for_resume",
-      "test_fact_checkpoints_prevent_repeating_completed_provider_calls",
-      "test_decide_failure_resumes_without_repeating_understand_provider_calls",
-      "test_decision_validator_rejects_blocked_status_without_exact_blockers",
-      "test_build_generated_unapproved_file_blocks_closure"
+      "FixtureProvider",
+      "OrchestratorIntegrationTests"
     ],
     "gate_coverage": [
       "Gate 1",
@@ -2818,8 +2874,8 @@
       "test_orchestrator_integration.py"
     ],
     "execution_authority": "test-only",
-    "size_bytes": 18874,
-    "sha256": "4100f74235799fa9921e5130e04a7e75d51cae555bd64b793f778c0c51284ca8"
+    "size_bytes": 18867,
+    "sha256": "72269d83db95d16adf3a4a612b8e1a1de5b4939c6d3ac9bd165ee8eff4ae8530"
   },
   {
     "path": "tests/test_process_repository.py",
@@ -3151,8 +3207,8 @@
       "test_configuration_release_init.py"
     ],
     "execution_authority": "deterministic-controller-code",
-    "size_bytes": 18095,
-    "sha256": "641d49143ffd66b68e4438b410245fe3915538a7a289f899530e15f790539832"
+    "size_bytes": 18393,
+    "sha256": "1bcbc4c9fe12aae8bcfff054bda84cd7d1658eb368ce2a906088f33c60fe3877"
   },
   {
     "path": "workspace/contracts.py",
@@ -3443,8 +3499,8 @@
       "test_configuration_release_init.py"
     ],
     "execution_authority": "deterministic-controller-code",
-    "size_bytes": 18318,
-    "sha256": "4fff4619a0b57ad44ff4e3088a4eaac5d5935a7642933aab95c18bba9c6c90ed"
+    "size_bytes": 18660,
+    "sha256": "7d888b3fb7e86d25f17b8e22d27866459a7076ad9e85fb9c5ef969b57c246323"
   },
   {
     "path": "workspace/local_acceptance.py",
@@ -3530,8 +3586,8 @@
       "test_git_contract_resume_faults.py"
     ],
     "execution_authority": "deterministic-controller-code",
-    "size_bytes": 129466,
-    "sha256": "4e393a91302ba4beb5ce2132e2346883d6116621238e12867ae9981c6af55215"
+    "size_bytes": 154995,
+    "sha256": "ee0461d8d0d0b927d8dfbd17336f01d2e343ffc523f5ce0c31bd31a4f4a7000a"
   },
   {
     "path": "workspace/process_runner.py",
@@ -3598,6 +3654,8 @@
       "_bounded_source_excerpts",
       "bounded_implementation_target",
       "seal_implementation_line_edits",
+      "review_response_contract",
+      "validate_review_response",
       "selection_prompt_payload",
       "selection_system_prompt",
       "fact_prompt_payload",
@@ -3620,8 +3678,8 @@
       "test_gate4_implementation_protocol.py"
     ],
     "execution_authority": "deterministic-controller-code",
-    "size_bytes": 48477,
-    "sha256": "84259d899b107a6e0b2c7a57d5d2db91c38ef02d8ed705367e0358581db86e70"
+    "size_bytes": 58265,
+    "sha256": "5471c3550ecdb27b72026cb8041cfe421c4cb8ff96d5e02f412705c3e53cecd4"
   },
   {
     "path": "workspace/providers.py",
@@ -3812,7 +3870,7 @@
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence",
-    "size_bytes": 11596,
-    "sha256": "e06ec1475913816b043a2ce429c413bcee2ec7cc373a514045ebad716dd428b8"
+    "size_bytes": 15478,
+    "sha256": "60ad785e99d80499e9b48bac2aa20388a4408d957f40bb9d95c5abb3d3581d32"
   }
 ]

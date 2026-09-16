@@ -113,3 +113,14 @@ Correction: accept the exact legacy missing-attempt shape only when the fixed me
 ## 2026-08-03 — Current durable retry signature mismatch
 
 `G4_LEGACY_ATTEMPT_FIX` passed 322/322 Windows acceptance tests, real local-model checks, installation, runtime preservation, and Echo read-only preflight. Stage 5 failed closed because the active durable request SHA-256 was `7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044`, while recovery recognized only the earlier `3ff87d1b...` seal. The durable failure had no attempt field and no per-attempt files. No state or Echo mutation occurred. The correction whitelists both exact known seals as a closed set and records which signature was matched.
+
+## 2026-08-03 — Independent reviewer contradicted explicit owner ADOPT authorization
+
+- `G4_CURRENT_SIGNATURE_FIX` passed 324/324 Windows tests, real local-model acceptance, transactional installation, runtime preservation, and Echo read-only preflight.
+- Exact stale-DECIDE recovery passed; the same task resumed with UNDERSTAND attempt 1, 49 checkpoints, and 207 facts.
+- The planner produced all four mandatory targets and all 11 owner completion criteria.
+- The candidate preserved exact owner bytes for `App.kt`, `CustomEqualizerAudioProcessor.kt`, and `EmbeddedArtworkFetcher.kt`; `MainActivity.kt` removed only the temporary diagnostic and produced SHA-256 `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`.
+- The independent reviewer falsely claimed that the `App.kt` registration and new `EmbeddedArtworkFetcher.kt` file were not authorized. The exact request proved both were explicit owner ADOPT targets with equal before/after hashes.
+- The same decision carried a model-authored desktop check treating the pre-existing APK as build proof and only a preliminary `launch_activity` device step.
+- Correction: closed review protocol, explicit controller authorization matrix, one bounded authorization-contradiction retry, exact false-review transaction recovery, controller-owned stale-artifact/build/fresh-APK/scope/rollback checks, and the actual grouped device plan supplied to review.
+- Echo mutation, approval, build, phone action, commit, and side effects: none.
