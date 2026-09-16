@@ -13,7 +13,8 @@
       },
       "timeout_seconds": 1200,
       "high_risk_allowed": true,
-      "allow_sensitive_payload": true
+      "allow_sensitive_payload": true,
+      "first_byte_timeout_seconds": 900
     },
     {
       "id": "ollama-implementation",
@@ -24,7 +25,8 @@
       },
       "timeout_seconds": 1200,
       "high_risk_allowed": true,
-      "allow_sensitive_payload": true
+      "allow_sensitive_payload": true,
+      "first_byte_timeout_seconds": 900
     }
   ],
   "routes": {

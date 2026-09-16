@@ -1,9 +1,3 @@
-AI Engineering Workspace V7 Gate 4 Fact-Response Protocol Correction
-Construction Offline Acceptance
-Execution model: three isolated, non-overlapping test batches covering every discovered test ID exactly once.
-Compilation: python -m compileall -q workspace tests => PASS
-
-===== BATCH A: 178 TESTS =====
 ===== test_adopt_existing.py =====
 test_adopt_review_diff_compares_head_to_current_owner_bytes (test_adopt_existing.AdoptExistingTests.test_adopt_review_diff_compares_head_to_current_owner_bytes) ... ok
 test_contract_rejects_invalid_adopt_hashes (test_adopt_existing.AdoptExistingTests.test_contract_rejects_invalid_adopt_hashes) ... ok
@@ -15,10 +9,9 @@ test_scope_accepts_unchanged_adopt_and_changed_modify (test_adopt_existing.Adopt
 test_task_request_duplicate_adopt_paths_rejected (test_adopt_existing.AdoptExistingTests.test_task_request_duplicate_adopt_paths_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 0.066s
+Ran 8 tests in 0.086s
 
 OK
-MODULE RESULT: test_adopt_existing.py tests=8 returncode=0
 ===== test_build_apk_faults.py =====
 test_android_tool_version_sort_handles_numeric_and_latest_directories (test_build_apk_faults.BuildApkFaultCertificationTests.test_android_tool_version_sort_handles_numeric_and_latest_directories) ... ok
 test_apk_metadata_requires_apk_extension (test_build_apk_faults.BuildApkFaultCertificationTests.test_apk_metadata_requires_apk_extension) ... ok
@@ -43,10 +36,9 @@ test_wrong_version_name_blocks (test_build_apk_faults.BuildApkFaultCertification
 test_zero_byte_artifact_blocks (test_build_apk_faults.BuildApkFaultCertificationTests.test_zero_byte_artifact_blocks) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 5.997s
+Ran 21 tests in 7.395s
 
 OK
-MODULE RESULT: test_build_apk_faults.py tests=21 returncode=0
 ===== test_build_device.py =====
 test_apk_metadata_unavailable_blocks (test_build_device.BuildVerifierTests.test_apk_metadata_unavailable_blocks) ... ok
 test_build_failure_blocks (test_build_device.BuildVerifierTests.test_build_failure_blocks) ... ok
@@ -64,13 +56,13 @@ test_success_restores_exact_settings (test_build_device.DeviceVerifierTests.test
 test_unconfigured_fake_command_fails (test_build_device.DeviceVerifierTests.test_unconfigured_fake_command_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 2.934s
+Ran 14 tests in 3.587s
 
 OK
-MODULE RESULT: test_build_device.py tests=14 returncode=0
 ===== test_configuration_release_init.py =====
 test_all_five_local_routes_are_required (test_configuration_release_init.ConfigurationTests.test_all_five_local_routes_are_required) ... ok
 test_apply_without_commit_is_rejected (test_configuration_release_init.ConfigurationTests.test_apply_without_commit_is_rejected) ... ok
+test_first_byte_timeout_is_configurable_independently (test_configuration_release_init.ConfigurationTests.test_first_byte_timeout_is_configurable_independently) ... ok
 test_high_risk_route_requires_explicit_local_approval (test_configuration_release_init.ConfigurationTests.test_high_risk_route_requires_explicit_local_approval) ... ok
 test_implementation_and_review_models_must_differ (test_configuration_release_init.ConfigurationTests.test_implementation_and_review_models_must_differ) ... ok
 test_invalid_task_baseline_hash_guard_is_rejected (test_configuration_release_init.ConfigurationTests.test_invalid_task_baseline_hash_guard_is_rejected) ... ok
@@ -100,10 +92,9 @@ test_windows_installer_is_ascii_compatible (test_configuration_release_init.Rele
 test_windows_launchers_are_ascii_crlf (test_configuration_release_init.ReleaseVerifierTests.test_windows_launchers_are_ascii_crlf) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.108s
+Ran 30 tests in 0.122s
 
 OK
-MODULE RESULT: test_configuration_release_init.py tests=29 returncode=0
 ===== test_device_faults.py =====
 test_disconnect_then_reconnect_selection (test_device_faults.DeviceDiscoveryTests.test_disconnect_then_reconnect_selection) ... ok
 test_expected_authorized_device_selected (test_device_faults.DeviceDiscoveryTests.test_expected_authorized_device_selected) ... ok
@@ -145,10 +136,9 @@ test_verification_and_restore_failures_are_both_recorded (test_device_faults.Dev
 test_wrong_transport_serial_blocks_before_settings (test_device_faults.DeviceFaultTests.test_wrong_transport_serial_blocks_before_settings) ... ok
 
 ----------------------------------------------------------------------
-Ran 38 tests in 0.162s
+Ran 38 tests in 0.210s
 
 OK
-MODULE RESULT: test_device_faults.py tests=38 returncode=0
 ===== test_evaluator_bundle.py =====
 test_goal_requires_every_gate (test_evaluator_bundle.EvaluatorTests.test_goal_requires_every_gate) ... ok
 test_missing_build_blocks_goal (test_evaluator_bundle.EvaluatorTests.test_missing_build_blocks_goal) ... ok
@@ -158,10 +148,9 @@ test_bundle_round_trip (test_evaluator_bundle.EvidenceBundleTests.test_bundle_ro
 test_bundle_tamper_is_detected (test_evaluator_bundle.EvidenceBundleTests.test_bundle_tamper_is_detected) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.015s
+Ran 6 tests in 0.018s
 
 OK
-MODULE RESULT: test_evaluator_bundle.py tests=6 returncode=0
 ===== test_file_evidence_boundaries.py =====
 test_apk_png_and_arbitrary_binary_are_preserved_exactly (test_file_evidence_boundaries.EvidenceBundleBoundaryTests.test_apk_png_and_arbitrary_binary_are_preserved_exactly) ... ok
 test_bundle_source_symlink_and_case_collision_block (test_file_evidence_boundaries.EvidenceBundleBoundaryTests.test_bundle_source_symlink_and_case_collision_block) ... ok
@@ -184,10 +173,9 @@ test_windows_junction_detection_path_blocks (test_file_evidence_boundaries.FileE
 test_zero_chunk_boundary_blocks (test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_zero_chunk_boundary_blocks) ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 0.043s
+Ran 19 tests in 0.051s
 
 OK
-MODULE RESULT: test_file_evidence_boundaries.py tests=19 returncode=0
 ===== test_git_contract_resume_faults.py =====
 test_every_owner_write_index_commit_ref_and_receipt_boundary_rolls_back_exactly (test_git_contract_resume_faults.ClosureRollbackTests.test_every_owner_write_index_commit_ref_and_receipt_boundary_rolls_back_exactly) ... ok
 test_decision_requires_exact_configured_document_target (test_git_contract_resume_faults.DocumentationSafetyTests.test_decision_requires_exact_configured_document_target) ... ok
@@ -204,10 +192,9 @@ test_interruptions_after_each_prelearn_phase_resume_without_repeating_completed_
 test_learn_bundle_failure_rolls_back_then_resumes_without_duplicate_reachable_commit (test_git_contract_resume_faults.ResumeAndLearnTests.test_learn_bundle_failure_rolls_back_then_resumes_without_duplicate_reachable_commit) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 9.732s
+Ran 13 tests in 12.382s
 
 OK
-MODULE RESULT: test_git_contract_resume_faults.py tests=13 returncode=0
 ===== test_io_contracts.py =====
 test_before_hash_mismatch_blocks_materialization (test_io_contracts.ContractTests.test_before_hash_mismatch_blocks_materialization) ... ok
 test_create_and_delete_content_rules (test_io_contracts.ContractTests.test_create_and_delete_content_rules) ... ok
@@ -222,19 +209,17 @@ test_parent_escape_rejected (test_io_contracts.PathSafetyTests.test_parent_escap
 test_safe_join_stays_inside_root (test_io_contracts.PathSafetyTests.test_safe_join_stays_inside_root) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 0.008s
+Ran 11 tests in 0.013s
 
 OK
-MODULE RESULT: test_io_contracts.py tests=11 returncode=0
 ===== test_local_acceptance.py =====
-test_every_unique_configured_model_is_called_once (test_local_acceptance.LocalModelAcceptanceTests.test_every_unique_configured_model_is_called_once) ... ok
+test_every_unique_model_and_production_fact_route_are_checked (test_local_acceptance.LocalModelAcceptanceTests.test_every_unique_model_and_production_fact_route_are_checked) ... ok
 test_model_identity_mismatch_blocks_acceptance (test_local_acceptance.LocalModelAcceptanceTests.test_model_identity_mismatch_blocks_acceptance) ... ok
 
 ----------------------------------------------------------------------
-Ran 2 tests in 1.027s
+Ran 2 tests in 1.046s
 
 OK
-MODULE RESULT: test_local_acceptance.py tests=2 returncode=0
 ===== test_orchestrator_integration.py =====
 test_baseline_guard_blocks_before_any_provider_call (test_orchestrator_integration.OrchestratorIntegrationTests.test_baseline_guard_blocks_before_any_provider_call) ... ok
 test_build_generated_unapproved_file_blocks_closure (test_orchestrator_integration.OrchestratorIntegrationTests.test_build_generated_unapproved_file_blocks_closure) ... ok
@@ -244,10 +229,9 @@ test_fact_checkpoints_prevent_repeating_completed_provider_calls (test_orchestra
 test_provider_failure_preserves_phase_for_resume (test_orchestrator_integration.OrchestratorIntegrationTests.test_provider_failure_preserves_phase_for_resume) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 2.431s
+Ran 6 tests in 3.288s
 
 OK
-MODULE RESULT: test_orchestrator_integration.py tests=6 returncode=0
 ===== test_process_repository.py =====
 test_idle_timeout_terminates_after_output_stops (test_process_repository.ProcessRunnerTests.test_idle_timeout_terminates_after_output_stops) ... ok
 test_invalid_argv_rejected (test_process_repository.ProcessRunnerTests.test_invalid_argv_rejected) ... ok
@@ -262,18 +246,16 @@ test_scope_validation_detects_unapproved_untracked_file (test_process_repository
 test_target_only_commit_preserves_unrelated_owner_state (test_process_repository.RepositoryTests.test_target_only_commit_preserves_unrelated_owner_state) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 3.192s
+Ran 11 tests in 3.602s
 
 OK
-MODULE RESULT: test_process_repository.py tests=11 returncode=0
-BATCH RESULT: tests=178 duration_seconds=33 status=PASS
-
-===== BATCH B: 15 TESTS =====
+===== test_provider_process_faults.py =====
 test_spaces_unicode_and_shell_metacharacters_are_literal_argv (test_provider_process_faults.ProcessFaultTests.test_spaces_unicode_and_shell_metacharacters_are_literal_argv) ... ok
 test_timeout_log_and_json_receipt_capture_termination (test_provider_process_faults.ProcessFaultTests.test_timeout_log_and_json_receipt_capture_termination) ... ok
 test_timeout_terminates_child_and_grandchild_process_tree (test_provider_process_faults.ProcessFaultTests.test_timeout_terminates_child_and_grandchild_process_tree) ... ok
 test_connection_refused_and_connect_timeout_have_distinct_typed_records (test_provider_process_faults.ProviderFaultTests.test_connection_refused_and_connect_timeout_have_distinct_typed_records) ... ok
-test_headers_stall_idle_timeout_is_bounded_and_recorded (test_provider_process_faults.ProviderFaultTests.test_headers_stall_idle_timeout_is_bounded_and_recorded) ... ok
+test_delayed_first_byte_can_exceed_stream_idle_timeout (test_provider_process_faults.ProviderFaultTests.test_delayed_first_byte_can_exceed_stream_idle_timeout) ... ok
+test_headers_stall_first_byte_timeout_is_bounded_and_recorded (test_provider_process_faults.ProviderFaultTests.test_headers_stall_first_byte_timeout_is_bounded_and_recorded) ... ok
 test_http_quota_and_failure_are_typed_and_preserved (test_provider_process_faults.ProviderFaultTests.test_http_quota_and_failure_are_typed_and_preserved) ... ok
 test_late_trickle_output_hits_wall_timeout_not_infinite_read (test_provider_process_faults.ProviderFaultTests.test_late_trickle_output_hits_wall_timeout_not_infinite_read) ... ok
 test_non_loopback_and_subpath_base_urls_are_rejected (test_provider_process_faults.ProviderFaultTests.test_non_loopback_and_subpath_base_urls_are_rejected) ... ok
@@ -286,24 +268,25 @@ test_unavailable_loopback_port_blocks_and_preserves_transport_evidence_for_every
 test_wrong_model_retries_once_then_preserves_both_attempts (test_provider_process_faults.ProviderFaultTests.test_wrong_model_retries_once_then_preserves_both_attempts) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 8.619s
+Ran 16 tests in 11.317s
 
 OK
-
-BATCH WALL_SECONDS=9.26
-
-===== BATCH C: 32 TESTS =====
 ===== test_providers_evidence.py =====
+test_android_activity_and_gradle_wrapper_satisfy_ui_and_build_roles (test_providers_evidence.EvidenceTests.test_android_activity_and_gradle_wrapper_satisfy_ui_and_build_roles) ... ok
 test_candidate_shortlist_pins_guarded_owner_paths_outside_score_cutoff (test_providers_evidence.EvidenceTests.test_candidate_shortlist_pins_guarded_owner_paths_outside_score_cutoff) ... ok
 test_complete_file_is_chunked_sequentially (test_providers_evidence.EvidenceTests.test_complete_file_is_chunked_sequentially) ... ok
 test_complete_selection_adds_controller_required_owner_paths (test_providers_evidence.EvidenceTests.test_complete_selection_adds_controller_required_owner_paths) ... ok
 test_complete_selection_adds_missing_role (test_providers_evidence.EvidenceTests.test_complete_selection_adds_missing_role) ... ok
 test_fact_range_validation_rejects_out_of_range (test_providers_evidence.EvidenceTests.test_fact_range_validation_rejects_out_of_range) ... ok
 test_general_selection_retains_two_hop_symbol_expansion (test_providers_evidence.EvidenceTests.test_general_selection_retains_two_hop_symbol_expansion) ... ok
+test_guarded_selection_contract_can_return_no_optional_keys (test_providers_evidence.EvidenceTests.test_guarded_selection_contract_can_return_no_optional_keys) ... ok
+test_guarded_selection_does_not_expand_symbol_neighbors (test_providers_evidence.EvidenceTests.test_guarded_selection_does_not_expand_symbol_neighbors) ... ok
 test_guarded_selection_does_not_expand_twenty_four_unrelated_model_seeds (test_providers_evidence.EvidenceTests.test_guarded_selection_does_not_expand_twenty_four_unrelated_model_seeds) ... ok
-test_guarded_selection_expands_one_hop_only_from_explicit_owner_paths (test_providers_evidence.EvidenceTests.test_guarded_selection_expands_one_hop_only_from_explicit_owner_paths) ... ok
 test_inventory_stays_inside_configured_roots (test_providers_evidence.EvidenceTests.test_inventory_stays_inside_configured_roots) ... ok
 test_large_evidence_blocks_without_truncation (test_providers_evidence.EvidenceTests.test_large_evidence_blocks_without_truncation) ... ok
+test_production_fact_chunks_account_for_crlf_source_bytes_exactly (test_providers_evidence.EvidenceTests.test_production_fact_chunks_account_for_crlf_source_bytes_exactly) ... ok
+test_production_fact_chunks_are_bounded_to_four_kibibytes (test_providers_evidence.EvidenceTests.test_production_fact_chunks_are_bounded_to_four_kibibytes) ... ok
+test_selection_contract_caps_model_selected_keys (test_providers_evidence.EvidenceTests.test_selection_contract_caps_model_selected_keys) ... ok
 test_selection_prompt_is_compact_and_omits_ranking_bloat (test_providers_evidence.EvidenceTests.test_selection_prompt_is_compact_and_omits_ranking_bloat) ... ok
 test_unknown_selected_key_blocks (test_providers_evidence.EvidenceTests.test_unknown_selected_key_blocks) ... ok
 test_fact_contract_closes_fields_and_record_boundary (test_providers_evidence.ProviderTests.test_fact_contract_closes_fields_and_record_boundary) ... ok
@@ -325,7 +308,7 @@ test_score_reasons_copied_as_missing_evidence_are_rejected (test_providers_evide
 test_selector_cannot_author_free_form_missing_evidence (test_providers_evidence.SelectionProtocolTests.test_selector_cannot_author_free_form_missing_evidence) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 3.621s
+Ran 34 tests in 3.744s
 
 OK
 ===== test_self_test_runner.py =====
@@ -334,15 +317,10 @@ test_module_timeout_is_bounded_and_reported (test_self_test_runner.IsolatedSelfT
 test_modules_are_isolated_from_interpreter_global_state (test_self_test_runner.IsolatedSelfTestRunnerTests.test_modules_are_isolated_from_interpreter_global_state) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 2.539s
+Ran 3 tests in 3.931s
 
 OK
-BATCH RESULT: tests=32 duration_seconds=7 status=PASS
 
 ----------------------------------------------------------------------
-AGGREGATE: Ran 225 tests across three non-overlapping batches
-FAILURES: 0
-ERRORS: 0
-STATUS: PASS
-
-OFFLINE ACCEPTANCE: PASS
+Aggregated 232 tests across isolated modules
+OK

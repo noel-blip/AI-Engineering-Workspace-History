@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Tuple
 from .configuration import build_provider_router, load_workspace_config
 from .errors import ProviderProtocolError
 from .io_utils import utc_now
+from .protocol import fact_response_contract
 from .providers import OllamaProvider
 
 _DECISION_PROBE_CONTRACT = {
@@ -38,7 +39,7 @@ _IMPLEMENTATION_EXPECTED = {
 
 
 def validate_local_models(config_path: Path | str, output_dir: Path | str) -> Dict[str, Any]:
-    """Call every unique configured Ollama model once through the real provider adapter."""
+    """Validate each unique local model plus the production-sized facts route."""
 
     config = load_workspace_config(config_path)
     router = build_provider_router(config)
@@ -106,11 +107,54 @@ def validate_local_models(config_path: Path | str, output_dir: Path | str) -> Di
             "response_sha256": response.raw_sha256,
         })
 
+    facts_provider_id = router.routes["facts"][0]
+    facts_provider = router.providers[facts_provider_id]
+    if not isinstance(facts_provider, OllamaProvider):
+        raise ProviderProtocolError("Facts acceptance route is not local Ollama.")
+    facts_model = facts_provider.model_for("facts")
+    production_records = [
+        {"record": index, "line": index, "text": f"acceptance-record-{index:03d} " + ("x" * 32) + "\n"}
+        for index in range(1, 81)
+    ]
+    expected_fact = {
+        "facts": [{"start_record": 1, "end_record": 2, "claim": "Production fact probe passed."}]
+    }
+    fact_response = facts_provider.call_json(
+        purpose="facts",
+        system_prompt=(
+            "This is a production-sized local fact-extraction acceptance check. "
+            "Return exactly the supplied expected JSON object and no other keys."
+        ),
+        user_payload={
+            "instruction": "Return expected_payload exactly after reading every numbered record.",
+            "expected_payload": expected_fact,
+            "records": production_records,
+        },
+        response_contract=fact_response_contract(1, len(production_records)),
+        call_dir=output_root / "production-fact-probe",
+    )
+    if fact_response.payload != expected_fact:
+        raise ProviderProtocolError(
+            f"Local facts model {facts_model!r} did not return the exact production fact probe payload.",
+            details={"payload": fact_response.payload, "expected": expected_fact},
+        )
+    results.append({
+        "provider_id": facts_provider_id,
+        "base_url": facts_provider.base_url,
+        "model": facts_model,
+        "roles": ["facts"],
+        "probe_schema": "production-sized-fact-extraction",
+        "actual_model": fact_response.actual_model,
+        "status": "PASS",
+        "response_sha256": fact_response.raw_sha256,
+    })
+
     return {
-        "schema": "workspace-v7-local-model-acceptance-2",
+        "schema": "workspace-v7-local-model-acceptance-3",
         "created_utc": utc_now(),
         "config": str(Path(config_path).resolve()),
-        "model_count": len(results),
+        "model_count": len(identities),
+        "probe_count": len(results),
         "models": results,
         "status": "PASS",
     }

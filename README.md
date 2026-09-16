@@ -1,23 +1,25 @@
-# AI Engineering Workspace V7 — Gate 4 Fact-Response Protocol Correction Candidate
+# AI Engineering Workspace V7 — Gate 4 Production Fact-Workload Correction Candidate
 
 Evidence-first, local-only engineering controller for Echo Music and other Git-backed Android projects.
 
 ## Certification position
 
-Gate 3 remains owner-accepted and closed. The guarded evidence-expansion release installed transactionally, passed 221/221 installed-copy tests, and passed the installed Echo Music read-only preflight. The real baseline reconciliation then progressed past exact-key selection and the 80-file evidence boundary, producing 63 complete files / 1,591,411 bytes.
+Gate 3 remains owner-accepted and closed. The prior Gate 4 fact-schema candidate passed 225/225 owner-Windows tests, both real Ollama probes, transactional installation, installed-tree verification, and the Echo Music read-only preflight. The real baseline task then failed twice on the first production facts request: no HTTP response headers or body bytes arrived before the 400-second deadline.
 
-The run failed closed on its first fact-extraction call for `CHANGELOG.md`. The local model returned a JSON `facts` array containing one prose string. The provider accepted that payload because the array item schema was unconstrained; the downstream evidence validator rejected it before any fact checkpoint, contract, approval, build, commit, or Echo mutation.
+The preserved runtime evidence proves this was not a cold-model guess: `qwen2.5-coder:14b` was loaded at 8,192 context on 100% CPU, while the exact 38,126-byte request waited 400.031 seconds with zero response bytes. An earlier 2,050-token truncated request returned only after 386.550 seconds. The generic tiny owner probe therefore did not represent the real facts workload.
 
-This candidate applies one bounded correction:
+This candidate consolidates the correction:
 
-- every fact item is a closed object with exactly `start_record`, `end_record`, and `claim`;
-- record numbers are dynamically bounded to the exact current chunk;
-- empty claims and extra fields are rejected at the provider boundary;
-- facts calls explicitly request an 8,192-token local context instead of the observed default ~2K context;
-- one bounded same-model repair retry remains available;
-- four regressions raise the complete suite to 225 tests.
+- separate 900-second first-byte and 400-second stream-idle deadlines under the existing 1,200-second wall deadline;
+- 4 KiB complete-source fact chunks instead of one oversized 416-record request;
+- at most two optional model-selected keys for guarded tasks;
+- no automatic symbol-graph expansion for guarded/ADOPT tasks;
+- Android Activity and Gradle-wrapper role classification that avoids unrelated role fillers;
+- a real production-sized facts-route probe before installation;
+- automatic baseline run/resume and a fresh task ID;
+- closed exact selection and fact schemas from the previous corrections remain intact.
 
-The preserved real response is rejected by the corrected local contract with `Provider value facts[0] must be object.`
+No Echo Music file or device state was accessed or modified during construction.
 
 ## Architecture
 
@@ -32,29 +34,28 @@ Lifecycle:
 UNDERSTAND → DECIDE → owner approval → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
 ```
 
-## Owner installation and Gate 4 rerun
+## Owner acceptance and Gate 4 rerun
 
-Close terminals or editors inside the installed `WorkspaceV7` directory. From a fresh extraction, run:
+Close terminals, editors, and File Explorer windows inside the installed `WorkspaceV7` directory. From a fresh extraction, run:
 
 ```bat
-powershell -NoProfile -ExecutionPolicy Bypass -File "installer\INSTALL_WORKSPACE_V7.ps1"
+RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd
 ```
 
-After `INSTALLATION_ACCEPTANCE: PASS`, run:
+The owner acceptance now includes a production-sized facts-route probe. Only after `OWNER_ACCEPTANCE: PASS`, run:
 
 ```bat
-call "C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7\RUN_ECHO_PREFLIGHT.cmd"
 cd /d "C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7"
 RUN_ECHO_BASELINE_RECONCILIATION.cmd
 ```
 
-The reconciliation must stop at `READY_FOR_OWNER_APPROVAL`. Do not approve, build, install an APK, connect the phone, or start Phase 8 until the sealed contract is reviewed.
+The launcher starts the fresh corrected task or resumes it automatically. Stop at `BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL`. Do not approve, build, install an APK, connect the phone, or start Phase 8 until the sealed contract is reviewed.
 
 ## Non-negotiable boundaries
 
 - No Echo mutation before a sealed contract and exact owner approval.
-- No schema loosening, limit increase, or source truncation to bypass evidence failures.
-- No cloud provider, API key, router service, or external repository access.
+- No evidence-limit increase, source truncation, cloud provider, API key, or router service.
+- First-byte and stream-idle deadlines remain distinct and evidence-recorded.
 - No runtime claim without preserved evidence.
 
-Construction certification: `python -m compileall -q workspace tests` passed, and all 225 discovered tests passed exactly once across three isolated non-overlapping batches. Owner Windows installation and the real baseline rerun remain pending.
+Construction certification: `python -m compileall -q workspace tests` passed, and all 231 discovered tests passed in isolated module processes. Owner Windows acceptance and the corrected real baseline run remain pending.

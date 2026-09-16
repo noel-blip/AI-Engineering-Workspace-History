@@ -62,7 +62,7 @@ No missing gate may be replaced by a screenshot-only or model-authored PASS.
 
 - Exact 317-file owner-runtime failure preserved: required.
 - Guarded/ADOPT paths are the only graph roots for guarded tasks: required.
-- Guarded expansion is one hop and non-recursive: required.
+- Historical guarded one-hop replay remains preserved; the production correction now requires zero automatic symbol hops for guarded/ADOPT tasks.
 - Twenty-four unrelated model seeds cannot expand their own graphs: required.
 - General tasks retain two-hop expansion: required.
 - Real-evidence replay remains within 80 files and 16 MiB: required.
@@ -78,3 +78,24 @@ No missing gate may be replaced by a screenshot-only or model-authored PASS.
 - Bounded same-model repair retry remains functional: required.
 - Real baseline run reaches sealed owner approval without Echo mutation: owner gate.
 
+
+
+## Gate 4 production fact-workload correction
+
+- Header/first-byte wait and post-progress stream idle are independently timed and typed: required.
+- Exact observed 400.031-second header timeout with zero response bytes is preserved: required.
+- Production fact source chunks are at most 4 KiB and reconstruct the complete selected source without truncation: required.
+- Guarded optional selection is closed to zero through two exact keys: required.
+- Guarded/ADOPT tasks perform zero automatic symbol-neighbor hops; general tasks retain two hops: required.
+- Android Activity and Gradle-wrapper paths satisfy UI and build roles without unrelated fillers: required.
+- Owner local-model acceptance executes a production-sized call through the real facts route and exact fact schema before installation: required.
+- Baseline launcher starts or resumes the fresh corrected task automatically: required.
+- Real owner acceptance and real baseline run reaching sealed owner approval remain owner-runtime gates.
+
+## Gate 4 Windows CRLF chunk-accounting test correction
+
+- LF production-chunk fixture is written as exact bytes, not platform-translated text: required.
+- Explicit CRLF fixture stays within 4 KiB per chunk: required.
+- Aggregate CRLF chunk byte counts equal exact source bytes: required.
+- Reconstructed CRLF records equal exact source bytes: required.
+- Owner offline acceptance must pass before local-model probes or installation: owner gate.

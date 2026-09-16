@@ -6,6 +6,7 @@ from dataclasses import asdict
 from typing import Any, Dict, Iterable, List, Mapping, Sequence
 
 from .errors import ProviderProtocolError
+from .constants import DEFAULT_SELECTION_MAX_ITEMS
 from .models import Fact, LineEdit, ProposedChange, ProjectProfile, TaskRequest
 
 
@@ -16,7 +17,11 @@ SELECT_CONTRACT = {
 }
 
 
-def selection_response_contract(candidate_keys: Sequence[str]) -> Dict[str, Any]:
+def selection_response_contract(
+    candidate_keys: Sequence[str],
+    max_items: int = DEFAULT_SELECTION_MAX_ITEMS,
+    min_items: int = 1,
+) -> Dict[str, Any]:
     """Return a selection contract whose array values are closed over exact candidate keys."""
 
     keys = [str(item) for item in candidate_keys]
@@ -24,6 +29,10 @@ def selection_response_contract(candidate_keys: Sequence[str]) -> Dict[str, Any]
         raise ProviderProtocolError("Evidence selection requires at least one candidate key.")
     if len(set(keys)) != len(keys):
         raise ProviderProtocolError("Evidence selection candidate keys must be unique.")
+    if max_items < 1:
+        raise ProviderProtocolError("Evidence selection maximum must be positive.")
+    if min_items < 0 or min_items > max_items:
+        raise ProviderProtocolError("Evidence selection minimum is invalid.")
     return {
         "required": list(SELECT_CONTRACT["required"]),
         "allowed": list(SELECT_CONTRACT["allowed"]),
@@ -31,7 +40,8 @@ def selection_response_contract(candidate_keys: Sequence[str]) -> Dict[str, Any]
         "array_items": {
             "selected_keys": {"type": "string", "enum": keys},
         },
-        "array_min_items": {"selected_keys": 1},
+        "array_min_items": {"selected_keys": int(min_items)},
+        "array_max_items": {"selected_keys": min(int(max_items), len(keys))},
         "array_unique_items": ["selected_keys"],
     }
 
@@ -126,7 +136,7 @@ def selection_prompt_payload(request: TaskRequest, candidates: Sequence[Any]) ->
         "controller_required_paths": exact_paths,
         "rules": [
             "Copy complete exact candidate keys from this payload; never shorten, hash, transform, or invent a key.",
-            "Select additional integration surfaces needed to understand the owner goal.",
+            "Select only the smallest additional integration surfaces needed to understand the owner goal; selected_keys may be empty when controller-required paths are sufficient.",
             "Do not select forbidden-scope files.",
             "The controller deterministically adds owner-required paths, project documents, the build wrapper, and missing role coverage.",
             "Do not decide whether evidence is missing.",

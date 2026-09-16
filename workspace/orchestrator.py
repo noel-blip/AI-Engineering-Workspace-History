@@ -18,6 +18,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
 from .build_verify import BuildVerifier
 from .configuration import build_provider_router, load_project_profile, load_task_request, load_workspace_config
 from .constants import CONTRACT_PROTOCOL_VERSION, WORKSPACE_PROTOCOL_VERSION
+from .constants import DEFAULT_FACT_CHUNK_BYTES, DEFAULT_GUARDED_SELECTION_MAX_ITEMS, DEFAULT_SELECTION_MAX_ITEMS
 from .contracts import (
     approval_phrase,
     load_contract,
@@ -549,15 +550,20 @@ class WorkspaceOrchestrator:
             manifest = self._restore_manifest(manifest_path, collector, request)
         else:
             candidates = collector.candidate_index()
+            guarded_selection = bool(request.adopt_existing_paths or request.required_file_sha256)
             selection = self.router.call_json(
                 purpose="selection",
                 system_prompt=selection_system_prompt(),
                 user_payload=selection_prompt_payload(request, candidates),
-                response_contract=selection_response_contract([item.key for item in candidates]),
+                response_contract=selection_response_contract(
+                    [item.key for item in candidates],
+                    max_items=(DEFAULT_GUARDED_SELECTION_MAX_ITEMS if guarded_selection else DEFAULT_SELECTION_MAX_ITEMS),
+                    min_items=(0 if guarded_selection else 1),
+                ),
                 call_dir=task_root / "provider_calls" / "understand-selection",
             ).payload
             keys = [str(item) for item in selection.get("selected_keys", [])]
-            if not keys:
+            if not keys and not guarded_selection:
                 raise ProviderProtocolError("Evidence selector returned no source keys.")
             manifest = collector.complete_selection(keys)
 
@@ -575,7 +581,7 @@ class WorkspaceOrchestrator:
         facts: List[Fact] = []
         checkpoint_count = 0
         for item in manifest.selected:
-            chunks = collector.chunks_for(item)
+            chunks = collector.chunks_for(item, chunk_bytes=DEFAULT_FACT_CHUNK_BYTES)
             atomic_write_json(task_root / "evidence" / "chunks" / f"{item.key}.json", {
                 "file": asdict(item),
                 "chunks": [asdict(chunk) for chunk in chunks],

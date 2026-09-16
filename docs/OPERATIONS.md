@@ -70,7 +70,7 @@ When device evidence is required and the phone is unavailable, resume the **same
 
 ## Slow local-model operation
 
-The owner acceptance command may spend more than eleven minutes on `qwen3.5:9b-q4_K_M` on CPU. Do not restart Ollama or interrupt the command while streamed events continue. The Workspace retains a 30-second connection deadline, 400-second no-progress deadline, and 1,200-second total deadline. A failure receipt identifies provider, model, purpose, timeout type, elapsed duration, and partial stream evidence.
+The owner acceptance command may take substantial time on CPU. It now includes a production-sized facts-route probe in addition to both configured model checks. Do not restart Ollama or interrupt while work is progressing. The Workspace uses a 30-second connection deadline, a 900-second first-byte/header deadline, a 400-second post-progress idle deadline, and a 1,200-second total deadline. A failure receipt identifies provider, model, purpose, timeout phase, elapsed duration, and partial stream evidence.
 
 ## Gate 4 retry rule
 
@@ -81,7 +81,7 @@ Fresh-extract this candidate and run `RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd`. Aft
 
 ## Gate 4 guarded-expansion owner rerun
 
-Install this candidate with the transactional installer, run the installed Echo read-only preflight, then rerun `RUN_ECHO_BASELINE_RECONCILIATION.cmd`. Generic local-model acceptance does not need to be repeated because model routing, transport, schema handling, and model IDs are unchanged; the real reconciliation is the relevant selector integration test. Stop at `READY_FOR_OWNER_APPROVAL`.
+Run full `RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd` because transport semantics and the owner facts probe changed. After `OWNER_ACCEPTANCE: PASS`, run `RUN_ECHO_BASELINE_RECONCILIATION.cmd`. The launcher automatically starts the fresh corrected task or resumes it from durable state. Stop at `READY_FOR_OWNER_APPROVAL`.
 
 ## Gate 4 fact-protocol owner rerun
 

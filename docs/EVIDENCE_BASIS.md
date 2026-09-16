@@ -59,3 +59,10 @@ The preserved `GATE4_317_FILE_EXPANSION_EVIDENCE.zip` bundle has SHA-256 `288C65
 
 The preserved `GATE4_FACT_RESPONSE_PROTOCOL_EVIDENCE.zip` bundle has SHA-256 `255250F471E8FC7FCA85A7BB3AD08724DDBDC2025182B5299CAC906E1F965A48`. It proves the corrected 63-file evidence boundary was reached, then the first `CHANGELOG.md` facts request used no explicit `num_ctx`, evaluated 2,050 prompt tokens, and returned one prose string inside `facts`. The provider marked the response PASS because the array items were unconstrained; the evidence validator rejected it before any checkpoint or side effect.
 
+
+
+## Gate 4 repeated first-byte timeout evidence
+
+The preserved `GATE4_REPEATED_HEADERS_TIMEOUT_EVIDENCE.zip` bundle has SHA-256 `2C46BBF918DAE70EFE43CB01DE3F24B7A8E1AC893D28C0D4611C1428B3CA1441`. It proves two real UNDERSTAND attempts reached the first facts request with 63 selected files and explicit `num_ctx: 8192`, then waited 400.031 seconds for response headers with zero partial bytes. `ollama ps` records `qwen2.5-coder:14b` at 10 GB, 100% CPU, and context 8,192. The task created no contract, approval, completed phase, or side effect.
+
+The earlier fact-response bundle proves a truncated 2,050-token version of the same request returned only after 386.550 seconds. Together, the two bundles distinguish complete-prompt first-byte latency from cold-model speculation and justify separate first-byte versus post-progress idle deadlines, smaller complete-source chunks, narrower guarded evidence, and a production-sized owner facts probe.

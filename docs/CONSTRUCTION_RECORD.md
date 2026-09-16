@@ -77,3 +77,16 @@ The third real Gate 4 attempt proved that exact-key selection succeeded but dete
 The fourth real Gate 4 attempt proved that guarded evidence selection now succeeds at 63 files, but the first facts response was accepted as an array of prose strings because `FACT_CONTRACT` constrained only the root array. The same request used the default ~2K context. The correction closes each fact item over exact fields and per-chunk ranges, applies the same nested checks locally, and requests 8,192 context tokens for facts. Four new regressions raise the complete suite to 225 tests. Echo Music was not accessed or modified during construction.
 
 Construction acceptance for the fact-response correction: compileall PASS and 225/225 discovered tests PASS across three isolated non-overlapping batches. No Echo Music repository or device access occurred.
+
+
+## Gate 4 production fact-workload correction
+
+The fifth real Gate 4 attempt proved that the closed fact schema and 8,192-token context were active, but the exact 38,126-byte `CHANGELOG.md` request produced no response headers or body bytes before the 400.031-second deadline. The owner evidence also shows the 10 GB qwen2.5 model loaded at 100% CPU and context 8,192. A prior 2,050-token truncated request had required 386.550 seconds to return, proving that the generic 400-second stream-idle deadline and tiny acceptance probes did not represent production first-byte latency.
+
+The consolidated correction separates a 900-second first-byte deadline from the unchanged 400-second post-progress idle deadline and 1,200-second wall deadline; bounds complete-source fact chunks to 4 KiB; caps guarded optional selection at two keys; disables automatic symbol expansion for guarded tasks; classifies Android activities and the Gradle wrapper into the correct UI/build roles; adds a production-sized facts-route owner probe; assigns a fresh baseline task ID; and makes the launcher automatically start or resume durable state.
+
+The preserved owner inventory replay reduces the prior 63-file manifest to 11 controller-required files / 138,966 bytes when the prior model's first two selections are capped, and reduces the first serialized facts request from 38,126 bytes to 21,542 bytes while preserving all source records across sequential chunks. Echo Music was not accessed or modified during construction.
+
+## Gate 4 Windows CRLF chunk-accounting test correction
+
+Owner Windows acceptance exposed a test-fixture defect before installation: `Path.write_text` translated 416 LF endings to CRLF, adding exactly 416 bytes. The production collector correctly counted the actual 25,792-byte file, while the test incorrectly expected the 25,376-byte pre-write string. The fixture now writes deterministic LF bytes, and a separate explicit CRLF regression proves bounded chunking, exact byte accounting, and exact reconstruction. Production code was not changed. Construction compilation and 232 isolated tests pass; owner Windows acceptance remains pending.

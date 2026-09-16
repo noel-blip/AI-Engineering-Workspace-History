@@ -139,6 +139,7 @@ class ProviderFaultTests(unittest.TestCase):
             timeout_seconds=2,
             connect_timeout_seconds=0.3,
             idle_timeout_seconds=0.3,
+            first_byte_timeout_seconds=0.3,
             high_risk_allowed=True,
             allow_sensitive_payload=True,
         )
@@ -236,10 +237,10 @@ class ProviderFaultTests(unittest.TestCase):
                 record = json.loads((root / "transport-error.json").read_text())
                 self.assertEqual(record["kind"], expected_kind)
 
-    def test_headers_stall_idle_timeout_is_bounded_and_recorded(self):
+    def test_headers_stall_first_byte_timeout_is_bounded_and_recorded(self):
         server = self._server("headers_stall")
         try:
-            provider = self._provider(server, timeout_seconds=1, idle_timeout_seconds=0.1)
+            provider = self._provider(server, timeout_seconds=1, idle_timeout_seconds=0.1, first_byte_timeout_seconds=0.1)
             with tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 started = time.monotonic()
@@ -247,8 +248,21 @@ class ProviderFaultTests(unittest.TestCase):
                     self._call(provider, root)
                 self.assertLess(time.monotonic() - started, 0.8)
                 record = json.loads((root / "transport-error.json").read_text())
-                self.assertEqual(record["kind"], "idle_timeout")
+                self.assertEqual(record["kind"], "first_byte_timeout")
         finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_delayed_first_byte_can_exceed_stream_idle_timeout(self):
+        server = self._server("headers_stall")
+        try:
+            _FaultHandler.delay = 0.2
+            provider = self._provider(server, timeout_seconds=1, idle_timeout_seconds=0.05, first_byte_timeout_seconds=0.5)
+            with tempfile.TemporaryDirectory() as temp:
+                response = self._call(provider, Path(temp))
+            self.assertEqual(response.payload, {"facts": []})
+        finally:
+            _FaultHandler.delay = 0.4
             server.shutdown()
             server.server_close()
 

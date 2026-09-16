@@ -87,6 +87,7 @@ def _post_json_bounded(
     *,
     connect_timeout: float,
     idle_timeout: float,
+    first_byte_timeout: float,
     wall_timeout: float,
     max_response_bytes: int,
 ) -> _HttpTransportResult:
@@ -116,7 +117,7 @@ def _post_json_bounded(
         if remaining <= 0:
             raise _HttpTransportFailure("Provider wall timeout before response headers.", kind="wall_timeout")
         if connection.sock is not None:
-            connection.sock.settimeout(max(0.001, min(idle_timeout, remaining)))
+            connection.sock.settimeout(max(0.001, min(first_byte_timeout, remaining)))
         response = connection.getresponse()
         status = int(response.status)
         reason = str(response.reason or "")
@@ -181,7 +182,7 @@ def _post_json_bounded(
     except _HttpTransportFailure:
         raise
     except (socket.timeout, TimeoutError) as exc:
-        timeout_kind = "connect_timeout" if phase == "connect" else "idle_timeout"
+        timeout_kind = "connect_timeout" if phase == "connect" else ("first_byte_timeout" if phase == "headers" else "idle_timeout")
         raise _HttpTransportFailure(
             f"Provider transport timed out during {phase}: {exc}",
             kind=timeout_kind,
@@ -397,6 +398,10 @@ def _response_contract_json_schema(contract: Mapping[str, Any]) -> Dict[str, Any
         if properties.get(key, {}).get("type") != "array" or int(value) < 0:
             raise ProviderProtocolError(f"Response contract has invalid minItems for {key}.")
         properties[key]["minItems"] = int(value)
+    for key, value in dict(contract.get("array_max_items", {})).items():
+        if properties.get(key, {}).get("type") != "array" or int(value) < 0:
+            raise ProviderProtocolError(f"Response contract has invalid maxItems for {key}.")
+        properties[key]["maxItems"] = int(value)
     for key in contract.get("array_unique_items", []):
         if properties.get(key, {}).get("type") != "array":
             raise ProviderProtocolError(f"Response contract uniqueItems references non-array key: {key}")
@@ -437,6 +442,9 @@ def _validate_response_contract(payload: Mapping[str, Any], contract: Mapping[st
     for key, minimum in dict(contract.get("array_min_items", {})).items():
         if key in payload and isinstance(payload[key], list) and len(payload[key]) < int(minimum):
             raise ProviderProtocolError(f"Provider key {key!r} must contain at least {int(minimum)} items.")
+    for key, maximum in dict(contract.get("array_max_items", {})).items():
+        if key in payload and isinstance(payload[key], list) and len(payload[key]) > int(maximum):
+            raise ProviderProtocolError(f"Provider key {key!r} must contain at most {int(maximum)} items.")
     for key in contract.get("array_unique_items", []):
         if key in payload and isinstance(payload[key], list):
             values = payload[key]
@@ -525,6 +533,7 @@ class OllamaProvider:
         timeout_seconds: float = 1200,
         connect_timeout_seconds: float = 30,
         idle_timeout_seconds: float = 400,
+        first_byte_timeout_seconds: float = 900,
         max_request_bytes: int = 32 * 1024 * 1024,
         max_response_bytes: int = 16 * 1024 * 1024,
         high_risk_allowed: bool = False,
@@ -536,9 +545,10 @@ class OllamaProvider:
         self.timeout_seconds = float(timeout_seconds)
         self.connect_timeout_seconds = float(connect_timeout_seconds)
         self.idle_timeout_seconds = float(idle_timeout_seconds)
+        self.first_byte_timeout_seconds = float(first_byte_timeout_seconds)
         self.max_request_bytes = int(max_request_bytes)
         self.max_response_bytes = int(max_response_bytes)
-        if self.timeout_seconds <= 0 or self.connect_timeout_seconds <= 0 or self.idle_timeout_seconds <= 0:
+        if self.timeout_seconds <= 0 or self.connect_timeout_seconds <= 0 or self.idle_timeout_seconds <= 0 or self.first_byte_timeout_seconds <= 0:
             raise ValueError("Provider timeouts must be positive.")
         if self.max_request_bytes < 1 or self.max_response_bytes < 1:
             raise ValueError("Provider byte boundaries must be positive.")
@@ -632,6 +642,7 @@ class OllamaProvider:
                     request_bytes,
                     connect_timeout=self.connect_timeout_seconds,
                     idle_timeout=self.idle_timeout_seconds,
+                    first_byte_timeout=self.first_byte_timeout_seconds,
                     wall_timeout=self.timeout_seconds,
                     max_response_bytes=self.max_response_bytes,
                 )

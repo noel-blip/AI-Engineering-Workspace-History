@@ -65,3 +65,5 @@ This correction does not change:
 - implementation or independent-review contracts;
 - build, APK, ADB, device, rollback, closure, or installer behavior;
 - the 80-file or 16 MiB task boundary.
+
+> Superseded production behavior: the later production fact-workload correction disables automatic symbol-neighbor expansion entirely for guarded/ADOPT tasks after owner evidence proved that even the one-hop manifest remained too broad for the local facts workload. This document remains the historical correction record for the earlier 317-file failure.

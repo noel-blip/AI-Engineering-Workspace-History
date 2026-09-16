@@ -4,7 +4,12 @@ cd /d "%~dp0"
 echo ============================================================
 echo Echo Music verified baseline reconciliation
 echo ============================================================
-python main.py run-task --config "examples\config\workspace.local-ollama.json" --profile "examples\projects\echo-music.json" --request "examples\requests\echo-baseline-reconciliation.json"
+set "TASK_ID=echo-baseline-reconciliation-20260801-production-facts"
+if exist "runtime\tasks\%TASK_ID%\state.json" (
+  python main.py resume-task --config "examples\config\workspace.local-ollama.json" --task "%TASK_ID%"
+) else (
+  python main.py run-task --config "examples\config\workspace.local-ollama.json" --profile "examples\projects\echo-music.json" --request "examples\requests\echo-baseline-reconciliation.json"
+)
 set "RC=%ERRORLEVEL%"
 echo.
 if %RC%==10 echo BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL

@@ -26,6 +26,7 @@ _PROVIDER_KEYS = {
     "timeout_seconds",
     "connect_timeout_seconds",
     "idle_timeout_seconds",
+    "first_byte_timeout_seconds",
     "max_request_bytes",
     "max_response_bytes",
     "high_risk_allowed",
@@ -171,13 +172,14 @@ def build_provider_router(config: Mapping[str, Any], runner: Optional[ProcessRun
             "timeout_seconds": float(raw.get("timeout_seconds", 1200)),
             "connect_timeout_seconds": float(raw.get("connect_timeout_seconds", 30)),
             "idle_timeout_seconds": float(raw.get("idle_timeout_seconds", 400)),
+            "first_byte_timeout_seconds": float(raw.get("first_byte_timeout_seconds", 900)),
             "max_request_bytes": int(raw.get("max_request_bytes", 32 * 1024 * 1024)),
             "max_response_bytes": int(raw.get("max_response_bytes", 16 * 1024 * 1024)),
             "high_risk_allowed": high_risk_allowed,
             "allow_sensitive_payload": allow_sensitive_payload,
         }
         if any(provider_record[key] <= 0 for key in (
-            "timeout_seconds", "connect_timeout_seconds", "idle_timeout_seconds",
+            "timeout_seconds", "connect_timeout_seconds", "idle_timeout_seconds", "first_byte_timeout_seconds",
             "max_request_bytes", "max_response_bytes",
         )):
             raise ContractError(f"Local provider timeouts and byte boundaries must be positive: {provider_id}")
@@ -190,6 +192,7 @@ def build_provider_router(config: Mapping[str, Any], runner: Optional[ProcessRun
                 timeout_seconds=provider_record["timeout_seconds"],
                 connect_timeout_seconds=provider_record["connect_timeout_seconds"],
                 idle_timeout_seconds=provider_record["idle_timeout_seconds"],
+                first_byte_timeout_seconds=provider_record["first_byte_timeout_seconds"],
                 max_request_bytes=provider_record["max_request_bytes"],
                 max_response_bytes=provider_record["max_response_bytes"],
                 high_risk_allowed=high_risk_allowed,

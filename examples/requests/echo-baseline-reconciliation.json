@@ -1,5 +1,5 @@
 {
-  "task_id": "echo-baseline-reconciliation-20260731",
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts",
   "project_id": "echo-music",
   "goal": "Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.",
   "requested_roles": [

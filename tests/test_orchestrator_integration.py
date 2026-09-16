@@ -31,8 +31,13 @@ class FixtureProvider:
         if self.unavailable:
             raise ProviderUnavailable("fixture unavailable")
         if purpose == "selection":
+            maximum = int(response_contract.get("array_max_items", {}).get("selected_keys", len(user_payload["candidates"])))
+            ordered = sorted(
+                user_payload["candidates"],
+                key=lambda item: (item.get("path") != "app.txt", str(item.get("path", ""))),
+            )
             payload = {
-                "selected_keys": [item["key"] for item in user_payload["candidates"]],
+                "selected_keys": [item["key"] for item in ordered[:maximum]],
                 "reasoning_summary": "fixture",
             }
         elif purpose == "facts":

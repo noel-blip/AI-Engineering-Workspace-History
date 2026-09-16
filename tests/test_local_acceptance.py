@@ -76,7 +76,7 @@ class LocalModelAcceptanceTests(unittest.TestCase):
         }))
         return path
 
-    def test_every_unique_configured_model_is_called_once(self):
+    def test_every_unique_model_and_production_fact_route_are_checked(self):
         _EchoModelHandler.requested_models = []
         _EchoModelHandler.bad_model = None
         server = ThreadingHTTPServer(("127.0.0.1", 0), _EchoModelHandler)
@@ -88,15 +88,17 @@ class LocalModelAcceptanceTests(unittest.TestCase):
                 result = validate_local_models(self._config(root, server.server_port), root / "out")
             self.assertEqual(result["status"], "PASS")
             self.assertEqual(result["model_count"], 2)
-            self.assertEqual(result["schema"], "workspace-v7-local-model-acceptance-2")
+            self.assertEqual(result["schema"], "workspace-v7-local-model-acceptance-3")
+            self.assertEqual(result["probe_count"], 3)
             self.assertEqual(
-                {item["model"]: item["probe_schema"] for item in result["models"]},
-                {
-                    "analysis-model": "owner-authorized-adopt-decision",
-                    "implementation-model": "owner-authorized-adopt-implementation",
-                },
+                [item["probe_schema"] for item in result["models"]],
+                [
+                    "owner-authorized-adopt-decision",
+                    "owner-authorized-adopt-implementation",
+                    "production-sized-fact-extraction",
+                ],
             )
-            self.assertEqual(sorted(_EchoModelHandler.requested_models), ["analysis-model", "implementation-model"])
+            self.assertEqual(sorted(_EchoModelHandler.requested_models), ["analysis-model", "analysis-model", "implementation-model"])
         finally:
             server.shutdown()
             server.server_close()

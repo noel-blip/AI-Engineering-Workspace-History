@@ -41,3 +41,8 @@ Each attempt preserves:
 ## Privacy boundary
 
 Selected source evidence remains on the owner's machine and is sent only to the local Ollama endpoint. Model output is a proposal; deterministic Workspace code retains all mutation and verification authority.
+
+
+## Production facts-route acceptance
+
+Owner acceptance validates both unique configured model identities and then executes an additional production-sized structured call through the actual `facts` route. The facts call uses `num_ctx: 8192`, the closed per-record fact schema, the configured 900-second first-byte deadline, 400-second post-progress idle deadline, and 1,200-second wall deadline. Installation does not begin unless this workload passes.

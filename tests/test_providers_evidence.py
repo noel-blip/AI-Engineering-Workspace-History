@@ -466,6 +466,39 @@ class EvidenceTests(unittest.TestCase):
         request = TaskRequest(**values)
         return profile, request
 
+    def test_android_activity_and_gradle_wrapper_satisfy_ui_and_build_roles(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            (root / "src" / "MainActivity.kt").write_text("class MainActivity\n")
+            (root / "gradlew.bat").write_text("@echo off\r\n")
+            profile = ProjectProfile(
+                project_id="p",
+                project_root=str(root),
+                project_type="android-existing",
+                source_roots=["src", "gradlew.bat"],
+                document_paths=[],
+                include_extensions=[".kt", "gradlew.bat"],
+                exclude_globs=[],
+                build_wrapper="gradlew.bat",
+            )
+            request = TaskRequest(
+                task_id="t",
+                project_id="p",
+                goal="verify Android UI build",
+                requested_roles=["ui", "build"],
+                forbidden_scope=[],
+                success_criteria=["works"],
+                required_file_sha256={"src/MainActivity.kt": "0" * 64},
+            )
+            collector = EvidenceCollector(profile, request, root / "task")
+            records = collector.build_inventory()
+            roles = {item.relative_path: item.role for item in records}
+            self.assertEqual(roles["src/MainActivity.kt"], "ui")
+            self.assertEqual(roles["gradlew.bat"], "build")
+            manifest = collector.complete_selection([])
+            self.assertEqual({item.role for item in manifest.selected}, {"ui", "build"})
+
     def test_inventory_stays_inside_configured_roots(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -538,7 +571,7 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(reasons["src/Guarded.kt"], "controller-required-path")
             self.assertEqual(reasons["src/Adopted.kt"], "controller-required-path")
 
-    def test_guarded_selection_expands_one_hop_only_from_explicit_owner_paths(self):
+    def test_guarded_selection_does_not_expand_symbol_neighbors(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "src").mkdir()
@@ -564,12 +597,10 @@ class EvidenceTests(unittest.TestCase):
             broad = next(item for item in records if item.relative_path == "src/BroadSelected.kt")
             manifest = collector.complete_selection([broad.key])
             paths = {item.relative_path for item in manifest.selected}
-            self.assertEqual(
-                paths,
-                {"src/BroadSelected.kt", "src/Guarded.kt", "src/DirectDependency.kt"},
-            )
-            reasons = {entry["path"]: entry["reason"] for entry in manifest.additions}
-            self.assertIn("guarded-owner-one-hop:symbol-hop-1:DirectDependency<-src/Guarded.kt", reasons.values())
+            self.assertEqual(paths, {"src/BroadSelected.kt", "src/Guarded.kt"})
+            self.assertNotIn("src/DirectDependency.kt", paths)
+            self.assertNotIn("src/TransitiveDependency.kt", paths)
+            self.assertNotIn("src/UnrelatedDependency.kt", paths)
 
     def test_guarded_selection_does_not_expand_twenty_four_unrelated_model_seeds(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -597,9 +628,9 @@ class EvidenceTests(unittest.TestCase):
             by_path = {item.relative_path: item for item in records}
             manifest = collector.complete_selection([by_path[path].key for path in selected_paths])
             paths = {item.relative_path for item in manifest.selected}
-            self.assertEqual(len(paths), 26)
+            self.assertEqual(len(paths), 25)
             self.assertIn("src/Guarded.kt", paths)
-            self.assertIn("src/GuardedDependency.kt", paths)
+            self.assertNotIn("src/GuardedDependency.kt", paths)
             self.assertFalse(any("BroadDependency" in path for path in paths))
 
     def test_general_selection_retains_two_hop_symbol_expansion(self):
@@ -618,6 +649,80 @@ class EvidenceTests(unittest.TestCase):
             manifest = collector.complete_selection([root_item.key])
             paths = {item.relative_path for item in manifest.selected}
             self.assertEqual(paths, {"src/Root.kt", "src/DirectNode.kt", "src/TransitiveNode.kt"})
+
+    def test_selection_contract_caps_model_selected_keys(self):
+        keys = [f"key-{index}" for index in range(24)]
+        contract = selection_response_contract(keys)
+        self.assertEqual(contract["array_max_items"]["selected_keys"], 6)
+        with tempfile.TemporaryDirectory() as temp:
+            provider = DeterministicFakeProvider({
+                "selection": {"selected_keys": keys[:7], "reasoning_summary": "too broad"}
+            })
+            with self.assertRaisesRegex(ProviderProtocolError, "at most 6"):
+                provider.call_json(
+                    purpose="selection",
+                    system_prompt=selection_system_prompt(),
+                    user_payload={},
+                    response_contract=contract,
+                    call_dir=Path(temp),
+                )
+
+    def test_guarded_selection_contract_can_return_no_optional_keys(self):
+        contract = selection_response_contract(["required-a", "optional-b"], max_items=2, min_items=0)
+        with tempfile.TemporaryDirectory() as temp:
+            response = DeterministicFakeProvider({
+                "selection": {"selected_keys": [], "reasoning_summary": "controller paths suffice"}
+            }).call_json(
+                purpose="selection",
+                system_prompt=selection_system_prompt(),
+                user_payload={},
+                response_contract=contract,
+                call_dir=Path(temp),
+            )
+        self.assertEqual(response.payload["selected_keys"], [])
+
+    def test_production_fact_chunks_are_bounded_to_four_kibibytes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            text = "".join(f"record-{index:04d} " + ("x" * 48) + "\n" for index in range(416))
+            source_path = root / "src" / "LargeDocument.kt"
+            source_bytes = text.encode("utf-8")
+            source_path.write_bytes(source_bytes)
+            profile, request = self._profile_request(root, requested_roles=["source"])
+            collector = EvidenceCollector(profile, request, root / "task")
+            item = collector.build_inventory()[0]
+            manifest = collector.complete_selection([item.key])
+            evidence_item = manifest.selected[0]
+            chunks = collector.chunks_for(evidence_item, chunk_bytes=4 * 1024)
+            self.assertGreater(len(chunks), 1)
+            self.assertTrue(all(chunk.byte_count <= 4 * 1024 for chunk in chunks))
+            self.assertEqual(sum(chunk.byte_count for chunk in chunks), len(source_bytes))
+
+    def test_production_fact_chunks_account_for_crlf_source_bytes_exactly(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            source_bytes = b"".join(
+                f"record-{index:04d} ".encode("utf-8") + (b"x" * 48) + b"\r\n"
+                for index in range(416)
+            )
+            (root / "src" / "LargeDocument.kt").write_bytes(source_bytes)
+            profile, request = self._profile_request(root, requested_roles=["source"])
+            collector = EvidenceCollector(profile, request, root / "task")
+            item = collector.build_inventory()[0]
+            manifest = collector.complete_selection([item.key])
+            evidence_item = manifest.selected[0]
+            chunks = collector.chunks_for(evidence_item, chunk_bytes=4 * 1024)
+            self.assertGreater(len(chunks), 1)
+            self.assertTrue(all(chunk.byte_count <= 4 * 1024 for chunk in chunks))
+            self.assertEqual(sum(chunk.byte_count for chunk in chunks), len(source_bytes))
+            reconstructed = "".join(
+                record.text
+                for chunk in chunks
+                for record in chunk.records
+            ).encode("utf-8")
+            self.assertEqual(reconstructed, source_bytes)
 
     def test_selection_prompt_is_compact_and_omits_ranking_bloat(self):
         with tempfile.TemporaryDirectory() as temp:

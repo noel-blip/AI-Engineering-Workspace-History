@@ -68,6 +68,15 @@ class ConfigurationTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             build_provider_router(config)
 
+    def test_first_byte_timeout_is_configurable_independently(self):
+        config = self._valid_config()
+        config["providers"][0]["idle_timeout_seconds"] = 100
+        config["providers"][0]["first_byte_timeout_seconds"] = 900
+        router = build_provider_router(config)
+        provider = router.providers["analysis-review"]
+        self.assertEqual(provider.idle_timeout_seconds, 100.0)
+        self.assertEqual(provider.first_byte_timeout_seconds, 900.0)
+
     def test_unknown_profile_key_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "profile.json"
@@ -311,6 +320,8 @@ class ReleaseVerifierTests(unittest.TestCase):
         release_root = Path(__file__).resolve().parents[1]
         launcher = (release_root / "RUN_ECHO_BASELINE_RECONCILIATION.cmd").read_text(encoding="utf-8")
         self.assertIn("run-task", launcher)
+        self.assertIn("resume-task", launcher)
+        self.assertIn(r"runtime\tasks\%TASK_ID%\state.json", launcher)
         self.assertIn("echo-baseline-reconciliation.json", launcher)
         request = json.loads((release_root / "examples" / "requests" / "echo-baseline-reconciliation.json").read_text())
         self.assertEqual(request["required_git_head"], "3ff05fc21552aec3d044fc2ef84c75a1588fb70d")

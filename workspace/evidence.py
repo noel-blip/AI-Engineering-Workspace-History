@@ -30,9 +30,9 @@ _TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
 _SOURCE_ROLE_NAMES = {
     "scanner": ("scan", "scanner", "retriev", "media", "metadata", "repository", "fetch"),
     "data": ("entity", "dao", "database", "schema", "model", "mapping", "format"),
-    "ui": ("screen", "ui", "view", "compose", "menu", "dialog", "player", "badge"),
+    "ui": ("screen", "ui", "view", "compose", "menu", "dialog", "player", "badge", "activity"),
     "resource": ("strings.xml", "values/", "res/"),
-    "build": ("build.gradle", "settings.gradle", "gradle.properties", "libs.versions", "manifest.xml"),
+    "build": ("build.gradle", "settings.gradle", "gradle.properties", "libs.versions", "manifest.xml", "gradlew"),
     "documentation": ("project_state", "changelog", "knowledge_base", "investigation_log", "vision", "specification"),
     "runtime": ("logcat", "report", "runtime", "crash", "anr"),
 }
@@ -357,7 +357,7 @@ class EvidenceCollector:
         # Guarded/adoption tasks already identify the owner files whose current bytes
         # define the task boundary. Expanding recursively from every model-selected
         # document or integration surface can pull in the entire application graph,
-        # so guarded tasks use one hop from those explicit owner paths only. General
+        # so guarded tasks do not perform automatic symbol-neighbor expansion. General
         # investigation tasks retain the existing two-hop behavior.
         symbol_to_items: Dict[str, List[InventoryRecord]] = {}
         for item in self.inventory.values():
@@ -369,9 +369,9 @@ class EvidenceCollector:
             *(path.replace("\\", "/") for path in self.request.required_file_sha256 if path),
         })
         if guarded_paths:
-            expansion_mode = "guarded-owner-one-hop"
-            max_hops = 1
-            frontier = [by_path[path] for path in guarded_paths]
+            expansion_mode = "guarded-owner-no-hop"
+            max_hops = 0
+            frontier = []
         else:
             expansion_mode = "general-two-hop"
             max_hops = 2

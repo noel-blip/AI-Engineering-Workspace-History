@@ -1,5 +1,5 @@
 {
-  "schema": "workspace-v7-gate4-fact-response-protocol-correction-input-evidence-digest-1",
+  "schema": "workspace-v7-gate4-windows-crlf-chunk-accounting-test-correction-input-evidence-digest-1",
   "source_archive": {
     "name": "AI_ENGINEERING_WORKSPACE_V7_LOCAL_ONLY_SCHEMA_GUARDED_BASELINE_CANDIDATE.zip",
     "sha256": "b676af3a7abc2b906330d2272bf3d9b91428a79e313f7d1dc3d13c833538bcb7"
@@ -36,9 +36,10 @@
     "qwen3.5:9b-q4_K_M"
   ],
   "construction_environment_accessed_live_owner_paths": false,
-  "architecture": "LOCAL_OLLAMA_ONLY_GATE3_ACCEPTED_PLUS_GATE4_FACT_RESPONSE_PROTOCOL_CORRECTION",
+  "architecture": "LOCAL_OLLAMA_ONLY_GATE3_ACCEPTED_PLUS_GATE4_PRODUCTION_FACT_WORKLOAD_PLUS_WINDOWS_CRLF_TEST_CORRECTION",
   "unverified_owner_gates": [
-    "Windows staged-install acceptance for this fact-response correction",
+    "232/232 owner Windows offline acceptance for this test-only correction",
+    "production-sized local facts-route probe on the owner machine",
     "transactional replacement installation",
     "installed Echo read-only preflight",
     "corrected real Echo baseline run reaching sealed owner approval",
@@ -169,5 +170,65 @@
     "facts_num_ctx": 8192,
     "dynamic_record_minimum": 1,
     "dynamic_record_maximum": 416
+  },
+  "gate4_fifth_run": {
+    "task_bundle_name": "GATE4_REPEATED_HEADERS_TIMEOUT_EVIDENCE.zip",
+    "task_bundle_sha256": "2c46bbf918dae70efe43cb01de3f24b7a8e1ac893d28c0d4611c1428b3ca1441",
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_PROVIDER_UNAVAILABLE",
+    "phase_attempts": 2,
+    "selected_files": 63,
+    "selected_bytes": 1591411,
+    "relative_path": "CHANGELOG.md",
+    "records": "1-416",
+    "request_bytes": 38126,
+    "request_sha256": "a5bbc94ee8bd1b1639abb50dfa5ced376cecc66631219bb044a4e43b9367ee05",
+    "num_ctx": 8192,
+    "timeout_seconds": 400.0310000000027,
+    "transport_phase": "headers",
+    "recorded_timeout_kind": "idle_timeout",
+    "partial_response_bytes": 0,
+    "ollama_processor": "100% CPU",
+    "ollama_context": 8192,
+    "contract_created": false,
+    "echo_modified": false,
+    "classification": "PRODUCTION_FACT_FIRST_BYTE_TIMEOUT_PLUS_OVERSIZED_FACT_CHUNK_AND_UNREPRESENTATIVE_OWNER_PROBE"
+  },
+  "gate4_production_fact_replay": {
+    "replay_file": "GATE4_PRODUCTION_FACT_WORKLOAD_REAL_EVIDENCE_REPLAY.json",
+    "first_byte_timeout_seconds": 900,
+    "idle_timeout_seconds": 400,
+    "wall_timeout_seconds": 1200,
+    "fact_chunk_bytes": 4096,
+    "guarded_optional_max": 2,
+    "guarded_symbol_hops": 0,
+    "controller_required_paths": 11,
+    "controller_required_bytes": 138966,
+    "first_corrected_request_bytes": 21542,
+    "fresh_task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "owner_production_fact_probe": true
+  },
+  "gate4_sixth_owner_acceptance": {
+    "owner_output_name": "Pasted text(71).txt",
+    "owner_output_sha256": "a6ced828bdc350c2fde21d15ecf30dcdc579ab1451ffd63ae6e337e075873668",
+    "phase": "OWNER_OFFLINE_ACCEPTANCE",
+    "verdict": "OFFLINE_ACCEPTANCE_FAIL_SELF_TEST",
+    "failing_test": "test_production_fact_chunks_are_bounded_to_four_kibibytes",
+    "actual_chunk_bytes": 25792,
+    "expected_prewrite_lf_bytes": 25376,
+    "difference_bytes": 416,
+    "fixture_record_count": 416,
+    "installation_reached": false,
+    "local_model_acceptance_reached": false,
+    "echo_music_reached": false,
+    "classification": "WINDOWS_TEXT_MODE_LF_TO_CRLF_FIXTURE_TRANSLATION; PRODUCTION_CHUNK_ACCOUNTING_WAS_CORRECT"
+  },
+  "gate4_windows_crlf_fixture_correction": {
+    "production_code_changed": false,
+    "deterministic_lf_fixture": "write_bytes",
+    "explicit_crlf_fixture_records": 416,
+    "chunk_limit_bytes": 4096,
+    "exact_reconstruction_required": true,
+    "construction_tests": 232
   }
 }
