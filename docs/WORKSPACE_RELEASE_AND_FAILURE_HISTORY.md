@@ -38,3 +38,15 @@ The owner did not approve. Echo was not modified. This release adds exact contra
 - **Correction:** a seal-only loader is restricted to exact unapproved rejection; normal approval/execution paths retain full semantic validation. Durable-state/task/project/root identity checks were added.
 - **Echo mutation:** none.
 - **Task preservation:** same task, 49 checkpoints and 207 facts remain protected.
+
+
+## Gate 4 post-rejection stale DECIDE reuse — 2026-08-02
+
+- Acceptance: 292/292 PASS; both local models PASS; installation/runtime/preflight PASS.
+- Exact unsafe contract archival: PASS.
+- Immediate resume: BLOCKED_PROVIDER_PROTOCOL.
+- Root cause: rejected `decision.json` and related DECIDE artifacts remained active and were
+  revalidated instead of regenerating the decision.
+- Echo mutation: none.
+- Correction: full DECIDE transaction archival/removal, exact prior-rejection recovery, and
+  truthful Live Workbench observability.

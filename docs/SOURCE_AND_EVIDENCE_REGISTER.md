@@ -48,3 +48,11 @@
 - Later checkpoint retaining current four baseline files: `bfb1fd986a6b34c5b9417fff645aabba6e612570`.
 
 The full path-level source index is `context/source_index.json`; Echo and Workspace file maps contain per-file hashes.
+
+
+## Latest owner runtime output — 2026-08-02
+
+- Source: `Pasted text(85).txt`
+- SHA-256: `ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd`
+- Authority: exact owner Windows runtime output.
+- Proves 292/292 tests, both real-model probes, installation, runtime preservation and preflight passed; exact unsafe-contract archival passed; immediate DECIDE resume then blocked because stale rejected decision output remained active.

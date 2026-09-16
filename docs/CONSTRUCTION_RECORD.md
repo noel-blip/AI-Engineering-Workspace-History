@@ -143,3 +143,17 @@ Construction compilation passed. All 251 tests passed across the complete 15-mod
 The real path-protocol candidate passed 266/266 owner Windows tests, local-model acceptance, transactional installation, runtime preservation, and Echo preflight, then resumed the preserved task directly at DECIDE. The first implementation target returned valid JSON prefixes twice, but Ollama reported `done_reason=length`; prompt and output counts were 8067+125 and 8127+65, exactly exhausting the configured 8192-token context.
 
 The correction deterministically materializes owner-authorized ADOPT targets, projects existing MODIFY targets into bounded numbered excerpts, accepts line edits only, seals exact region hashes from owner bytes, caps implementation requests at 24 KiB, avoids prompt-schema duplication, and treats terminal length exhaustion as non-retryable. The preserved MainActivity projection is 8,938 bytes and includes the exact diagnostic line 462. Echo Music was not modified during construction.
+
+## 2026-08-02 — Post-rejection DECIDE recovery + Live Workbench
+
+- Python compileall: PASS.
+- Offline construction inventory: 298/298 PASS across 19 isolated modules.
+- Focused new coverage:
+  - exact prior-rejection recovery of the real stale-decision failure shape;
+  - complete DECIDE artifact quarantine and fresh provider regeneration;
+  - owner Git/target-byte/rejection-receipt guards;
+  - Live Workbench disabled-by-default behavior;
+  - truthful console and JSONL events;
+  - launcher activation and provider stream instrumentation.
+- Echo Music source: not modified.
+- Owner Windows acceptance and both real Ollama probes remain required before installation.

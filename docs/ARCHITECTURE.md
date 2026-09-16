@@ -76,3 +76,10 @@ When a task supplies exact `required_file_sha256` or `adopt_existing_paths`, gua
 ## Fact workload boundary
 
 Production fact extraction chunks complete selected text sequentially under two independent limits: at most 4 KiB of exact source bytes and at most 80 numbered source records. The byte limit controls source volume; the record limit controls JSON wrapper and schema-evaluation density. Owner production acceptance derives its workload from the same record-cap constant used by the orchestrator.
+
+
+## Owner observability boundary
+
+`workspace/live_progress.py` is a non-authoritative view over deterministic controller and local
+transport events. It is opt-in through environment variables, writes stdout plus optional JSONL,
+and is forbidden from affecting task state or verdicts.

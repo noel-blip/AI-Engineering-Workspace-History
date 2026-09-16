@@ -107,6 +107,7 @@ from .repository import (
     verify_contract_baseline,
 )
 from .state_store import StateStore
+from .live_progress import event as live_event
 
 _SUPPORTED_DEVICE_ACTIONS = {
     "launch_activity",
@@ -241,6 +242,12 @@ class WorkspaceOrchestrator:
 
     def _record_failure(self, state: TaskState, store: StateStore, exc: BaseException) -> None:
         envelope = self._failure_envelope(exc, state.current_phase)
+        live_event(
+            state.current_phase,
+            "blocked safely",
+            f"{envelope['code']}: {envelope['message']}",
+            data={"verdict": envelope["verdict"], "code": envelope["code"], "details": envelope["details"]},
+        )
         state.failure = envelope
         state.verdict = envelope["verdict"]
         store.save(state)
@@ -338,6 +345,215 @@ class WorkspaceOrchestrator:
         store.save(state)
         return state
 
+    def _recover_after_prior_contract_rejection(
+        self,
+        *,
+        task_root: Path,
+        store: StateStore,
+        state: TaskState,
+        profile: ProjectProfile,
+        request: TaskRequest,
+        expected_contract_sha256: str,
+        reason: str,
+    ) -> TaskState:
+        """Finish an exact rejection that already archived the contract but left stale DECIDE output.
+
+        This path exists for the real Gate-4 failure where contract rejection succeeded, then the
+        immediately resumed DECIDE phase re-read the old decision.json and blocked. The archived
+        contract and receipt are treated as the cryptographic authority; Echo Music and UNDERSTAND
+        evidence are reverified before stale DECIDE artifacts are archived and removed.
+        """
+
+        expected = str(expected_contract_sha256).strip().lower()
+        if not expected:
+            raise ContractError("Contract recovery requires the exact rejected contract hash.")
+        if state.contract_path or state.contract_sha256:
+            raise ContractError("Prior-rejection recovery is only valid after the active contract was cleared.")
+        approval_path = task_root / "approval" / "owner-approval.json"
+        if state.approval_path or approval_path.exists():
+            raise ContractError("An approved task cannot enter prior-rejection recovery.")
+        if state.completed_side_effects:
+            raise ContractError(
+                "Prior-rejection recovery is forbidden after any durable side effect.",
+                details={"completed_side_effects": list(state.completed_side_effects)},
+            )
+        if state.current_phase != Phase.DECIDE.value:
+            raise ContractError(
+                f"Prior-rejection recovery requires DECIDE, got {state.current_phase}."
+            )
+        if Phase.UNDERSTAND.value not in state.completed_phases or Phase.DECIDE.value in state.completed_phases:
+            raise ContractError("Prior-rejection recovery requires completed UNDERSTAND and incomplete DECIDE.")
+        if not str(reason).strip():
+            raise ContractError("Prior-rejection recovery requires a non-blank evidence-backed reason.")
+
+        current_path = task_root / "contract_rejection_current.json"
+        current = load_json(current_path)
+        if not isinstance(current, dict):
+            raise ContractError("Current contract-rejection receipt is not one JSON object.")
+        if str(current.get("contract_sha256", "")).lower() != expected:
+            raise ContractError(
+                "Current rejection receipt does not match the exact requested contract hash.",
+                details={"expected": expected, "actual": current.get("contract_sha256")},
+            )
+        if current.get("task_id") != state.task_id or current.get("task_id") != request.task_id:
+            raise ContractError("Current rejection receipt task identity mismatch.")
+        if current.get("project_id") != state.project_id or current.get("project_id") != request.project_id:
+            raise ContractError("Current rejection receipt project identity mismatch.")
+
+        archive = Path(str(current.get("archive_path", ""))).resolve()
+        rejection_root = (task_root / "contract_rejections").resolve()
+        try:
+            archive.relative_to(rejection_root)
+        except ValueError as exc:
+            raise ContractError("Current rejection archive points outside the durable task.") from exc
+        receipt_path = archive / "REJECTION_RECEIPT.json"
+        archived_contract_path = archive / "contract" / "sealed-contract.json"
+        if not archive.is_dir() or not receipt_path.is_file() or not archived_contract_path.is_file():
+            raise ContractError("Exact rejection archive is incomplete or missing.")
+        receipt = load_json(receipt_path)
+        if not isinstance(receipt, dict) or str(receipt.get("contract_sha256", "")).lower() != expected:
+            raise ContractError("Archived rejection receipt does not match the exact contract hash.")
+        if receipt.get("task_id") != state.task_id or receipt.get("project_id") != state.project_id:
+            raise ContractError("Archived rejection receipt identity mismatch.")
+        archived_contract = load_contract_for_rejection(archived_contract_path)
+        if archived_contract.contract_sha256.lower() != expected:
+            raise ContractError("Archived sealed contract hash mismatch during recovery.")
+        if archived_contract.task_id != state.task_id or archived_contract.project_id != state.project_id:
+            raise ContractError("Archived sealed contract identity mismatch during recovery.")
+        if Path(archived_contract.project_root).resolve() != Path(profile.project_root).resolve():
+            raise ContractError("Archived sealed contract project root mismatch during recovery.")
+
+        owner_root = Path(profile.project_root).resolve()
+        owner_state = GitRepository(owner_root).inspect()
+        self._verify_resume_baseline(state, owner_state)
+        for field in ("head", "status_sha256", "index_sha256"):
+            receipt_key = f"owner_git_{field}" if field == "head" else f"owner_{field}"
+            receipt_value = receipt.get(receipt_key)
+            actual_value = getattr(owner_state, field)
+            if receipt_value and receipt_value != actual_value:
+                raise ContractError(
+                    "Owner Git state changed after exact contract rejection.",
+                    details={"field": field, "expected": receipt_value, "actual": actual_value},
+                )
+        target_hash_failures = {}
+        for target in archived_contract.targets:
+            if target.before_sha256 is None:
+                continue
+            current_target = safe_join(owner_root, target.path)
+            current_hash = sha256_file(current_target) if current_target.is_file() else None
+            if current_hash != target.before_sha256:
+                target_hash_failures[target.path] = {
+                    "expected": target.before_sha256,
+                    "actual": current_hash,
+                }
+        if target_hash_failures:
+            raise ContractError(
+                "Echo Music target bytes changed after contract rejection.",
+                details={"target_hash_failures": target_hash_failures},
+            )
+
+        stale_items = [
+            Path("contract"),
+            Path("candidate"),
+            Path("decision"),
+            Path("provider_calls") / "decision",
+            Path("provider_calls") / "implementation",
+            Path("provider_calls") / "review",
+            Path("failure.json"),
+        ]
+        existing_items = [relative for relative in stale_items if (task_root / relative).exists()]
+        if not existing_items and state.failure is None and state.verdict == Verdict.PENDING.value:
+            live_event(
+                "CONTRACT",
+                "rejection recovery already clean",
+                f"same task is ready at DECIDE; contract={expected}",
+            )
+            return state
+
+        recovery_root = task_root / "post_rejection_recoveries"
+        recovery_root.mkdir(parents=True, exist_ok=True)
+        sequence = len([item for item in recovery_root.iterdir() if item.is_dir() and item.name.startswith("recovery-")]) + 1
+        recovery_archive = recovery_root / f"recovery-{sequence:03d}-{expected[:12]}"
+        stage = recovery_root / f".stage-{sequence:03d}-{expected[:12]}"
+        if stage.exists() or recovery_archive.exists():
+            raise ContractError("Prior-rejection recovery archive path already exists.")
+        stage.mkdir(parents=True)
+        copied = []
+        for relative in existing_items:
+            source = task_root / relative
+            destination = stage / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if source.is_dir():
+                shutil.copytree(source, destination)
+            else:
+                shutil.copy2(source, destination)
+            copied.append(relative.as_posix())
+        recovery_receipt = {
+            "schema": "workspace-v7-post-rejection-recovery-1",
+            "task_id": state.task_id,
+            "project_id": state.project_id,
+            "rejected_contract_sha256": expected,
+            "source_rejection_archive": str(archive),
+            "reason": str(reason).strip(),
+            "created_utc": utc_now(),
+            "owner_git_head": owner_state.head,
+            "owner_status_sha256": owner_state.status_sha256,
+            "owner_index_sha256": owner_state.index_sha256,
+            "preserved_understand_checkpoint_count": int(state.evidence.get("checkpointed_chunks", 0)),
+            "preserved_fact_count": int(state.evidence.get("fact_count", 0)),
+            "archived_stale_items": copied,
+        }
+        atomic_write_json(stage / "RECOVERY_RECEIPT.json", recovery_receipt)
+        stage.rename(recovery_archive)
+
+        removed: List[Path] = []
+        try:
+            for relative in existing_items:
+                source = task_root / relative
+                if source.is_dir():
+                    shutil.rmtree(source)
+                elif source.exists():
+                    source.unlink()
+                removed.append(relative)
+            state.current_phase = Phase.DECIDE.value
+            state.verdict = Verdict.PENDING.value
+            state.contract_path = None
+            state.contract_sha256 = None
+            state.approval_path = None
+            state.decision = {}
+            state.execution = {}
+            state.build = {}
+            state.device = {}
+            state.evaluation = {}
+            state.failure = None
+            store.save(state)
+        except BaseException:
+            for relative in removed:
+                archived = recovery_archive / relative
+                destination = task_root / relative
+                if not archived.exists():
+                    continue
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                if archived.is_dir():
+                    shutil.copytree(archived, destination, dirs_exist_ok=True)
+                else:
+                    shutil.copy2(archived, destination)
+            raise
+
+        atomic_write_json(task_root / "post_rejection_recovery_current.json", {
+            **recovery_receipt,
+            "archive_path": str(recovery_archive),
+            "state_sha256_after_recovery": state.state_sha256,
+            "next_phase": state.current_phase,
+        })
+        live_event(
+            "CONTRACT",
+            "stale DECIDE transaction quarantined",
+            f"same task ready for a fresh decision; checkpoints={state.evidence.get('checkpointed_chunks', 0)}; facts={state.evidence.get('fact_count', 0)}",
+            data={"recovery_archive": str(recovery_archive), "next_phase": state.current_phase},
+        )
+        return state
+
     def reject_contract(
         self,
         task_id: str,
@@ -346,20 +562,30 @@ class WorkspaceOrchestrator:
     ) -> TaskState:
         """Reject one exact unapproved contract and reopen only DECIDE.
 
-        UNDERSTAND evidence, fact checkpoints, the saved decision, and deterministic ADOPT
-        checkpoints remain intact. The rejected contract, candidate, model call, and review
-        are copied into an immutable rejection archive before active DECIDE artifacts are
-        removed. Echo Music is verified unchanged before any runtime state transition.
+        UNDERSTAND evidence and fact checkpoints remain intact. Every active DECIDE artifact
+        is archived and removed so a rejected decision, provider response, implementation
+        checkpoint, candidate, or review can never be reused. Echo Music is verified unchanged
+        before any runtime state transition.
         """
 
         task_root = self._task_root(task_id)
         store = self._state_store(task_root)
         state = store.load()
-        if state is None or not state.contract_path:
-            raise ContractError("No sealed contract is available for rejection.")
+        if state is None:
+            raise ContractError(f"Task state does not exist: {task_id}")
         self._verify_run_context(task_root)
         profile, request = self._load_inputs(task_root)
         self._enforce_request_policy(request)
+        if not state.contract_path:
+            return self._recover_after_prior_contract_rejection(
+                task_root=task_root,
+                store=store,
+                state=state,
+                profile=profile,
+                request=request,
+                expected_contract_sha256=expected_contract_sha256,
+                reason=reason,
+            )
         approval_path = task_root / "approval" / "owner-approval.json"
         if state.approval_path or approval_path.exists():
             raise ContractError("An approved contract cannot be rejected by the pre-execution command.")
@@ -403,6 +629,12 @@ class WorkspaceOrchestrator:
         if not str(reason).strip():
             raise ContractError("Contract rejection requires a non-blank evidence-backed reason.")
 
+        live_event(
+            "CONTRACT",
+            "rejecting exact unsafe seal",
+            f"task={task_id}; sha256={contract.contract_sha256}",
+            data={"task_id": task_id, "contract_sha256": contract.contract_sha256},
+        )
         owner_root = Path(profile.project_root).resolve()
         owner_state = GitRepository(owner_root).inspect()
         verify_contract_baseline(contract, owner_state)
@@ -433,31 +665,18 @@ class WorkspaceOrchestrator:
         if archive.exists():
             raise ContractError(f"Contract rejection archive already exists: {archive}")
 
-        decision_record = load_json(task_root / "decision" / "decision.json")
-        target_order = [
-            normalize_relative_path(str(item))
-            for item in decision_record.get("target_paths", [])
-        ] if isinstance(decision_record, dict) else []
+        # The rejection boundary invalidates the complete DECIDE transaction, not only the
+        # final contract. Archive and remove every DECIDE artifact so stale provider output
+        # cannot be silently revalidated or reused on the next resume.
         active_items = [
             Path("contract"),
             Path("candidate"),
-            Path("decision") / "review.json",
-            Path("decision") / "review-provider.json",
+            Path("decision"),
+            Path("provider_calls") / "decision",
+            Path("provider_calls") / "implementation",
             Path("provider_calls") / "review",
             Path("failure.json"),
         ]
-        for target in contract.targets:
-            if target.action == "ADOPT":
-                continue
-            if target.path not in target_order:
-                raise ContractError(
-                    f"Rejected contract target is missing from its saved decision order: {target.path}"
-                )
-            index = target_order.index(target.path) + 1
-            active_items.extend([
-                Path("decision") / "implementation_checkpoints" / f"target-{index:03d}.json",
-                Path("provider_calls") / "implementation" / f"target-{index:03d}",
-            ])
         stage = rejection_root / f".stage-{sequence:03d}-{contract.contract_sha256[:12]}"
         if stage.exists():
             shutil.rmtree(stage)
@@ -543,6 +762,12 @@ class WorkspaceOrchestrator:
             "state_sha256_after_reopen": state.state_sha256,
             "next_phase": state.current_phase,
         })
+        live_event(
+            "CONTRACT",
+            "unsafe transaction archived",
+            f"same task reopened at DECIDE; UNDERSTAND checkpoints={state.evidence.get('checkpointed_chunks', 0)}; facts={state.evidence.get('fact_count', 0)}",
+            data={"archive_path": str(archive), "next_phase": state.current_phase},
+        )
         return state
 
     def status(self, task_id: str) -> Dict[str, Any]:
@@ -571,6 +796,12 @@ class WorkspaceOrchestrator:
             while True:
                 self._verify_run_context(Path(state.task_root))
                 phase = state.current_phase
+                live_event(
+                    phase,
+                    "phase active",
+                    f"task={state.task_id}; attempt={int(state.phase_attempts.get(phase, 0)) + 1}",
+                    data={"task_id": state.task_id, "phase": phase, "completed_phases": list(state.completed_phases)},
+                )
                 if phase == Phase.UNDERSTAND.value:
                     self._understand(state, store, profile, request)
                 elif phase == Phase.DECIDE.value:
@@ -579,6 +810,12 @@ class WorkspaceOrchestrator:
                     if not state.approval_path:
                         state.verdict = Verdict.READY_FOR_OWNER_APPROVAL.value
                         store.save(state)
+                        live_event(
+                            "OWNER GATE",
+                            "contract ready for inspection",
+                            f"Echo Music remains untouched; contract={state.contract_sha256}",
+                            data={"contract_path": state.contract_path, "contract_sha256": state.contract_sha256},
+                        )
                         return state
                     self._execute(state, store, profile, request)
                 elif phase == Phase.BUILD_VERIFY.value:
@@ -866,6 +1103,12 @@ class WorkspaceOrchestrator:
             "fact_count": len(facts),
             "checkpointed_chunks": checkpoint_count,
         })
+        live_event(
+            "UNDERSTAND",
+            "evidence map complete",
+            f"files={len(manifest.selected)}; chunks={checkpoint_count}; facts={len(facts)}; no source mutation",
+            data={"selected_files": len(manifest.selected), "checkpointed_chunks": checkpoint_count, "fact_count": len(facts)},
+        )
         store.mark_phase_complete(state, Phase.UNDERSTAND.value, Phase.DECIDE.value)
 
     @staticmethod
@@ -1121,6 +1364,12 @@ class WorkspaceOrchestrator:
         decision_facts = select_decision_facts(request, profile, manifest, facts)
         decision_facts_path = task_root / "evidence" / "decision_facts.json"
         atomic_write_json(decision_facts_path, [asdict(fact) for fact in decision_facts])
+        live_event(
+            "DECIDE",
+            "bounded evidence loaded",
+            f"reusing {state.evidence.get('checkpointed_chunks', 0)} checkpoints and {state.evidence.get('fact_count', 0)} facts; decision projection={len(decision_facts)} facts",
+            data={"decision_fact_count": len(decision_facts), "all_fact_count": state.evidence.get("fact_count", 0)},
+        )
         selected_paths = [
             normalize_relative_path(str(item.get("relative_path", "")))
             for item in manifest.get("selected", [])
@@ -1143,9 +1392,11 @@ class WorkspaceOrchestrator:
             request.success_criteria,
         )
         if decision_path.is_file() and decision_meta_path.is_file():
+            live_event("DECIDE", "revalidating saved decision", "no model call will be repeated unless the saved transaction was rejected")
             decision = self._validate_decision(load_json(decision_path), profile, request, facts)
             decision_provider = load_json(decision_meta_path)
         else:
+            live_event("DECIDE", "engineering decision requested", "local analysis model is selecting exact target paths and verification obligations")
             decision_response = self.router.call_json(
                 purpose="decision",
                 system_prompt=decision_system_prompt(),
@@ -1163,6 +1414,12 @@ class WorkspaceOrchestrator:
             }
             atomic_write_json(decision_path, decision)
             atomic_write_json(decision_meta_path, decision_provider)
+        live_event(
+            "DECIDE",
+            "target plan validated",
+            f"targets={len(decision['target_paths'])}; paths={', '.join(decision['target_paths'])}",
+            data={"target_paths": list(decision["target_paths"]), "fact_ids": list(decision["fact_ids"])},
+        )
         selected_paths = {str(item.get("relative_path", "")) for item in manifest.get("selected", [])}
         unsupported_targets = []
         owner_root_for_selection = Path(profile.project_root).resolve()
@@ -1193,6 +1450,13 @@ class WorkspaceOrchestrator:
         all_changes = []
         implementation_identities = []
         for index, path in enumerate(decision["target_paths"], start=1):
+            mode = "ADOPT exact owner bytes" if path in request.adopt_existing_paths else "MODIFY through bounded line edits"
+            live_event(
+                "IMPLEMENT",
+                f"target {index}/{len(decision['target_paths'])}",
+                f"{path}; {mode}",
+                data={"index": index, "total": len(decision["target_paths"]), "path": path, "mode": mode},
+            )
             target_facts = [
                 item for item in cited_facts
                 if selected_path_by_key.get(item.file_key) == path
@@ -1210,6 +1474,7 @@ class WorkspaceOrchestrator:
                 else []
             )
             if checkpoint_path.is_file():
+                live_event("IMPLEMENT", "checkpoint reused", f"{path}; decision-bound candidate checkpoint already validated")
                 checkpoint = load_json(checkpoint_path)
                 if (
                     checkpoint.get("path") != path
@@ -1232,6 +1497,7 @@ class WorkspaceOrchestrator:
                 narrowed["target_paths"] = [path]
                 narrowed["fact_ids"] = sorted(target_fact_ids)
                 if path in request.adopt_existing_paths:
+                    live_event("IMPLEMENT", "controller sealing ADOPT", f"{path}; exact current owner hash={target_payload.get('before_sha256')}")
                     payload = controller_adopt_payload(
                         path,
                         target_payload.get("before_sha256"),
@@ -1243,6 +1509,7 @@ class WorkspaceOrchestrator:
                         "mode": "controller-sealed-exact-owner-bytes",
                     }
                 else:
+                    live_event("IMPLEMENT", "bounded edit requested", f"{path}; full-file rewrite is forbidden")
                     implementation_response = self.router.call_json(
                         purpose="implementation",
                         system_prompt=implementation_system_prompt(),
@@ -1294,6 +1561,7 @@ class WorkspaceOrchestrator:
                     "provider": provider_identity,
                     "payload": payload,
                 })
+                live_event("IMPLEMENT", "target checkpoint sealed", f"{path}; provider={provider_identity.get('model', provider_identity.get('provider_id', 'controller'))}")
             implementation_identities.append((
                 str(provider_identity.get("provider_id", "")),
                 str(provider_identity.get("model", "")),
@@ -1306,6 +1574,12 @@ class WorkspaceOrchestrator:
             ))
 
         targets = materialize_candidate(owner_root, candidate_root, all_changes)
+        live_event(
+            "IMPLEMENT",
+            "candidate materialized",
+            f"{len(targets)} targets in isolated task storage; owner repository still untouched",
+            data={"targets": [{"path": item.path, "action": item.action, "after_sha256": item.after_sha256} for item in targets]},
+        )
 
         review_records = [self._target_review_record(owner_root, candidate_root, target) for target in targets]
         total_diff_bytes = sum(len(item["unified_diff"].encode("utf-8")) for item in review_records)
@@ -1324,6 +1598,7 @@ class WorkspaceOrchestrator:
                 ):
                     raise EvidenceError("Saved independent review does not match the current decision/candidate.")
             else:
+                live_event("REVIEW", "independent review requested", f"diff_bytes={total_diff_bytes}; implementation model cannot review itself")
                 review_response = self.router.call_json(
                     purpose="review",
                     system_prompt=review_system_prompt(),
@@ -1348,6 +1623,7 @@ class WorkspaceOrchestrator:
                 )
             if not isinstance(review, dict) or not review.get("approved"):
                 raise VerificationError("Independent review blocked the candidate.", details={"findings": review.get("findings", []) if isinstance(review, dict) else []})
+            live_event("REVIEW", "candidate approved", f"review model={review_meta.get('model')}; findings=0")
             review_fact_ids = {str(item) for item in review.get("fact_ids", [])}
             if review_fact_ids and not review_fact_ids.issubset(valid_fact_ids):
                 raise ProviderProtocolError("Review cited unknown fact IDs.")
@@ -1410,6 +1686,12 @@ class WorkspaceOrchestrator:
         }
         state.contract_path = str(contract_path)
         state.contract_sha256 = contract.contract_sha256
+        live_event(
+            "CONTRACT",
+            "new contract sealed",
+            f"targets={len(targets)}; sha256={contract.contract_sha256}; waiting for independent owner inspection",
+            data={"contract_path": str(contract_path), "contract_sha256": contract.contract_sha256, "target_count": len(targets)},
+        )
         store.mark_phase_complete(state, Phase.DECIDE.value, Phase.EXECUTE.value)
         state.verdict = Verdict.READY_FOR_OWNER_APPROVAL.value
         store.save(state)

@@ -10718,5 +10718,20 @@
       "modified_utc": "2026-07-15T21:59:49.589568+00:00",
       "error": null
     }
-  ]
+  ],
+  "latest_owner_evidence": {
+    "name": "Pasted text(85).txt",
+    "sha256": "ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd",
+    "date": "2026-08-02",
+    "authority": "EXACT_OWNER_RUNTIME_OUTPUT",
+    "proves": [
+      "292/292 owner Windows tests PASS",
+      "real local models PASS",
+      "transactional installation PASS",
+      "runtime preservation PASS",
+      "Echo read-only preflight PASS",
+      "unsafe contract archival PASS",
+      "immediate DECIDE resume blocked on stale truncated decision"
+    ]
+  }
 }

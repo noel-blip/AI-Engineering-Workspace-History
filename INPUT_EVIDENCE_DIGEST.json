@@ -465,5 +465,11 @@
     "modules": 18,
     "status": "PASS",
     "output_sha256": "7547a18f423f37aff1b7dda66caa509762635eed13a29e9281ae37e26e5ad8d1"
-  }
+  },
+  "latest_real_owner_output": {
+    "name": "Pasted text(85).txt",
+    "sha256": "ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd",
+    "result": "292 tests and all acceptance gates passed; exact rejection passed; stale DECIDE reuse blocked safely"
+  },
+  "correction": "post-rejection stale DECIDE transaction recovery plus Live Workbench"
 }

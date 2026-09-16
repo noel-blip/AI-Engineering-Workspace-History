@@ -308,6 +308,28 @@ class ReleaseVerifierTests(unittest.TestCase):
         self.assertIn("[UNDERSTAND] reused checkpoint:", orchestrator)
         self.assertIn("flush=True", orchestrator)
 
+
+    def test_baseline_launcher_enables_truthful_live_workbench(self):
+        release_root = Path(__file__).resolve().parents[1]
+        launcher = (release_root / "RUN_ECHO_BASELINE_RECONCILIATION.cmd").read_text(encoding="ascii")
+        self.assertIn('set "WORKSPACE_LIVE_VIEW=1"', launcher)
+        self.assertIn("WORKSPACE_LIVE_LOG", launcher)
+        self.assertIn("LIVE WORKBENCH", launcher)
+        self.assertIn("Hidden reasoning is never shown", launcher)
+        self.assertIn("Echo Music remains untouched until exact owner approval", launcher)
+
+    def test_live_progress_module_is_shipped_and_provider_stream_is_instrumented(self):
+        release_root = Path(__file__).resolve().parents[1]
+        live = (release_root / "workspace" / "live_progress.py").read_text(encoding="utf-8")
+        providers = (release_root / "workspace" / "providers.py").read_text(encoding="utf-8")
+        orchestrator = (release_root / "workspace" / "orchestrator.py").read_text(encoding="utf-8")
+        self.assertIn("WORKSPACE_LIVE_VIEW", live)
+        self.assertIn("WORKSPACE_LIVE_LOG", live)
+        self.assertIn("progress_callback", providers)
+        self.assertIn("model_stream", providers)
+        self.assertIn("candidate materialized", orchestrator)
+        self.assertIn("contract ready for inspection", orchestrator)
+
     def test_local_launchers_use_only_shipped_local_config(self):
         release_root = Path(__file__).resolve().parents[1]
         local_config = "examples\\config\\workspace.local-ollama.json"
@@ -434,7 +456,7 @@ class ReleaseVerifierTests(unittest.TestCase):
         missing = [item for item in required if not (release_root / item).is_file()]
         self.assertEqual(missing, [])
         current = json.loads((release_root / "docs/context/current_state.json").read_text())
-        self.assertEqual(current["workspace"]["gates"]["4"], "REOPENED_DECIDE_CONTRACT_CORRECTION_REQUIRED")
+        self.assertEqual(current["workspace"]["gates"]["4"], "POST_REJECTION_DECIDE_RECOVERY_PENDING_OWNER_RUN")
         echo_map = json.loads((release_root / "docs/echo-draft/context/file_map.json").read_text())
         self.assertGreaterEqual(len(echo_map), 1200)
 
@@ -444,7 +466,7 @@ class ReleaseVerifierTests(unittest.TestCase):
         unsafe_hash = "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662"
         self.assertIn("reject-contract", launcher)
         self.assertIn(unsafe_hash, launcher)
-        self.assertIn("EXACT CONTRACT REJECTION FAILED", launcher)
+        self.assertIn("EXACT CONTRACT REJECTION OR RECOVERY FAILED", launcher)
         self.assertLess(launcher.index("reject-contract"), launcher.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
 
 

@@ -31,3 +31,12 @@ Do not type an approval phrase until the new contract is independently collected
 ## Latest rejection-path correction
 
 The first semantic-correction owner run did not archive the unsafe contract because the rejection command used the normal semantic loader. The current release corrects only that boundary. The installed task remains unapproved and must still contain the exact unsafe contract hash before the launcher runs. The next run must archive it, reopen the same task at DECIDE, regenerate a safe contract and stop at `READY_FOR_OWNER_APPROVAL`.
+
+
+## 2026-08-02 post-rejection owner result
+
+The exact unsafe contract is now archived. The immediate resume failed because stale rejected
+`decision.json` remained active. Current safe state: same task at DECIDE, UNDERSTAND complete,
+49 checkpoints, 207 facts, no contract, no approval, no side effects, Echo unchanged. The next
+release must quarantine the stale DECIDE transaction and generate a fresh decision. Live
+Workbench is enabled for the next owner run.

@@ -20,19 +20,19 @@ if errorlevel 1 (
 
 echo.
 echo ============================================================
-echo OWNER ACCEPTANCE PASSED - REJECTING THE EXACT UNSAFE CONTRACT
+echo OWNER ACCEPTANCE PASSED - RECOVERING THE EXACT REJECTED CONTRACT TRANSACTION
 echo ============================================================
 cd /d "C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7"
 python.exe main.py reject-contract ^
   --config "examples\config\workspace.local-ollama.json" ^
   --task "echo-baseline-reconciliation-20260801-production-facts" ^
   --contract-sha256 "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662" ^
-  --reason "Independent owner review proved target-002 deleted MainActivity.kt lines 462-463 instead of only the diagnostic line, and the sealed device/goal contract was incomplete."
+  --reason "Independent owner review rejected the exact unsafe contract. If it was already archived, quarantine the stale DECIDE/provider artifacts left by the failed immediate resume, then regenerate DECIDE from preserved UNDERSTAND evidence."
 if errorlevel 1 (
     set "FINAL_RC=%ERRORLEVEL%"
     echo.
     echo ============================================================
-    echo STOPPED: EXACT CONTRACT REJECTION FAILED
+    echo STOPPED: EXACT CONTRACT REJECTION OR RECOVERY FAILED
     echo BASELINE RECONCILIATION WAS NOT RESUMED
     echo ============================================================
     goto :finish
@@ -40,7 +40,7 @@ if errorlevel 1 (
 
 echo.
 echo ============================================================
-echo UNSAFE CONTRACT ARCHIVED - RESUMING THE SAME TASK AT DECIDE
+echo EXACT REJECTION BOUNDARY CLEAN - RESUMING THE SAME TASK AT DECIDE
 echo ============================================================
 call RUN_ECHO_BASELINE_RECONCILIATION.cmd
 set "FINAL_RC=%ERRORLEVEL%"

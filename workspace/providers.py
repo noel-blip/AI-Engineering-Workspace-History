@@ -14,7 +14,7 @@ import time
 import urllib.parse
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Protocol, Sequence
+from typing import Any, Callable, Dict, List, Mapping, Optional, Protocol, Sequence
 
 from .constants import (
     DEFAULT_DECISION_NUM_CTX,
@@ -27,6 +27,7 @@ from .constants import (
 )
 from .errors import ProviderProtocolError, ProviderQuota, ProviderUnavailable
 from .io_utils import atomic_write_bytes, atomic_write_json, atomic_write_text, canonical_json_bytes, sha256_bytes, utc_now
+from .live_progress import event as live_event, model_stream as live_model_stream
 
 _HIGH_RISK_PURPOSES = {"decision", "implementation", "review"}
 
@@ -99,6 +100,7 @@ def _post_json_bounded(
     first_byte_timeout: float,
     wall_timeout: float,
     max_response_bytes: int,
+    progress_callback: Optional[Callable[[Mapping[str, Any]], None]] = None,
 ) -> _HttpTransportResult:
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme not in {"http", "https"} or not parsed.hostname:
@@ -113,6 +115,9 @@ def _post_json_bounded(
     reason = ""
     headers: Dict[str, str] = {}
     phase = "connect"
+    stream_event_count = 0
+    stream_chunk_count = 0
+    last_progress_report = started
     try:
         connection.request(
             "POST",
@@ -132,6 +137,15 @@ def _post_json_bounded(
         reason = str(response.reason or "")
         headers = {str(key): str(value) for key, value in response.getheaders()}
         phase = "body"
+        if progress_callback is not None:
+            progress_callback({
+                "phase": "headers",
+                "elapsed_seconds": time.monotonic() - started,
+                "response_bytes": 0,
+                "event_count": 0,
+                "chunk_count": 0,
+                "final": False,
+            })
         while True:
             elapsed = time.monotonic() - started
             remaining = wall_timeout - elapsed if wall_timeout > 0 else idle_timeout
@@ -150,6 +164,19 @@ def _post_json_bounded(
             if not chunk:
                 break
             body.extend(chunk)
+            stream_chunk_count += 1
+            stream_event_count += chunk.count(b"\n")
+            now = time.monotonic()
+            if progress_callback is not None and (stream_chunk_count == 1 or now - last_progress_report >= 5.0):
+                progress_callback({
+                    "phase": "body",
+                    "elapsed_seconds": now - started,
+                    "response_bytes": len(body),
+                    "event_count": stream_event_count,
+                    "chunk_count": stream_chunk_count,
+                    "final": False,
+                })
+                last_progress_report = now
             if len(body) > max_response_bytes:
                 raise _HttpTransportFailure(
                     "Provider response exceeded the configured byte boundary.",
@@ -181,12 +208,22 @@ def _post_json_bounded(
                     partial_body=bytes(body),
                     duration_seconds=time.monotonic() - started,
                 )
+        duration = time.monotonic() - started
+        if progress_callback is not None:
+            progress_callback({
+                "phase": "complete",
+                "elapsed_seconds": duration,
+                "response_bytes": len(body),
+                "event_count": stream_event_count,
+                "chunk_count": stream_chunk_count,
+                "final": True,
+            })
         return _HttpTransportResult(
             status=status,
             reason=reason,
             headers=headers,
             body=bytes(body),
-            duration_seconds=time.monotonic() - started,
+            duration_seconds=duration,
         )
     except _HttpTransportFailure:
         raise
@@ -809,6 +846,38 @@ class OllamaProvider:
                 )
             atomic_write_bytes(attempt_dir / "request.raw.json", request_bytes)
             atomic_write_json(attempt_dir / "request.json", request_payload)
+            live_event(
+                "LOCAL MODEL",
+                "request started" if attempt == 1 else "protocol repair started",
+                f"{model} / {purpose}; request={len(request_bytes)} bytes; attempt={attempt}/2",
+                data={
+                    "provider_id": self.provider_id,
+                    "model": model,
+                    "purpose": purpose,
+                    "attempt": attempt,
+                    "request_bytes": len(request_bytes),
+                    "call_dir": str(call_dir),
+                },
+            )
+
+            def _live_transport_progress(progress: Mapping[str, Any]) -> None:
+                phase_name = str(progress.get("phase", ""))
+                if phase_name == "headers":
+                    live_event(
+                        "LOCAL MODEL",
+                        "connection established",
+                        f"{model} / {purpose}; waiting for streamed JSON",
+                    )
+                    return
+                live_model_stream(
+                    purpose=purpose,
+                    model=model,
+                    elapsed_seconds=float(progress.get("elapsed_seconds", 0.0)),
+                    response_bytes=int(progress.get("response_bytes", 0)),
+                    event_count=int(progress.get("event_count", 0)),
+                    final=bool(progress.get("final", False)),
+                )
+
             try:
                 transport = _post_json_bounded(
                     f"{self.base_url}/api/chat",
@@ -818,6 +887,7 @@ class OllamaProvider:
                     first_byte_timeout=self.first_byte_timeout_seconds,
                     wall_timeout=self.timeout_seconds,
                     max_response_bytes=self.max_response_bytes,
+                    progress_callback=_live_transport_progress,
                 )
             except _HttpTransportFailure as exc:
                 record = _transport_record(
@@ -979,6 +1049,20 @@ class OllamaProvider:
                 )
                 atomic_write_json(call_dir / "attempt-summary.json", {"attempts": attempts, "status": "PASS"})
                 atomic_write_json(call_dir / "validated-response.json", asdict(result))
+                live_event(
+                    "LOCAL MODEL",
+                    "validated response",
+                    f"{actual_model} / {purpose}; strict schema PASS; {event_count} events; {transport.duration_seconds:.1f}s",
+                    data={
+                        "provider_id": self.provider_id,
+                        "model": actual_model,
+                        "purpose": purpose,
+                        "attempt": attempt,
+                        "event_count": event_count,
+                        "duration_seconds": transport.duration_seconds,
+                        "raw_sha256": raw_sha,
+                    },
+                )
                 return result
 
             last_protocol_error = protocol_error
@@ -997,6 +1081,12 @@ class OllamaProvider:
             }
             attempts.append(error_record)
             atomic_write_json(attempt_dir / "protocol-error.json", error_record)
+            live_event(
+                "LOCAL MODEL",
+                "response rejected",
+                f"{model} / {purpose}; {protocol_error}; attempt={attempt}/2",
+                data={"purpose": purpose, "model": model, "attempt": attempt, "details": protocol_error.details},
+            )
             if non_retryable_protocol:
                 break
 

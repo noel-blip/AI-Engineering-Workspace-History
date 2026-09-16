@@ -6,8 +6,8 @@
     "implementation": "qwen3.5:9b-q4_K_M"
   },
   "construction_compileall": "PASS",
-  "construction_output_sha256": "b200d71c6f8abad6bf0de368699d0ae6daafdfb5148a5442f4873dba04d41ee9",
-  "construction_test_duration_seconds": 60.612,
+  "construction_output_sha256": "9d194e54124d018cf8d31964f0d5296ba743ecf91b3be89d0effc5652a7968f9",
+  "construction_test_duration_seconds": 53.108,
   "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
   "decision_limits": {
     "max_selected_facts": 24,
@@ -41,26 +41,26 @@
     "num_predict": 1024
   },
   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
-  "gate4": "INVALID_CONTRACT_REJECTION_BOUNDARY_CORRECTION_CANDIDATE",
+  "gate4": "POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH_CANDIDATE",
   "gate4_echo_mutation": false,
-  "gate4_root_cause": "REJECT_CONTRACT_USED_FULL_SEMANTIC_LOADER_AND_COULD_NOT_ARCHIVE_THE_EXACT_KNOWN_INVALID_SEAL",
+  "gate4_root_cause": "EXACT_REJECTION_SUCCEEDED_BUT_STALE_REJECTED_DECIDE_ARTIFACTS_REMAINED_ACTIVE_AND_WERE_REVALIDATED",
   "goal_achieved_for_release": false,
-  "next_gate": "Run the single-session owner launcher; 292 tests, exact invalid-contract archival, runtime preservation and same-task DECIDE resume must pass before reviewing the replacement contract.",
-  "offline_acceptance": "OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED_292_TESTS",
-  "offline_test_count": 292,
-  "owner_windows_acceptance": "PENDING; CONSTRUCTION 292/292 PASS ACROSS 18 ISOLATED MODULES",
+  "next_gate": "Run the single-session owner launcher; recover the already archived rejection, quarantine stale DECIDE artifacts, show Live Workbench, regenerate a safe contract, and stop for independent review.",
+  "offline_acceptance": "OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED_298_TESTS",
+  "offline_test_count": 298,
+  "owner_windows_acceptance": "PENDING; CONSTRUCTION 298/298 PASS ACROSS 19 ISOLATED MODULES",
   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
-  "progress_reporting": "VISIBLE_FLUSHED_FACT_PROGRESS; ONE_SESSION ACCEPT_INSTALL_RESUME LAUNCHER",
+  "progress_reporting": "LIVE_WORKBENCH_PHASE_ENGINE_TARGET_MODEL_STREAM_HASH_AND_SAFETY_EVENTS_PLUS_JSONL; NO_HIDDEN_REASONING",
   "provider_deadlines": {
     "connect_seconds": 30,
     "first_byte_seconds": 900,
     "idle_seconds": 400,
     "wall_seconds": 1200
   },
-  "real_evidence_replay": "GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_REAL_EVIDENCE_REPLAY.json",
-  "reason": "Owner run proved reject-contract used full semantic loading and stopped before exact unsafe-contract archival. Echo Music and the durable task were not mutated.",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INVALID-CONTRACT-REJECTION-BOUNDARY-CORRECTION-CANDIDATE-20260802",
-  "release_status": "GATE4_INVALID_CONTRACT_REJECTION_BOUNDARY_CORRECTION_CANDIDATE",
+  "real_evidence_replay": "GATE4_POST_REJECTION_STALE_DECIDE_REAL_EVIDENCE_REPLAY.json",
+  "reason": "Owner run archived the exact unsafe contract and preserved Echo/runtime, then immediate DECIDE resume reused stale decision.json and blocked its truncated owner criterion.",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-POST-REJECTION-DECIDE-RECOVERY-AND-LIVE-WORKBENCH-CANDIDATE-20260802",
+  "release_status": "GATE4_POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH_CANDIDATE",
   "runtime_preservation": {
     "mismatch_restores_previous_installation": true,
     "relative_path_size_sha256_fingerprint": true,
@@ -123,5 +123,24 @@
     "echo_all_1271_file_draft_map": true,
     "machine_readable_context": true,
     "echo_repository_write_deferred_until_clean_baseline": true
+  },
+  "post_rejection_recovery": {
+    "exact_rejection_receipt_required": true,
+    "archived_contract_hash_required": true,
+    "git_and_target_bytes_reverified": true,
+    "stale_decide_transaction_quarantined": true,
+    "understand_checkpoints_preserved": 49,
+    "facts_preserved": 207,
+    "idempotent_when_clean": true
+  },
+  "live_workbench": {
+    "launcher_enabled": true,
+    "console_events": true,
+    "jsonl_log_under_runtime_live": true,
+    "model_stream_event_count": true,
+    "response_bytes_and_elapsed": true,
+    "target_and_phase_milestones": true,
+    "hidden_reasoning_exposed": false,
+    "progress_failure_changes_verdict": false
   }
 }

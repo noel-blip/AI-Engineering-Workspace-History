@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -345,6 +346,74 @@ class Gate4ContractSemanticTests(unittest.TestCase):
             self.assertEqual(owner_after.status_sha256, owner_before.status_sha256)
             self.assertEqual(owner_after.index_sha256, owner_before.index_sha256)
 
+
+    def test_second_reject_command_recovers_real_post_rejection_stale_decide_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fixture = integration_fixture.OrchestratorIntegrationTests()
+            owner, config, profile, request, runtime, provider, router = fixture._fixture(root)
+            orchestrator = WorkspaceOrchestrator(config, router=router)
+            state = orchestrator.start(profile, request)
+            contract = load_contract(state.contract_path)
+            rejected_sha = contract.contract_sha256
+
+            reopened = orchestrator.reject_contract(
+                state.task_id,
+                rejected_sha,
+                "Independent review rejected the exact unsafe contract.",
+            )
+            task_root = Path(reopened.task_root)
+            rejection_archive = next((task_root / "contract_rejections").glob("rejected-*"))
+
+            # Recreate the exact real failure shape from the first rejection release:
+            # active stale decision/provider files were reused and then failed validation.
+            shutil.copytree(rejection_archive / "decision", task_root / "decision")
+            shutil.copytree(
+                rejection_archive / "provider_calls" / "decision",
+                task_root / "provider_calls" / "decision",
+            )
+            if (rejection_archive / "provider_calls" / "implementation").is_dir():
+                shutil.copytree(
+                    rejection_archive / "provider_calls" / "implementation",
+                    task_root / "provider_calls" / "implementation",
+                )
+            persisted = orchestrator._state_store(task_root).load()
+            persisted.verdict = Verdict.BLOCKED_PROVIDER_PROTOCOL.value
+            persisted.failure = {
+                "phase": "DECIDE",
+                "verdict": Verdict.BLOCKED_PROVIDER_PROTOCOL.value,
+                "code": "PROVIDER_PROTOCOL",
+                "message": "Decision altered or invented owner GOAL_ACHIEVED criteria.",
+                "details": {"unknown_goal_items": ["truncated criterion"]},
+            }
+            orchestrator._state_store(task_root).save(persisted)
+            atomic_write_json(task_root / "failure.json", persisted.failure)
+            decision_calls_before = provider.decision_calls
+
+            recovered = orchestrator.reject_contract(
+                state.task_id,
+                rejected_sha,
+                "Recover the already archived exact rejection and quarantine stale DECIDE output.",
+            )
+
+            self.assertEqual(recovered.current_phase, "DECIDE")
+            self.assertEqual(recovered.verdict, Verdict.PENDING.value)
+            self.assertIsNone(recovered.failure)
+            self.assertEqual(recovered.completed_phases, ["UNDERSTAND"])
+            self.assertFalse((task_root / "decision").exists())
+            self.assertFalse((task_root / "provider_calls" / "decision").exists())
+            recovery_archives = list((task_root / "post_rejection_recoveries").glob("recovery-*"))
+            self.assertEqual(len(recovery_archives), 1)
+            self.assertTrue((recovery_archives[0] / "RECOVERY_RECEIPT.json").is_file())
+            self.assertTrue((recovery_archives[0] / "decision" / "decision.json").is_file())
+
+            resumed = orchestrator.resume(state.task_id)
+            self.assertEqual(resumed.verdict, Verdict.READY_FOR_OWNER_APPROVAL.value, resumed.failure)
+            self.assertEqual(provider.decision_calls, decision_calls_before + 1)
+            owner_after = GitRepository(owner).inspect()
+            self.assertEqual(owner_after.head, state.baseline["head"])
+            self.assertEqual(owner_after.status_sha256, state.baseline["status_sha256"])
+
     def test_semantically_invalid_rejection_requires_state_contract_hash_identity(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -397,14 +466,24 @@ class Gate4ContractSemanticTests(unittest.TestCase):
             self.assertEqual(reopened.evidence, evidence_before)
             self.assertIsNone(reopened.contract_path)
             self.assertIsNone(reopened.contract_sha256)
-            self.assertFalse((runtime / "tasks" / state.task_id / "contract").exists())
-            self.assertTrue((runtime / "tasks" / state.task_id / "decision" / "decision.json").is_file())
-            self.assertFalse(
-                (runtime / "tasks" / state.task_id / "decision" / "implementation_checkpoints" / "target-001.json").exists()
-            )
-            archives = list((runtime / "tasks" / state.task_id / "contract_rejections").glob("rejected-*"))
+            task_root = runtime / "tasks" / state.task_id
+            self.assertFalse((task_root / "contract").exists())
+            self.assertFalse((task_root / "decision").exists())
+            self.assertFalse((task_root / "provider_calls" / "decision").exists())
+            self.assertFalse((task_root / "provider_calls" / "implementation").exists())
+            archives = list((task_root / "contract_rejections").glob("rejected-*"))
             self.assertEqual(len(archives), 1)
             self.assertTrue((archives[0] / "REJECTION_RECEIPT.json").is_file())
+            self.assertTrue((archives[0] / "decision" / "decision.json").is_file())
+            self.assertTrue((archives[0] / "provider_calls" / "decision").is_dir())
+
+            decision_calls_before_resume = provider.decision_calls
+            resumed = orchestrator.resume(state.task_id)
+            self.assertEqual(resumed.verdict, Verdict.READY_FOR_OWNER_APPROVAL.value, resumed.failure)
+            self.assertEqual(provider.decision_calls, decision_calls_before_resume + 1)
+            self.assertTrue((task_root / "decision" / "decision.json").is_file())
+            self.assertTrue((task_root / "provider_calls" / "decision").is_dir())
+
             owner_after = GitRepository(owner).inspect()
             self.assertEqual(owner_after.head, owner_before.head)
             self.assertEqual(owner_after.status_sha256, owner_before.status_sha256)

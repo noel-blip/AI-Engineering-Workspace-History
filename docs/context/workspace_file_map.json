@@ -4,7 +4,7 @@
     "size_bytes": 12068,
     "sha256": "691274c9b48107e423bcd9ee483869324450d4148a52c3924d0850ab4c1deb1e",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -21,10 +21,30 @@
   },
   {
     "path": "docs/ARCHITECTURE.md",
-    "size_bytes": 5670,
-    "sha256": "59461f52e89d2a7b6ae676803ab82a2a0267c2b4c0af9dfd61dbf35e596b5230",
+    "size_bytes": 5955,
+    "sha256": "3488a49bd640057046821dc1f39ce4adebe1aea35869cbb480258eb7b50786c6",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/CONFLICT_AND_UNKNOWN_REGISTER.md",
+    "size_bytes": 2699,
+    "sha256": "56951ff45946c1f4bebeea21d1ec26b2e48c85133e2311883dd1d7ee928f00f5",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -41,10 +61,10 @@
   },
   {
     "path": "docs/CONSTRUCTION_RECORD.md",
-    "size_bytes": 15032,
-    "sha256": "53e666da2b6687bb81ce96b6c32173def9fbecc20c763d6bb58514305c258e4e",
+    "size_bytes": 15704,
+    "sha256": "24370bd265df184b0860f696e2ee7efb3e112f25aea28ede18b854a7e4fd1eac",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -60,11 +80,451 @@
     "execution_authority": "documentation-or-evidence"
   },
   {
+    "path": "docs/context/current_state.json",
+    "size_bytes": 2152,
+    "sha256": "d6ff3bbde837955b8ea36677f8532b1e464b2ff2b41ea01be15fb48cb19c6d4c",
+    "type": ".json",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [
+      "schema",
+      "evidence_freeze",
+      "workspace",
+      "echo",
+      "prohibited",
+      "workspace_release_id",
+      "gate4_status",
+      "latest_blocker",
+      "next_authorized_action"
+    ],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/context/echo_phase_matrix.json",
+    "size_bytes": 8254,
+    "sha256": "b6b37509ba45c5196fc82bc01c3db33e111d80b31fa27f3facb98d2924a97d9a",
+    "type": ".json",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/context/gate_matrix.json",
+    "size_bytes": 4081,
+    "sha256": "1d35a3c7bd4ca9da81038674411dcf6d1b67f8683d4f4171821221ea5a3426d5",
+    "type": ".json",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/context/source_index.json",
+    "size_bytes": 554998,
+    "sha256": "e246b57c5e1c01ef4bee12b6306411a77d1bd4d93cc7bc9eab641e96b37b854b",
+    "type": ".json",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [
+      "master_archive_sha256",
+      "historical_artifacts"
+    ],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/context/workspace_file_map.json",
+    "size_bytes": 77595,
+    "sha256": "1b901dd52c0091b7f5ce28c8b952e27051d502c22a99224b0c0e15c0aa0c98c1",
+    "type": ".json",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/context/workspace_file_map.json",
+    "size_bytes": null,
+    "sha256": null,
+    "type": ".json",
+    "responsibility": "Generated release index or recursive release manifest; generated last and verified by release governance.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "generated-governance"
+  },
+  {
+    "path": "docs/CURRENT_OPERATIONAL_HANDOFF.md",
+    "size_bytes": 2486,
+    "sha256": "bbd0a98bcc9f95a36bf10997122fadce31a70d8938cc7fac337fd2763dde2e05",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/DOCUMENTATION_GOVERNANCE.md",
+    "size_bytes": 1893,
+    "sha256": "f8ee20b9c95678b46c210dabeed6c123836dcfc25131415fe2cc7aa35cdc3764",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/AUDIO_ENGINEERING_VISION.md",
+    "size_bytes": 1500,
+    "sha256": "3d112f77349f852c32c7f04106ec266f0d12b4a7898035a0ef4449f45a76080c",
+    "type": ".md",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/context/current_state.json",
+    "size_bytes": 649,
+    "sha256": "18306f09e21a6abbffa2d8ff75ed7d9d5d469335d08c18bf255c71b448f8d06d",
+    "type": ".json",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [
+      "phase7",
+      "baseline_reconciliation",
+      "phase8",
+      "repo",
+      "required_head",
+      "required_status_sha256",
+      "guarded_paths"
+    ],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/context/feature_map.json",
+    "size_bytes": 212050,
+    "sha256": "c689e1348e58f93f710567111d5db5d91c3b44040db5cc119959cae12acd8dbc",
+    "type": ".json",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [
+      "artwork",
+      "audio-processing",
+      "build-packaging",
+      "canvas",
+      "collector-mode",
+      "database",
+      "dolby-multichannel",
+      "downloads",
+      "echo-brain",
+      "general",
+      "library",
+      "local-media-scan",
+      "localization",
+      "lyrics",
+      "navigation",
+      "online-providers",
+      "playback",
+      "privacy-security",
+      "settings",
+      "technical-metadata",
+      "ui-compose"
+    ],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/context/file_map.json",
+    "size_bytes": 1762938,
+    "sha256": "9075eff15a4487d03838cc3e28a93e11c978da1e13b70ce7aa6f1d6966b0af53",
+    "type": ".json",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/context/phase_matrix.json",
+    "size_bytes": 8254,
+    "sha256": "b6b37509ba45c5196fc82bc01c3db33e111d80b31fa27f3facb98d2924a97d9a",
+    "type": ".json",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/context/verification_matrix.json",
+    "size_bytes": 969,
+    "sha256": "7c37a77b2e17e77309d7cc39b44ab781c5aa4e17d7142cea9444ece160f0b16a",
+    "type": ".json",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [
+      "phase6_artwork",
+      "phase7_dolby_navigation",
+      "gate5_required",
+      "phase8_future"
+    ],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/FEATURE_AND_ARCHITECTURE_MAP.md",
+    "size_bytes": 205003,
+    "sha256": "d4d251f926c701ce7758de9044f99acbaad9a12cd4a96f5c498a3feb0042fd8a",
+    "type": ".md",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/FILE_RESPONSIBILITY_MAP.md",
+    "size_bytes": 646910,
+    "sha256": "a4ba904e12c16d767119bc8f3554fa8117a3fa6a5e21c3d9bb0cf106d4c34533",
+    "type": ".md",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/FUTURE_PHASES_AND_BACKLOG.md",
+    "size_bytes": 1096,
+    "sha256": "0c18f001447e18fc599e847cabf8766939fbeb18a2640369857e35445f1c2cdf",
+    "type": ".md",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/HISTORY_CONFLICTS_AND_GAPS.md",
+    "size_bytes": 2239,
+    "sha256": "f69b0c8f701a80bc5ff8b34b42b2911d36c4310917494f6af51697806bf7e0ba",
+    "type": ".md",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/PHASE_1_10_DETAILED_LEDGER.md",
+    "size_bytes": 7803,
+    "sha256": "0e84e46ae27dbc5359464a2bcfb1683621e50b5e9ad672755824534c296ba1c0",
+    "type": ".md",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/PRODUCT_MASTER_VISION.md",
+    "size_bytes": 1765,
+    "sha256": "4e873fffddcbc4712e2159ab9f794d1b3ada56de32d9019dd6e668ba83c87cff",
+    "type": ".md",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/UI_UX_CUSTOMIZATION_AND_POLISHING_VISION.md",
+    "size_bytes": 1847,
+    "sha256": "47f4db760444f09b9cf9adbecadf5ebaefac323517b45a46f778b20767f7bd43",
+    "type": ".md",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/VERIFIED_BASELINE.md",
+    "size_bytes": 1480,
+    "sha256": "8496f587a44cb8b8d27a4ffe079d34cfeb387a9ee5337c99696048f71fa3bc60",
+    "type": ".md",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/echo-draft/WORKSPACE_INTEGRATION.md",
+    "size_bytes": 1207,
+    "sha256": "fb3ee4a2d8815e024d664bf6bb232fcee3a56229e2c4670ad9943e3bbc793596",
+    "type": ".md",
+    "responsibility": "Externally staged Echo Music product/phase/file/feature documentation; prohibited from entering the dirty Echo repository before baseline closure.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Echo Phase 1-10",
+      "Workspace Gate 4-8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
     "path": "docs/ECHO_MUSIC_CONTRACT.md",
     "size_bytes": 2089,
     "sha256": "371d89fad88ebac0bbf7c2c64317978be9e9a5aa3f04be07103c3d89ea3cd50d",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/ECHO_MUSIC_PHASE_1_10_DETAILED_MIRROR.md",
+    "size_bytes": 7826,
+    "sha256": "ea89ff8a11bb8a40313bec0b315da54f142bfd3a936f31f51f534ad3c44973b0",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -84,7 +544,7 @@
     "size_bytes": 7159,
     "sha256": "41cb73dc9272a1839804ef45b9785c69c1db7ebf13da90ee56ccb6c0cbd0f521",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -104,7 +564,27 @@
     "size_bytes": 3808,
     "sha256": "89686a8e0cb743c49fa6516732ae5d31d6e38660d286c35b3a33497b8e9ef61e",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/FRESH_MODEL_HANDOFF.md",
+    "size_bytes": 428,
+    "sha256": "0693222aa0d6a27e383e5255bdcf7ef11d6f3a6489514a99db591d64503d5e9e",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -124,7 +604,7 @@
     "size_bytes": 6164,
     "sha256": "c6d567e8a8eb9d0437fa7f61d772b5087cf26be5f4fb2aa2855c584fbf39fd30",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -144,7 +624,7 @@
     "size_bytes": 3490,
     "sha256": "8c4e16a5fc46642aa8b2d4403a42b6454a2f287bc1cc41cc6cd3cb0e2429322d",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -164,7 +644,7 @@
     "size_bytes": 3046,
     "sha256": "ad08b831a4df5dddd5f04fd4e5b2cea1245e6a2058f05c7ed95129fcfc19aa5d",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -184,17 +664,23 @@
     "size_bytes": 1726,
     "sha256": "adf0446cb26931eaad8bf0361423484f6cb331117f3343a399b822843f721870",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/GATE4_CONTRACT_SEMANTIC_AND_DEVICE_COMPLETENESS_CORRECTION.md",
+    "size_bytes": 4262,
+    "sha256": "44548e3d82d7e156781ed1442ccfeac914abd2465271fcd53db23de593bb325e",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -204,17 +690,10 @@
     "size_bytes": 3769,
     "sha256": "4d3049705eebeb5b93db488c42295c418b391c9fecda272ef3af312d5119032b",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -224,17 +703,10 @@
     "size_bytes": 3063,
     "sha256": "1b9231093c11b15bc2f7b7970c00b560eafaadbde81e8591c4aa7024cec55a2f",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -244,17 +716,10 @@
     "size_bytes": 2149,
     "sha256": "81a65fec9fb11103eb46cffc58d7bd8a4fef1fe3274dc7d5ab1e1b4ccb3d9cdc",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -264,17 +729,10 @@
     "size_bytes": 3003,
     "sha256": "87582882db1cc2495892d989761d4c678295a22d726aae8a5f350f4a7fd15839",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -284,17 +742,10 @@
     "size_bytes": 3039,
     "sha256": "b23d73206791aaacd53bd89e43c4fcdfc921ddda06b967fc4a67832ef0846bd9",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -304,17 +755,10 @@
     "size_bytes": 3547,
     "sha256": "c6f4a1908f025cb8dd5dd051cf6f268daf1f7a793aaed9901cf165644c23949d",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -324,17 +768,10 @@
     "size_bytes": 1676,
     "sha256": "5a0e1b55f85f1ba7e3f1e642d60503e184ae311306ba44d0b768f1ff155af3e2",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -344,17 +781,10 @@
     "size_bytes": 3495,
     "sha256": "882e4792ce8087f45933b5b8077156201a2898934b22f72654d5133e79901245",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -364,17 +794,10 @@
     "size_bytes": 4128,
     "sha256": "e41085200a1ba6569d13f2d7ba80993ee9c36f92dc251a1bfaf356b85b9474be",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -384,17 +807,10 @@
     "size_bytes": 3509,
     "sha256": "2605989faa933d38364bac71c2e6b68c59eb9ac4bb7dc1fdbac28a7ff0a776a5",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -404,17 +820,10 @@
     "size_bytes": 2228,
     "sha256": "2a13390a169c339036644b6f5545c6116c1bb208201444ed0fadceefc4e08153",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -424,17 +833,23 @@
     "size_bytes": 1632,
     "sha256": "94241faaa3e729d646ee5a8f79842ad694b989590f2dd680b9f7a4758d2aa522",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/GATE4_POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH.md",
+    "size_bytes": 3495,
+    "sha256": "a120683660f680736d5d3db2268abad9f976b2b3b06c3a77a9115db235aabacf",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -444,17 +859,10 @@
     "size_bytes": 4526,
     "sha256": "20c017b01115454775241eccbf94e48eed423291f907eb7322f2affa7ed931df",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -464,14 +872,12 @@
     "size_bytes": 3135,
     "sha256": "f3073ba954c44b1ef6d8b708ccbb239a7fefd390da1eb4f328df90e619049da7",
     "type": ".md",
-    "responsibility": "Exact owner-failure analysis and correction contract for the invalid-contract rejection boundary.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 4"
     ],
-    "tests_covering": [
-      "test_gate4_contract_semantics.py"
-    ],
+    "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
   },
   {
@@ -479,17 +885,10 @@
     "size_bytes": 2747,
     "sha256": "a6196a5355d485f1cfb4b835dffcee23438cc76c1f79a95e2e3b05ab33d32a39",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -499,7 +898,20 @@
     "size_bytes": 2146,
     "sha256": "9d0e4c8c69a1fcff1b8ab1d3725e0fe02ff5e897d02c7ad1af14e5ccad1f59f8",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/LIVE_WORKBENCH_VIEW.md",
+    "size_bytes": 1214,
+    "sha256": "e642547abc4e4fd0321e1fa8ab92d29b622d2d95b01d88e2c80b8e738f05f972",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -519,7 +931,27 @@
     "size_bytes": 2668,
     "sha256": "f1599a44224105f8eca07f3f7836ee14c8affe08377b7286160d5364dca634ba",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/MASTER_SYSTEM_VISION.md",
+    "size_bytes": 4026,
+    "sha256": "a5dbbcf5efbdd6d09db04b044f9e002dc71998311ddd6f1697ce1ecdd931723a",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -539,7 +971,7 @@
     "size_bytes": 937,
     "sha256": "4b8c01cc4a8ac5c0d0ff4cf8fc6d14dcd9b4c74d8d510e8eb31d556ba71595ff",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -556,10 +988,10 @@
   },
   {
     "path": "docs/OPERATIONS.md",
-    "size_bytes": 5726,
-    "sha256": "5c414df54aacfb1b9134328a144578ba474fc9fa60adcb4b8bdbe77f5511203b",
+    "size_bytes": 6009,
+    "sha256": "19e0cfec53dac84664408e3617d3f2aa99637f4788fabe0cac19801bca955f79",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -579,7 +1011,109 @@
     "size_bytes": 5044,
     "sha256": "feb10d9cfad112bab6cf9ef4e4ded98ae29550f448c865e807a32eb4ca4cf492",
     "type": ".md",
-    "responsibility": "Permanent architecture, operations, certification, evidence, failure-history, continuity or correction documentation.",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/SOURCE_AND_EVIDENCE_REGISTER.md",
+    "size_bytes": 2452,
+    "sha256": "ef750f9ee0a3b004a219f3c3c690550e74f34cd772514e1390d4c627fceab226",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/WORKSPACE_FILE_RESPONSIBILITY_MAP.md",
+    "size_bytes": 33400,
+    "sha256": "b50e4d0ce13c72b158aff1b39f5f1828ee111b5b17067deadb170a0587abe663",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/WORKSPACE_FILE_RESPONSIBILITY_MAP.md",
+    "size_bytes": null,
+    "sha256": null,
+    "type": ".md",
+    "responsibility": "Generated release index or recursive release manifest; generated last and verified by release governance.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "generated-governance"
+  },
+  {
+    "path": "docs/WORKSPACE_GATE_1_8_DETAILED_LEDGER.md",
+    "size_bytes": 9213,
+    "sha256": "71730e49f5f39f23b1c0271b156d86d6e1de5d1e292173729fa1ce2f9b27144b",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md",
+    "size_bytes": 3334,
+    "sha256": "0dcada2473743ca8c9db72ed8909515ffcf2fdd2e034d16d660c0561b00cf3a3",
+    "type": ".md",
+    "responsibility": "Permanent Workspace architecture, operation, gate, evidence, failure, continuity or correction documentation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 1",
@@ -599,7 +1133,7 @@
     "size_bytes": 1205,
     "sha256": "28c35e45ae4e62ec2006c33b8a1220f4aad7e3f2af199572802d2fc2fedddb21",
     "type": ".json",
-    "responsibility": "Shipped local configuration, Echo project profile, durable task request or example input.",
+    "responsibility": "Shipped local-only configuration, project profile, guarded task request or template.",
     "important_symbols": [
       "runtime_root",
       "providers",
@@ -618,7 +1152,7 @@
     "size_bytes": 1401,
     "sha256": "c438f8034cf6ead76b94b0eb2030f4061301e7e6f4b4c85af34e24c44c39a5b9",
     "type": ".json",
-    "responsibility": "Shipped local configuration, Echo project profile, durable task request or example input.",
+    "responsibility": "Shipped local-only configuration, project profile, guarded task request or template.",
     "important_symbols": [
       "project_id",
       "project_root",
@@ -650,7 +1184,7 @@
     "size_bytes": 909,
     "sha256": "44aa2d624e2274d4ecb9ec72bcca461fccd4325a202752dbafa942410e4329ee",
     "type": ".json",
-    "responsibility": "Shipped local configuration, Echo project profile, durable task request or example input.",
+    "responsibility": "Shipped local-only configuration, project profile, guarded task request or template.",
     "important_symbols": [
       "project_id",
       "project_root",
@@ -678,7 +1212,7 @@
     "size_bytes": 4368,
     "sha256": "3834dc8908ab2e5b8aedda8559d7ce0a5c1368fa07e61dcc6f47fb80bc54de43",
     "type": ".json",
-    "responsibility": "Shipped local configuration, Echo project profile, durable task request or example input.",
+    "responsibility": "Shipped local-only configuration, project profile, guarded task request or template.",
     "important_symbols": [
       "task_id",
       "project_id",
@@ -710,7 +1244,7 @@
     "size_bytes": 1973,
     "sha256": "7f2fe85112c2b44be6551bac05782fc76e0b266ff1300a50248423c475c80ff8",
     "type": ".json",
-    "responsibility": "Shipped local configuration, Echo project profile, durable task request or example input.",
+    "responsibility": "Shipped local-only configuration, project profile, guarded task request or template.",
     "important_symbols": [
       "task_id",
       "project_id",
@@ -738,7 +1272,7 @@
     "size_bytes": 720,
     "sha256": "e4d9a99a1348f818e54e244e8a4c1d9f2694c7663e7b4765266c3844b7d83d1e",
     "type": ".json",
-    "responsibility": "Shipped local configuration, Echo project profile, durable task request or example input.",
+    "responsibility": "Shipped local-only configuration, project profile, guarded task request or template.",
     "important_symbols": [
       "task_id",
       "project_id",
@@ -763,7 +1297,7 @@
     "size_bytes": 990,
     "sha256": "1030ecf61442930115ac31daaff6257feb5724241d85b86a500060c564b09840",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "source_bundle",
@@ -776,10 +1310,44 @@
       "echo_music_modified"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "GATE4_CONTRACT_SEMANTIC_AND_DEVICE_COMPLETENESS_CORRECTION.patch",
+    "size_bytes": 3809417,
+    "sha256": "3eb016842e77c4413b1a00744eea7cba5d18f6ed2fd70bfe89885f774c6b18cd",
+    "type": ".patch",
+    "responsibility": "Exact construction patch recording one evidence-backed Workspace correction.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "GATE4_CONTRACT_SEMANTIC_REAL_EVIDENCE_REPLAY.json",
+    "size_bytes": 2577,
+    "sha256": "b0a5d11453a9e6d364be20587f68d01d47bd64c96d1e1d482427f9f9272fb97e",
+    "type": ".json",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
+    "important_symbols": [
+      "schema",
+      "master_history_archive",
+      "task_id",
+      "decision_sha256",
+      "rejected_contract_sha256",
+      "target",
+      "other_contract_defects",
+      "owner_approval_present",
+      "echo_mutation_occurred",
+      "correction_invariants"
+    ],
+    "gate_coverage": [
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -789,7 +1357,7 @@
     "size_bytes": 85608,
     "sha256": "00fdf920546d49f28764e21b636eefd73d5fad500ae376f662c93c1e74061561",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "task_id",
@@ -808,10 +1376,7 @@
       "capacity_safe_required_fact_ids"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -821,7 +1386,7 @@
     "size_bytes": 2620,
     "sha256": "5738e3efc06ddb62d2b513610fe886999340ac34b14c368f33c52acc06adaa2d",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "created_utc",
@@ -837,10 +1402,7 @@
       "correction_contract"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -850,7 +1412,7 @@
     "size_bytes": 2042,
     "sha256": "cfc689099c5612e591b392d4d06b8b9319f9540fbbf1d0241d96834e18a749b4",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "source_bundle",
@@ -860,10 +1422,7 @@
       "remaining_owner_gate"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -873,7 +1432,7 @@
     "size_bytes": 2936,
     "sha256": "7513febf4b8126e954d3f889634064b74cdb81a1e7a47c489e96f6f15a952c9a",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "source_bundle",
@@ -882,10 +1441,7 @@
       "classification"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -895,7 +1451,7 @@
     "size_bytes": 2555,
     "sha256": "887a425278844406c7c51cf890cdbdf00b0a64ef96207e829ae9a645a702cd8d",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "source_bundle",
@@ -924,10 +1480,7 @@
       "device_used"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -937,7 +1490,7 @@
     "size_bytes": 82540,
     "sha256": "af4f14e3b07dd892440016bc1fea79ae3170aa28b627bc15c6d6d9d689d36d1a",
     "type": ".patch",
-    "responsibility": "Workspace implementation/support file.",
+    "responsibility": "Exact construction patch recording one evidence-backed Workspace correction.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 4"
@@ -950,7 +1503,7 @@
     "size_bytes": 3131,
     "sha256": "4d34cde7a83f1313a204cd511278f1f1a3c5540567057ef4f282706778695663",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "task_id",
@@ -962,10 +1515,7 @@
       "correction_invariants"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -975,13 +1525,10 @@
     "size_bytes": 27611,
     "sha256": "4b6923b2020d23dc54c6bb02f9fdbc3de087b0241865df3be9f47b6a54d3a2b2",
     "type": ".patch",
-    "responsibility": "Workspace implementation/support file.",
+    "responsibility": "Exact construction patch recording one evidence-backed Workspace correction.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -991,7 +1538,7 @@
     "size_bytes": 3806,
     "sha256": "a073389f5a4674378f5eba6df6fb2675010fc26102558e008d6a9c81f8bcc9c2",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "release_id",
@@ -1005,10 +1552,7 @@
       "owner_success_condition"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -1018,14 +1562,12 @@
     "size_bytes": 19696,
     "sha256": "406bf4611a7c040822186362054303ac655aa91f0685103d28dddb0c1ef6304c",
     "type": ".patch",
-    "responsibility": "Exact cumulative patch from the prior semantic-correction release to this rejection-boundary correction.",
+    "responsibility": "Exact construction patch recording one evidence-backed Workspace correction.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 4"
     ],
-    "tests_covering": [
-      "test_gate4_contract_semantics.py"
-    ],
+    "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
   },
   {
@@ -1033,7 +1575,7 @@
     "size_bytes": 1955,
     "sha256": "4608f338bafadf32484e2ea99b5e7a4d8796ac38ee0cc9cad5bc30984f59d689",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "owner_output_name",
@@ -1049,11 +1591,7 @@
       "success_condition"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -1063,7 +1601,7 @@
     "size_bytes": 1214,
     "sha256": "da4e1ac6ed627484db56cadac62d0d52620cdbfe6d631198b56efaea3fbef12b",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "owner_output_name",
@@ -1076,11 +1614,53 @@
       "smallest_correction"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "GATE4_POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH.patch",
+    "size_bytes": 83583,
+    "sha256": "14c89fdf815d84b747356c2b4cd33bb515091e2aa3ae69d57ebea5a801da00a8",
+    "type": ".patch",
+    "responsibility": "Exact construction patch recording one evidence-backed Workspace correction.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 4"
+    ],
+    "tests_covering": [],
+    "execution_authority": "documentation-or-evidence"
+  },
+  {
+    "path": "GATE4_POST_REJECTION_STALE_DECIDE_REAL_EVIDENCE_REPLAY.json",
+    "size_bytes": 1209,
+    "sha256": "0abde852d698aa221a8829983c5c8cc98064b6b8e0390f8201c1463fff9ac6eb",
+    "type": ".json",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
+    "important_symbols": [
+      "schema",
+      "evidence_date",
+      "source_file",
+      "source_sha256",
+      "offline_acceptance",
+      "local_model_acceptance",
+      "installation_acceptance",
+      "runtime_preservation",
+      "echo_readonly_preflight",
+      "unsafe_contract_archived",
+      "rejected_contract_sha256",
+      "preserved_understand",
+      "final_phase",
+      "final_verdict",
+      "failure_message",
+      "unknown_goal_item_suffix",
+      "echo_mutated",
+      "root_cause",
+      "required_correction"
+    ],
+    "gate_coverage": [
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -1090,7 +1670,7 @@
     "size_bytes": 3499,
     "sha256": "c8bd260108e6b0dfee8ce3186edf1f1febba299b3f30dddc11e96d6c9c49565d",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "source_bundles",
@@ -1102,10 +1682,7 @@
       "verification_boundary"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -1115,7 +1692,7 @@
     "size_bytes": 2703,
     "sha256": "606523d00bda05f9a449f7c9d0720af825ddead2ce4301313ae894570f088d43",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "input_evidence",
@@ -1126,10 +1703,7 @@
       "construction_boundary"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -1139,14 +1713,22 @@
     "size_bytes": 1217,
     "sha256": "6337a09b09f3e5233a16089536bb78d1b4b8d01e3224e87be8db3b63a7000259",
     "type": ".json",
-    "responsibility": "Normalized replay of the owner run where full semantic loading blocked exact unsafe-contract rejection.",
-    "important_symbols": [],
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
+    "important_symbols": [
+      "schema",
+      "created_utc",
+      "owner_output_sha256",
+      "owner_output_file",
+      "unsafe_contract_sha256",
+      "pre_failure_gates",
+      "failure",
+      "root_cause",
+      "correction"
+    ],
     "gate_coverage": [
       "Gate 4"
     ],
-    "tests_covering": [
-      "test_gate4_contract_semantics.py"
-    ],
+    "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
   },
   {
@@ -1154,7 +1736,7 @@
     "size_bytes": 716,
     "sha256": "2132198e00f29e2ca6cde90128429ce8283f060380718f260c6a764dcb7af211",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable replay of exact owner/runtime evidence and the proven correction boundary.",
     "important_symbols": [
       "schema",
       "owner_output_sha256",
@@ -1179,10 +1761,10 @@
   },
   {
     "path": "INPUT_EVIDENCE_DIGEST.json",
-    "size_bytes": 19851,
-    "sha256": "cfb576d1230b67f432d8df5832cb9c90699b4a3709ab285849ad6641199577c2",
+    "size_bytes": 20210,
+    "sha256": "fe3e505f7d9a27942b4ee8f531e27d76920feda5475eded13838fcccd0f0986f",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable release status, evidence, configuration or certification record.",
     "important_symbols": [
       "architecture",
       "configured_local_models",
@@ -1213,22 +1795,10 @@
       "gate4_sixth_owner_acceptance",
       "gate4_structured_thinking_replay",
       "gate4_third_run",
-      "gate4_windows_crlf_fixture_correction",
-      "owner_baseline_acceptance_evidence_sha256",
-      "requirements_traceability_freeze_sha256",
-      "schema",
-      "source_archive",
-      "unverified_owner_gates",
-      "work_package_reports",
-      "gate4_local_acceptance_model_switch_timeout",
-      "gate4_local_acceptance_windows_redirection_failure",
-      "gate4_direct_ollama_decision_capacity_diagnostic"
+      "gate4_windows_crlf_fixture_correction"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Supporting"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"
@@ -1238,7 +1808,7 @@
     "size_bytes": 8205,
     "sha256": "eaff58567b66142a43645d1b3b8fc74411518a8f060ddfb6324a7940583dd430",
     "type": ".ps1",
-    "responsibility": "Transactional Windows installer with manifest verification, staging, backup and runtime preservation.",
+    "responsibility": "Transactional Windows installer with release verification, staging, backup, rollback and exact runtime preservation.",
     "important_symbols": [],
     "gate_coverage": [
       "Gate 2",
@@ -1246,27 +1816,27 @@
       "Gate 7"
     ],
     "tests_covering": [],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "owner-operation"
   },
   {
     "path": "main.py",
     "size_bytes": 88,
     "sha256": "96abe2cac88f8324bb71191a3450d9f6d8801a4c5a746fd6dd66b5bba9c9e26b",
     "type": ".py",
-    "responsibility": "Workspace implementation/support file.",
+    "responsibility": "Top-level release entry point, owner guidance or construction acceptance evidence.",
     "important_symbols": [],
     "gate_coverage": [
       "Supporting"
     ],
     "tests_covering": [],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
-    "size_bytes": 65154,
-    "sha256": "b200d71c6f8abad6bf0de368699d0ae6daafdfb5148a5442f4873dba04d41ee9",
+    "size_bytes": 64909,
+    "sha256": "9d194e54124d018cf8d31964f0d5296ba743ecf91b3be89d0effc5652a7968f9",
     "type": ".txt",
-    "responsibility": "Workspace implementation/support file.",
+    "responsibility": "Top-level release entry point, owner guidance or construction acceptance evidence.",
     "important_symbols": [],
     "gate_coverage": [
       "Supporting"
@@ -1276,10 +1846,10 @@
   },
   {
     "path": "OFFLINE_ACCEPTANCE_REPORT.json",
-    "size_bytes": 3237,
-    "sha256": "206287230cb03f2aff91b39fc22f53958672ed9d7c50b0036c3e980aaf8950ce",
+    "size_bytes": 3752,
+    "sha256": "bd204ad51967a8cee5762d7d56d0786bee32e6e6250ae4a85b7b870ad53e880a",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable release status, evidence, configuration or certification record.",
     "important_symbols": [
       "schema",
       "release_id",
@@ -1289,6 +1859,7 @@
       "module_results",
       "focused_gate4_tests",
       "status",
+      "construction_execution",
       "owner_windows_rerun_required"
     ],
     "gate_coverage": [
@@ -1299,205 +1870,24 @@
   },
   {
     "path": "README.md",
-    "size_bytes": 3735,
-    "sha256": "a5bb6ad0923c29b0e88fe641e21fc1ce6b466869f61cca8550819827d0ce3896",
+    "size_bytes": 3115,
+    "sha256": "71f3cecdbf49d0c9dce65086109731ac3220083437bab216dca42c6ebd6ed002",
     "type": ".md",
-    "responsibility": "Workspace implementation/support file.",
-    "important_symbols": [],
-    "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
-    ],
-    "tests_covering": [],
-    "execution_authority": "documentation-or-evidence"
-  },
-  {
-    "path": "RUN_ECHO_BASELINE_RECONCILIATION.cmd",
-    "size_bytes": 966,
-    "sha256": "ab3da200285a0e6b09884b9fa813e669ddc1eb20fb780894245a3e87bc76033e",
-    "type": ".cmd",
-    "responsibility": "Windows owner/operation launcher with fail-closed exit-code propagation.",
+    "responsibility": "Top-level release entry point, owner guidance or construction acceptance evidence.",
     "important_symbols": [],
     "gate_coverage": [
       "Supporting"
     ],
     "tests_covering": [],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "supporting"
   },
   {
-    "path": "RUN_ECHO_PREFLIGHT.cmd",
-    "size_bytes": 491,
-    "sha256": "f64fc002bb1324faac2afed81a1953f78f233338c6de94e23827e06859d45916",
-    "type": ".cmd",
-    "responsibility": "Windows owner/operation launcher with fail-closed exit-code propagation.",
+    "path": "RELEASE_MANIFEST.json",
+    "size_bytes": null,
+    "sha256": null,
+    "type": ".json",
+    "responsibility": "Generated release index or recursive release manifest; generated last and verified by release governance.",
     "important_symbols": [],
-    "gate_coverage": [
-      "Supporting"
-    ],
-    "tests_covering": [],
-    "execution_authority": "deterministic-controller"
-  },
-  {
-    "path": "RUN_LOCAL_MODEL_ACCEPTANCE.cmd",
-    "size_bytes": 879,
-    "sha256": "638cc65b9ac9283d030574ee47b2224f2442d9091bc700be0b8b563ca3960099",
-    "type": ".cmd",
-    "responsibility": "Windows owner/operation launcher with fail-closed exit-code propagation.",
-    "important_symbols": [],
-    "gate_coverage": [
-      "Supporting"
-    ],
-    "tests_covering": [],
-    "execution_authority": "deterministic-controller"
-  },
-  {
-    "path": "RUN_OFFLINE_ACCEPTANCE.cmd",
-    "size_bytes": 837,
-    "sha256": "da6c9210565c8b50ede596baac852d24b04b05ee23c6eb37bb01b7c1fcfe588a",
-    "type": ".cmd",
-    "responsibility": "Windows owner/operation launcher with fail-closed exit-code propagation.",
-    "important_symbols": [],
-    "gate_coverage": [
-      "Supporting"
-    ],
-    "tests_covering": [],
-    "execution_authority": "deterministic-controller"
-  },
-  {
-    "path": "RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd",
-    "size_bytes": 919,
-    "sha256": "a3d21cf08c6a4469589d4c8f9ed5a09cb655c0883e6f6d0a8743e3b8fe0dd229",
-    "type": ".cmd",
-    "responsibility": "Windows owner/operation launcher with fail-closed exit-code propagation.",
-    "important_symbols": [],
-    "gate_coverage": [
-      "Gate 2",
-      "Gate 3",
-      "Gate 7"
-    ],
-    "tests_covering": [],
-    "execution_authority": "deterministic-controller"
-  },
-  {
-    "path": "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd",
-    "size_bytes": 2213,
-    "sha256": "160359367755c13b3c9196b9053d07fe3c3b5ebbbce1f79547482bd5cc162fac",
-    "type": ".cmd",
-    "responsibility": "Single-session owner gate: offline tests, real models, transactional install, exact unsafe-contract rejection and same-task DECIDE resume.",
-    "important_symbols": [],
-    "gate_coverage": [
-      "Gate 2",
-      "Gate 3",
-      "Gate 7"
-    ],
-    "tests_covering": [],
-    "execution_authority": "deterministic-controller"
-  },
-  {
-    "path": "RUN_PHASE8_CONTRACT.cmd",
-    "size_bytes": 774,
-    "sha256": "4d6ead591c3893acc84c40a68060db18aec85b60789f28c64854a4a8a12e0a71",
-    "type": ".cmd",
-    "responsibility": "Windows owner/operation launcher with fail-closed exit-code propagation.",
-    "important_symbols": [],
-    "gate_coverage": [
-      "Gate 6"
-    ],
-    "tests_covering": [],
-    "execution_authority": "deterministic-controller"
-  },
-  {
-    "path": "tests/helpers.py",
-    "size_bytes": 4559,
-    "sha256": "a95bb4690b4390f5c823d99984abd1d7e699e7779e1dd45c02e0b78200471abb",
-    "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for helpers.",
-    "important_symbols": [
-      "run_git",
-      "init_repo",
-      "make_zip",
-      "make_apk",
-      "write_python_build_wrapper",
-      "make_contract"
-    ],
-    "gate_coverage": [
-      "Supporting"
-    ],
-    "tests_covering": [
-      "helpers.py"
-    ],
-    "execution_authority": "documentation-or-evidence"
-  },
-  {
-    "path": "tests/test_adopt_existing.py",
-    "size_bytes": 7339,
-    "sha256": "a4ce5f2cb17b41aefda92e9b4a05b4f961a08b9cbcee121439cef57ac1c271b2",
-    "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for adopt existing.",
-    "important_symbols": [
-      "AdoptExistingTests"
-    ],
-    "gate_coverage": [
-      "Supporting"
-    ],
-    "tests_covering": [
-      "test_adopt_existing.py"
-    ],
-    "execution_authority": "documentation-or-evidence"
-  },
-  {
-    "path": "tests/test_build_apk_faults.py",
-    "size_bytes": 15715,
-    "sha256": "2d68bbc966a0dbaaa799ea3a3923b129765d224aa434ca775bd4ca210fa40831",
-    "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for build apk faults.",
-    "important_symbols": [
-      "BuildApkFaultCertificationTests"
-    ],
-    "gate_coverage": [
-      "Supporting"
-    ],
-    "tests_covering": [
-      "test_build_apk_faults.py"
-    ],
-    "execution_authority": "documentation-or-evidence"
-  },
-  {
-    "path": "tests/test_build_device.py",
-    "size_bytes": 10670,
-    "sha256": "1df30358d808127424b79685d597d201fde89f41ce0115129218534397c48679",
-    "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for build device.",
-    "important_symbols": [
-      "response",
-      "BuildVerifierTests",
-      "DeviceVerifierTests"
-    ],
-    "gate_coverage": [
-      "Supporting"
-    ],
-    "tests_covering": [
-      "test_build_device.py"
-    ],
-    "execution_authority": "documentation-or-evidence"
-  },
-  {
-    "path": "tests/test_configuration_release_init.py",
-    "size_bytes": 22958,
-    "sha256": "7c519bb1b925b49dc456a1b1ec2a9dad6a660f3f048f9dcc497f2770c80d6bb3",
-    "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for configuration release init.",
-    "important_symbols": [
-      "ConfigurationTests",
-      "ProjectInitializationTests",
-      "ReleaseVerifierTests"
-    ],
     "gate_coverage": [
       "Gate 1",
       "Gate 2",
@@ -1511,14 +1901,237 @@
     "tests_covering": [
       "test_configuration_release_init.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "generated-governance"
+  },
+  {
+    "path": "RUN_ECHO_BASELINE_RECONCILIATION.cmd",
+    "size_bytes": 1615,
+    "sha256": "7f7866b48b117166da809b7873a33dc567b67ac4f69c96f1ffcbc22d9a0fcc45",
+    "type": ".cmd",
+    "responsibility": "Windows owner launcher with fail-closed sequencing and exact exit-code propagation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Supporting"
+    ],
+    "tests_covering": [
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "owner-operation"
+  },
+  {
+    "path": "RUN_ECHO_PREFLIGHT.cmd",
+    "size_bytes": 491,
+    "sha256": "f64fc002bb1324faac2afed81a1953f78f233338c6de94e23827e06859d45916",
+    "type": ".cmd",
+    "responsibility": "Windows owner launcher with fail-closed sequencing and exact exit-code propagation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Supporting"
+    ],
+    "tests_covering": [
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "owner-operation"
+  },
+  {
+    "path": "RUN_LOCAL_MODEL_ACCEPTANCE.cmd",
+    "size_bytes": 879,
+    "sha256": "638cc65b9ac9283d030574ee47b2224f2442d9091bc700be0b8b563ca3960099",
+    "type": ".cmd",
+    "responsibility": "Windows owner launcher with fail-closed sequencing and exact exit-code propagation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Supporting"
+    ],
+    "tests_covering": [
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "owner-operation"
+  },
+  {
+    "path": "RUN_OFFLINE_ACCEPTANCE.cmd",
+    "size_bytes": 837,
+    "sha256": "da6c9210565c8b50ede596baac852d24b04b05ee23c6eb37bb01b7c1fcfe588a",
+    "type": ".cmd",
+    "responsibility": "Windows owner launcher with fail-closed sequencing and exact exit-code propagation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Supporting"
+    ],
+    "tests_covering": [
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "owner-operation"
+  },
+  {
+    "path": "RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd",
+    "size_bytes": 919,
+    "sha256": "a3d21cf08c6a4469589d4c8f9ed5a09cb655c0883e6f6d0a8743e3b8fe0dd229",
+    "type": ".cmd",
+    "responsibility": "Windows owner launcher with fail-closed sequencing and exact exit-code propagation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Gate 2",
+      "Gate 3",
+      "Gate 7"
+    ],
+    "tests_covering": [
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "owner-operation"
+  },
+  {
+    "path": "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd",
+    "size_bytes": 2308,
+    "sha256": "15a74df37ca9c1c3d052f41de17a93d1bc846ca06081f3e61776e7b32ad5d3d5",
+    "type": ".cmd",
+    "responsibility": "Windows owner launcher with fail-closed sequencing and exact exit-code propagation.",
+    "important_symbols": [
+      "finish"
+    ],
+    "gate_coverage": [
+      "Gate 2",
+      "Gate 3",
+      "Gate 7"
+    ],
+    "tests_covering": [
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "owner-operation"
+  },
+  {
+    "path": "RUN_PHASE8_CONTRACT.cmd",
+    "size_bytes": 774,
+    "sha256": "4d6ead591c3893acc84c40a68060db18aec85b60789f28c64854a4a8a12e0a71",
+    "type": ".cmd",
+    "responsibility": "Windows owner launcher with fail-closed sequencing and exact exit-code propagation.",
+    "important_symbols": [],
+    "gate_coverage": [
+      "Supporting"
+    ],
+    "tests_covering": [
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "owner-operation"
+  },
+  {
+    "path": "tests/helpers.py",
+    "size_bytes": 4559,
+    "sha256": "a95bb4690b4390f5c823d99984abd1d7e699e7779e1dd45c02e0b78200471abb",
+    "type": ".py",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for helpers.",
+    "important_symbols": [
+      "run_git",
+      "init_repo",
+      "make_zip",
+      "make_apk",
+      "write_python_build_wrapper",
+      "make_contract"
+    ],
+    "gate_coverage": [
+      "Gate 2",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7"
+    ],
+    "tests_covering": [
+      "helpers.py"
+    ],
+    "execution_authority": "offline-certification"
+  },
+  {
+    "path": "tests/test_adopt_existing.py",
+    "size_bytes": 7339,
+    "sha256": "a4ce5f2cb17b41aefda92e9b4a05b4f961a08b9cbcee121439cef57ac1c271b2",
+    "type": ".py",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for adopt existing.",
+    "important_symbols": [
+      "AdoptExistingTests"
+    ],
+    "gate_coverage": [
+      "Gate 2",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7"
+    ],
+    "tests_covering": [
+      "test_adopt_existing.py"
+    ],
+    "execution_authority": "offline-certification"
+  },
+  {
+    "path": "tests/test_build_apk_faults.py",
+    "size_bytes": 15715,
+    "sha256": "2d68bbc966a0dbaaa799ea3a3923b129765d224aa434ca775bd4ca210fa40831",
+    "type": ".py",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for build apk faults.",
+    "important_symbols": [
+      "BuildApkFaultCertificationTests"
+    ],
+    "gate_coverage": [
+      "Gate 2",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7"
+    ],
+    "tests_covering": [
+      "test_build_apk_faults.py"
+    ],
+    "execution_authority": "offline-certification"
+  },
+  {
+    "path": "tests/test_build_device.py",
+    "size_bytes": 10670,
+    "sha256": "1df30358d808127424b79685d597d201fde89f41ce0115129218534397c48679",
+    "type": ".py",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for build device.",
+    "important_symbols": [
+      "response",
+      "BuildVerifierTests",
+      "DeviceVerifierTests"
+    ],
+    "gate_coverage": [
+      "Gate 2",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7"
+    ],
+    "tests_covering": [
+      "test_build_device.py"
+    ],
+    "execution_authority": "offline-certification"
+  },
+  {
+    "path": "tests/test_configuration_release_init.py",
+    "size_bytes": 24303,
+    "sha256": "4fb0f8e818f57e7d89d70d93f5ae9629c1eff6d3d229255bb93271f790262ac9",
+    "type": ".py",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for configuration release init.",
+    "important_symbols": [
+      "ConfigurationTests",
+      "ProjectInitializationTests",
+      "ReleaseVerifierTests"
+    ],
+    "gate_coverage": [
+      "Gate 2",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7"
+    ],
+    "tests_covering": [
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_device_faults.py",
     "size_bytes": 25898,
     "sha256": "b8fd09fa5880de9b47d80ebf1ffd35d076e5a9252f022190c6d449e8a8559f66",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for device faults.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for device faults.",
     "important_symbols": [
       "response",
       "png_chunk",
@@ -1528,25 +2141,29 @@
       "DeviceFaultTests"
     ],
     "gate_coverage": [
-      "Supporting"
+      "Gate 2",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7"
     ],
     "tests_covering": [
       "test_device_faults.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_evaluator_bundle.py",
     "size_bytes": 5649,
     "sha256": "83db774dc5de38e5852af2e342bead25e28ed4b1e8728feb758895d7df39d883",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for evaluator bundle.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for evaluator bundle.",
     "important_symbols": [
       "EvidenceBundleTests",
       "EvaluatorTests"
     ],
     "gate_coverage": [
       "Gate 2",
+      "Gate 4",
       "Gate 5",
       "Gate 6",
       "Gate 7"
@@ -1554,14 +2171,14 @@
     "tests_covering": [
       "test_evaluator_bundle.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_file_evidence_boundaries.py",
     "size_bytes": 20319,
     "sha256": "6f77be2a32d5ea92aa20bf9f3025ba5801f604986c82c85cf0da63150007260b",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for file evidence boundaries.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for file evidence boundaries.",
     "important_symbols": [
       "_info",
       "FileEvidenceBoundaryTests",
@@ -1570,20 +2187,21 @@
     "gate_coverage": [
       "Gate 2",
       "Gate 4",
+      "Gate 5",
       "Gate 6",
       "Gate 7"
     ],
     "tests_covering": [
       "test_file_evidence_boundaries.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_gate4_contract_semantics.py",
-    "size_bytes": 21604,
-    "sha256": "521525127a0686c226d78b72fc2b315c2f5a8beb4020592f2d528e37bc5e8b08",
+    "size_bytes": 26011,
+    "sha256": "fa3c57fbeee095e9aa642cdeae445616f1ab2b95d0cdeecf4d14e555104fe1b3",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for Gate-4 candidate semantics and exact rejection of semantically invalid but cryptographically sealed contracts.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for gate4 contract semantics.",
     "important_symbols": [
       "Gate4ContractSemanticTests"
     ],
@@ -1593,14 +2211,14 @@
     "tests_covering": [
       "test_gate4_contract_semantics.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_gate4_implementation_capacity.py",
     "size_bytes": 15980,
     "sha256": "1217a92ded5a2277dbac7b12256fcef2e73670b364685744ad71ed68aa058350",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for gate4 implementation capacity.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for gate4 implementation capacity.",
     "important_symbols": [
       "target_fact",
       "request",
@@ -1617,14 +2235,14 @@
     "tests_covering": [
       "test_gate4_implementation_capacity.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_gate4_implementation_protocol.py",
     "size_bytes": 11015,
     "sha256": "7dac3ab46a8bb9b61b064fc0f2d5d81f03edfc82dcf49bc657cf53fe9069e4c9",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for gate4 implementation protocol.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for gate4 implementation protocol.",
     "important_symbols": [
       "adopt_contract",
       "valid_adopt",
@@ -1632,22 +2250,19 @@
       "Gate4ImplementationProtocolTests"
     ],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Gate 4"
     ],
     "tests_covering": [
       "test_gate4_implementation_protocol.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_git_contract_resume_faults.py",
     "size_bytes": 28413,
     "sha256": "a6edff0a23f32f2298b20a533baa485b2a53b53cc66f287288f83bce3a82b2e9",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for git contract resume faults.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for git contract resume faults.",
     "important_symbols": [
       "CountingFixtureProvider",
       "WorkspaceFixtureMixin",
@@ -1658,19 +2273,23 @@
       "DocumentationSafetyTests"
     ],
     "gate_coverage": [
-      "Supporting"
+      "Gate 2",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7"
     ],
     "tests_covering": [
       "test_git_contract_resume_faults.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_io_contracts.py",
     "size_bytes": 5284,
     "sha256": "412a72a3a3f866d8d7849ed280211d3c16eaac6b0299b479a4d34405e0dcf80a",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for io contracts.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for io contracts.",
     "important_symbols": [
       "PathSafetyTests",
       "ContractTests"
@@ -1680,40 +2299,62 @@
       "Gate 4",
       "Gate 5",
       "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 7"
     ],
     "tests_covering": [
       "test_io_contracts.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
+  },
+  {
+    "path": "tests/test_live_progress.py",
+    "size_bytes": 2577,
+    "sha256": "dc41f6b1a991177032b9cd9f2c824f37a89c137c0895bfa547115ab7446158a5",
+    "type": ".py",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for live progress.",
+    "important_symbols": [
+      "LiveProgressTests"
+    ],
+    "gate_coverage": [
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [
+      "test_live_progress.py"
+    ],
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_local_acceptance.py",
     "size_bytes": 11359,
     "sha256": "b5ad55c7a6d97ffe21a8ef4019742857c96031441691bf2bc7bc5c5b731e86d6",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for local acceptance.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for local acceptance.",
     "important_symbols": [
       "_EchoModelHandler",
       "LocalModelAcceptanceTests"
     ],
     "gate_coverage": [
       "Gate 2",
-      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
       "Gate 7"
     ],
     "tests_covering": [
       "test_local_acceptance.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_orchestrator_integration.py",
     "size_bytes": 18539,
     "sha256": "39896ec6c7ca29fc9419a05d398ac4c9719cc365a97bfdc2ee910670132e1c3c",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for orchestrator integration.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for orchestrator integration.",
     "important_symbols": [
       "FixtureProvider",
       "OrchestratorIntegrationTests"
@@ -1723,20 +2364,19 @@
       "Gate 4",
       "Gate 5",
       "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 7"
     ],
     "tests_covering": [
       "test_orchestrator_integration.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_process_repository.py",
     "size_bytes": 8228,
     "sha256": "7f5c7f64091dc905e7f52c293d37b9f65564fa75e16f67428ff8c65cdf527069",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for process repository.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for process repository.",
     "important_symbols": [
       "ProcessRunnerTests",
       "RepositoryTests"
@@ -1746,39 +2386,42 @@
       "Gate 4",
       "Gate 5",
       "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Gate 7"
     ],
     "tests_covering": [
       "test_process_repository.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_provider_process_faults.py",
     "size_bytes": 22058,
     "sha256": "6fb6510c56828f3195dfdc0dec9b6412c1bf7772974151a3ea8dc54d87a1a135",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for provider process faults.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for provider process faults.",
     "important_symbols": [
       "_FaultHandler",
       "ProviderFaultTests",
       "ProcessFaultTests"
     ],
     "gate_coverage": [
-      "Supporting"
+      "Gate 2",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7"
     ],
     "tests_covering": [
       "test_provider_process_faults.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_providers_evidence.py",
     "size_bytes": 65449,
     "sha256": "535ccbfe2b84d7304cba19896de827ada4a6edae57ce4ba398a5c3afce4801af",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for providers evidence.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for providers evidence.",
     "important_symbols": [
       "_OllamaFixtureHandler",
       "ProviderTests",
@@ -1788,68 +2431,80 @@
     "gate_coverage": [
       "Gate 2",
       "Gate 4",
+      "Gate 5",
       "Gate 6",
       "Gate 7"
     ],
     "tests_covering": [
       "test_providers_evidence.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "tests/test_self_test_runner.py",
     "size_bytes": 3686,
     "sha256": "3ea47bf43f4abb8bda81530dde218cb22ac8b60d8189b0c75da26d126024e632",
     "type": ".py",
-    "responsibility": "Offline positive/negative/fault regression coverage for self test runner.",
+    "responsibility": "Isolated positive, negative, fault-injection and regression coverage for self runner.",
     "important_symbols": [
       "IsolatedSelfTestRunnerTests"
     ],
     "gate_coverage": [
       "Gate 2",
-      "Gate 3",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
       "Gate 7"
     ],
     "tests_covering": [
       "test_self_test_runner.py"
     ],
-    "execution_authority": "documentation-or-evidence"
+    "execution_authority": "offline-certification"
   },
   {
     "path": "VERIFY_EVIDENCE.cmd",
     "size_bytes": 203,
     "sha256": "5a19658c2f0b8d966824b894de8412e7d471ac60d7c6d48b750246a36ddc5930",
     "type": ".cmd",
-    "responsibility": "Windows owner/operation launcher with fail-closed exit-code propagation.",
+    "responsibility": "Windows owner launcher with fail-closed sequencing and exact exit-code propagation.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 2",
-      "Gate 4",
-      "Gate 6",
-      "Gate 7"
+      "Supporting"
     ],
-    "tests_covering": [],
-    "execution_authority": "documentation-or-evidence"
+    "tests_covering": [
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "owner-operation"
   },
   {
     "path": "workspace/__init__.py",
     "size_bytes": 100,
     "sha256": "ca5029cf6dd2ca844673befe6769ee35f634b8d649ed75269608bc8dd08aa38b",
     "type": ".py",
-    "responsibility": "Workspace implementation/support file.",
+    "responsibility": "Deterministic Workspace runtime module for   init  ; model output cannot directly mutate the owner repository.",
     "important_symbols": [],
     "gate_coverage": [
-      "Supporting"
+      "Gate 2",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
     ],
-    "tests_covering": [],
-    "execution_authority": "deterministic-controller"
+    "tests_covering": [
+      "test_provider_process_faults.py",
+      "test_orchestrator_integration.py",
+      "test_git_contract_resume_faults.py",
+      "test_providers_evidence.py"
+    ],
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/build_verify.py",
     "size_bytes": 21712,
     "sha256": "e6d5d11f5c851787d0c9dd01bf6bd6f47c65bd32522d50794f959e4b5e105c8b",
     "type": ".py",
-    "responsibility": "Fresh build execution, stale artifact rejection, APK structure/metadata/provenance verification.",
+    "responsibility": "Deterministic Workspace runtime module for build verify; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "ApkMetadata",
       "ArtifactBaseline",
@@ -1862,22 +2517,24 @@
     ],
     "gate_coverage": [
       "Gate 2",
+      "Gate 4",
       "Gate 5",
       "Gate 6",
-      "Gate 7"
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
-      "test_build_apk_faults.py",
-      "test_build_device.py"
+      "test_build_device.py",
+      "test_build_apk_faults.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/cli.py",
     "size_bytes": 7999,
     "sha256": "1fb96772daa19b4f616293af6f302c2bab1752f740b6a291f298764e153fa83e",
     "type": ".py",
-    "responsibility": "Command-line surface for init/start/resume/status/approve/reject/build/device/release operations.",
+    "responsibility": "Deterministic Workspace runtime module for cli; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "_print_json",
       "_state_exit",
@@ -1885,36 +2542,24 @@
       "main"
     ],
     "gate_coverage": [
-      "Supporting"
+      "Gate 2",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
-      "test_adopt_existing.py",
-      "test_build_apk_faults.py",
-      "test_build_device.py",
-      "test_configuration_release_init.py",
-      "test_device_faults.py",
-      "test_evaluator_bundle.py",
-      "test_file_evidence_boundaries.py",
-      "test_gate4_contract_semantics.py",
-      "test_gate4_implementation_capacity.py",
-      "test_gate4_implementation_protocol.py",
-      "test_git_contract_resume_faults.py",
-      "test_io_contracts.py",
-      "test_local_acceptance.py",
-      "test_orchestrator_integration.py",
-      "test_process_repository.py",
-      "test_provider_process_faults.py",
-      "test_providers_evidence.py",
-      "test_self_test_runner.py"
+      "test_provider_process_faults.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/configuration.py",
     "size_bytes": 12359,
     "sha256": "9b7e01378184a1291e6f769575f6cf73cb569aa622adde212278673c33b2a18a",
     "type": ".py",
-    "responsibility": "Strict local-only configuration parsing, routes, policies and path resolution.",
+    "responsibility": "Deterministic Workspace runtime module for configuration; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "_strict_dataclass",
       "load_project_profile",
@@ -1924,9 +2569,7 @@
       "build_provider_router"
     ],
     "gate_coverage": [
-      "Gate 1",
       "Gate 2",
-      "Gate 3",
       "Gate 4",
       "Gate 5",
       "Gate 6",
@@ -1934,23 +2577,21 @@
       "Gate 8"
     ],
     "tests_covering": [
-      "test_adopt_existing.py",
       "test_configuration_release_init.py",
-      "test_orchestrator_integration.py"
+      "test_orchestrator_integration.py",
+      "test_adopt_existing.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/constants.py",
     "size_bytes": 1330,
     "sha256": "87487ecc7c7a3943e485fa25ace155eb92485559b773e6d242d9c1df5749f304",
     "type": ".py",
-    "responsibility": "Workspace implementation/support file.",
+    "responsibility": "Deterministic Workspace runtime module for constants; model output cannot directly mutate the owner repository.",
     "important_symbols": [],
     "gate_coverage": [
-      "Gate 1",
       "Gate 2",
-      "Gate 3",
       "Gate 4",
       "Gate 5",
       "Gate 6",
@@ -1961,14 +2602,14 @@
       "test_gate4_implementation_capacity.py",
       "test_providers_evidence.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/contracts.py",
     "size_bytes": 18982,
     "sha256": "9afbe75f81829081a5e3f336f686ff19005c2fbd6b25bd64ce520496fe9df336",
     "type": ".py",
-    "responsibility": "Sealed contract parsing, cryptographic identity, full semantic validation, rejection-only seal loading, approval receipts and exact line-edit integrity.",
+    "responsibility": "Deterministic Workspace runtime module for contracts; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "_newline_bytes",
       "_replacement_bytes",
@@ -1996,22 +2637,22 @@
       "Gate 8"
     ],
     "tests_covering": [
-      "test_adopt_existing.py",
       "test_evaluator_bundle.py",
-      "test_gate4_contract_semantics.py",
-      "test_git_contract_resume_faults.py",
       "test_io_contracts.py",
+      "test_gate4_contract_semantics.py",
       "test_orchestrator_integration.py",
-      "test_process_repository.py"
+      "test_adopt_existing.py",
+      "test_process_repository.py",
+      "test_git_contract_resume_faults.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/device_verify.py",
     "size_bytes": 37314,
     "sha256": "3c59c111a9e21b425fbf3f2106624c6c5301bd63ad20b6befde50ad0ba3b04ac",
     "type": ".py",
-    "responsibility": "ADB device identity/state, installation identity, launch, health, evidence collection, manual observations and settings restoration.",
+    "responsibility": "Deterministic Workspace runtime module for device verify; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "ADBResult",
       "ADBTransport",
@@ -2034,22 +2675,24 @@
     ],
     "gate_coverage": [
       "Gate 2",
+      "Gate 4",
       "Gate 5",
       "Gate 6",
-      "Gate 7"
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
       "test_build_device.py",
       "test_device_faults.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/errors.py",
     "size_bytes": 2019,
     "sha256": "90fb50faf8c65b2dd4622f6decb725fdb51e8e17a050112c3396ac99f8ecb491",
     "type": ".py",
-    "responsibility": "Workspace implementation/support file.",
+    "responsibility": "Deterministic Workspace runtime module for errors; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "WorkspaceError",
       "ScopeViolation",
@@ -2061,34 +2704,35 @@
       "VerificationError"
     ],
     "gate_coverage": [
-      "Supporting"
+      "Gate 2",
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
-      "test_adopt_existing.py",
-      "test_build_apk_faults.py",
-      "test_build_device.py",
-      "test_configuration_release_init.py",
+      "test_gate4_implementation_protocol.py",
       "test_evaluator_bundle.py",
+      "test_io_contracts.py",
       "test_file_evidence_boundaries.py",
       "test_gate4_contract_semantics.py",
-      "test_gate4_implementation_capacity.py",
-      "test_gate4_implementation_protocol.py",
-      "test_git_contract_resume_faults.py",
-      "test_io_contracts.py",
+      "test_provider_process_faults.py",
+      "test_configuration_release_init.py",
+      "test_build_device.py",
       "test_local_acceptance.py",
       "test_orchestrator_integration.py",
-      "test_process_repository.py",
-      "test_provider_process_faults.py",
-      "test_providers_evidence.py"
+      "test_gate4_implementation_capacity.py",
+      "test_adopt_existing.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/evaluator.py",
     "size_bytes": 4254,
     "sha256": "d198fdf0b97ef7be1ffd55ba6b7001f7cbc10e3878e2b032be13152beffe12e0",
     "type": ".py",
-    "responsibility": "Deterministic final gate evaluation; model prose cannot declare success.",
+    "responsibility": "Deterministic Workspace runtime module for evaluator; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "GateResult",
       "EvaluationResult",
@@ -2097,24 +2741,23 @@
     ],
     "gate_coverage": [
       "Gate 2",
+      "Gate 4",
       "Gate 5",
       "Gate 6",
-      "Gate 7"
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
-      "test_configuration_release_init.py",
-      "test_evaluator_bundle.py",
-      "test_gate4_implementation_protocol.py",
-      "test_providers_evidence.py"
+      "test_evaluator_bundle.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/evidence.py",
     "size_bytes": 26553,
     "sha256": "560b007e0381107444b9eba65fdfaabbe803cbc97139915e25ec505c9c4ee944",
     "type": ".py",
-    "responsibility": "Repository inventory, evidence selection, complete source snapshots, chunking and fact evidence boundaries.",
+    "responsibility": "Deterministic Workspace runtime module for evidence; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "InventoryRecord",
       "SourceRecord",
@@ -2132,23 +2775,31 @@
     "gate_coverage": [
       "Gate 2",
       "Gate 4",
+      "Gate 5",
       "Gate 6",
-      "Gate 7"
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
       "test_evaluator_bundle.py",
       "test_file_evidence_boundaries.py",
+      "test_gate4_contract_semantics.py",
+      "test_provider_process_faults.py",
+      "test_live_progress.py",
+      "test_configuration_release_init.py",
+      "test_device_faults.py",
       "test_orchestrator_integration.py",
+      "test_git_contract_resume_faults.py",
       "test_providers_evidence.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/evidence_bundle.py",
     "size_bytes": 10857,
     "sha256": "f56a0dfe0e0b7f7b596341b878c33638fc43d38631b6e473ffd016a331e4384b",
     "type": ".py",
-    "responsibility": "Tamper-verifiable final evidence bundle and redaction rules.",
+    "responsibility": "Deterministic Workspace runtime module for evidence bundle; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "_iter_files",
       "_looks_binary",
@@ -2164,22 +2815,23 @@
       "Gate 4",
       "Gate 5",
       "Gate 6",
-      "Gate 7"
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
       "test_evaluator_bundle.py",
       "test_file_evidence_boundaries.py",
-      "test_git_contract_resume_faults.py",
-      "test_orchestrator_integration.py"
+      "test_orchestrator_integration.py",
+      "test_git_contract_resume_faults.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/io_utils.py",
     "size_bytes": 8886,
     "sha256": "860733b2943465f297b45d9e84afdc571b63d87961a4f56b5cb2c5c98d796107",
     "type": ".py",
-    "responsibility": "Workspace implementation/support file.",
+    "responsibility": "Deterministic Workspace runtime module for io utils; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "utc_now",
       "canonical_json_bytes",
@@ -2205,51 +2857,81 @@
     "gate_coverage": [
       "Gate 2",
       "Gate 4",
+      "Gate 5",
       "Gate 6",
-      "Gate 7"
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
-      "test_adopt_existing.py",
-      "test_build_device.py",
-      "test_configuration_release_init.py",
-      "test_device_faults.py",
-      "test_evaluator_bundle.py",
+      "test_io_contracts.py",
       "test_file_evidence_boundaries.py",
       "test_gate4_contract_semantics.py",
-      "test_gate4_implementation_capacity.py",
-      "test_git_contract_resume_faults.py",
-      "test_io_contracts.py",
+      "test_configuration_release_init.py",
+      "test_build_device.py",
+      "test_device_faults.py",
       "test_orchestrator_integration.py",
+      "test_gate4_implementation_capacity.py",
+      "test_adopt_existing.py",
       "test_process_repository.py",
+      "test_git_contract_resume_faults.py",
       "test_providers_evidence.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
+  },
+  {
+    "path": "workspace/live_progress.py",
+    "size_bytes": 3123,
+    "sha256": "973f09a57684c0cd0c00b3cda689dd172eae58ec86d2905c22859bf2266db16e",
+    "type": ".py",
+    "responsibility": "Truthful opt-in owner observability: phase, engine, target, model-stream, hash, safety and JSONL events; never affects verdicts.",
+    "important_symbols": [
+      "is_enabled",
+      "_elapsed_text",
+      "_append_jsonl",
+      "event",
+      "model_stream"
+    ],
+    "gate_coverage": [
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
+    ],
+    "tests_covering": [
+      "test_live_progress.py",
+      "test_configuration_release_init.py"
+    ],
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/local_acceptance.py",
     "size_bytes": 15254,
     "sha256": "4d3d0ba1a902ab8c86aba52c5ba0ca83d7fb8c4e7d03a6d743d56950c2bcd7a5",
     "type": ".py",
-    "responsibility": "Real local-model owner acceptance probes using production-sized closed schemas.",
+    "responsibility": "Deterministic Workspace runtime module for local acceptance; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "validate_local_models"
     ],
     "gate_coverage": [
       "Gate 2",
-      "Gate 3",
-      "Gate 7"
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
       "test_local_acceptance.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/models.py",
     "size_bytes": 6633,
     "sha256": "89211b1f0f98e3e7a0c5551b2365f24c5bd55170b095314aab6396d15f28d397",
     "type": ".py",
-    "responsibility": "Workspace implementation/support file.",
+    "responsibility": "Deterministic Workspace runtime module for models; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "Phase",
       "Verdict",
@@ -2268,9 +2950,7 @@
       "to_plain"
     ],
     "gate_coverage": [
-      "Gate 1",
       "Gate 2",
-      "Gate 3",
       "Gate 4",
       "Gate 5",
       "Gate 6",
@@ -2278,28 +2958,27 @@
       "Gate 8"
     ],
     "tests_covering": [
-      "test_adopt_existing.py",
-      "test_build_apk_faults.py",
-      "test_build_device.py",
-      "test_device_faults.py",
       "test_evaluator_bundle.py",
+      "test_io_contracts.py",
       "test_file_evidence_boundaries.py",
       "test_gate4_contract_semantics.py",
-      "test_gate4_implementation_capacity.py",
-      "test_git_contract_resume_faults.py",
-      "test_io_contracts.py",
+      "test_provider_process_faults.py",
+      "test_configuration_release_init.py",
+      "test_build_device.py",
+      "test_local_acceptance.py",
+      "test_device_faults.py",
       "test_orchestrator_integration.py",
-      "test_process_repository.py",
-      "test_providers_evidence.py"
+      "test_gate4_implementation_capacity.py",
+      "test_adopt_existing.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/orchestrator.py",
-    "size_bytes": 93753,
-    "sha256": "34a3d240e9e9f4a9545f0e5654cc29861517bc3c8503de03f8a0def0bb710652",
+    "size_bytes": 109182,
+    "sha256": "c1e27f6400667b02e9a11a4c2cb378d896abe0342c0e6e3e1620f4a30cf23af4",
     "type": ".py",
-    "responsibility": "Durable six-phase state machine, task start/resume/approval/rejection, contract production, execution, build/device/evaluation/closure coordination.",
+    "responsibility": "Deterministic Workspace runtime module for orchestrator; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "WorkspaceOrchestrator"
     ],
@@ -2312,20 +2991,18 @@
       "Gate 8"
     ],
     "tests_covering": [
-      "test_adopt_existing.py",
-      "test_configuration_release_init.py",
+      "test_orchestrator_integration.py",
       "test_gate4_contract_semantics.py",
-      "test_git_contract_resume_faults.py",
-      "test_orchestrator_integration.py"
+      "test_git_contract_resume_faults.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/process_runner.py",
     "size_bytes": 9015,
     "sha256": "5d8b972802c534f7ae53202df8a200a0860407a9db6389ee35ea61be310fb026",
     "type": ".py",
-    "responsibility": "Workspace implementation/support file.",
+    "responsibility": "Deterministic Workspace runtime module for process runner; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "CommandResult",
       "ProcessRunner"
@@ -2333,29 +3010,29 @@
     "gate_coverage": [
       "Gate 2",
       "Gate 4",
+      "Gate 5",
       "Gate 6",
-      "Gate 7"
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
-      "test_build_apk_faults.py",
+      "test_provider_process_faults.py",
       "test_process_repository.py",
-      "test_provider_process_faults.py"
+      "test_build_apk_faults.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/project_init.py",
     "size_bytes": 3226,
     "sha256": "f4d1ea0450e3fa2ce7e517363084f6dfebaa97489c5f1047283e22be80316e5c",
     "type": ".py",
-    "responsibility": "Workspace implementation/support file.",
+    "responsibility": "Deterministic Workspace runtime module for project init; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "initialize_from_template"
     ],
     "gate_coverage": [
-      "Gate 1",
       "Gate 2",
-      "Gate 3",
       "Gate 4",
       "Gate 5",
       "Gate 6",
@@ -2365,14 +3042,14 @@
     "tests_covering": [
       "test_configuration_release_init.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/protocol.py",
     "size_bytes": 43176,
     "sha256": "c4b0599ccb8ad3843fe1b943e44243f617ee553115c283249e120e184318046f",
     "type": ".py",
-    "responsibility": "Closed response contracts, deterministic prompt projections, semantic validation helpers, fact/decision/implementation schemas.",
+    "responsibility": "Deterministic Workspace runtime module for protocol; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "selection_response_contract",
       "fact_response_contract",
@@ -2401,25 +3078,30 @@
     "gate_coverage": [
       "Gate 2",
       "Gate 4",
+      "Gate 5",
       "Gate 6",
-      "Gate 7"
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
-      "test_adopt_existing.py",
-      "test_gate4_contract_semantics.py",
-      "test_gate4_implementation_capacity.py",
       "test_gate4_implementation_protocol.py",
+      "test_evaluator_bundle.py",
+      "test_gate4_contract_semantics.py",
       "test_provider_process_faults.py",
+      "test_local_acceptance.py",
+      "test_orchestrator_integration.py",
+      "test_gate4_implementation_capacity.py",
+      "test_adopt_existing.py",
       "test_providers_evidence.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/providers.py",
-    "size_bytes": 52279,
-    "sha256": "cc8bc039a94bbe32526a3a539ebb02b106a2bb3e7e49ca7a61192caab404ae6d",
+    "size_bytes": 56290,
+    "sha256": "1bc72d834de6e0a329c5430d1db379611776cad4df4fca4835c5e3ab7ef9b730",
     "type": ".py",
-    "responsibility": "Local Ollama transport, streaming NDJSON, deadlines, model identity, structured-response validation and bounded protocol repair.",
+    "responsibility": "Deterministic Workspace runtime module for providers; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "_validate_loopback_base_url",
       "ProviderResponse",
@@ -2441,44 +3123,47 @@
     "gate_coverage": [
       "Gate 2",
       "Gate 4",
+      "Gate 5",
       "Gate 6",
-      "Gate 7"
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
-      "test_gate4_contract_semantics.py",
-      "test_gate4_implementation_capacity.py",
-      "test_gate4_implementation_protocol.py",
-      "test_orchestrator_integration.py",
+      "test_providers_evidence.py",
       "test_provider_process_faults.py",
-      "test_providers_evidence.py"
+      "test_gate4_implementation_capacity.py",
+      "test_gate4_implementation_protocol.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/release_verify.py",
     "size_bytes": 2530,
     "sha256": "430128c44caa4b569e8b57b017d33ac102bf224a006660a6e2ddfb2a29a292cf",
     "type": ".py",
-    "responsibility": "Workspace implementation/support file.",
+    "responsibility": "Deterministic Workspace runtime module for release verify; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "verify_release"
     ],
     "gate_coverage": [
       "Gate 2",
-      "Gate 3",
-      "Gate 7"
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
       "test_configuration_release_init.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/repository.py",
     "size_bytes": 34964,
     "sha256": "c11d8c64719e1a83d0f5794bb9d66e9a5753206d3a037bffeba68ca9835b61a3",
     "type": ".py",
-    "responsibility": "Git identity, disposable repository, candidate application, scope validation, target-only commit and rollback support.",
+    "responsibility": "Deterministic Workspace runtime module for repository; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "GitState",
       "SnapshotResult",
@@ -2510,20 +3195,20 @@
       "Gate 8"
     ],
     "tests_covering": [
-      "test_adopt_existing.py",
       "test_gate4_contract_semantics.py",
-      "test_git_contract_resume_faults.py",
       "test_orchestrator_integration.py",
-      "test_process_repository.py"
+      "test_adopt_existing.py",
+      "test_process_repository.py",
+      "test_git_contract_resume_faults.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/self_test.py",
     "size_bytes": 11765,
     "sha256": "676adce2119cdb8abd2019d7efc014829864f9556fada7133ccb2d900909621c",
     "type": ".py",
-    "responsibility": "Isolated per-module offline test runner with timeout and process-tree containment.",
+    "responsibility": "Deterministic Workspace runtime module for self test; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "ModuleResult",
       "_WindowsKillOnCloseJob",
@@ -2534,20 +3219,23 @@
     ],
     "gate_coverage": [
       "Gate 2",
-      "Gate 3",
-      "Gate 7"
+      "Gate 4",
+      "Gate 5",
+      "Gate 6",
+      "Gate 7",
+      "Gate 8"
     ],
     "tests_covering": [
       "test_self_test_runner.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "workspace/state_store.py",
     "size_bytes": 3413,
     "sha256": "f3a8873335514ee1128497cbef00757e3e714c93e17f19f2cc016fbf9b02a54d",
     "type": ".py",
-    "responsibility": "Atomic durable task state and phase-attempt persistence.",
+    "responsibility": "Deterministic Workspace runtime module for state store; model output cannot directly mutate the owner repository.",
     "important_symbols": [
       "StateStore"
     ],
@@ -2560,16 +3248,17 @@
       "Gate 8"
     ],
     "tests_covering": [
+      "test_gate4_contract_semantics.py",
       "test_git_contract_resume_faults.py"
     ],
-    "execution_authority": "deterministic-controller"
+    "execution_authority": "deterministic-runtime"
   },
   {
     "path": "WORKSPACE_STATUS.json",
-    "size_bytes": 5415,
-    "sha256": "17469ecb7a92c0ab044ed6e5724df47322da9e844429fccf3040708c0f2282e5",
+    "size_bytes": 6128,
+    "sha256": "19dbd495815c2f91b9d776452772a81a66aae5283da76c14b83b5c72cf25b195",
     "type": ".json",
-    "responsibility": "Machine-readable release status, evidence replay, configuration or manifest.",
+    "responsibility": "Machine-readable release status, evidence, configuration or certification record.",
     "important_symbols": [
       "architecture",
       "checkpoint_preservation",
@@ -2600,22 +3289,10 @@
       "release_status",
       "runtime_preservation",
       "schema",
-      "structured_thinking",
-      "workspace_protocol",
-      "local_acceptance_probe_order",
-      "local_acceptance_progress",
-      "local_acceptance_launcher_redirection",
-      "implementation_protocol"
+      "structured_thinking"
     ],
     "gate_coverage": [
-      "Gate 1",
-      "Gate 2",
-      "Gate 3",
-      "Gate 4",
-      "Gate 5",
-      "Gate 6",
-      "Gate 7",
-      "Gate 8"
+      "Supporting"
     ],
     "tests_covering": [],
     "execution_authority": "documentation-or-evidence"

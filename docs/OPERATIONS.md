@@ -100,3 +100,10 @@ RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
 ```
 
 The launcher starts reconciliation only after owner acceptance and installation succeed. A valid cross-install resume prints `RUNTIME_PRESERVATION: PASS`. For the current Gate 4 task, any new `[UNDERSTAND] model facts started:` line after installation indicates checkpoint preservation failed and the run must be stopped.
+
+
+## Live Workbench
+
+The Echo baseline launcher enables `WORKSPACE_LIVE_VIEW=1` and writes a timestamped JSONL log
+under `runtime/live/`. It displays phase, model-stream, target, checkpoint, review, contract and
+safety events without exposing hidden reasoning or raw source content.
