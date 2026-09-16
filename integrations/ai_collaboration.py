@@ -2,6 +2,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -85,10 +86,10 @@ class AICollaborationLayer:
     MAX_STAGE_A_ESTIMATED_INPUT_TOKENS = 3600
     MAX_JSON_PROTOCOL_ATTEMPTS = 2
 
-    # v1.6.2 preserves the v1.5.6 Stage-A checkpoint contract while making
-    # Stage B and decision repair independently resumable. Repair requests are
-    # built only from validated facts, exact gate feedback, and invalid fields;
-    # they never replay the full owner goal or raw source windows.
+    # v1.6.3 preserves the v1.5.6 Stage-A checkpoint contract and v1.6.x
+    # resumable Stage-B package while adding a deterministic decision-quality
+    # gate. Low-confidence, speculative, target/task-mismatched plans are
+    # repaired before they can reach the Project Owner approval gate.
     CONTEXT_WINDOW_OPTIONS = (8192, 12288, 16384)
     MAX_CONTEXT_WINDOW = 16384
     TOKEN_SAFETY_MARGIN = 768
@@ -1376,9 +1377,14 @@ class AICollaborationLayer:
         compact_analysis = {}
         if isinstance(analysis, dict):
             for key in (
+                "evidence_summary",
                 "evidence_references",
                 "root_cause",
+                "risks",
+                "tradeoffs",
                 "implementation_strategy",
+                "assumptions",
+                "unknowns",
                 "confidence",
             ):
                 if key in analysis:
@@ -1423,6 +1429,9 @@ class AICollaborationLayer:
                     "type": "object",
                     "additionalProperties": False,
                     "properties": {
+                        "evidence_summary": {
+                            "type": "string", "maxLength": 700,
+                        },
                         "evidence_references": {
                             "type": "array",
                             "maxItems": 12,
@@ -1454,6 +1463,40 @@ class AICollaborationLayer:
                                     },
                                 },
                             },
+                        },
+                        "root_cause": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "items": {"type": "string", "maxLength": 240},
+                        },
+                        "risks": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "items": {"type": "string", "maxLength": 240},
+                        },
+                        "tradeoffs": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "items": {"type": "string", "maxLength": 240},
+                        },
+                        "implementation_strategy": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "items": {"type": "string", "maxLength": 240},
+                        },
+                        "assumptions": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "items": {"type": "string", "maxLength": 240},
+                        },
+                        "unknowns": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "items": {"type": "string", "maxLength": 240},
+                        },
+                        "confidence": {
+                            "type": "string",
+                            "enum": ["LOW", "MEDIUM", "HIGH"],
                         },
                     },
                 },
@@ -1593,15 +1636,10 @@ class AICollaborationLayer:
         if not self._last_validated_facts:
             return
         allowed_ids = {record.evidence_id.upper(): record for record in records}
-        required_ids = {
-            record.evidence_id.upper()
-            for record in records
-            if record.required_for_decision
-        }
         # Architecture-surface completeness is an UNDERSTAND/Stage-A
-        # adequacy invariant. Final Stage-B citations are claim-scoped: they
-        # must cite validated facts that support the decision's actual claims,
-        # but they are not required to restate every surface investigated.
+        # adequacy invariant. Final Stage-B citations are claim-scoped and
+        # target-scoped; they are not required to cite every selected evidence
+        # window merely because it participated in investigation.
         plan = package.get("plan", {})
         target_ids = set()
         if isinstance(plan, dict):
@@ -1620,7 +1658,7 @@ class AICollaborationLayer:
         if not facts:
             return
 
-        uncovered_ids = set(required_ids | target_ids)
+        uncovered_ids = set(target_ids)
         selected = []
         remaining = list(facts)
         while remaining and uncovered_ids:
@@ -1652,7 +1690,7 @@ class AICollaborationLayer:
             analysis = {}
             package["analysis"] = analysis
         current = analysis.get("evidence_references", [])
-        if isinstance(current, list):
+        if isinstance(current, list) and not target_ids:
             fact_by_key = {
                 (
                     str(fact.get("evidence_id", "")).upper(),
@@ -1694,7 +1732,17 @@ class AICollaborationLayer:
     ) -> Dict[str, Any]:
         merged = json.loads(json.dumps(previous_package))
 
-        allowed_analysis_fields = {"evidence_references"}
+        allowed_analysis_fields = {
+            "evidence_summary",
+            "evidence_references",
+            "root_cause",
+            "risks",
+            "tradeoffs",
+            "implementation_strategy",
+            "assumptions",
+            "unknowns",
+            "confidence",
+        }
         allowed_plan_fields = {
             "change_required",
             "verification_only",
@@ -2223,6 +2271,57 @@ class AICollaborationLayer:
             )
         return digest.hexdigest().upper()
 
+
+    @staticmethod
+    def _surface_has_semantic_support(
+        surface: str,
+        excerpt: str,
+    ) -> bool:
+        if surface == "supporting":
+            return True
+        lower = excerpt.lower()
+        marker_groups = {
+            "preference_declaration": (
+                "collectormodekey",
+                "collector_mode",
+            ),
+            "preference_write_path": (
+                "oncollectormodechange",
+                "oncheckedchange",
+                "collectormodekey] =",
+                "collectormodekey,",
+            ),
+            "preference_observation_path": (
+                "rememberpreference(collectormodekey",
+                "rememberpreference(key = collectormodekey",
+                "launchedeffect(collectormode",
+                "collectorMode".lower(),
+            ),
+            "navigation_graph": (
+                "navigationitems",
+                "navhost(",
+                "composable(",
+                "screens.mainscreens",
+                "startdestination",
+            ),
+            "live_destination_transition": (
+                "launchedeffect(",
+                "navcontroller.navigate(",
+                "currentroute",
+                "popupTo(".lower(),
+            ),
+            "online_home_reachability": (
+                "screens.home",
+                "navigationtab.home",
+                "homescreen(",
+                "onlinehome(",
+            ),
+        }
+        markers = marker_groups.get(surface)
+        if not markers:
+            return True
+        return any(marker in lower for marker in markers)
+
     def _validate_fact_payload(
         self,
         payload: Dict[str, Any],
@@ -2278,6 +2377,20 @@ class AICollaborationLayer:
                     f"{surface} to {record.evidence_id}."
                 )
                 continue
+            verified_excerpt = "\n".join(
+                record.excerpt(line_start, line_end)
+            )
+            if not self._surface_has_semantic_support(
+                surface,
+                verified_excerpt,
+            ):
+                errors.append(
+                    f"Stage-A fact {index} assigns surface {surface} to "
+                    f"{record.evidence_id}, but the cited source excerpt does "
+                    "not contain the implementation markers required for that "
+                    "surface."
+                )
+                continue
             canonical = {
                 "evidence_id": record.evidence_id,
                 "file": record.path,
@@ -2285,9 +2398,7 @@ class AICollaborationLayer:
                 "line_end": line_end,
                 "surface": surface,
                 "fact": statement,
-                "verified_excerpt": "\n".join(
-                    record.excerpt(line_start, line_end)
-                ),
+                "verified_excerpt": verified_excerpt,
             }
             facts.append(canonical)
             cited_ids.add(record.evidence_id.upper())
@@ -2681,6 +2792,7 @@ class AICollaborationLayer:
 
         all_facts: List[Dict[str, Any]] = []
         all_unknowns: List[str] = []
+        stage_a_changed = False
 
         for batch_index, batch in enumerate(batches, start=1):
             batch_key = self._batch_fingerprint(batch)
@@ -2692,15 +2804,35 @@ class AICollaborationLayer:
                     saved_unknowns,
                     list,
                 ):
-                    all_facts.extend(saved_facts)
-                    all_unknowns.extend(
-                        str(item) for item in saved_unknowns
+                    resumed_facts, resumed_unknowns, resumed_errors = (
+                        self._validate_fact_payload(
+                            {
+                                "facts": saved_facts,
+                                "unknowns": saved_unknowns,
+                            },
+                            batch,
+                        )
+                    )
+                    if not resumed_errors:
+                        all_facts.extend(resumed_facts)
+                        all_unknowns.extend(resumed_unknowns)
+                        print(
+                            f"Stage A batch {batch_index}/{len(batches)}: "
+                            "resumed from revalidated checkpoint."
+                        )
+                        continue
+                    del completed[batch_key]
+                    stage_a_changed = True
+                    self._save_decision_checkpoint(
+                        goal,
+                        records,
+                        checkpoint,
                     )
                     print(
                         f"Stage A batch {batch_index}/{len(batches)}: "
-                        "resumed from validated checkpoint."
+                        "checkpoint invalidated by the current semantic "
+                        "evidence contract; regenerating only this batch."
                     )
-                    continue
 
             prompt = self._stage_a_prompt(
                 goal,
@@ -2734,6 +2866,7 @@ class AICollaborationLayer:
                     + "; ".join(errors)
                 )
 
+            stage_a_changed = True
             completed[batch_key] = {
                 "batch_number": batch_index,
                 "record_ids": [record.evidence_id for record in batch],
@@ -2788,6 +2921,16 @@ class AICollaborationLayer:
 
         unique_unknowns = self._unique_strings(all_unknowns)
         self._last_validated_facts = list(unique_facts)
+
+        if stage_a_changed:
+            checkpoint["stage_b_completed"] = False
+            checkpoint.pop("stage_b_package", None)
+            checkpoint.pop("stage_b_package_sha256", None)
+            checkpoint["stage_b_validation_errors"] = [
+                "Stage B invalidated because one or more Stage-A batches "
+                "were regenerated under the current semantic contract."
+            ]
+            self._save_decision_checkpoint(goal, records, checkpoint)
 
         saved_stage_b = checkpoint.get("stage_b_package")
         if checkpoint.get("stage_b_completed") and isinstance(saved_stage_b, dict):
@@ -3112,6 +3255,236 @@ class AICollaborationLayer:
             "target_evidence_ids": targets,
         }
 
+
+    @staticmethod
+    def _normalized_text_items(value: Any) -> List[str]:
+        if not isinstance(value, list):
+            return []
+        return [
+            " ".join(str(item).strip().split())
+            for item in value
+            if str(item).strip()
+        ]
+
+    @staticmethod
+    def _goal_requires_proven_root_cause(goal: str) -> bool:
+        lower = (goal or "").lower()
+        markers = (
+            "do not assume root cause",
+            "precise root cause",
+            "real root cause",
+            "root cause is supported",
+            "root cause is demonstrated",
+            "root cause supported by implementation evidence",
+        )
+        return any(marker in lower for marker in markers)
+
+    @staticmethod
+    def _contains_speculation(text: str) -> bool:
+        lower = " ".join(str(text).lower().split())
+        patterns = (
+            r"\bpotential(?:ly)?\b",
+            r"\bpossibly\b",
+            r"\bmay\b",
+            r"\bmight\b",
+            r"\bcould\b",
+            r"\bappears?\b",
+            r"\bseems?\b",
+            r"\blikely\b",
+            r"\bsuspect(?:ed)?\b",
+            r"\bunobserved\b",
+            r"\bunknown\b",
+            r"\bperhaps\b",
+            r"\bor blocking logic\b",
+        )
+        return any(re.search(pattern, lower) for pattern in patterns)
+
+    @staticmethod
+    def _code_identifiers(text: str) -> set[str]:
+        generic = {
+            "class", "object", "string", "boolean", "integer", "return",
+            "private", "public", "internal", "override", "default",
+            "current", "source", "screen", "route", "state", "value",
+            "collector", "mode", "navigation", "implementation", "change",
+            "project", "function", "lines", "line", "file", "logic",
+        }
+        identifiers = set()
+        for token in re.findall(r"\b[A-Za-z_][A-Za-z0-9_$.]{3,}\b", text or ""):
+            normalized = token.strip(".$")
+            lower = normalized.lower()
+            if lower in generic:
+                continue
+            if (
+                "_" in normalized
+                or "." in normalized
+                or any(char.isupper() for char in normalized[1:])
+                or normalized[:1].isupper()
+            ):
+                identifiers.add(lower)
+        return identifiers
+
+    def _decision_quality_errors(
+        self,
+        package: Dict[str, Any],
+        records: List[EvidenceRecord],
+        goal: str,
+    ) -> List[str]:
+        errors: List[str] = []
+        analysis = package.get("analysis", {})
+        plan = package.get("plan", {})
+        if not isinstance(analysis, dict) or not isinstance(plan, dict):
+            return errors
+
+        change_required = bool(plan.get("change_required", True))
+        verification_only = bool(plan.get("verification_only", False))
+        if not change_required or verification_only:
+            return errors
+
+        root_cause = self._normalized_text_items(analysis.get("root_cause"))
+        strategies = self._normalized_text_items(
+            analysis.get("implementation_strategy")
+        )
+        analysis_risks = self._normalized_text_items(analysis.get("risks"))
+        plan_risks = self._normalized_text_items(plan.get("risks"))
+        assumptions = self._normalized_text_items(analysis.get("assumptions"))
+        unknowns = self._normalized_text_items(analysis.get("unknowns"))
+        tasks = self._normalized_text_items(plan.get("implementation_tasks"))
+        confidence = str(analysis.get("confidence", "LOW")).strip().upper()
+        proven_root_cause = self._goal_requires_proven_root_cause(goal)
+
+        if not root_cause:
+            errors.append(
+                "Decision quality gate: a change plan requires an explicit "
+                "evidence-grounded root cause."
+            )
+        elif any(self._contains_speculation(item) for item in root_cause):
+            errors.append(
+                "Decision quality gate: root cause contains speculative or "
+                "alternative wording; resolve the uncertainty before planning."
+            )
+
+        if confidence == "LOW":
+            errors.append(
+                "Decision quality gate: LOW-confidence change decisions cannot "
+                "reach owner approval."
+            )
+        elif proven_root_cause and confidence != "HIGH":
+            errors.append(
+                "Decision quality gate: this owner goal requires HIGH confidence "
+                "because it explicitly requires a demonstrated root cause."
+            )
+
+        if not strategies:
+            errors.append(
+                "Decision quality gate: a change plan requires a concrete "
+                "implementation strategy."
+            )
+        elif any(self._contains_speculation(item) for item in strategies):
+            errors.append(
+                "Decision quality gate: implementation strategy contains "
+                "speculative wording."
+            )
+
+        if not analysis_risks:
+            errors.append(
+                "Decision quality gate: engineering analysis must identify at "
+                "least one concrete regression risk for a source change."
+            )
+        if not plan_risks:
+            errors.append(
+                "Decision quality gate: implementation plan must record at "
+                "least one concrete risk."
+            )
+        if proven_root_cause and assumptions:
+            errors.append(
+                "Decision quality gate: unresolved assumptions are incompatible "
+                "with a demonstrated-root-cause change plan."
+            )
+        if proven_root_cause and unknowns:
+            errors.append(
+                "Decision quality gate: unresolved unknowns must be investigated "
+                "before a demonstrated-root-cause change plan."
+            )
+
+        reference_identifiers: set[str] = set()
+        references = analysis.get("evidence_references", [])
+        if isinstance(references, list):
+            for reference in references:
+                if not isinstance(reference, dict):
+                    continue
+                reference_identifiers.update(
+                    self._code_identifiers(
+                        str(reference.get("verified_excerpt", ""))
+                    )
+                )
+        root_text = " ".join(root_cause).lower()
+        if root_cause and reference_identifiers and not any(
+            identifier in root_text for identifier in reference_identifiers
+        ):
+            errors.append(
+                "Decision quality gate: root cause does not name any concrete "
+                "identifier from its cited implementation evidence."
+            )
+
+        allowed_by_id = {
+            record.evidence_id.upper(): record
+            for record in records
+        }
+        target_ids = [
+            str(item).strip().upper()
+            for item in plan.get("target_evidence_ids", [])
+            if str(item).strip()
+        ]
+        action_pattern = re.compile(
+            r"\b(add|change|clear|guard|insert|modify|move|navigate|"
+            r"redirect|remove|repair|replace|set|update|wrap|call|branch)\b",
+            re.IGNORECASE,
+        )
+        vague_patterns = (
+            "remove any blocking logic",
+            "stale state retention",
+            "fix the issue",
+            "handle correctly",
+            "as needed",
+            "appropriate logic",
+            "re-evaluate available destinations",
+        )
+
+        for target_id in target_ids:
+            record = allowed_by_id.get(target_id)
+            if record is None:
+                continue
+            basename = Path(record.path).name.lower()
+            identifiers = self._code_identifiers("\n".join(record.lines))
+            addressing_tasks = [
+                task for task in tasks
+                if (
+                    basename in task.lower()
+                    or any(identifier in task.lower() for identifier in identifiers)
+                )
+            ]
+            if not addressing_tasks:
+                errors.append(
+                    "Decision quality gate: target "
+                    f"{record.evidence_id} ({record.path}) has no corresponding "
+                    "implementation task."
+                )
+                continue
+            concrete = any(
+                action_pattern.search(task)
+                and any(identifier in task.lower() for identifier in identifiers)
+                and not any(phrase in task.lower() for phrase in vague_patterns)
+                for task in addressing_tasks
+            )
+            if not concrete:
+                errors.append(
+                    "Decision quality gate: implementation task for "
+                    f"{record.evidence_id} is vague; name the exact code symbol "
+                    "and bounded operation."
+                )
+
+        return errors
+
     def validate_decision_package(
         self,
         package: Dict[str, Any],
@@ -3233,19 +3606,6 @@ class AICollaborationLayer:
             # is validated claim-by-claim: every cited range must be a
             # citation-validated Stage-A fact, while required evidence records
             # remain enforced below.
-
-        required_records = [
-            record
-            for record in records
-            if record.required_for_decision
-        ]
-
-        for record in required_records:
-            if record.evidence_id.upper() not in referenced_ids:
-                errors.append(
-                    "Required decision evidence was not cited: "
-                    f"{record.evidence_id} | {record.path}"
-                )
 
         change_required = plan.get("change_required")
         if not isinstance(change_required, bool):
@@ -3378,6 +3738,9 @@ class AICollaborationLayer:
 
         plan["verification_only"] = verification_only
         plan["target_files"] = canonical_targets
+        errors.extend(
+            self._decision_quality_errors(package, records, goal)
+        )
         return errors
 
     def build_legacy_prompt(

@@ -236,7 +236,10 @@ class Orchestrator:
             )
 
         review_engine.calculate_risk(self.plan)
-        self.review = review_engine.validate(self.plan)
+        self.review = review_engine.validate(
+            self.plan,
+            self.analysis,
+        )
         self.review_required = bool(self.review.review_required)
 
         if self.review.status == "BLOCKED":

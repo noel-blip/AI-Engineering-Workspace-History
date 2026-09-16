@@ -202,7 +202,8 @@ class ReviewEngine:
     def validate(
 
         self,
-        plan
+        plan,
+        analysis=None,
 
     ):
 
@@ -249,6 +250,60 @@ class ReviewEngine:
                 "Verification-only plan has no verification steps."
 
             )
+
+        if analysis is not None and not verification_only:
+
+            confidence = str(
+                getattr(analysis, "confidence", "LOW")
+            ).upper()
+
+            if confidence == "LOW":
+
+                self.block(
+
+                    "LOW-confidence change decisions cannot reach owner approval."
+
+                )
+
+            if not list(getattr(analysis, "root_cause", []) or []):
+
+                self.block(
+
+                    "Change decision has no explicit root cause."
+
+                )
+
+            if not list(getattr(analysis, "risks", []) or []):
+
+                self.block(
+
+                    "Change analysis has no recorded regression risk."
+
+                )
+
+            if list(getattr(analysis, "assumptions", []) or []):
+
+                self.block(
+
+                    "Change decision still contains unresolved assumptions."
+
+                )
+
+            if list(getattr(analysis, "unknowns", []) or []):
+
+                self.block(
+
+                    "Change decision still contains unresolved unknowns."
+
+                )
+
+            if not list(getattr(plan, "risks", []) or []):
+
+                self.block(
+
+                    "Change plan has no recorded implementation risk."
+
+                )
 
 
         if self.result.status != "BLOCKED":

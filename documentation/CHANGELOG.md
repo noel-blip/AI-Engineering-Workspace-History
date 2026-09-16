@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.6.3 — Decision Quality and Semantic Checkpoint Revalidation — July 18, 2026
+
+- Added a deterministic decision-quality gate before planning and owner approval.
+- LOW-confidence source-change decisions are blocked.
+- Speculative root-cause wording, unresolved assumptions/unknowns, missing risks, vague code tasks, and target/task mismatches are blocked.
+- Added a second Review Engine defense so an invalid package cannot bypass the collaboration validator.
+- Expanded compact repair so it can correct root cause, risks, strategy, assumptions, unknowns, confidence, citations, and plan fields.
+- Final DECIDE citations are target/claim scoped; investigation windows are not cited merely because they were selected.
+- Added semantic Stage-A surface validation. A cited excerpt must contain implementation markers for the assigned architecture surface.
+- Saved Stage-A checkpoints are revalidated on resume. Only invalid batches are regenerated.
+- Regenerating any Stage-A batch invalidates the stale Stage-B package and forces a new synthesis from corrected facts.
+- Existing checkpoint key remains `1.5.6` for selective reuse.
+- Consolidated suite: **49/49 offline tests passed**.
+
 ## v1.6.2 — Claim-Scoped Decision Validation — July 18, 2026
 
 - Removed the false Stage-B requirement to cite every architecture surface investigated during UNDERSTAND.

@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v1.6.2 consolidated release.
+"""Offline acceptance suite for AI Engineering Workspace v1.6.3 consolidated release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -1980,7 +1980,10 @@ def test_stage_a_fallback_receives_exact_validation_feedback() -> None:
                 evidence_id="E5",
                 name="ContentSettings.kt",
                 path="src/ContentSettings.kt",
-                lines=["line one", "line two"],
+                lines=[
+                    "Switch(checked = collectorMode,",
+                    "onCheckedChange = onCollectorModeChange)",
+                ],
                 total_lines=2,
                 required_for_decision=True,
                 source_line_start=103,
@@ -2106,7 +2109,10 @@ def _phase7_repair_records_and_facts():
             evidence_id="E1",
             name="PreferenceKeys.kt",
             path="src/PreferenceKeys.kt",
-            lines=["declaration", "write"],
+            lines=[
+                'val CollectorModeKey = booleanPreferencesKey("collectorMode")',
+                'dataStore[CollectorModeKey] = enabled',
+            ],
             total_lines=2,
             required_for_decision=True,
             source_line_start=1,
@@ -2117,7 +2123,10 @@ def _phase7_repair_records_and_facts():
             evidence_id="E2",
             name="ContentSettings.kt",
             path="src/ContentSettings.kt",
-            lines=["observe", "graph"],
+            lines=[
+                'val (collectorMode) = rememberPreference(CollectorModeKey, false)',
+                'val navigationItems = remember(collectorMode) { Screens.MainScreens }',
+            ],
             total_lines=2,
             required_for_decision=True,
             source_line_start=1,
@@ -2128,7 +2137,10 @@ def _phase7_repair_records_and_facts():
             evidence_id="E3",
             name="MainActivity.kt",
             path="src/MainActivity.kt",
-            lines=["transition", "home"],
+            lines=[
+                'LaunchedEffect(collectorMode, currentRoute) { navController.navigate(Screens.Library.route) }',
+                'val fallback = Screens.Home.route',
+            ],
             total_lines=2,
             required_for_decision=True,
             source_line_start=1,
@@ -2149,14 +2161,23 @@ def _phase7_repair_records_and_facts():
 
 def _valid_phase7_change_package():
     package = _decision_package(True)
-    package["analysis"]["root_cause"] = ["The active destination can become invalid after a live mode change."]
-    package["analysis"]["implementation_strategy"] = ["Redirect the active destination with the smallest navigation-only change."]
+    package["analysis"]["root_cause"] = [
+        "MainActivity.kt keeps the active destination on the Collector-only route because currentRoute is not redirected when collectorMode changes to false."
+    ]
+    package["analysis"]["risks"] = [
+        "Changing navController back-stack handling can regress restored top-level destinations."
+    ]
+    package["analysis"]["implementation_strategy"] = [
+        "Update the LaunchedEffect collectorMode/currentRoute branch in MainActivity.kt to navigate from the Collector-only route to Screens.Home when the mode becomes false."
+    ]
     package["analysis"]["confidence"] = "HIGH"
     package["plan"].update({
         "decision_reason": "A bounded navigation correction is required.",
         "summary": "Correct the live destination transition.",
         "target_evidence_ids": ["E3"],
-        "implementation_tasks": ["Modify only the live destination transition."],
+        "implementation_tasks": [
+            "Update MainActivity.kt LaunchedEffect(collectorMode, currentRoute) to call navController.navigate(Screens.Home.route) only when collectorMode becomes false on the Collector-only route."
+        ],
         "verification_plan": ["Build the APK.", "Verify the grouped runtime transition."],
         "rollback_plan": ["Restore the pre-change Git checkpoint."],
         "risks": ["Navigation state may retain a stale route."],
@@ -2217,8 +2238,8 @@ def test_deterministic_citation_repair_uses_only_validated_facts() -> None:
         for fact in facts
     }
     assert ranges.issubset(expected)
-    assert len(ranges) == 3
-    assert {evidence_id for evidence_id, _, _ in ranges} == {"E1", "E2", "E3"}
+    assert len(ranges) == 1
+    assert {evidence_id for evidence_id, _, _ in ranges} == {"E3"}
 
 
 def test_stage_b_complete_package_resumes_without_model_call() -> None:
@@ -2328,7 +2349,11 @@ def test_stage_b_claim_scoped_citations_do_not_require_every_surface() -> None:
         "supporting",
     ]
     for index, surface in enumerate(coverage, start=1):
-        lines = [f"claim-scoped fact {index}"]
+        lines = (
+            ["LaunchedEffect(collectorMode, currentRoute) { navController.navigate(Screens.Home.route) }"]
+            if index == 5
+            else [f"claim-scoped fact {index}"]
+        )
         record = EvidenceRecord(
             evidence_id=f"E{index}",
             name=f"Source{index}.kt",
@@ -2365,6 +2390,9 @@ def test_stage_b_claim_scoped_citations_do_not_require_every_surface() -> None:
         for fact in facts
     ]
     package["plan"]["target_evidence_ids"] = ["E5"]
+    package["plan"]["implementation_tasks"] = [
+        "Update Source5.kt LaunchedEffect(collectorMode, currentRoute) to call navController.navigate(Screens.Home.route) when collectorMode becomes false."
+    ]
 
     referenced_surfaces = {fact["surface"] for fact in facts}
     assert "navigation_graph" not in referenced_surfaces
@@ -2541,6 +2569,234 @@ def test_git_closure_commits_only_approved_paths() -> None:
         assert "unrelated.txt" in status
         assert "approved.txt" not in status
 
+
+
+def test_low_confidence_speculative_change_is_blocked_before_approval() -> None:
+    records, facts = _phase7_repair_records_and_facts()
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    collaboration._last_validated_facts = facts
+    package = _valid_phase7_change_package()
+    package["analysis"]["root_cause"] = [
+        "The failure is potentially caused by an unobserved state transition or blocking logic."
+    ]
+    package["analysis"]["risks"] = []
+    package["analysis"]["confidence"] = "LOW"
+    package["plan"]["target_evidence_ids"] = ["E2", "E3"]
+    package["plan"]["implementation_tasks"] = [
+        "Modify MainActivity.kt to remove any blocking logic or stale state retention."
+    ]
+    package["plan"]["risks"] = []
+    collaboration._canonicalize_decision_references(
+        package,
+        records,
+        phase7_regression_goal(),
+    )
+    errors = collaboration.validate_decision_package(
+        package,
+        records,
+        phase7_regression_goal(),
+    )
+    joined = "\n".join(errors)
+    assert "LOW-confidence change decisions" in joined
+    assert "speculative or alternative wording" in joined
+    assert "engineering analysis must identify" in joined
+    assert "implementation plan must record" in joined
+    assert "E2" in joined and "no corresponding implementation task" in joined
+    assert "E3" in joined and "exact code symbol" in joined
+
+
+def test_precise_high_confidence_change_passes_quality_gate() -> None:
+    records, facts = _phase7_repair_records_and_facts()
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    collaboration._last_validated_facts = facts
+    package = _valid_phase7_change_package()
+    collaboration._canonicalize_decision_references(
+        package,
+        records,
+        phase7_regression_goal(),
+    )
+    assert collaboration.validate_decision_package(
+        package,
+        records,
+        phase7_regression_goal(),
+    ) == []
+
+
+def test_repair_schema_can_patch_analysis_quality_fields() -> None:
+    records, _ = _phase7_repair_records_and_facts()
+    schema = AICollaborationLayer(None, None)._decision_repair_schema(records)
+    analysis = schema["properties"]["analysis"]["properties"]
+    for field in (
+        "evidence_summary",
+        "evidence_references",
+        "root_cause",
+        "risks",
+        "tradeoffs",
+        "implementation_strategy",
+        "assumptions",
+        "unknowns",
+        "confidence",
+    ):
+        assert field in analysis
+
+
+def test_review_engine_defense_blocks_low_confidence_change() -> None:
+    plan = PlanningEngine().build_from_dict(
+        "Fix navigation.",
+        {
+            "change_required": True,
+            "verification_only": False,
+            "summary": "Bounded navigation correction.",
+            "target_files": ["src/MainActivity.kt"],
+            "target_evidence_ids": ["E1"],
+            "implementation_tasks": [
+                "Update MainActivity.kt LaunchedEffect to navigate Screens.Home."
+            ],
+            "verification_plan": ["Build and verify APK."],
+            "rollback_plan": ["Restore checkpoint."],
+            "risks": ["Back-stack restoration regression."],
+            "expected_outcome": "Home becomes reachable.",
+            "estimated_impact": "LOW",
+        },
+    )
+    # PlanningEngine canonical target_files normally comes from decision
+    # validation; set it explicitly for this isolated defense-in-depth test.
+    plan.target_files = ["src/MainActivity.kt"]
+    plan.ready_for_review = True
+    analysis = SimpleNamespace(
+        confidence="LOW",
+        root_cause=["Potential navigation issue."],
+        risks=[],
+        assumptions=[],
+        unknowns=[],
+    )
+    engine = ReviewEngine()
+    engine.calculate_risk(plan)
+    review = engine.validate(plan, analysis)
+    assert review.status == "BLOCKED"
+    joined = "\n".join(review.blocked_reasons)
+    assert "LOW-confidence" in joined
+    assert "no recorded regression risk" in joined
+
+
+def test_semantic_surface_validation_rejects_irrelevant_preference_fact() -> None:
+    record = EvidenceRecord(
+        evidence_id="E4",
+        name="PreferenceKeys.kt",
+        path="src/PreferenceKeys.kt",
+        lines=[
+            'val EnableListenTogetherKey = booleanPreferencesKey("enableListenTogether")',
+        ],
+        total_lines=1,
+        required_for_decision=True,
+        source_line_start=162,
+        coverage_tags=["preference_declaration"],
+    )
+    payload = {
+        "facts": [{
+            "evidence_id": "E4",
+            "line_start": 162,
+            "line_end": 162,
+            "surface": "preference_declaration",
+            "fact": "Collector Mode has a persisted preference declaration.",
+        }],
+        "unknowns": [],
+    }
+    errors = AICollaborationLayer(
+        NeverCallClient(), FakeRouter()
+    )._validate_fact_payload(payload, [record])[2]
+    assert any(
+        "does not contain the implementation markers" in error
+        for error in errors
+    ), errors
+
+
+def test_checkpoint_revalidation_regenerates_only_invalid_stage_a() -> None:
+    class Router:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+        def describe_routes(self):
+            return {"decision": ["model-a"]}
+        def installed_models(self):
+            return {"model-a"}
+
+    class Client:
+        def __init__(self):
+            self.calls = []
+            self.last_structured_response_metadata = {
+                "done_reason": "stop",
+                "elapsed_seconds": 0.1,
+            }
+        def structured_chat(self, messages, **kwargs):
+            prompt = messages[0]["content"]
+            self.calls.append(prompt.splitlines()[0])
+            if prompt.startswith("STAGE A"):
+                return json.dumps({
+                    "facts": [{
+                        "evidence_id": "E1",
+                        "line_start": 1,
+                        "line_end": 1,
+                        "surface": "supporting",
+                        "fact": "The file declares an unrelated preference key.",
+                    }],
+                    "unknowns": [],
+                })
+            return json.dumps(_decision_package(False))
+        def unload_model(self, model):
+            return True
+
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            record = EvidenceRecord(
+                evidence_id="E1",
+                name="PreferenceKeys.kt",
+                path="src/PreferenceKeys.kt",
+                lines=[
+                    'val EnableListenTogetherKey = booleanPreferencesKey("enableListenTogether")',
+                ],
+                total_lines=1,
+                required_for_decision=True,
+                source_line_start=1,
+                coverage_tags=["preference_declaration"],
+            )
+            goal = "Investigate PreferenceKeys.kt without modifying files."
+            collaboration = AICollaborationLayer(Client(), Router())
+            batches = collaboration._pack_stage_a_batches(goal, [record])
+            batch_key = collaboration._batch_fingerprint(batches[0])
+            checkpoint = collaboration._load_decision_checkpoint(goal, [record])
+            checkpoint["completed_batches"] = {
+                batch_key: {
+                    "batch_number": 1,
+                    "record_ids": ["E1"],
+                    "facts": [{
+                        "evidence_id": "E1",
+                        "line_start": 1,
+                        "line_end": 1,
+                        "surface": "preference_declaration",
+                        "fact": "Collector Mode has a persisted key.",
+                    }],
+                    "unknowns": [],
+                }
+            }
+            checkpoint["stage_b_completed"] = True
+            checkpoint["stage_b_package"] = _decision_package(False)
+            collaboration._save_decision_checkpoint(goal, [record], checkpoint)
+            package = collaboration.request_decision_package(
+                "",
+                {"summary": "Inspect preference declarations."},
+                goal,
+                [record],
+            )
+            assert isinstance(package, dict)
+            assert collaboration.client.calls == [
+                "STAGE A — CITATION-VALIDATED SOURCE FACT EXTRACTION",
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION",
+            ]
+        finally:
+            os.chdir(previous)
+
 def main() -> int:
     tests = [
         test_build_resolution,
@@ -2586,11 +2842,17 @@ def main() -> int:
         test_stage_a_checkpoint_resume,
         test_streaming_structured_chat_records_progress,
         test_stage_b_citations_must_reuse_validated_facts,
+        test_low_confidence_speculative_change_is_blocked_before_approval,
+        test_precise_high_confidence_change_passes_quality_gate,
+        test_repair_schema_can_patch_analysis_quality_fields,
+        test_review_engine_defense_blocks_low_confidence_change,
+        test_semantic_surface_validation_rejects_irrelevant_preference_fact,
+        test_checkpoint_revalidation_regenerates_only_invalid_stage_a,
     ]
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v1.6.2 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v1.6.3 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 
