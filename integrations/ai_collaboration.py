@@ -86,10 +86,12 @@ class AICollaborationLayer:
     MAX_STAGE_A_ESTIMATED_INPUT_TOKENS = 3600
     MAX_JSON_PROTOCOL_ATTEMPTS = 2
 
-    # v1.6.3 preserves the v1.5.6 Stage-A checkpoint contract and v1.6.x
-    # resumable Stage-B package while adding a deterministic decision-quality
-    # gate. Low-confidence, speculative, target/task-mismatched plans are
-    # repaired before they can reach the Project Owner approval gate.
+    # v1.6.4 preserves the v1.5.6 Stage-A checkpoint key and v1.6.x
+    # resumable Stage-B package. Phase-7 checkpoint migration is now
+    # deterministic: invalid saved facts are filtered or rebuilt from exact
+    # source anchors before any model is considered. Interrupted runs persist
+    # each recovered batch and stale Stage-B packages are rejected by a fact-set
+    # fingerprint.
     CONTEXT_WINDOW_OPTIONS = (8192, 12288, 16384)
     MAX_CONTEXT_WINDOW = 16384
     TOKEN_SAFETY_MARGIN = 768
@@ -103,6 +105,8 @@ class AICollaborationLayer:
     REPAIR_CONTEXT_LINES = 5
     REPAIR_FALLBACK_LINES = 100
     MAX_REFERENCE_LINES = 100
+    DETERMINISTIC_FACT_CONTEXT_RADIUS = 3
+    DETERMINISTIC_FACT_CODE_CHARS = 210
 
     DECISION_JSON_SCHEMA = {
         "type": "object",
@@ -2273,29 +2277,22 @@ class AICollaborationLayer:
 
 
     @staticmethod
-    def _surface_has_semantic_support(
-        surface: str,
-        excerpt: str,
-    ) -> bool:
-        if surface == "supporting":
-            return True
-        lower = excerpt.lower()
+    def _surface_markers(surface: str) -> tuple[str, ...]:
         marker_groups = {
             "preference_declaration": (
-                "collectormodekey",
-                "collector_mode",
+                "val collectormodekey",
+                'booleanpreferenceskey("collectormode',
+                'booleanpreferenceskey("collector_mode',
             ),
             "preference_write_path": (
-                "oncollectormodechange",
+                "oncollectormodechange(",
                 "oncheckedchange",
                 "collectormodekey] =",
-                "collectormodekey,",
             ),
             "preference_observation_path": (
                 "rememberpreference(collectormodekey",
                 "rememberpreference(key = collectormodekey",
                 "launchedeffect(collectormode",
-                "collectorMode".lower(),
             ),
             "navigation_graph": (
                 "navigationitems",
@@ -2308,7 +2305,7 @@ class AICollaborationLayer:
                 "launchedeffect(",
                 "navcontroller.navigate(",
                 "currentroute",
-                "popupTo(".lower(),
+                "popupto(",
             ),
             "online_home_reachability": (
                 "screens.home",
@@ -2317,15 +2314,234 @@ class AICollaborationLayer:
                 "onlinehome(",
             ),
         }
-        markers = marker_groups.get(surface)
+        return marker_groups.get(surface, ())
+
+    @classmethod
+    def _surface_has_semantic_support(
+        cls,
+        surface: str,
+        excerpt: str,
+    ) -> bool:
+        if surface == "supporting":
+            return True
+        lower = excerpt.lower()
+        markers = cls._surface_markers(surface)
         if not markers:
             return True
         return any(marker in lower for marker in markers)
+
+    @classmethod
+    def _surface_anchor(
+        cls,
+        record: EvidenceRecord,
+        surface: str,
+    ) -> Optional[tuple[int, int, str]]:
+        """Locate a small exact source range that proves one surface.
+
+        This intentionally uses the same marker contract as validation. It is
+        therefore safe for checkpoint migration: generated facts cannot pass
+        merely because a filename or an unrelated part of the file was ranked
+        for the surface.
+        """
+
+        markers = cls._surface_markers(surface)
+        if not markers:
+            return None
+        for offset, line in enumerate(record.lines):
+            lower = line.lower()
+            if not any(marker in lower for marker in markers):
+                continue
+            radius = cls.DETERMINISTIC_FACT_CONTEXT_RADIUS
+            start_offset = max(0, offset - radius)
+            end_offset = min(len(record.lines) - 1, offset + radius)
+            excerpt_lines = record.lines[start_offset : end_offset + 1]
+            excerpt = "\n".join(excerpt_lines)
+            if not cls._surface_has_semantic_support(surface, excerpt):
+                continue
+            return (
+                record.source_line_start + start_offset,
+                record.source_line_start + end_offset,
+                excerpt,
+            )
+        return None
+
+    @classmethod
+    def _deterministic_fact(
+        cls,
+        record: EvidenceRecord,
+        surface: str,
+    ) -> Optional[Dict[str, Any]]:
+        anchor = cls._surface_anchor(record, surface)
+        if anchor is None:
+            return None
+        line_start, line_end, excerpt = anchor
+        compact_code = " ".join(
+            line.strip()
+            for line in excerpt.splitlines()
+            if line.strip()
+        )
+        if len(compact_code) > cls.DETERMINISTIC_FACT_CODE_CHARS:
+            compact_code = (
+                compact_code[: cls.DETERMINISTIC_FACT_CODE_CHARS - 3]
+                + "..."
+            )
+        label = surface.replace("_", " ")
+        return {
+            "evidence_id": record.evidence_id,
+            "line_start": line_start,
+            "line_end": line_end,
+            "surface": surface,
+            "fact": f"{label} is evidenced by source code: {compact_code}",
+        }
+
+    @classmethod
+    def _deterministic_stage_a_payload(
+        cls,
+        goal: str,
+        records: List[EvidenceRecord],
+        existing_facts: Optional[List[Dict[str, Any]]] = None,
+        existing_unknowns: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """Build or repair Phase-7 Stage-A facts without a model call.
+
+        Saved valid facts are retained. Missing Phase-7 architecture surfaces
+        and missing required evidence IDs are filled from exact source anchors.
+        This keeps interrupted migrations bounded to milliseconds rather than
+        rerunning two local models for every evidence window.
+        """
+
+        facts = [dict(item) for item in (existing_facts or [])]
+        unknowns = [str(item) for item in (existing_unknowns or [])]
+        seen = {
+            (
+                str(item.get("evidence_id", "")).upper(),
+                int(item.get("line_start", 0) or 0),
+                int(item.get("line_end", 0) or 0),
+                str(item.get("surface", "supporting")),
+            )
+            for item in facts
+            if isinstance(item, dict)
+        }
+        represented_surfaces = {
+            str(item.get("surface", ""))
+            for item in facts
+            if isinstance(item, dict)
+        }
+        cited_ids = {
+            str(item.get("evidence_id", "")).upper()
+            for item in facts
+            if isinstance(item, dict)
+        }
+        required_surfaces = set(cls._required_architecture_coverage(goal))
+
+        def add_fact(record: EvidenceRecord, surface: str) -> bool:
+            fact = cls._deterministic_fact(record, surface)
+            if fact is None:
+                return False
+            key = (
+                record.evidence_id.upper(),
+                int(fact["line_start"]),
+                int(fact["line_end"]),
+                surface,
+            )
+            if key in seen:
+                return True
+            seen.add(key)
+            facts.append(fact)
+            represented_surfaces.add(surface)
+            cited_ids.add(record.evidence_id.upper())
+            return True
+
+        # First add semantically provable architecture facts. The intersection
+        # prevents over-ranked evidence tags from becoming fabricated facts.
+        for surface in sorted(required_surfaces - represented_surfaces):
+            for record in records:
+                if surface not in record.coverage_tags:
+                    continue
+                if add_fact(record, surface):
+                    break
+
+        # Every record selected as REQUIRED must still contribute a meaningful
+        # fact. Prefer an architecture surface that the exact excerpt proves.
+        for record in records:
+            if (
+                not record.required_for_decision
+                or record.evidence_id.upper() in cited_ids
+            ):
+                continue
+            candidate_surfaces = [
+                surface
+                for surface in record.coverage_tags
+                if surface in required_surfaces
+            ]
+            added = any(add_fact(record, surface) for surface in candidate_surfaces)
+            if added:
+                continue
+            # Do not fabricate a generic supporting claim from irrelevant code.
+            unknowns.append(
+                f"No deterministic goal-relevant source anchor was found for "
+                f"required evidence {record.evidence_id} ({record.path})."
+            )
+
+        return {
+            "facts": facts,
+            "unknowns": cls._unique_strings(unknowns),
+        }
+
+    @staticmethod
+    def _factset_fingerprint(
+        facts: List[Dict[str, Any]],
+        unknowns: List[str],
+    ) -> str:
+        canonical_facts = sorted(
+            [
+                {
+                    "evidence_id": str(item.get("evidence_id", "")),
+                    "line_start": int(item.get("line_start", 0) or 0),
+                    "line_end": int(item.get("line_end", 0) or 0),
+                    "surface": str(item.get("surface", "")),
+                    "fact": str(item.get("fact", "")),
+                }
+                for item in facts
+                if isinstance(item, dict)
+            ],
+            key=lambda item: (
+                item["evidence_id"],
+                item["line_start"],
+                item["line_end"],
+                item["surface"],
+                item["fact"],
+            ),
+        )
+        payload = {
+            "facts": canonical_facts,
+            "unknowns": sorted(str(item) for item in unknowns),
+        }
+        return hashlib.sha256(
+            json.dumps(
+                payload,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest().upper()
+
+    @staticmethod
+    def _invalidate_stage_b_checkpoint(
+        checkpoint: Dict[str, Any],
+        reason: str,
+    ) -> None:
+        checkpoint["stage_b_completed"] = False
+        checkpoint.pop("stage_b_package", None)
+        checkpoint.pop("stage_b_package_sha256", None)
+        checkpoint.pop("stage_b_factset_sha256", None)
+        checkpoint["stage_b_validation_errors"] = [reason]
 
     def _validate_fact_payload(
         self,
         payload: Dict[str, Any],
         records: List[EvidenceRecord],
+        goal: str = "",
     ) -> tuple[List[Dict[str, Any]], List[str], List[str]]:
         errors: List[str] = []
         allowed = {
@@ -2391,6 +2607,26 @@ class AICollaborationLayer:
                     "surface."
                 )
                 continue
+            if (
+                surface == "supporting"
+                and record.required_for_decision
+                and self._required_architecture_coverage(goal)
+            ):
+                required = set(self._required_architecture_coverage(goal))
+                candidate_surfaces = [
+                    tag for tag in record.coverage_tags if tag in required
+                ]
+                if candidate_surfaces and not any(
+                    self._surface_has_semantic_support(tag, verified_excerpt)
+                    for tag in candidate_surfaces
+                ):
+                    errors.append(
+                        f"Stage-A fact {index} labels unrelated source as "
+                        f"supporting for required evidence {record.evidence_id}; "
+                        "the cited excerpt contains none of that record's "
+                        "Phase-7 architecture markers."
+                    )
+                    continue
             canonical = {
                 "evidence_id": record.evidence_id,
                 "file": record.path,
@@ -2733,6 +2969,9 @@ class AICollaborationLayer:
                 checkpoint = self._load_decision_checkpoint(goal, records)
                 checkpoint["stage_b_completed"] = True
                 checkpoint["stage_b_package"] = package
+                checkpoint["stage_b_factset_sha256"] = str(
+                    checkpoint.get("stage_a_factset_sha256", "")
+                )
                 checkpoint["stage_b_validation_errors"] = []
                 self._save_decision_checkpoint(goal, records, checkpoint)
                 self._last_decision_package = package
@@ -2774,6 +3013,9 @@ class AICollaborationLayer:
             checkpoint = self._load_decision_checkpoint(goal, records)
             checkpoint["stage_b_completed"] = True
             checkpoint["stage_b_package"] = package
+            checkpoint["stage_b_factset_sha256"] = str(
+                checkpoint.get("stage_a_factset_sha256", "")
+            )
             checkpoint["stage_b_validation_errors"] = deterministic_errors
             self._save_decision_checkpoint(goal, records, checkpoint)
             self._last_decision_package = package
@@ -2794,6 +3036,14 @@ class AICollaborationLayer:
         all_unknowns: List[str] = []
         stage_a_changed = False
 
+        checkpoint_has_history = bool(completed) or bool(
+            checkpoint.get("stage_b_completed")
+            or checkpoint.get("stage_b_package")
+        )
+        phase7_deterministic = bool(
+            self._required_architecture_coverage(goal)
+        )
+
         for batch_index, batch in enumerate(batches, start=1):
             batch_key = self._batch_fingerprint(batch)
             saved = completed.get(batch_key)
@@ -2811,6 +3061,7 @@ class AICollaborationLayer:
                                 "unknowns": saved_unknowns,
                             },
                             batch,
+                            goal=goal,
                         )
                     )
                     if not resumed_errors:
@@ -2821,8 +3072,87 @@ class AICollaborationLayer:
                             "resumed from revalidated checkpoint."
                         )
                         continue
+
+                    if phase7_deterministic:
+                        recovered_payload = self._deterministic_stage_a_payload(
+                            goal,
+                            batch,
+                            existing_facts=resumed_facts,
+                            existing_unknowns=resumed_unknowns,
+                        )
+                        recovered_facts, recovered_unknowns, recovered_errors = (
+                            self._validate_fact_payload(
+                                recovered_payload,
+                                batch,
+                                goal=goal,
+                            )
+                        )
+                        if not recovered_errors:
+                            removed_count = max(
+                                0,
+                                len(saved_facts) - len(resumed_facts),
+                            )
+                            generated_count = max(
+                                0,
+                                len(recovered_facts) - len(resumed_facts),
+                            )
+                            stage_a_changed = True
+                            completed[batch_key] = {
+                                "batch_number": batch_index,
+                                "record_ids": [
+                                    record.evidence_id for record in batch
+                                ],
+                                "facts": recovered_facts,
+                                "unknowns": recovered_unknowns,
+                                "recovery_mode": "deterministic_fact_level",
+                            }
+                            self._invalidate_stage_b_checkpoint(
+                                checkpoint,
+                                "Stage B invalidated because Stage-A checkpoint "
+                                f"batch {batch_index} was deterministically "
+                                "sanitized under the current semantic contract.",
+                            )
+                            checkpoint_location = self._save_decision_checkpoint(
+                                goal,
+                                records,
+                                checkpoint,
+                            )
+                            print(
+                                f"Stage A batch {batch_index}/{len(batches)}: "
+                                "recovered deterministically; "
+                                f"removed {removed_count} invalid fact(s), "
+                                f"generated {generated_count} exact source "
+                                "fact(s), and checkpointed without a model call "
+                                f"at {checkpoint_location}"
+                            )
+                            all_facts.extend(recovered_facts)
+                            all_unknowns.extend(recovered_unknowns)
+                            continue
+
+                    if phase7_deterministic and checkpoint_has_history:
+                        checkpoint.setdefault(
+                            "stage_a_recovery_errors",
+                            {},
+                        )[batch_key] = resumed_errors
+                        self._save_decision_checkpoint(
+                            goal,
+                            records,
+                            checkpoint,
+                        )
+                        raise RuntimeError(
+                            "Stage-A checkpoint recovery stopped before any "
+                            "local-model retry. Deterministic recovery could "
+                            f"not repair batch {batch_index}: "
+                            + "; ".join(recovered_errors or resumed_errors)
+                        )
+
                     del completed[batch_key]
                     stage_a_changed = True
+                    self._invalidate_stage_b_checkpoint(
+                        checkpoint,
+                        "Stage B invalidated because a saved Stage-A batch "
+                        "failed the current semantic evidence contract.",
+                    )
                     self._save_decision_checkpoint(
                         goal,
                         records,
@@ -2831,8 +3161,69 @@ class AICollaborationLayer:
                     print(
                         f"Stage A batch {batch_index}/{len(batches)}: "
                         "checkpoint invalidated by the current semantic "
-                        "evidence contract; regenerating only this batch."
+                        "evidence contract."
                     )
+
+            # In a resumed Phase-7 migration, an interrupted batch may have no
+            # saved payload because the previous release deleted it before the
+            # replacement model finished. Reconstruct it from exact source
+            # anchors instead of replaying minutes of local inference.
+            if phase7_deterministic and checkpoint_has_history:
+                recovered_payload = self._deterministic_stage_a_payload(
+                    goal,
+                    batch,
+                )
+                recovered_facts, recovered_unknowns, recovered_errors = (
+                    self._validate_fact_payload(
+                        recovered_payload,
+                        batch,
+                        goal=goal,
+                    )
+                )
+                if not recovered_errors:
+                    stage_a_changed = True
+                    completed[batch_key] = {
+                        "batch_number": batch_index,
+                        "record_ids": [record.evidence_id for record in batch],
+                        "facts": recovered_facts,
+                        "unknowns": recovered_unknowns,
+                        "recovery_mode": "deterministic_interrupted_batch",
+                    }
+                    self._invalidate_stage_b_checkpoint(
+                        checkpoint,
+                        "Stage B invalidated because an interrupted Stage-A "
+                        f"batch {batch_index} was reconstructed from exact "
+                        "source anchors.",
+                    )
+                    checkpoint_location = self._save_decision_checkpoint(
+                        goal,
+                        records,
+                        checkpoint,
+                    )
+                    print(
+                        f"Stage A batch {batch_index}/{len(batches)}: "
+                        "reconstructed deterministically after interruption "
+                        "and checkpointed without a model call at "
+                        f"{checkpoint_location}"
+                    )
+                    all_facts.extend(recovered_facts)
+                    all_unknowns.extend(recovered_unknowns)
+                    continue
+                checkpoint.setdefault(
+                    "stage_a_recovery_errors",
+                    {},
+                )[batch_key] = recovered_errors
+                self._save_decision_checkpoint(
+                    goal,
+                    records,
+                    checkpoint,
+                )
+                raise RuntimeError(
+                    "Interrupted Stage-A recovery stopped before any local-"
+                    f"model retry. Batch {batch_index} lacks an exact source "
+                    "anchor under the current semantic contract: "
+                    + "; ".join(recovered_errors)
+                )
 
             prompt = self._stage_a_prompt(
                 goal,
@@ -2844,6 +3235,7 @@ class AICollaborationLayer:
                 _, _, errors = self._validate_fact_payload(
                     payload,
                     batch,
+                    goal=goal,
                 )
                 return errors
 
@@ -2859,6 +3251,7 @@ class AICollaborationLayer:
             facts, unknowns, errors = self._validate_fact_payload(
                 payload,
                 batch,
+                goal=goal,
             )
             if errors:
                 raise RuntimeError(
@@ -2873,6 +3266,11 @@ class AICollaborationLayer:
                 "facts": facts,
                 "unknowns": unknowns,
             }
+            self._invalidate_stage_b_checkpoint(
+                checkpoint,
+                "Stage B invalidated because one or more Stage-A batches "
+                "were regenerated under the current semantic contract.",
+            )
             checkpoint_location = self._save_decision_checkpoint(
                 goal,
                 records,
@@ -2895,12 +3293,79 @@ class AICollaborationLayer:
         missing_surfaces = sorted(
             required_surfaces - represented_surfaces
         )
+
+        # A saved batch can be individually valid yet omit a global surface.
+        # Fill such gaps from exact source anchors and persist the fact into the
+        # owning batch. This remains deterministic and avoids another model
+        # round-trip solely to restate code already present in evidence.
+        if missing_surfaces and phase7_deterministic:
+            for surface in list(missing_surfaces):
+                repaired = False
+                for batch_index, batch in enumerate(batches, start=1):
+                    batch_key = self._batch_fingerprint(batch)
+                    batch_saved = completed.get(batch_key)
+                    if not isinstance(batch_saved, dict):
+                        continue
+                    for record in batch:
+                        if surface not in record.coverage_tags:
+                            continue
+                        generated = self._deterministic_fact(record, surface)
+                        if generated is None:
+                            continue
+                        candidate_payload = {
+                            "facts": list(batch_saved.get("facts", []))
+                            + [generated],
+                            "unknowns": list(batch_saved.get("unknowns", [])),
+                        }
+                        candidate_facts, candidate_unknowns, candidate_errors = (
+                            self._validate_fact_payload(
+                                candidate_payload,
+                                batch,
+                                goal=goal,
+                            )
+                        )
+                        if candidate_errors:
+                            continue
+                        batch_saved["facts"] = candidate_facts
+                        batch_saved["unknowns"] = candidate_unknowns
+                        batch_saved["recovery_mode"] = (
+                            "deterministic_global_surface_fill"
+                        )
+                        completed[batch_key] = batch_saved
+                        stage_a_changed = True
+                        self._invalidate_stage_b_checkpoint(
+                            checkpoint,
+                            "Stage B invalidated because Stage A added an "
+                            f"exact source fact for missing surface {surface}.",
+                        )
+                        self._save_decision_checkpoint(
+                            goal,
+                            records,
+                            checkpoint,
+                        )
+                        all_facts.append(candidate_facts[-1])
+                        all_unknowns.extend(candidate_unknowns)
+                        represented_surfaces.add(surface)
+                        repaired = True
+                        print(
+                            "Stage A deterministic coverage repair: added "
+                            f"{surface} from {record.evidence_id} without a "
+                            "model call."
+                        )
+                        break
+                    if repaired:
+                        break
+
+            missing_surfaces = sorted(
+                required_surfaces - represented_surfaces
+            )
+
         if missing_surfaces:
             raise RuntimeError(
-                "DECIDE Stage A is incomplete; citation-valid facts are "
-                "missing required architecture surfaces: "
+                "DECIDE Stage A is incomplete after deterministic source "
+                "recovery; exact implementation anchors are missing for: "
                 + ", ".join(missing_surfaces)
-                + "."
+                + ". No additional local-model retry was started."
             )
 
         # Deduplicate exact fact/citation repeats before final synthesis.
@@ -2921,24 +3386,50 @@ class AICollaborationLayer:
 
         unique_unknowns = self._unique_strings(all_unknowns)
         self._last_validated_facts = list(unique_facts)
+        current_factset_sha256 = self._factset_fingerprint(
+            unique_facts,
+            unique_unknowns,
+        )
+        checkpoint["stage_a_factset_sha256"] = current_factset_sha256
 
         if stage_a_changed:
-            checkpoint["stage_b_completed"] = False
-            checkpoint.pop("stage_b_package", None)
-            checkpoint.pop("stage_b_package_sha256", None)
-            checkpoint["stage_b_validation_errors"] = [
-                "Stage B invalidated because one or more Stage-A batches "
-                "were regenerated under the current semantic contract."
-            ]
+            # Most changes invalidate Stage B immediately inside the batch
+            # loop. Save again here so the final fact-set fingerprint survives
+            # an interruption between Stage A and Stage B.
+            self._invalidate_stage_b_checkpoint(
+                checkpoint,
+                "Stage B invalidated because the validated Stage-A fact set "
+                "changed under the current semantic contract.",
+            )
             self._save_decision_checkpoint(goal, records, checkpoint)
 
         saved_stage_b = checkpoint.get("stage_b_package")
-        if checkpoint.get("stage_b_completed") and isinstance(saved_stage_b, dict):
+        stage_b_factset_sha256 = str(
+            checkpoint.get("stage_b_factset_sha256", "")
+        )
+        can_resume_stage_b = (
+            checkpoint.get("stage_b_completed")
+            and isinstance(saved_stage_b, dict)
+            and stage_b_factset_sha256 == current_factset_sha256
+        )
+        if can_resume_stage_b:
             package = json.loads(json.dumps(saved_stage_b))
             self._canonicalize_decision_references(package, records, goal)
             self._last_decision_package = package
             print("Stage B: resumed completed decision package from checkpoint.")
             return package
+
+        if checkpoint.get("stage_b_completed") or isinstance(saved_stage_b, dict):
+            self._invalidate_stage_b_checkpoint(
+                checkpoint,
+                "Stage B package was rejected because its Stage-A fact-set "
+                "fingerprint is missing or stale.",
+            )
+            self._save_decision_checkpoint(goal, records, checkpoint)
+            print(
+                "Stage B: stale checkpoint package discarded because the "
+                "validated Stage-A fact set changed."
+            )
 
         synthesis_prompt = self._stage_b_prompt(
             goal,
@@ -2983,6 +3474,7 @@ class AICollaborationLayer:
         self._canonicalize_decision_references(package, records, goal)
         checkpoint["stage_b_completed"] = True
         checkpoint["stage_b_package"] = package
+        checkpoint["stage_b_factset_sha256"] = current_factset_sha256
         checkpoint["stage_b_package_sha256"] = hashlib.sha256(
             json.dumps(
                 package,

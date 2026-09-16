@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v1.6.3 consolidated release.
+"""Offline acceptance suite for AI Engineering Workspace v1.6.4 consolidated release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -2271,12 +2271,15 @@ def test_stage_b_complete_package_resumes_without_model_call() -> None:
         try:
             collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
             batch_key = collaboration._batch_fingerprint([record])
+            factset_sha256 = collaboration._factset_fingerprint([fact], [])
             checkpoint = {
                 "completed_batches": {
                     batch_key: {"facts": [fact], "unknowns": []}
                 },
+                "stage_a_factset_sha256": factset_sha256,
                 "stage_b_completed": True,
                 "stage_b_package": package,
+                "stage_b_factset_sha256": factset_sha256,
             }
             collaboration._save_decision_checkpoint(goal, [record], checkpoint)
             returned = collaboration.request_decision_package(
@@ -2711,6 +2714,40 @@ def test_semantic_surface_validation_rejects_irrelevant_preference_fact() -> Non
     ), errors
 
 
+
+def test_phase7_required_supporting_fact_must_be_goal_relevant() -> None:
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="PreferenceKeys.kt",
+        path="src/PreferenceKeys.kt",
+        lines=[
+            'val EnableListenTogetherKey = booleanPreferencesKey("enableListenTogether")'
+        ],
+        total_lines=1,
+        required_for_decision=True,
+        source_line_start=1,
+        coverage_tags=["preference_declaration"],
+    )
+    payload = {
+        "facts": [{
+            "evidence_id": "E1",
+            "line_start": 1,
+            "line_end": 1,
+            "surface": "supporting",
+            "fact": "This required source declares a preference key.",
+        }],
+        "unknowns": [],
+    }
+    errors = AICollaborationLayer(
+        NeverCallClient(),
+        FakeRouter(),
+    )._validate_fact_payload(
+        payload,
+        [record],
+        goal=phase7_regression_goal(),
+    )[2]
+    assert any("labels unrelated source as supporting" in error for error in errors)
+
 def test_checkpoint_revalidation_regenerates_only_invalid_stage_a() -> None:
     class Router:
         def resolve(self, capability: str, prompt: str = "") -> str:
@@ -2797,6 +2834,383 @@ def test_checkpoint_revalidation_regenerates_only_invalid_stage_a() -> None:
         finally:
             os.chdir(previous)
 
+
+class StageBOnlyClient:
+    def __init__(self, package=None):
+        self.package = package or _valid_phase7_change_package()
+        self.calls = []
+        self.last_structured_response_metadata = {
+            "done_reason": "stop",
+            "elapsed_seconds": 0.1,
+            "prompt_tokens_per_second": 100.0,
+            "output_tokens_per_second": 100.0,
+            "first_token_latency_seconds": 0.0,
+        }
+
+    def structured_chat(self, messages, **kwargs):
+        prompt = messages[0]["content"]
+        first_line = prompt.splitlines()[0]
+        self.calls.append(first_line)
+        if not first_line.startswith("STAGE B"):
+            raise AssertionError(
+                "Checkpoint recovery must not start a Stage-A model call: "
+                + first_line
+            )
+        return json.dumps(self.package)
+
+    def unload_model(self, model):
+        return True
+
+
+def _phase7_checkpoint_records_with_irrelevant_saved_fact():
+    records, facts = _phase7_repair_records_and_facts()
+    records[0].lines.append(
+        'val EnableListenTogetherKey = booleanPreferencesKey("enableListenTogether")'
+    )
+    records[0].total_lines = 3
+    return records, facts
+
+
+def _save_completed_phase7_batches(
+    collaboration,
+    goal,
+    records,
+    facts,
+    *,
+    invalid_evidence_id=None,
+    omitted_batch_index=None,
+    include_stale_stage_b=True,
+):
+    batches = collaboration._pack_stage_a_batches(goal, records)
+    checkpoint = collaboration._load_decision_checkpoint(goal, records)
+    completed = {}
+    for batch_index, batch in enumerate(batches, start=1):
+        if batch_index == omitted_batch_index:
+            continue
+        record_ids = {record.evidence_id for record in batch}
+        batch_facts = [
+            dict(fact)
+            for fact in facts
+            if fact["evidence_id"] in record_ids
+        ]
+        if invalid_evidence_id in record_ids:
+            batch_facts = [
+                fact
+                for fact in batch_facts
+                if fact["evidence_id"] != invalid_evidence_id
+            ]
+            batch_facts.append({
+                "evidence_id": invalid_evidence_id,
+                "line_start": 3,
+                "line_end": 3,
+                "surface": "preference_declaration",
+                "fact": "Collector Mode has a persisted preference declaration.",
+            })
+        completed[collaboration._batch_fingerprint(batch)] = {
+            "batch_number": batch_index,
+            "record_ids": sorted(record_ids),
+            "facts": batch_facts,
+            "unknowns": [],
+        }
+    checkpoint["completed_batches"] = completed
+    if include_stale_stage_b:
+        checkpoint["stage_b_completed"] = True
+        checkpoint["stage_b_package"] = _valid_phase7_change_package()
+        checkpoint["stage_b_factset_sha256"] = "STALE"
+    collaboration._save_decision_checkpoint(goal, records, checkpoint)
+    return batches
+
+
+def test_phase7_invalid_saved_facts_recover_without_stage_a_model() -> None:
+    records, facts = _phase7_checkpoint_records_with_irrelevant_saved_fact()
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            client = StageBOnlyClient()
+            collaboration = AICollaborationLayer(client, FakeRouter())
+            _save_completed_phase7_batches(
+                collaboration,
+                goal,
+                records,
+                facts,
+                invalid_evidence_id="E1",
+            )
+            package = collaboration.request_decision_package(
+                "",
+                {"summary": "Phase 7 checkpoint recovery."},
+                goal,
+                records,
+            )
+            assert package["plan"]["change_required"] is True
+            assert client.calls == [
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION"
+            ]
+            checkpoint = collaboration._load_decision_checkpoint(goal, records)
+            assert checkpoint["stage_b_completed"] is True
+            assert (
+                checkpoint["stage_b_factset_sha256"]
+                == checkpoint["stage_a_factset_sha256"]
+            )
+            recovered = [
+                saved
+                for saved in checkpoint["completed_batches"].values()
+                if saved.get("recovery_mode") == "deterministic_fact_level"
+            ]
+            assert recovered, checkpoint
+            assert any(
+                fact["evidence_id"] == "E1"
+                and fact["surface"] == "preference_declaration"
+                and fact["line_start"] <= 1 <= fact["line_end"]
+                for saved in recovered
+                for fact in saved["facts"]
+            )
+        finally:
+            os.chdir(previous)
+
+
+def test_phase7_interrupted_missing_batch_reconstructs_without_model() -> None:
+    records, facts = _phase7_repair_records_and_facts()
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            client = StageBOnlyClient()
+            collaboration = AICollaborationLayer(client, FakeRouter())
+            batches = collaboration._pack_stage_a_batches(goal, records)
+            omitted = max(1, len(batches))
+            _save_completed_phase7_batches(
+                collaboration,
+                goal,
+                records,
+                facts,
+                omitted_batch_index=omitted,
+            )
+            collaboration.request_decision_package(
+                "",
+                {"summary": "Resume after Ctrl+C."},
+                goal,
+                records,
+            )
+            assert client.calls == [
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION"
+            ]
+            checkpoint = collaboration._load_decision_checkpoint(goal, records)
+            assert len(checkpoint["completed_batches"]) == len(batches)
+            assert any(
+                saved.get("recovery_mode")
+                == "deterministic_interrupted_batch"
+                for saved in checkpoint["completed_batches"].values()
+            )
+        finally:
+            os.chdir(previous)
+
+
+
+def test_real_seven_batch_resume_repairs_without_stage_a_models() -> None:
+    surfaces_and_markers = [
+        ("preference_declaration", 'val CollectorModeKey = booleanPreferencesKey("collectorMode")'),
+        ("preference_write_path", 'onCheckedChange = { onCollectorModeChange(it) }'),
+        ("preference_observation_path", 'val collectorMode = rememberPreference(CollectorModeKey, false)'),
+        ("navigation_graph", 'val navigationItems = remember(collectorMode) { Screens.MainScreens }'),
+        ("live_destination_transition", 'LaunchedEffect(collectorMode, currentRoute) { navController.navigate(Screens.Library.route) }'),
+        ("online_home_reachability", 'val homeRoute = Screens.Home.route'),
+        ("navigation_graph", 'NavHost(navController, startDestination = Screens.Home.route)'),
+    ]
+    records = []
+    for index, (surface, marker_line) in enumerate(surfaces_and_markers, start=1):
+        lines = [
+            f"// filler {index}-{line_number} " + ("x" * 100)
+            for line_number in range(1, 73)
+        ]
+        lines[35] = marker_line
+        records.append(EvidenceRecord(
+            evidence_id=f"E{index}",
+            name=f"Evidence{index}.kt",
+            path=f"src/Evidence{index}.kt",
+            lines=lines,
+            total_lines=len(lines),
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=100 - index,
+            coverage_tags=[surface],
+        ))
+
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            client = StageBOnlyClient()
+            collaboration = AICollaborationLayer(client, FakeRouter())
+            batches = collaboration._pack_stage_a_batches(goal, records)
+            assert len(batches) == 7, len(batches)
+            checkpoint = collaboration._load_decision_checkpoint(goal, records)
+            completed = {}
+            for batch_index, batch in enumerate(batches, start=1):
+                if batch_index == 4:
+                    continue
+                record = batch[0]
+                surface = record.coverage_tags[0]
+                if batch_index <= 3:
+                    fact = collaboration._deterministic_fact(record, surface)
+                    assert fact is not None
+                else:
+                    fact = {
+                        "evidence_id": record.evidence_id,
+                        "line_start": 1,
+                        "line_end": 1,
+                        "surface": surface,
+                        "fact": "This intentionally stale fact cites filler text.",
+                    }
+                completed[collaboration._batch_fingerprint(batch)] = {
+                    "batch_number": batch_index,
+                    "record_ids": [record.evidence_id],
+                    "facts": [fact],
+                    "unknowns": [],
+                }
+            checkpoint["completed_batches"] = completed
+            checkpoint["stage_b_completed"] = True
+            checkpoint["stage_b_package"] = _valid_phase7_change_package()
+            checkpoint["stage_b_factset_sha256"] = "STALE"
+            collaboration._save_decision_checkpoint(goal, records, checkpoint)
+
+            collaboration.request_decision_package(
+                "",
+                {"summary": "Real seven-batch interruption shape."},
+                goal,
+                records,
+            )
+            assert client.calls == [
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION"
+            ]
+            updated = collaboration._load_decision_checkpoint(goal, records)
+            assert len(updated["completed_batches"]) == 7
+            recovery_modes = {
+                saved.get("recovery_mode")
+                for saved in updated["completed_batches"].values()
+            }
+            assert "deterministic_interrupted_batch" in recovery_modes
+            assert "deterministic_fact_level" in recovery_modes
+        finally:
+            os.chdir(previous)
+
+def test_phase7_unrecoverable_checkpoint_blocks_before_model_retry() -> None:
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="PreferenceKeys.kt",
+        path="src/PreferenceKeys.kt",
+        lines=[
+            'val EnableListenTogetherKey = booleanPreferencesKey("enableListenTogether")'
+        ],
+        total_lines=1,
+        required_for_decision=True,
+        source_line_start=1,
+        relevance_score=100,
+        coverage_tags=["preference_declaration"],
+    )
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            collaboration = AICollaborationLayer(
+                NeverCallClient(),
+                FakeRouter(),
+            )
+            batch = collaboration._pack_stage_a_batches(goal, [record])[0]
+            batch_key = collaboration._batch_fingerprint(batch)
+            checkpoint = collaboration._load_decision_checkpoint(goal, [record])
+            checkpoint["completed_batches"] = {
+                batch_key: {
+                    "batch_number": 1,
+                    "record_ids": ["E1"],
+                    "facts": [{
+                        "evidence_id": "E1",
+                        "line_start": 1,
+                        "line_end": 1,
+                        "surface": "preference_declaration",
+                        "fact": "Collector Mode has a persisted key.",
+                    }],
+                    "unknowns": [],
+                }
+            }
+            collaboration._save_decision_checkpoint(goal, [record], checkpoint)
+            try:
+                collaboration.request_decision_package(
+                    "",
+                    {"summary": "Invalid checkpoint."},
+                    goal,
+                    [record],
+                )
+            except RuntimeError as error:
+                message = str(error)
+                assert "before any local-model retry" in message
+                assert "batch 1" in message
+            else:
+                raise AssertionError("Unrecoverable checkpoint must block.")
+            preserved = collaboration._load_decision_checkpoint(goal, [record])
+            assert batch_key in preserved["completed_batches"]
+        finally:
+            os.chdir(previous)
+
+
+def test_stage_b_factset_fingerprint_rejects_stale_package() -> None:
+    goal = "Investigate a navigation function."
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="Navigation.kt",
+        path="src/Navigation.kt",
+        lines=["fun navigation() = Unit"],
+        total_lines=1,
+        required_for_decision=False,
+        source_line_start=1,
+        relevance_score=100,
+        coverage_tags=[],
+    )
+    fact = {
+        "evidence_id": "E1",
+        "file": record.path,
+        "line_start": 1,
+        "line_end": 1,
+        "surface": "supporting",
+        "fact": "The current source defines the navigation function.",
+        "verified_excerpt": record.lines[0],
+    }
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            client = StageBOnlyClient(_decision_package(False))
+            collaboration = AICollaborationLayer(client, FakeRouter())
+            batch_key = collaboration._batch_fingerprint([record])
+            factset_sha256 = collaboration._factset_fingerprint([fact], [])
+            checkpoint = {
+                "completed_batches": {
+                    batch_key: {"facts": [fact], "unknowns": []}
+                },
+                "stage_a_factset_sha256": factset_sha256,
+                "stage_b_completed": True,
+                "stage_b_package": _decision_package(False),
+                "stage_b_factset_sha256": "STALE",
+            }
+            collaboration._save_decision_checkpoint(goal, [record], checkpoint)
+            collaboration.request_decision_package(
+                "",
+                {"summary": ""},
+                goal,
+                [record],
+            )
+            assert client.calls == [
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION"
+            ]
+            updated = collaboration._load_decision_checkpoint(goal, [record])
+            assert updated["stage_b_factset_sha256"] == factset_sha256
+        finally:
+            os.chdir(previous)
+
 def main() -> int:
     tests = [
         test_build_resolution,
@@ -2847,12 +3261,18 @@ def main() -> int:
         test_repair_schema_can_patch_analysis_quality_fields,
         test_review_engine_defense_blocks_low_confidence_change,
         test_semantic_surface_validation_rejects_irrelevant_preference_fact,
+        test_phase7_required_supporting_fact_must_be_goal_relevant,
         test_checkpoint_revalidation_regenerates_only_invalid_stage_a,
+        test_phase7_invalid_saved_facts_recover_without_stage_a_model,
+        test_phase7_interrupted_missing_batch_reconstructs_without_model,
+        test_real_seven_batch_resume_repairs_without_stage_a_models,
+        test_phase7_unrecoverable_checkpoint_blocks_before_model_retry,
+        test_stage_b_factset_fingerprint_rejects_stale_package,
     ]
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v1.6.3 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v1.6.4 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

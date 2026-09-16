@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.6.4 — Deterministic Stage-A Recovery and Fact-Set Binding — July 18, 2026
+
+- Replaced whole-batch Phase-7 checkpoint regeneration with deterministic fact-level recovery from exact source anchors.
+- Valid facts are retained; only semantically invalid facts are removed.
+- Interrupted missing batches are reconstructed and checkpointed without a model call.
+- Added a direct seven-batch regression reproducing the real Echo Music interruption: batches 1–3 resume, batch 4 reconstructs, batches 5–7 sanitize, and no Stage-A model is called.
+- Required `supporting` facts must contain goal-relevant architecture markers, closing the unrelated-evidence loophole.
+- If exact source anchors are unavailable, recovery blocks before any local-model retry instead of spending another 40+ minutes on two models.
+- Stage-B packages are now bound to the SHA-256 of the validated Stage-A fact set; stale or legacy packages are discarded automatically.
+- Stage-B invalidation is persisted immediately after every Stage-A change, so interruption cannot leave a stale decision marked reusable.
+- Existing configuration, runtime state, logs, telemetry, and `1.5.6`-keyed checkpoints remain compatible.
+- Consolidated suite: **55/55 offline tests passed**.
+
 ## v1.6.3 — Decision Quality and Semantic Checkpoint Revalidation — July 18, 2026
 
 - Added a deterministic decision-quality gate before planning and owner approval.

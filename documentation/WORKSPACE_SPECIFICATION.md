@@ -34,7 +34,7 @@ Ranked source windows
 → deterministic decision validation
 ```
 
-Stage-A checkpoints are resumable. Stage-B citations must reuse validated Stage-A ranges.
+Stage-A checkpoints are resumable. During Phase-7 migration, each saved fact is revalidated independently. Invalid facts and interrupted missing batches are rebuilt deterministically from exact marker-bearing source ranges; recovery never starts a local model. Stage-B citations must reuse validated Stage-A ranges, and a completed Stage-B package is reusable only when its saved Stage-A fact-set SHA-256 matches the current validated facts.
 
 ## Device Engine Contract
 
