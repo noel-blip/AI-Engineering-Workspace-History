@@ -1,0 +1,1281 @@
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_REAL_EVIDENCE_REPLAY.json g4_current_signature_work/GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_REAL_EVIDENCE_REPLAY.json
+--- g4_hash_fix_work/W7/GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_REAL_EVIDENCE_REPLAY.json	1970-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_REAL_EVIDENCE_REPLAY.json	2026-08-03 14:15:09.398273801 +0000
+@@ -0,0 +1,38 @@
++{
++  "schema": "workspace-v7-gate4-current-durable-retry-signature-real-evidence-replay-1",
++  "owner_run_created_local": "2026-08-03T19:11:55.956544+05:30",
++  "release_root": "C:\\Users\\91939\\Downloads\\G4_LEGACY_ATTEMPT_FIX\\W7",
++  "completed_before_blocker": {
++    "offline_acceptance": "322/322 PASS",
++    "local_model_acceptance": "PASS",
++    "transactional_installation": "PASS",
++    "runtime_preservation": "PASS",
++    "echo_readonly_preflight": "PASS"
++  },
++  "stage": "5/6 - CLEARING ANY FAILED OR INCOMPLETE PLANNING DRAFT",
++  "failure": {
++    "code": "CONTRACT_INVALID",
++    "message": "Failed-DECIDE recovery does not match the exact owner-checklist retry failure.",
++    "first_protocol_error_exists": false,
++    "retry_boundary_error_exists": false,
++    "state_attempt_present": false,
++    "state_attempt": null,
++    "state_boundary": {
++      "status": "BLOCKED_PROVIDER_PROTOCOL",
++      "kind": "request_too_large",
++      "request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
++      "request_bytes": 15550,
++      "max_request_bytes": 14336
++    }
++  },
++  "prior_recognized_signature": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
++  "safety_result": {
++    "task_state_changed": false,
++    "echo_music_modified": false,
++    "approval_created": false,
++    "build_started": false,
++    "phone_action_started": false,
++    "commit_created": false,
++    "later_stage_started": false
++  }
++}
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/OFFLINE_ACCEPTANCE_OUTPUT.txt g4_current_signature_work/OFFLINE_ACCEPTANCE_OUTPUT.txt
+--- g4_hash_fix_work/W7/OFFLINE_ACCEPTANCE_OUTPUT.txt	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/OFFLINE_ACCEPTANCE_OUTPUT.txt	2026-08-03 14:20:56.854273801 +0000
+@@ -1,25 +1,23 @@
+-AI Engineering Workspace V7 construction verification
+-Release: AI-ENGINEERING-WORKSPACE-V7-GATE4-LEGACY-RETRY-ATTEMPT-OMISSION-RECOVERY-CANDIDATE-20260803
++AI Engineering Workspace V7 — exact construction verification
++Candidate: Gate 4 current durable retry signature recovery
+ 
+-RESULT
+-- Python compileall: PASS
+-- Changed-scope and non-platform-sensitive acceptance: 292/292 PASS across 19 isolated test modules
+-- Critical Gate-4 recovery/contract subset: 34/34 PASS
+-- Exact historical missing-attempt recovery: PASS
+-- Wrong legacy request hash fails closed: PASS
+-- Current explicit-attempt recovery remains valid: PASS
+-- Construction View legacy identity reporting: PASS
++Compileall: PASS
+ 
+-ENVIRONMENT LIMITATION
+-The active construction container uses Linux with Python 3.13. Three existing modules contain process/timing assertions tuned for the owner Windows Python 3.12 environment:
+-- test_process_repository.py
+-- test_provider_process_faults.py
+-- test_self_test_runner.py
++Changed-scope targeted suites:
++- test_gate4_controller_owned_goal.py: 10/10 PASS
++- test_construction_site.py: 7/7 PASS
++- Total targeted: 17/17 PASS
+ 
+-Those Linux failures reproduce against the unmodified G4_STAGE5_FIX base package and are outside this correction's changed scope. They are not represented as passes here. The exact release must therefore run its complete 322-test Windows acceptance gate before installation, exactly as the owner launcher requires.
++Supporting safety suites executed in this construction environment:
++- 19 modules selected
++- 252 tests executed
++- 248 PASS
++- 4 process/timing tests FAIL in this Linux Python 3.13 container
+ 
+-OWNER WINDOWS ACCEPTANCE
+-PENDING for this exact sealed release.
++The same four failures reproduce unchanged in the unmodified G4_LEGACY_ATTEMPT_FIX base tree:
++- test_process_repository.ProcessRunnerTests.test_idle_timeout_terminates_after_output_stops
++- test_provider_process_faults.ProcessFaultTests.test_timeout_log_and_json_receipt_capture_termination
++- test_provider_process_faults.ProcessFaultTests.test_timeout_terminates_child_and_grandchild_process_tree
++- test_self_test_runner.IsolatedSelfTestRunnerTests.test_modules_are_isolated_from_interpreter_global_state
+ 
+-ECHO MUSIC
+-Not accessed or modified during package construction.
++These four tests are unchanged by this correction. The complete release now contains 324 tests. Exact Windows owner acceptance and real local-model acceptance remain required before installation/resume claims for this candidate.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/OFFLINE_ACCEPTANCE_REPORT.json g4_current_signature_work/OFFLINE_ACCEPTANCE_REPORT.json
+--- g4_hash_fix_work/W7/OFFLINE_ACCEPTANCE_REPORT.json	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/OFFLINE_ACCEPTANCE_REPORT.json	2026-08-03 14:20:57.958273801 +0000
+@@ -1,24 +1,30 @@
+ {
+-  "schema": "workspace-v7-offline-acceptance-report-3",
+-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-LEGACY-RETRY-ATTEMPT-OMISSION-RECOVERY-CANDIDATE-20260803",
+-  "created_utc": "2026-08-03T13:34:40.351559+00:00",
+-  "status": "CHANGED_SCOPE_PASS_FULL_WINDOWS_PENDING",
+-  "execution_environment": "container-linux-python-3.13-construction",
++  "broader_construction": {
++    "base_reproduction": "The same four failures reproduce in the unmodified G4_LEGACY_ATTEMPT_FIX tree under this Linux Python 3.13 environment.",
++    "failed": 4,
++    "modules_executed": 19,
++    "passed": 248,
++    "platform_sensitive_failures": [
++      "test_process_repository.ProcessRunnerTests.test_idle_timeout_terminates_after_output_stops",
++      "test_provider_process_faults.ProcessFaultTests.test_timeout_log_and_json_receipt_capture_termination",
++      "test_provider_process_faults.ProcessFaultTests.test_timeout_terminates_child_and_grandchild_process_tree",
++      "test_self_test_runner.IsolatedSelfTestRunnerTests.test_modules_are_isolated_from_interpreter_global_state"
++    ],
++    "tests": 252
++  },
++  "candidate": "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY",
+   "compileall": "PASS",
+-  "passed_module_count": 19,
+-  "passed_tests": 292,
+-  "critical_gate4_tests": 34,
+-  "critical_gate4_status": "PASS",
+-  "total_release_tests": 322,
+-  "windows_full_acceptance": "PENDING",
+-  "platform_sensitive_modules_not_claimed_passed": [
+-    "test_process_repository.py",
+-    "test_provider_process_faults.py",
+-    "test_self_test_runner.py"
+-  ],
+-  "baseline_reproduction": "The same Linux process/timing failures reproduce against the unmodified G4_STAGE5_FIX base package.",
+-  "output_path": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+-  "output_sha256": "5c90666ef544db5c01614bc111a38f74dd9aca5825966ac61fee004a41b88c55",
+-  "real_evidence": "GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_REAL_EVIDENCE_REPLAY.json",
+-  "echo_music_mutated": false
++  "real_local_model_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
++  "release_test_count": 324,
++  "schema": "workspace-v7-offline-acceptance-report-2",
++  "targeted": {
++    "failed": 0,
++    "modules": [
++      "test_gate4_controller_owned_goal.py",
++      "test_construction_site.py"
++    ],
++    "passed": 17,
++    "tests": 17
++  },
++  "windows_owner_acceptance": "PENDING"
+ }
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/README.md g4_current_signature_work/README.md
+--- g4_hash_fix_work/W7/README.md	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/README.md	2026-08-03 14:15:11.002273801 +0000
+@@ -1,3 +1,7 @@
++# Current Stage-5 Durable Signature Correction
++
++The latest Windows owner log proved that the active durable DECIDE failure carries request SHA-256 `7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044`, not only the earlier documented `3ff87d1b...` seal. This release recognizes both exact evidence-backed signatures as a closed set while retaining all phase, approval, side-effect, Git, and four-target byte guards. The current signature is recorded as `durable-owner-checklist-retry-v2`.
++
+ # AI Engineering Workspace V7 — Gate 4 Legacy Retry Recovery
+ 
+ Local-only, evidence-first engineering controller for Echo Music.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/WORKSPACE_STATUS.json g4_current_signature_work/WORKSPACE_STATUS.json
+--- g4_hash_fix_work/W7/WORKSPACE_STATUS.json	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/WORKSPACE_STATUS.json	2026-08-03 14:22:35.834273801 +0000
+@@ -1,4 +1,13 @@
+ {
++  "accepted_retry_signature_policy": {
++    "max_request_bytes": 14336,
++    "mode": "closed_exact_set",
++    "request_bytes": 15550,
++    "signatures": {
++      "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b": "documented-owner-checklist-retry-v1",
++      "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044": "durable-owner-checklist-retry-v2"
++    }
++  },
+   "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+   "checkpoint_preservation": "49 COMPLETED CHUNKS AND 207 FACTS MUST SURVIVE INSTALLATION BYTE-FOR-BYTE",
+   "configured_models": {
+@@ -6,53 +15,137 @@
+     "implementation": "qwen3.5:9b-q4_K_M"
+   },
+   "construction_compileall": "PASS",
+-  "construction_output_sha256": "5c90666ef544db5c01614bc111a38f74dd9aca5825966ac61fee004a41b88c55",
++  "construction_output_sha256": "1c541c2bf6e59babc36b2015ad90b7a911e73f237712ee3730a1d013bab6f68d",
++  "construction_site_failure_explanation": {
++    "model_names_hidden_from_validated_response_events": true,
++    "parses_last_machine_readable_failure": true,
++    "prints_evidence_flags": true,
++    "prints_plain_reason": true,
++    "prints_technical_code": true
++  },
++  "construction_site_view": {
++    "full_raw_log": "acceptance-logs/construction-site-<timestamp>.log",
++    "observational_only": true,
++    "primary_owner_window": "plain-language physical work stages",
++    "shows": [
++      "what is being handled",
++      "what is protected",
++      "what changed",
++      "what did not change",
++      "why work stopped",
++      "what remains"
++    ],
++    "stages": [
++      "safety-rail rehearsal",
++      "local-worker practice",
++      "staged toolbox installation",
++      "read-only app inspection",
++      "failed-draft quarantine",
++      "real planning and safe candidate assembly"
++    ],
++    "structured_event_log": "runtime/live/baseline-live-<timestamp>.jsonl",
++    "suppresses_from_primary_view": [
++      "individual test names",
++      "model names and stream counters",
++      "raw JSON",
++      "source dumps",
++      "hidden reasoning"
++    ]
++  },
+   "construction_test_duration_seconds": null,
+   "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
++  "continuity_documentation": {
++    "echo_all_1271_file_draft_map": true,
++    "echo_phase_1_10_detailed_mirror": true,
++    "echo_repository_write_deferred_until_clean_baseline": true,
++    "machine_readable_context": true,
++    "workspace_file_map": true,
++    "workspace_gate_1_8_detailed": true
++  },
++  "contract_rejection": {
++    "durable_state_contract_hash_guarded": true,
++    "exact_rejected_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
++    "full_semantic_loader_for_all_normal_consumers": true,
++    "git_and_target_hash_guarded": true,
++    "pre_execute_only": true,
++    "preserves_understand_checkpoints_and_facts": true,
++    "rejection_archive_before_removal": true,
++    "reopens_same_task_at_decide": true,
++    "seal_only_loader_for_rejection": true,
++    "task_project_and_project_root_identity_guarded": true,
++    "unapproved_only": true
++  },
++  "contract_semantic_protection": {
++    "contract_validation_requires_manual_observation": true,
++    "controller_owned_grouped_device_obligation": true,
++    "empty_replacement_only": true,
++    "exact_diagnostic_line_controller_derived": true,
++    "exact_start_end_line_enum": true,
++    "expected_safe_mainactivity_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
++    "final_goal_copied_from_task_request": true,
++    "owner_success_criteria_exact_enum": true,
++    "structural_adjacent_line_widening_rejected": true
++  },
++  "controller_owned_goal_criteria": {
++    "exact_ordered_schema_values_stamped_before_validation": true,
++    "final_exact_task_validation": true,
++    "normalization_receipt": "controller-normalization.json",
++    "raw_model_output_preserved": true,
++    "repair_hint_max_chars": 512,
++    "schema_owned_values_repeated_in_retry_prompt": false
++  },
++  "current_durable_retry_signature": {
++    "attempt_field_present": false,
++    "max_request_bytes": 14336,
++    "owner_evidence": "LATEST_WORKSPACE_OUTPUT.txt created 2026-08-03T19:11:55.956544+05:30",
++    "request_bytes": 15550,
++    "request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
++    "signature_id": "durable-owner-checklist-retry-v2"
++  },
+   "decision_limits": {
+-    "max_selected_facts": 24,
+-    "num_ctx": 8192,
+-    "num_predict": 1024,
++    "boundary_raised": false,
++    "corrected_request_bytes": 13295,
++    "corrected_request_sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
++    "format_schema_duplicated_in_prompt": false,
++    "latest_failed_retry_bytes": 15550,
++    "latest_failed_retry_excess_bytes": 1214,
++    "latest_failed_retry_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+     "max_request_bytes": 14336,
++    "max_selected_facts": 24,
+     "model_visible_fact_fields": [
+       "fact_id",
+       "path",
+       "claim"
+     ],
+-    "format_schema_duplicated_in_prompt": false,
+-    "think": false,
+-    "real_failed_request_bytes": 14851,
+-    "real_failed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
+-    "corrected_request_bytes": 13295,
+-    "corrected_request_sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
+-    "remaining_margin_bytes": 1041,
++    "num_ctx": 8192,
++    "num_predict": 1024,
++    "owner_success_criteria_closed_schema_copy": true,
++    "owner_success_criteria_controller_stamped": true,
+     "owner_success_criteria_duplicated_in_user_payload": false,
+     "owner_success_criteria_exact_once_in_response_schema": true,
+     "owner_success_criteria_user_payload_copy": false,
+-    "owner_success_criteria_closed_schema_copy": true,
+-    "boundary_raised": false,
++    "real_failed_request_bytes": 14851,
++    "real_failed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
++    "remaining_margin_bytes": 1041,
+     "required_target_count": 4,
+     "required_target_fact_count": 4,
+-    "latest_failed_retry_bytes": 15550,
+-    "latest_failed_retry_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+-    "latest_failed_retry_excess_bytes": 1214,
+-    "owner_success_criteria_controller_stamped": true
++    "think": false
+   },
+   "decision_protocol": {
++    "all_owner_required_targets_mandatory": true,
+     "blocked_requires_nonempty_blockers": true,
++    "bounded_repair_hints": true,
++    "exact_complete_owner_success_set": true,
+     "exact_fact_id_enum": true,
+     "exact_status_enum": true,
+     "exact_target_path_enum": true,
+-    "ready_requires_empty_blockers": true,
+-    "single_exact_error_protocol_repair": true,
+-    "typed_nested_arrays": true,
+-    "all_owner_required_targets_mandatory": true,
+     "one_required_fact_per_mandatory_target": true,
+-    "exact_complete_owner_success_set": true,
+-    "owner_goal_criteria_model_authored": false,
+     "owner_goal_criteria_controller_owned": true,
++    "owner_goal_criteria_model_authored": false,
+     "raw_model_goal_copy_preserved_for_evidence": true,
+-    "bounded_repair_hints": true
++    "ready_requires_empty_blockers": true,
++    "single_exact_error_protocol_repair": true,
++    "typed_nested_arrays": true
+   },
+   "fact_chunk_limits": {
+     "records": 80,
+@@ -63,222 +156,146 @@
+     "max_items_per_chunk": 6,
+     "num_predict": 1024
+   },
++  "failed_decide_recovery": {
++    "approval_and_side_effects_forbidden": true,
++    "canonical_state_and_failure_receipt_match_required": true,
++    "exact_attempt": 2,
++    "exact_max_request_bytes": 14336,
++    "exact_request_bytes": 15550,
++    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
++    "exact_state_signature_fallback_when_absent": true,
++    "git_and_guarded_target_bytes_reverified": true,
++    "legacy_per_attempt_files_hashed_when_present": true,
++    "preserves_understand": true,
++    "wrong_signature_blocks_without_state_change": true
++  },
+   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+-  "gate4": "LEGACY_RETRY_ATTEMPT_OMISSION_RECOVERY_PENDING_OWNER_RUN",
++  "gate4": "CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY_PENDING_OWNER_RUN",
+   "gate4_echo_mutation": false,
+-  "gate4_root_cause": "STAGE5_REQUIRED_ATTEMPT_2_IN_DURABLE_FAILURE_BUT_G4_FOUR_PIECE_FIX_HISTORICAL_WRITER_OMITTED_ATTEMPT_FIELD",
++  "gate4_root_cause": "STAGE5_RECOGNIZED_ONLY_PRIOR_3FF8_RETRY_SEAL_WHILE_ACTIVE_DURABLE_STATE_CARRIED_EXACT_7095_RETRY_SEAL",
++  "gate4_status": "EXACT_CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY_PENDING_OWNER_RUN",
+   "goal_achieved_for_release": false,
+-  "next_gate": "Run the exact candidate on Windows; accept only the exact legacy missing-attempt retry seal; preserve the same task and UNDERSTAND evidence; redraw and independently inspect the four-target contract.",
+-  "offline_acceptance": "CHANGED_SCOPE_AND_NON_PLATFORM_SENSITIVE_292_OF_292_PASS_ACROSS_19_MODULES; CRITICAL_GATE4_34_OF_34_PASS; FULL_322_TEST_WINDOWS_ACCEPTANCE_REQUIRED",
+-  "offline_test_count": 322,
+-  "owner_windows_acceptance": "PENDING OWNER RUN OF THIS EXACT SEALED RELEASE",
+-  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+-  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_EXACT_STAGE_FAILURE_REASON_PROTECTED_STATE_TECHNICAL_CODE_AND_SEPARATE_RAW_EVIDENCE",
+-  "provider_deadlines": {
+-    "connect_seconds": 30,
+-    "first_byte_seconds": 900,
+-    "idle_seconds": 400,
+-    "wall_seconds": 1200
+-  },
+-  "real_evidence_replay": "GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_REAL_EVIDENCE_REPLAY.json",
+-  "reason": "The latest owner run proved Stage 5 still blocked. Exact source inspection of the historical G4_FOUR_PIECE_FIX provider proves the durable boundary record omitted only the attempt field while preserving the exact request hash, byte count, maximum, status, and kind.",
+-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-LEGACY-RETRY-ATTEMPT-OMISSION-RECOVERY-CANDIDATE-20260803",
+-  "release_status": "GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_RECOVERY_CANDIDATE",
+-  "runtime_preservation": {
+-    "mismatch_restores_previous_installation": true,
+-    "relative_path_size_sha256_fingerprint": true,
+-    "transactional_backup_copy": true
+-  },
+-  "schema": "workspace-v7-status-2",
+-  "structured_thinking": "DISABLED_TOP_LEVEL_OLLAMA_API_FIELD",
+-  "workspace_protocol": "7",
+-  "local_acceptance_probe_order": [
+-    "qwen2.5 basic decision",
+-    "qwen2.5 production decision",
+-    "qwen2.5 production facts",
+-    "qwen3.5 implementation"
+-  ],
+-  "local_acceptance_progress": "STREAMED_AND_LOGGED_WITH_EXACT_EXIT_CODE",
+-  "local_acceptance_launcher_redirection": "POWERSHELL_COMPATIBLE_2>&1_WITHOUT_CMD_CARETS",
+   "implementation_protocol": {
+-    "exact_per_target_path_enum": true,
+-    "exact_target_local_fact_id_enum": true,
++    "bounded_numbered_source_excerpts": true,
+     "closed_change_object_keys": true,
+     "controller_materialized_owner_adopt": true,
+-    "bounded_numbered_source_excerpts": true,
+-    "line_edit_only_existing_modify": true,
+     "controller_sealed_region_hashes": true,
+-    "request_max_bytes": 24576,
++    "create_capability_preserved": true,
++    "exact_per_target_path_enum": true,
++    "exact_target_local_fact_id_enum": true,
++    "length_exhaustion_retryable": false,
++    "line_edit_only_existing_modify": true,
+     "num_ctx": 8192,
+     "num_predict": 768,
+-    "schema_duplicated_in_prompt": false,
+-    "length_exhaustion_retryable": false,
+-    "create_capability_preserved": true
+-  },
+-  "contract_semantic_protection": {
+-    "exact_diagnostic_line_controller_derived": true,
+-    "exact_start_end_line_enum": true,
+-    "empty_replacement_only": true,
+-    "structural_adjacent_line_widening_rejected": true,
+-    "expected_safe_mainactivity_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+-    "owner_success_criteria_exact_enum": true,
+-    "final_goal_copied_from_task_request": true,
+-    "controller_owned_grouped_device_obligation": true,
+-    "contract_validation_requires_manual_observation": true
+-  },
+-  "contract_rejection": {
+-    "exact_rejected_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+-    "unapproved_only": true,
+-    "pre_execute_only": true,
+-    "git_and_target_hash_guarded": true,
+-    "rejection_archive_before_removal": true,
+-    "preserves_understand_checkpoints_and_facts": true,
+-    "reopens_same_task_at_decide": true,
+-    "seal_only_loader_for_rejection": true,
+-    "full_semantic_loader_for_all_normal_consumers": true,
+-    "durable_state_contract_hash_guarded": true,
+-    "task_project_and_project_root_identity_guarded": true
+-  },
+-  "continuity_documentation": {
+-    "workspace_gate_1_8_detailed": true,
+-    "workspace_file_map": true,
+-    "echo_phase_1_10_detailed_mirror": true,
+-    "echo_all_1271_file_draft_map": true,
+-    "machine_readable_context": true,
+-    "echo_repository_write_deferred_until_clean_baseline": true
+-  },
+-  "post_rejection_recovery": {
+-    "exact_rejection_receipt_required": true,
+-    "archived_contract_hash_required": true,
+-    "git_and_target_bytes_reverified": true,
+-    "stale_decide_transaction_quarantined": true,
+-    "understand_checkpoints_preserved": 49,
+-    "facts_preserved": 207,
+-    "idempotent_when_clean": true
+-  },
+-  "live_workbench": {
+-    "launcher_enabled": true,
+-    "primary_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
+-    "shows_physical_project_actions": true,
+-    "raw_test_names_primary": false,
+-    "model_names_and_event_counts_primary": false,
+-    "full_technical_session_log": true,
+-    "jsonl_log_under_runtime_live": true,
+-    "truthful_heartbeat_without_fake_percentage": true,
+-    "hidden_reasoning_exposed": false,
+-    "progress_failure_changes_verdict": false
++    "request_max_bytes": 24576,
++    "schema_duplicated_in_prompt": false
+   },
+-  "gate4_status": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
+   "latest_blocker": {
+-    "phase": "DECIDE",
++    "approval": false,
++    "echo_mutation": false,
+     "first_response_completed": true,
+     "model_goal_item_count": 1,
++    "phase": "DECIDE",
+     "required_goal_item_count": 11,
+-    "retry_request_bytes": 15550,
+-    "retry_max_bytes": 14336,
+     "retry_excess_bytes": 1214,
++    "retry_max_bytes": 14336,
++    "retry_request_bytes": 15550,
+     "retry_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+-    "echo_mutation": false,
+-    "approval": false,
+     "side_effects": []
+   },
+-  "next_authorized_action": "Run the construction-site owner launcher; archive only the exact failed DECIDE transaction; resume same task; controller-stamp exact owner criteria; require all four targets; stop for independent review.",
+-  "construction_site_view": {
+-    "primary_owner_window": "plain-language physical work stages",
+-    "stages": [
+-      "safety-rail rehearsal",
+-      "local-worker practice",
+-      "staged toolbox installation",
+-      "read-only app inspection",
+-      "failed-draft quarantine",
+-      "real planning and safe candidate assembly"
+-    ],
+-    "shows": [
+-      "what is being handled",
+-      "what is protected",
+-      "what changed",
+-      "what did not change",
+-      "why work stopped",
+-      "what remains"
+-    ],
+-    "suppresses_from_primary_view": [
+-      "individual test names",
+-      "model names and stream counters",
+-      "raw JSON",
+-      "source dumps",
+-      "hidden reasoning"
+-    ],
+-    "full_raw_log": "acceptance-logs/construction-site-<timestamp>.log",
+-    "structured_event_log": "runtime/live/baseline-live-<timestamp>.jsonl",
+-    "observational_only": true
+-  },
+   "latest_owner_result": {
+-    "safety_rehearsals": "PASS",
+-    "local_models": "PASS",
+-    "transactional_install": "PASS",
+-    "runtime_preservation": "PASS",
+-    "echo_read_only_preflight": "PASS",
+-    "previous_incomplete_contract_quarantine": "PASS",
+     "decision_first_transport": "COMPLETED",
+     "decision_validation": "BLOCKED_INCOMPLETE_OWNER_CRITERIA",
++    "echo_mutation": false,
++    "echo_read_only_preflight": "PASS",
++    "local_models": "PASS",
++    "previous_incomplete_contract_quarantine": "PASS",
+     "repair_retry": "BLOCKED_BEFORE_TRANSPORT_REQUEST_TOO_LARGE",
+-    "echo_mutation": false
++    "runtime_preservation": "PASS",
++    "safety_rehearsals": "PASS",
++    "transactional_install": "PASS"
+   },
+-  "controller_owned_goal_criteria": {
+-    "raw_model_output_preserved": true,
+-    "exact_ordered_schema_values_stamped_before_validation": true,
+-    "normalization_receipt": "controller-normalization.json",
+-    "final_exact_task_validation": true,
+-    "repair_hint_max_chars": 512,
+-    "schema_owned_values_repeated_in_retry_prompt": false
++  "live_workbench": {
++    "full_technical_session_log": true,
++    "hidden_reasoning_exposed": false,
++    "jsonl_log_under_runtime_live": true,
++    "launcher_enabled": true,
++    "model_names_and_event_counts_primary": false,
++    "primary_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
++    "progress_failure_changes_verdict": false,
++    "raw_test_names_primary": false,
++    "shows_physical_project_actions": true,
++    "truthful_heartbeat_without_fake_percentage": true
+   },
++  "local_acceptance_launcher_redirection": "POWERSHELL_COMPATIBLE_2>&1_WITHOUT_CMD_CARETS",
++  "local_acceptance_probe_order": [
++    "qwen2.5 basic decision",
++    "qwen2.5 production decision",
++    "qwen2.5 production facts",
++    "qwen3.5 implementation"
++  ],
++  "local_acceptance_progress": "STREAMED_AND_LOGGED_WITH_EXACT_EXIT_CODE",
++  "manifest_verification": "PASS",
++  "module_count": 22,
++  "next_authorized_action": "Run the construction-site owner launcher; archive only the exact current failed DECIDE transaction; resume the same task; require all four targets; stop for independent review.",
++  "next_gate": "Run the exact candidate on Windows; accept only the two closed evidence-backed retry seals; preserve the same task and UNDERSTAND evidence; redraw and independently inspect the four-target contract.",
++  "offline_acceptance": "TARGETED_17_OF_17_PASS; BROADER_248_OF_252_PASS_ACROSS_19_MODULES; FOUR_PLATFORM_TIMING_FAILURES_REPRODUCE_IN_UNMODIFIED_BASE; FULL_324_TEST_WINDOWS_ACCEPTANCE_REQUIRED",
++  "offline_test_count": 324,
++  "owner_windows_acceptance": "PENDING OWNER RUN OF THIS EXACT SEALED RELEASE",
++  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+   "post_failure_decide_recovery": {
++    "approval_forbidden": true,
+     "exact_first_protocol_error_required": true,
+     "exact_retry_boundary_record_required": true,
+-    "approval_forbidden": true,
++    "failed_decide_archived": true,
++    "git_and_target_bytes_reverified": true,
+     "side_effects_forbidden": true,
++    "understand_preserved": true
++  },
++  "post_rejection_recovery": {
++    "archived_contract_hash_required": true,
++    "exact_rejection_receipt_required": true,
++    "facts_preserved": 207,
+     "git_and_target_bytes_reverified": true,
+-    "understand_preserved": true,
+-    "failed_decide_archived": true
++    "idempotent_when_clean": true,
++    "stale_decide_transaction_quarantined": true,
++    "understand_checkpoints_preserved": 49
+   },
+-  "module_count": 22,
+-  "release_file_count": 162,
+-  "manifest_verification": "PASS",
+-  "failed_decide_recovery": {
+-    "canonical_state_and_failure_receipt_match_required": true,
+-    "exact_attempt": 2,
+-    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+-    "exact_request_bytes": 15550,
+-    "exact_max_request_bytes": 14336,
+-    "legacy_per_attempt_files_hashed_when_present": true,
+-    "exact_state_signature_fallback_when_absent": true,
+-    "wrong_signature_blocks_without_state_change": true,
+-    "git_and_guarded_target_bytes_reverified": true,
+-    "approval_and_side_effects_forbidden": true,
+-    "preserves_understand": true
++  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_EXACT_STAGE_FAILURE_REASON_PROTECTED_STATE_TECHNICAL_CODE_AND_SEPARATE_RAW_EVIDENCE",
++  "provider_deadlines": {
++    "connect_seconds": 30,
++    "first_byte_seconds": 900,
++    "idle_seconds": 400,
++    "wall_seconds": 1200
+   },
+   "provider_protocol_evidence": {
+     "attempt_summary_preserves_prior_protocol_errors": true,
+     "retry_boundary_record_appended_not_overwritten": true
+   },
+-  "construction_site_failure_explanation": {
+-    "parses_last_machine_readable_failure": true,
+-    "prints_plain_reason": true,
+-    "prints_evidence_flags": true,
+-    "prints_technical_code": true,
+-    "model_names_hidden_from_validated_response_events": true
++  "real_evidence_replay": "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_REAL_EVIDENCE_REPLAY.json",
++  "reason": "The latest complete owner log proves the active durable DECIDE boundary receipt uses SHA-256 7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044 with 15,550 bytes, 14,336 maximum, and no attempt field. The previous recovery recognized only the earlier evidence-backed 3ff87d1b seal.",
++  "release_file_count": 171,
++  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CURRENT-DURABLE-RETRY-SIGNATURE-RECOVERY-CANDIDATE-20260803",
++  "release_status": "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY_CANDIDATE",
++  "runtime_preservation": {
++    "mismatch_restores_previous_installation": true,
++    "relative_path_size_sha256_fingerprint": true,
++    "transactional_backup_copy": true
+   },
++  "schema": "workspace-v7-status-2",
+   "stage5_recovery": {
++    "approval_side_effect_git_target_guards_preserved": true,
++    "canonical_state_failure_identity_required": true,
+     "current_explicit_attempt_shape": true,
+-    "legacy_missing_attempt_shape": true,
+-    "legacy_writer_release": "G4_FOUR_PIECE_FIX",
+-    "legacy_writer_omitted_field": "attempt",
+-    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+-    "exact_request_bytes": 15550,
+     "exact_max_request_bytes": 14336,
+     "exact_message": "Provider request exceeds the configured byte boundary.",
++    "exact_request_bytes": 15550,
++    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
++    "legacy_missing_attempt_shape": true,
+     "legacy_recovery_basis": "exact-legacy-state-boundary-signature",
+-    "canonical_state_failure_identity_required": true,
+-    "approval_side_effect_git_target_guards_preserved": true
+-  }
++    "legacy_writer_omitted_field": "attempt",
++    "legacy_writer_release": "G4_FOUR_PIECE_FIX"
++  },
++  "structured_thinking": "DISABLED_TOP_LEVEL_OLLAMA_API_FIELD",
++  "workspace_protocol": "7"
+ }
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/docs/CURRENT_OPERATIONAL_HANDOFF.md g4_current_signature_work/docs/CURRENT_OPERATIONAL_HANDOFF.md
+--- g4_hash_fix_work/W7/docs/CURRENT_OPERATIONAL_HANDOFF.md	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/docs/CURRENT_OPERATIONAL_HANDOFF.md	2026-08-03 14:15:11.002273801 +0000
+@@ -1,3 +1,7 @@
++## 2026-08-03 Current durable retry signature
++
++The latest owner run completed 322/322 Windows tests, real local-model acceptance, transactional installation, runtime preservation, and Echo read-only preflight. Stage 5 blocked because the active durable failure uses SHA-256 `7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044`; the prior recovery recognized only `3ff87d1b...`. No task-state or Echo mutation occurred. The next release accepts only those two exact evidence-backed retry seals and must still stop at a newly sealed four-target contract for independent review.
++
+ # Current Operational Handoff
+ 
+ ## Verified owner state
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/docs/GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_CORRECTION.md g4_current_signature_work/docs/GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_CORRECTION.md
+--- g4_hash_fix_work/W7/docs/GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_CORRECTION.md	1970-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/docs/GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_CORRECTION.md	2026-08-03 14:15:09.390273801 +0000
+@@ -0,0 +1,63 @@
++# Gate 4 Current Durable Retry Signature Correction
++
++## Owner evidence
++
++The `G4_LEGACY_ATTEMPT_FIX` Windows run completed the full 322-test offline suite, both real local-model acceptance probes, transactional installation, runtime preservation, and Echo Music read-only preflight. Stage 5 then blocked before any task-state change.
++
++The durable failure receipt reported this exact shape:
++
++- phase: `DECIDE`
++- code: `PROVIDER_PROTOCOL`
++- message: `Provider request exceeds the configured byte boundary.`
++- status: `BLOCKED_PROVIDER_PROTOCOL`
++- kind: `request_too_large`
++- request bytes: `15550`
++- maximum request bytes: `14336`
++- request SHA-256: `7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044`
++- `attempt` field: absent
++- per-attempt protocol-error receipt: absent
++- per-attempt retry-boundary receipt: absent
++
++No later stage started. No Echo Music file, approval, build, phone action, commit, or side effect was created.
++
++## Proven defect
++
++The previous recovery release recognized only the earlier documented retry seal:
++
++`3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`
++
++The active durable task instead contains the exact current seal:
++
++`7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044`
++
++Both receipts describe the same typed failure boundary and byte counts, but they are distinct request byte streams. Requiring only the earlier hash made Stage 5 fail closed even though the current durable receipt was intact.
++
++## Smallest safe correction
++
++Recovery now accepts an explicit closed set of two evidence-backed request seals:
++
++1. `documented-owner-checklist-retry-v1` — `3ff87d1b...5737b`
++2. `durable-owner-checklist-retry-v2` — `7095139b...00044`
++
++The accepted request must still match all other immutable fields exactly: message, status, kind, 15,550 request bytes, 14,336-byte maximum, and either explicit attempt 2 or the known legacy missing-attempt shape.
++
++All pre-existing guards remain mandatory:
++
++- canonical `state.failure` equals `failure.json`;
++- current phase is `DECIDE`;
++- `UNDERSTAND` is complete and `DECIDE` is incomplete;
++- no active contract;
++- no owner approval;
++- no completed side effect;
++- exact Git HEAD, index, and working-tree identity;
++- exact hashes for all four guarded Echo Music targets.
++
++Unknown hashes, wrong sizes, wrong status/kind, explicit wrong attempts, Git drift, target-byte drift, approval, or any side effect still block without changing state.
++
++## Durable receipt improvement
++
++Successful recovery records `retry_signature_id` so the archive proves which exact sealed historical request was matched.
++
++For the current owner state the expected value is:
++
++`durable-owner-checklist-retry-v2`
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/docs/SOURCE_AND_EVIDENCE_REGISTER.md g4_current_signature_work/docs/SOURCE_AND_EVIDENCE_REGISTER.md
+--- g4_hash_fix_work/W7/docs/SOURCE_AND_EVIDENCE_REGISTER.md	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/docs/SOURCE_AND_EVIDENCE_REGISTER.md	2026-08-03 14:15:34.230273801 +0000
+@@ -80,3 +80,5 @@
+ - `GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_REAL_EVIDENCE_REPLAY.json` — owner-visible Stage-5 block plus exact historical-writer source finding.
+ - `Pasted text(90).txt` — owner-visible `G4_STAGE5_FIX` worksite output; SHA-256 `72ac95758be174e38af795cfbbf0d6a8180d54115df109408c5363e7bff7b037`.
+ - Historical `G4_FOUR_PIECE_FIX/workspace/providers.py` — proves the old request-boundary record omitted `attempt`; SHA-256 `749382daa850b00f3a8973de87a341465ce8b77c6de621266b07bd77f007f74b`.
++
++- `GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_REAL_EVIDENCE_REPLAY.json` — complete owner-log replay proving 322/322 Windows acceptance, successful local-model/install/preflight gates, and the active Stage-5 durable SHA-256 `7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044` with no task or Echo mutation.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md g4_current_signature_work/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md
+--- g4_hash_fix_work/W7/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md	2026-08-03 14:15:11.002273801 +0000
+@@ -109,3 +109,7 @@
+ Exact historical-source review then proved the blocker had been written by `G4_FOUR_PIECE_FIX`, whose request-boundary record did not yet contain an `attempt` field. The later recovery routine incorrectly required `attempt: 2` even for that older durable shape.
+ 
+ Correction: accept the exact legacy missing-attempt shape only when the fixed message, status/kind, request hash `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`, 15,550-byte request, 14,336-byte maximum, canonical state/failure identity, no-approval/no-side-effect state, Git identity, and all guarded target bytes match. Record `exact-legacy-state-boundary-signature` in the recovery receipt. Wrong hashes and explicit wrong attempts remain blocked.
++
++## 2026-08-03 — Current durable retry signature mismatch
++
++`G4_LEGACY_ATTEMPT_FIX` passed 322/322 Windows acceptance tests, real local-model checks, installation, runtime preservation, and Echo read-only preflight. Stage 5 failed closed because the active durable request SHA-256 was `7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044`, while recovery recognized only the earlier `3ff87d1b...` seal. The durable failure had no attempt field and no per-attempt files. No state or Echo mutation occurred. The correction whitelists both exact known seals as a closed set and records which signature was matched.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/docs/context/current_state.json g4_current_signature_work/docs/context/current_state.json
+--- g4_hash_fix_work/W7/docs/context/current_state.json	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/docs/context/current_state.json	2026-08-03 14:22:08.514273801 +0000
+@@ -1,146 +1,156 @@
+ {
+-  "schema": "echo-workspace-continuity-state-1",
++  "current_gate4_status": "CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY_PENDING_OWNER_RUN",
++  "echo": {
++    "baseline_reconciliation": "PENDING_SAFE_CONTRACT",
++    "guarded_paths": [
++      "app/src/main/kotlin/com/music/echo/App.kt",
++      "app/src/main/kotlin/com/music/echo/MainActivity.kt",
++      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
++      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
++    ],
++    "phase7": "CLOSED_GOAL_ACHIEVED_MILESTONE",
++    "phase8": "BLOCKED",
++    "repo": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
++    "required_head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
++    "required_status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9"
++  },
+   "evidence_freeze": "2026-08-02",
++  "gate4_status": "CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY_PENDING_OWNER_RUN",
++  "latest_blocker": "Stage 5 compared the active durable 15,550-byte boundary receipt against only the earlier 3ff87d1b request seal. The actual preserved state uses exact SHA-256 7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044. No task state or Echo file changed.",
++  "latest_owner_run": {
++    "active_request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
++    "attempt_field_present": false,
++    "echo_mutated": false,
++    "echo_read_only_preflight": "PASS",
++    "local_models": "PASS",
++    "max_request_bytes": 14336,
++    "offline_acceptance": "322/322 PASS",
++    "package": "G4_LEGACY_ATTEMPT_FIX",
++    "request_bytes": 15550,
++    "runtime_preservation": "PASS",
++    "stage5": "BLOCKED_CONTRACT_INVALID",
++    "transactional_install": "PASS"
++  },
++  "next_action": "Run G4_CURRENT_SIGNATURE_FIX owner launcher; do not approve the resulting contract.",
++  "next_authorized_action": "Run the exact current-signature recovery release; archive only the exact known 7095139b durable DECIDE failure; preserve 49 checkpoints and 207 facts; redraw all four targets; stop for independent contract review.",
++  "prohibited": [
++    "approve rejected contract",
++    "rerun UNDERSTAND",
++    "create replacement task",
++    "reset Echo working tree",
++    "start Phase 8",
++    "copy Echo draft docs before baseline closure"
++  ],
++  "proven_stage5_root_cause": {
++    "active_durable_request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
++    "attempt_field_present": false,
++    "correction": "closed exact set of the two evidence-backed request seals; unknown seals remain blocked",
++    "previous_recovery_recognized_only": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
++    "same_typed_boundary": {
++      "kind": "request_too_large",
++      "max_request_bytes": 14336,
++      "request_bytes": 15550,
++      "status": "BLOCKED_PROVIDER_PROTOCOL"
++    }
++  },
++  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CURRENT-DURABLE-RETRY-SIGNATURE-RECOVERY-CANDIDATE-20260803",
++  "schema": "echo-workspace-continuity-state-1",
+   "workspace": {
++    "bad_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
++    "construction_acceptance": {
++      "broader_passed": 248,
++      "broader_total": 252,
++      "compileall": "PASS",
++      "module_count": 22,
++      "owner_windows": "PENDING",
++      "release_verify": "PENDING_MANIFEST_RESEAL",
++      "targeted_passed": 17,
++      "targeted_total": 17,
++      "tests_total": 324
++    },
++    "construction_test_count": 324,
++    "construction_test_status": "TARGETED_17_OF_17_PASS; BROADER_248_OF_252_PASS; FOUR_LINUX_TIMING_FAILURES_REPRODUCE_IN_BASE; WINDOWS_PENDING",
++    "controller_owned_goal_criteria": {
++      "exact_ordered_task_criteria_stamped_before_validation": true,
++      "final_task_exact_set_validation": true,
++      "normalization_receipt": "controller-normalization.json",
++      "raw_model_output_preserved": true,
++      "schema_values_repeated_in_retry_prompt": false
++    },
++    "corrected_decision_projection": {
++      "boundary_bytes": 14336,
++      "bytes": 13295,
++      "margin_bytes": 1041,
++      "sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48"
++    },
++    "exact_failed_retry_recovery": {
++      "accepted_signatures": {
++        "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b": "documented-owner-checklist-retry-v1",
++        "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044": "durable-owner-checklist-retry-v2"
++      },
++      "all_other_signatures_block": true,
++      "canonical_state_failure_match_required": true,
++      "max_request_bytes": 14336,
++      "request_bytes": 15550
++    },
+     "gates": {
+       "1": "CLOSED",
+       "2": "CLOSED",
+       "3": "CLOSED",
+-      "4": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
++      "4": "CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY_PENDING_OWNER_RUN",
+       "5": "NOT_STARTED",
+       "6": "NOT_STARTED",
+       "7": "NOT_STARTED",
+       "8": "NOT_STARTED"
+     },
+-    "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+-    "preserved_checkpoints": 49,
+-    "preserved_facts": 207,
+-    "bad_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+-    "next_action": "owner construction-site acceptance/install; archive exact failed DECIDE attempt; same-task four-target redraw with controller-owned exact owner criteria; independent contract review",
+-    "real_failed_decision_request": {
+-      "bytes": 14851,
+-      "boundary_bytes": 14336,
+-      "excess_bytes": 515,
+-      "sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6"
+-    },
+-    "corrected_decision_projection": {
+-      "bytes": 13295,
+-      "boundary_bytes": 14336,
+-      "margin_bytes": 1041,
+-      "sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48"
+-    },
+-    "construction_test_count": 310,
+-    "construction_test_status": "PASS",
+-    "primary_progress_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
+-    "latest_owner_plan": {
+-      "status": "INCOMPLETE_UNAPPROVED_CONTRACT",
+-      "target_count": 3,
+-      "missing_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+-      "echo_modified": false
+-    },
+-    "required_target_count": 4,
+-    "required_target_paths": [
+-      "app/src/main/kotlin/com/music/echo/App.kt",
+-      "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+-      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+-      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+-    ],
+     "latest_failed_protocol_repair": {
++      "boundary_bytes": 14336,
++      "echo_mutation": false,
++      "excess_bytes": 1214,
+       "first_response_completed": true,
+       "model_goal_items": 1,
+       "required_goal_items": 11,
+       "retry_bytes": 15550,
+-      "boundary_bytes": 14336,
+-      "excess_bytes": 1214,
+-      "retry_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+-      "echo_mutation": false
++      "retry_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b"
+     },
+-    "controller_owned_goal_criteria": {
+-      "raw_model_output_preserved": true,
+-      "exact_ordered_task_criteria_stamped_before_validation": true,
+-      "normalization_receipt": "controller-normalization.json",
+-      "final_task_exact_set_validation": true,
+-      "schema_values_repeated_in_retry_prompt": false
+-    },
+-    "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
+-    "construction_acceptance": {
+-      "tests_passed": 319,
+-      "tests_total": 319,
+-      "module_count": 22,
+-      "compileall": "PASS",
+-      "release_verify": "PENDING_MANIFEST_RESEAL",
+-      "owner_windows": "PENDING"
++    "latest_owner_plan": {
++      "echo_modified": false,
++      "missing_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
++      "status": "INCOMPLETE_UNAPPROVED_CONTRACT",
++      "target_count": 3
+     },
+     "latest_stage5_failure": {
++      "approval": false,
+       "code": "CONTRACT_INVALID",
+-      "message": "Failed-DECIDE recovery evidence is incomplete.",
++      "completed_side_effects": [],
++      "echo_mutation": false,
+       "first_protocol_error_exists": false,
++      "max_request_bytes": 14336,
++      "message": "Failed-DECIDE recovery does not match the exact owner-checklist retry failure.",
++      "request_bytes": 15550,
++      "request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
+       "retry_boundary_error_exists": false,
+-      "echo_mutation": false,
+-      "approval": false,
+-      "completed_side_effects": []
++      "state_attempt_present": false
+     },
+-    "exact_failed_retry_recovery": {
+-      "attempt": 2,
+-      "request_bytes": 15550,
+-      "max_request_bytes": 14336,
+-      "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+-      "canonical_state_failure_match_required": true,
+-      "per_attempt_files_optional_only_for_this_exact_signature": true,
+-      "all_other_signatures_block": true
+-    }
+-  },
+-  "echo": {
+-    "phase7": "CLOSED_GOAL_ACHIEVED_MILESTONE",
+-    "baseline_reconciliation": "PENDING_SAFE_CONTRACT",
+-    "phase8": "BLOCKED",
+-    "repo": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
+-    "required_head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
+-    "required_status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9",
+-    "guarded_paths": [
++    "next_action": "owner construction-site acceptance/install; archive exact 7095139b failed DECIDE attempt; same-task four-target redraw; independent contract review",
++    "preserved_checkpoints": 49,
++    "preserved_facts": 207,
++    "primary_progress_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
++    "real_failed_decision_request": {
++      "boundary_bytes": 14336,
++      "bytes": 14851,
++      "excess_bytes": 515,
++      "sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6"
++    },
++    "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CURRENT-DURABLE-RETRY-SIGNATURE-RECOVERY-CANDIDATE-20260803",
++    "required_target_count": 4,
++    "required_target_paths": [
+       "app/src/main/kotlin/com/music/echo/App.kt",
+       "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+       "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+       "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+-    ]
+-  },
+-  "prohibited": [
+-    "approve rejected contract",
+-    "rerun UNDERSTAND",
+-    "create replacement task",
+-    "reset Echo working tree",
+-    "start Phase 8",
+-    "copy Echo draft docs before baseline closure"
+-  ],
+-  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
+-  "gate4_status": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
+-  "latest_blocker": "Stage 5 required two old fixed-path per-attempt receipts that were absent, even though the durable state retained the exact known attempt-2 request seal. No task state or Echo file changed.",
+-  "next_authorized_action": "Run this release to recover only the exact 15,550-byte attempt-2 failure by its durable seal, redraw the same four-piece task, and stop for independent contract review.",
+-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-LEGACY-RETRY-ATTEMPT-OMISSION-RECOVERY-CANDIDATE-20260803",
+-  "current_gate4_status": "LEGACY_RETRY_ATTEMPT_OMISSION_RECOVERY_PENDING_OWNER_RUN",
+-  "latest_owner_run": {
+-    "package": "G4_STAGE5_FIX",
+-    "safety_rehearsals": "PASS",
+-    "local_models": "PASS",
+-    "transactional_install": "PASS",
+-    "runtime_preservation": "PASS",
+-    "echo_read_only_preflight": "PASS",
+-    "stage5": "BLOCKED_CONTRACT_INVALID",
+-    "first_protocol_error_exists": false,
+-    "retry_boundary_error_exists": false,
+-    "echo_mutated": false
+-  },
+-  "proven_stage5_root_cause": {
+-    "historical_writer": "G4_FOUR_PIECE_FIX",
+-    "boundary_record_omitted": "attempt",
+-    "preserved_identity": [
+-      "status",
+-      "kind",
+-      "request_sha256",
+-      "request_bytes",
+-      "max_request_bytes"
+     ],
+-    "previous_recovery_mistake": "required attempt=2 even for the historical writer that did not persist it"
++    "task_id": "echo-baseline-reconciliation-20260801-production-facts"
+   },
+-  "next_action": "Run G4_LEGACY_ATTEMPT_FIX owner launcher; do not approve the resulting contract."
++  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CURRENT-DURABLE-RETRY-SIGNATURE-RECOVERY-CANDIDATE-20260803"
+ }
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/tests/test_configuration_release_init.py g4_current_signature_work/tests/test_configuration_release_init.py
+--- g4_hash_fix_work/W7/tests/test_configuration_release_init.py	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/tests/test_configuration_release_init.py	2026-08-03 14:23:12.662273801 +0000
+@@ -444,6 +444,9 @@
+             "docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md",
+             "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json",
+             "GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch",
++            "docs/GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_CORRECTION.md",
++            "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_REAL_EVIDENCE_REPLAY.json",
++            "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_CORRECTION.patch",
+             "tests/test_gate4_controller_owned_goal.py",
+             "docs/context/current_state.json",
+             "docs/context/gate_matrix.json",
+@@ -469,7 +472,11 @@
+         missing = [item for item in required if not (release_root / item).is_file()]
+         self.assertEqual(missing, [])
+         current = json.loads((release_root / "docs/context/current_state.json").read_text())
+-        self.assertEqual(current["workspace"]["gates"]["4"], "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN")
++        self.assertEqual(current["workspace"]["gates"]["4"], "CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY_PENDING_OWNER_RUN")
++        self.assertEqual(
++            current["workspace"]["latest_stage5_failure"]["request_sha256"],
++            "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
++        )
+         echo_map = json.loads((release_root / "docs/echo-draft/context/file_map.json").read_text())
+         self.assertGreaterEqual(len(echo_map), 1200)
+ 
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/tests/test_construction_site.py g4_current_signature_work/tests/test_construction_site.py
+--- g4_hash_fix_work/W7/tests/test_construction_site.py	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/tests/test_construction_site.py	2026-08-03 14:14:00.230273801 +0000
+@@ -76,13 +76,13 @@
+                 "state_attempt": None,
+                 "required_request_bytes": 15550,
+                 "required_max_request_bytes": 14336,
+-                "required_request_sha256": "3ff87d1b",
++                "required_request_sha256_any": ["3ff87d1b", "7095139b"],
+             },
+         }
+         joined = "\n".join(_plain_failure_lines("recovery", payload))
+         self.assertIn("state_attempt_present=False", joined)
+         self.assertIn("required_request_bytes=15550", joined)
+-        self.assertIn("required_request_sha256=3ff87d1b", joined)
++        self.assertIn("required_request_sha256_any=['3ff87d1b', '7095139b']", joined)
+ 
+     def test_live_worksite_translates_validated_model_response_without_model_name(self):
+         source = (Path(__file__).resolve().parents[1] / "workspace" / "live_progress.py").read_text(encoding="utf-8")
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/tests/test_gate4_controller_owned_goal.py g4_current_signature_work/tests/test_gate4_controller_owned_goal.py
+--- g4_hash_fix_work/W7/tests/test_gate4_controller_owned_goal.py	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/tests/test_gate4_controller_owned_goal.py	2026-08-03 14:16:04.230273801 +0000
+@@ -466,6 +466,74 @@
+             self.assertTrue(Path(receipt["archive_path"]).is_dir())
+             self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
+ 
++    def test_current_durable_owner_checklist_signature_without_attempt_field_recovers_exactly(self):
++        """Replay the exact durable signature observed in the 2026-08-03 owner run."""
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            fixture = integration_fixture.OrchestratorIntegrationTests()
++            owner, config, profile_path, request_path, runtime, provider, router = fixture._fixture(root, adopt=True)
++            request_data = json.loads(request_path.read_text(encoding="utf-8"))
++            owner_state = GitRepository(owner).inspect()
++            request_data["required_git_head"] = owner_state.head
++            request_data["required_status_sha256"] = owner_state.status_sha256
++            request_data["required_file_sha256"]["app.txt"] = sha256_bytes((owner / "app.txt").read_bytes())
++            request_path.write_text(json.dumps(request_data), encoding="utf-8")
++
++            orchestrator = WorkspaceOrchestrator(config, router=router)
++            state = orchestrator.start(profile_path, request_path)
++            task_root = Path(state.task_root)
++            for relative in ["contract", "candidate", "decision", "provider_calls/decision"]:
++                path = task_root / relative
++                if path.is_dir():
++                    import shutil
++                    shutil.rmtree(path)
++                elif path.exists():
++                    path.unlink()
++            state.completed_phases = ["UNDERSTAND"]
++            state.current_phase = "DECIDE"
++            state.verdict = "BLOCKED_PROVIDER_PROTOCOL"
++            state.contract_path = None
++            state.contract_sha256 = None
++            state.approval_path = None
++            state.completed_side_effects = []
++            state.decision = {}
++            state.failure = {
++                "phase": "DECIDE",
++                "verdict": "BLOCKED_PROVIDER_PROTOCOL",
++                "code": "PROVIDER_PROTOCOL",
++                "message": "Provider request exceeds the configured byte boundary.",
++                "details": {
++                    "status": "BLOCKED_PROVIDER_PROTOCOL",
++                    "kind": "request_too_large",
++                    "request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
++                    "request_bytes": 15550,
++                    "max_request_bytes": 14336,
++                },
++            }
++            atomic_write_json(task_root / "failure.json", state.failure)
++            orchestrator._state_store(task_root).save(state)
++            checkpoints = state.evidence["checkpointed_chunks"]
++            facts = state.evidence["fact_count"]
++
++            reopened = orchestrator.prepare_required_target_plan(
++                state.task_id,
++                "Archive the exact current owner-checklist retry identified by its durable request seal.",
++            )
++            self.assertEqual(reopened.current_phase, "DECIDE")
++            self.assertEqual(reopened.verdict, Verdict.PENDING.value)
++            self.assertIsNone(reopened.failure)
++            self.assertEqual(reopened.evidence["checkpointed_chunks"], checkpoints)
++            self.assertEqual(reopened.evidence["fact_count"], facts)
++            receipt = json.loads((task_root / "decision_retry_current.json").read_text(encoding="utf-8"))
++            self.assertEqual(receipt["recovery_basis"], "exact-legacy-state-boundary-signature")
++            self.assertEqual(receipt["retry_signature_id"], "durable-owner-checklist-retry-v2")
++            self.assertTrue(receipt["legacy_attempt_field_missing"])
++            self.assertEqual(receipt["retry_request_sha256"], "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044")
++            self.assertEqual(receipt["retry_request_bytes"], 15550)
++            self.assertEqual(receipt["retry_request_max_bytes"], 14336)
++            self.assertTrue(Path(receipt["archive_path"]).is_dir())
++            self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
++
+     def test_legacy_missing_attempt_with_wrong_exact_hash_fails_closed(self):
+         with tempfile.TemporaryDirectory() as temp:
+             root = Path(temp)
+@@ -514,6 +582,55 @@
+             self.assertEqual((task_root / "state.json").read_bytes(), before)
+             self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
+ 
++    def test_current_durable_signature_with_explicit_wrong_attempt_fails_closed(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            fixture = integration_fixture.OrchestratorIntegrationTests()
++            owner, config, profile_path, request_path, runtime, provider, router = fixture._fixture(root, adopt=True)
++            request_data = json.loads(request_path.read_text(encoding="utf-8"))
++            owner_state = GitRepository(owner).inspect()
++            request_data["required_git_head"] = owner_state.head
++            request_data["required_status_sha256"] = owner_state.status_sha256
++            request_data["required_file_sha256"]["app.txt"] = sha256_bytes((owner / "app.txt").read_bytes())
++            request_path.write_text(json.dumps(request_data), encoding="utf-8")
++            orchestrator = WorkspaceOrchestrator(config, router=router)
++            state = orchestrator.start(profile_path, request_path)
++            task_root = Path(state.task_root)
++            for relative in ["contract", "candidate", "decision", "provider_calls/decision"]:
++                path = task_root / relative
++                if path.is_dir():
++                    import shutil
++                    shutil.rmtree(path)
++                elif path.exists():
++                    path.unlink()
++            state.completed_phases = ["UNDERSTAND"]
++            state.current_phase = "DECIDE"
++            state.verdict = "BLOCKED_PROVIDER_PROTOCOL"
++            state.contract_path = None
++            state.contract_sha256 = None
++            state.completed_side_effects = []
++            state.failure = {
++                "phase": "DECIDE",
++                "verdict": "BLOCKED_PROVIDER_PROTOCOL",
++                "code": "PROVIDER_PROTOCOL",
++                "message": "Provider request exceeds the configured byte boundary.",
++                "details": {
++                    "status": "BLOCKED_PROVIDER_PROTOCOL",
++                    "kind": "request_too_large",
++                    "attempt": 1,
++                    "request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
++                    "request_bytes": 15550,
++                    "max_request_bytes": 14336,
++                },
++            }
++            atomic_write_json(task_root / "failure.json", state.failure)
++            orchestrator._state_store(task_root).save(state)
++            before = (task_root / "state.json").read_bytes()
++            with self.assertRaises(ContractError):
++                orchestrator.prepare_required_target_plan(state.task_id, "Explicit wrong attempt must block.")
++            self.assertEqual((task_root / "state.json").read_bytes(), before)
++            self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
++
+     def test_missing_attempt_files_with_wrong_state_signature_fail_closed(self):
+         with tempfile.TemporaryDirectory() as temp:
+             root = Path(temp)
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/workspace/construction_site.py g4_current_signature_work/workspace/construction_site.py
+--- g4_hash_fix_work/W7/workspace/construction_site.py	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/workspace/construction_site.py	2026-08-03 14:13:20.954273801 +0000
+@@ -171,6 +171,7 @@
+             "required_request_bytes",
+             "required_max_request_bytes",
+             "required_request_sha256",
++            "required_request_sha256_any",
+         ):
+             if key in details:
+                 readable.append(f"{key}={details[key]}")
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_hash_fix_work/W7/workspace/orchestrator.py g4_current_signature_work/workspace/orchestrator.py
+--- g4_hash_fix_work/W7/workspace/orchestrator.py	1980-01-01 00:00:00.000000000 +0000
++++ g4_current_signature_work/workspace/orchestrator.py	2026-08-03 14:13:11.170273801 +0000
+@@ -112,7 +112,10 @@
+ from .state_store import StateStore
+ from .live_progress import event as live_event
+ 
+-_GATE4_OWNER_CHECKLIST_RETRY_SHA256 = "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b"
++_GATE4_OWNER_CHECKLIST_RETRY_SIGNATURES = {
++    "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b": "documented-owner-checklist-retry-v1",
++    "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044": "durable-owner-checklist-retry-v2",
++}
+ _GATE4_OWNER_CHECKLIST_RETRY_BYTES = 15550
+ _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES = 14336
+ 
+@@ -616,11 +619,12 @@
+         state_attempt_present = "attempt" in state_boundary
+         state_attempt = int(state_boundary.get("attempt", 0) or 0)
+         state_boundary_status = state_boundary.get("status")
++        state_request_sha256 = str(state_boundary.get("request_sha256", "")).casefold()
++        state_signature_id = _GATE4_OWNER_CHECKLIST_RETRY_SIGNATURES.get(state_request_sha256)
+         state_boundary_identity_matches = (
+             state_boundary_status in (None, "BLOCKED_PROVIDER_PROTOCOL")
+             and state_boundary.get("kind") == "request_too_large"
+-            and str(state_boundary.get("request_sha256", "")).casefold()
+-                == _GATE4_OWNER_CHECKLIST_RETRY_SHA256
++            and state_signature_id is not None
+             and int(state_boundary.get("request_bytes", 0) or 0)
+                 == _GATE4_OWNER_CHECKLIST_RETRY_BYTES
+             and int(state_boundary.get("max_request_bytes", 0) or 0)
+@@ -649,7 +653,7 @@
+             and retry_boundary.get("kind") == "request_too_large"
+             and int(retry_boundary.get("attempt", 0) or 0) == 2
+             and str(retry_boundary.get("request_sha256", "")).casefold()
+-                == _GATE4_OWNER_CHECKLIST_RETRY_SHA256
++                in _GATE4_OWNER_CHECKLIST_RETRY_SIGNATURES
+             and int(retry_boundary.get("request_bytes", 0) or 0)
+                 == _GATE4_OWNER_CHECKLIST_RETRY_BYTES
+             and int(retry_boundary.get("max_request_bytes", 0) or 0)
+@@ -664,7 +668,7 @@
+                     "state_attempt_present": state_attempt_present,
+                     "state_attempt": state_attempt if state_attempt_present else None,
+                     "state_boundary": dict(state_boundary),
+-                    "required_request_sha256": _GATE4_OWNER_CHECKLIST_RETRY_SHA256,
++                    "required_request_sha256_any": sorted(_GATE4_OWNER_CHECKLIST_RETRY_SIGNATURES),
+                     "required_request_bytes": _GATE4_OWNER_CHECKLIST_RETRY_BYTES,
+                     "required_max_request_bytes": _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES,
+                 },
+@@ -759,6 +763,11 @@
+             "owner_status_sha256": owner_state.status_sha256,
+             "owner_index_sha256": owner_state.index_sha256,
+             "recovery_basis": recovery_basis,
++            "retry_signature_id": (
++                _GATE4_OWNER_CHECKLIST_RETRY_SIGNATURES.get(boundary_sha.casefold())
++                if boundary_sha
++                else None
++            ),
+             "legacy_attempt_field_missing": bool(exact_legacy_state_signature),
+             "first_protocol_error_present": first_error_path.is_file(),
+             "retry_boundary_error_present": retry_boundary_path.is_file(),

@@ -109,3 +109,7 @@ Owner evidence from `G4_STAGE5_FIX` showed that all acceptance, installation, pr
 Exact historical-source review then proved the blocker had been written by `G4_FOUR_PIECE_FIX`, whose request-boundary record did not yet contain an `attempt` field. The later recovery routine incorrectly required `attempt: 2` even for that older durable shape.
 
 Correction: accept the exact legacy missing-attempt shape only when the fixed message, status/kind, request hash `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`, 15,550-byte request, 14,336-byte maximum, canonical state/failure identity, no-approval/no-side-effect state, Git identity, and all guarded target bytes match. Record `exact-legacy-state-boundary-signature` in the recovery receipt. Wrong hashes and explicit wrong attempts remain blocked.
+
+## 2026-08-03 — Current durable retry signature mismatch
+
+`G4_LEGACY_ATTEMPT_FIX` passed 322/322 Windows acceptance tests, real local-model checks, installation, runtime preservation, and Echo read-only preflight. Stage 5 failed closed because the active durable request SHA-256 was `7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044`, while recovery recognized only the earlier `3ff87d1b...` seal. The durable failure had no attempt field and no per-attempt files. No state or Echo mutation occurred. The correction whitelists both exact known seals as a closed set and records which signature was matched.

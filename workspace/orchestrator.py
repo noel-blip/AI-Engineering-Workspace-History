@@ -112,7 +112,10 @@ from .repository import (
 from .state_store import StateStore
 from .live_progress import event as live_event
 
-_GATE4_OWNER_CHECKLIST_RETRY_SHA256 = "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b"
+_GATE4_OWNER_CHECKLIST_RETRY_SIGNATURES = {
+    "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b": "documented-owner-checklist-retry-v1",
+    "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044": "durable-owner-checklist-retry-v2",
+}
 _GATE4_OWNER_CHECKLIST_RETRY_BYTES = 15550
 _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES = 14336
 
@@ -616,11 +619,12 @@ class WorkspaceOrchestrator:
         state_attempt_present = "attempt" in state_boundary
         state_attempt = int(state_boundary.get("attempt", 0) or 0)
         state_boundary_status = state_boundary.get("status")
+        state_request_sha256 = str(state_boundary.get("request_sha256", "")).casefold()
+        state_signature_id = _GATE4_OWNER_CHECKLIST_RETRY_SIGNATURES.get(state_request_sha256)
         state_boundary_identity_matches = (
             state_boundary_status in (None, "BLOCKED_PROVIDER_PROTOCOL")
             and state_boundary.get("kind") == "request_too_large"
-            and str(state_boundary.get("request_sha256", "")).casefold()
-                == _GATE4_OWNER_CHECKLIST_RETRY_SHA256
+            and state_signature_id is not None
             and int(state_boundary.get("request_bytes", 0) or 0)
                 == _GATE4_OWNER_CHECKLIST_RETRY_BYTES
             and int(state_boundary.get("max_request_bytes", 0) or 0)
@@ -649,7 +653,7 @@ class WorkspaceOrchestrator:
             and retry_boundary.get("kind") == "request_too_large"
             and int(retry_boundary.get("attempt", 0) or 0) == 2
             and str(retry_boundary.get("request_sha256", "")).casefold()
-                == _GATE4_OWNER_CHECKLIST_RETRY_SHA256
+                in _GATE4_OWNER_CHECKLIST_RETRY_SIGNATURES
             and int(retry_boundary.get("request_bytes", 0) or 0)
                 == _GATE4_OWNER_CHECKLIST_RETRY_BYTES
             and int(retry_boundary.get("max_request_bytes", 0) or 0)
@@ -664,7 +668,7 @@ class WorkspaceOrchestrator:
                     "state_attempt_present": state_attempt_present,
                     "state_attempt": state_attempt if state_attempt_present else None,
                     "state_boundary": dict(state_boundary),
-                    "required_request_sha256": _GATE4_OWNER_CHECKLIST_RETRY_SHA256,
+                    "required_request_sha256_any": sorted(_GATE4_OWNER_CHECKLIST_RETRY_SIGNATURES),
                     "required_request_bytes": _GATE4_OWNER_CHECKLIST_RETRY_BYTES,
                     "required_max_request_bytes": _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES,
                 },
@@ -759,6 +763,11 @@ class WorkspaceOrchestrator:
             "owner_status_sha256": owner_state.status_sha256,
             "owner_index_sha256": owner_state.index_sha256,
             "recovery_basis": recovery_basis,
+            "retry_signature_id": (
+                _GATE4_OWNER_CHECKLIST_RETRY_SIGNATURES.get(boundary_sha.casefold())
+                if boundary_sha
+                else None
+            ),
             "legacy_attempt_field_missing": bool(exact_legacy_state_signature),
             "first_protocol_error_present": first_error_path.is_file(),
             "retry_boundary_error_present": retry_boundary_path.is_file(),

@@ -1,3 +1,7 @@
+# Current Stage-5 Durable Signature Correction
+
+The latest Windows owner log proved that the active durable DECIDE failure carries request SHA-256 `7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044`, not only the earlier documented `3ff87d1b...` seal. This release recognizes both exact evidence-backed signatures as a closed set while retaining all phase, approval, side-effect, Git, and four-target byte guards. The current signature is recorded as `durable-owner-checklist-retry-v2`.
+
 # AI Engineering Workspace V7 — Gate 4 Legacy Retry Recovery
 
 Local-only, evidence-first engineering controller for Echo Music.

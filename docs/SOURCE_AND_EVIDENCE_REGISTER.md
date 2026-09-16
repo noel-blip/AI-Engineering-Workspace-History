@@ -80,3 +80,5 @@ The full path-level source index is `context/source_index.json`; Echo and Worksp
 - `GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_REAL_EVIDENCE_REPLAY.json` — owner-visible Stage-5 block plus exact historical-writer source finding.
 - `Pasted text(90).txt` — owner-visible `G4_STAGE5_FIX` worksite output; SHA-256 `72ac95758be174e38af795cfbbf0d6a8180d54115df109408c5363e7bff7b037`.
 - Historical `G4_FOUR_PIECE_FIX/workspace/providers.py` — proves the old request-boundary record omitted `attempt`; SHA-256 `749382daa850b00f3a8973de87a341465ce8b77c6de621266b07bd77f007f74b`.
+
+- `GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_REAL_EVIDENCE_REPLAY.json` — complete owner-log replay proving 322/322 Windows acceptance, successful local-model/install/preflight gates, and the active Stage-5 durable SHA-256 `7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044` with no task or Echo mutation.

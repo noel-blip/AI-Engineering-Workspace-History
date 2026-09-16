@@ -1,25 +1,23 @@
-AI Engineering Workspace V7 construction verification
-Release: AI-ENGINEERING-WORKSPACE-V7-GATE4-LEGACY-RETRY-ATTEMPT-OMISSION-RECOVERY-CANDIDATE-20260803
+AI Engineering Workspace V7 — exact construction verification
+Candidate: Gate 4 current durable retry signature recovery
 
-RESULT
-- Python compileall: PASS
-- Changed-scope and non-platform-sensitive acceptance: 292/292 PASS across 19 isolated test modules
-- Critical Gate-4 recovery/contract subset: 34/34 PASS
-- Exact historical missing-attempt recovery: PASS
-- Wrong legacy request hash fails closed: PASS
-- Current explicit-attempt recovery remains valid: PASS
-- Construction View legacy identity reporting: PASS
+Compileall: PASS
 
-ENVIRONMENT LIMITATION
-The active construction container uses Linux with Python 3.13. Three existing modules contain process/timing assertions tuned for the owner Windows Python 3.12 environment:
-- test_process_repository.py
-- test_provider_process_faults.py
-- test_self_test_runner.py
+Changed-scope targeted suites:
+- test_gate4_controller_owned_goal.py: 10/10 PASS
+- test_construction_site.py: 7/7 PASS
+- Total targeted: 17/17 PASS
 
-Those Linux failures reproduce against the unmodified G4_STAGE5_FIX base package and are outside this correction's changed scope. They are not represented as passes here. The exact release must therefore run its complete 322-test Windows acceptance gate before installation, exactly as the owner launcher requires.
+Supporting safety suites executed in this construction environment:
+- 19 modules selected
+- 252 tests executed
+- 248 PASS
+- 4 process/timing tests FAIL in this Linux Python 3.13 container
 
-OWNER WINDOWS ACCEPTANCE
-PENDING for this exact sealed release.
+The same four failures reproduce unchanged in the unmodified G4_LEGACY_ATTEMPT_FIX base tree:
+- test_process_repository.ProcessRunnerTests.test_idle_timeout_terminates_after_output_stops
+- test_provider_process_faults.ProcessFaultTests.test_timeout_log_and_json_receipt_capture_termination
+- test_provider_process_faults.ProcessFaultTests.test_timeout_terminates_child_and_grandchild_process_tree
+- test_self_test_runner.IsolatedSelfTestRunnerTests.test_modules_are_isolated_from_interpreter_global_state
 
-ECHO MUSIC
-Not accessed or modified during package construction.
+These four tests are unchanged by this correction. The complete release now contains 324 tests. Exact Windows owner acceptance and real local-model acceptance remain required before installation/resume claims for this candidate.

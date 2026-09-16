@@ -444,6 +444,9 @@ class ReleaseVerifierTests(unittest.TestCase):
             "docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md",
             "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json",
             "GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch",
+            "docs/GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_CORRECTION.md",
+            "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_REAL_EVIDENCE_REPLAY.json",
+            "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_CORRECTION.patch",
             "tests/test_gate4_controller_owned_goal.py",
             "docs/context/current_state.json",
             "docs/context/gate_matrix.json",
@@ -469,7 +472,11 @@ class ReleaseVerifierTests(unittest.TestCase):
         missing = [item for item in required if not (release_root / item).is_file()]
         self.assertEqual(missing, [])
         current = json.loads((release_root / "docs/context/current_state.json").read_text())
-        self.assertEqual(current["workspace"]["gates"]["4"], "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN")
+        self.assertEqual(current["workspace"]["gates"]["4"], "CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY_PENDING_OWNER_RUN")
+        self.assertEqual(
+            current["workspace"]["latest_stage5_failure"]["request_sha256"],
+            "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
+        )
         echo_map = json.loads((release_root / "docs/echo-draft/context/file_map.json").read_text())
         self.assertGreaterEqual(len(echo_map), 1200)
 

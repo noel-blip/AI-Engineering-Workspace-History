@@ -171,6 +171,7 @@ def _plain_failure_lines(kind: str, payload: Optional[dict]) -> list[str]:
             "required_request_bytes",
             "required_max_request_bytes",
             "required_request_sha256",
+            "required_request_sha256_any",
         ):
             if key in details:
                 readable.append(f"{key}={details[key]}")

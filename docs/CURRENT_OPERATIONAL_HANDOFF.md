@@ -1,3 +1,7 @@
+## 2026-08-03 Current durable retry signature
+
+The latest owner run completed 322/322 Windows tests, real local-model acceptance, transactional installation, runtime preservation, and Echo read-only preflight. Stage 5 blocked because the active durable failure uses SHA-256 `7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044`; the prior recovery recognized only `3ff87d1b...`. No task-state or Echo mutation occurred. The next release accepts only those two exact evidence-backed retry seals and must still stop at a newly sealed four-target contract for independent review.
+
 # Current Operational Handoff
 
 ## Verified owner state

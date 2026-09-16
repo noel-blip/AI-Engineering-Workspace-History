@@ -1,24 +1,30 @@
 {
-  "schema": "workspace-v7-offline-acceptance-report-3",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-LEGACY-RETRY-ATTEMPT-OMISSION-RECOVERY-CANDIDATE-20260803",
-  "created_utc": "2026-08-03T13:34:40.351559+00:00",
-  "status": "CHANGED_SCOPE_PASS_FULL_WINDOWS_PENDING",
-  "execution_environment": "container-linux-python-3.13-construction",
+  "broader_construction": {
+    "base_reproduction": "The same four failures reproduce in the unmodified G4_LEGACY_ATTEMPT_FIX tree under this Linux Python 3.13 environment.",
+    "failed": 4,
+    "modules_executed": 19,
+    "passed": 248,
+    "platform_sensitive_failures": [
+      "test_process_repository.ProcessRunnerTests.test_idle_timeout_terminates_after_output_stops",
+      "test_provider_process_faults.ProcessFaultTests.test_timeout_log_and_json_receipt_capture_termination",
+      "test_provider_process_faults.ProcessFaultTests.test_timeout_terminates_child_and_grandchild_process_tree",
+      "test_self_test_runner.IsolatedSelfTestRunnerTests.test_modules_are_isolated_from_interpreter_global_state"
+    ],
+    "tests": 252
+  },
+  "candidate": "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY",
   "compileall": "PASS",
-  "passed_module_count": 19,
-  "passed_tests": 292,
-  "critical_gate4_tests": 34,
-  "critical_gate4_status": "PASS",
-  "total_release_tests": 322,
-  "windows_full_acceptance": "PENDING",
-  "platform_sensitive_modules_not_claimed_passed": [
-    "test_process_repository.py",
-    "test_provider_process_faults.py",
-    "test_self_test_runner.py"
-  ],
-  "baseline_reproduction": "The same Linux process/timing failures reproduce against the unmodified G4_STAGE5_FIX base package.",
-  "output_path": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
-  "output_sha256": "5c90666ef544db5c01614bc111a38f74dd9aca5825966ac61fee004a41b88c55",
-  "real_evidence": "GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_REAL_EVIDENCE_REPLAY.json",
-  "echo_music_mutated": false
+  "real_local_model_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
+  "release_test_count": 324,
+  "schema": "workspace-v7-offline-acceptance-report-2",
+  "targeted": {
+    "failed": 0,
+    "modules": [
+      "test_gate4_controller_owned_goal.py",
+      "test_construction_site.py"
+    ],
+    "passed": 17,
+    "tests": 17
+  },
+  "windows_owner_acceptance": "PENDING"
 }
