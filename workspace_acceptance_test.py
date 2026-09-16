@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v1.5.4 decision transport hardening.
+"""Offline acceptance suite for AI Engineering Workspace v1.5.5 DECIDE pipeline reliability.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -15,6 +15,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -42,7 +43,10 @@ from integrations.ai_collaboration import (
     AICollaborationLayer,
     EvidenceRecord,
 )
-from integrations.openwebui_client import StructuredRequestTimeout
+from integrations.openwebui_client import (
+    OpenWebUIClient,
+    StructuredRequestTimeout,
+)
 from support.build_task_resolver import BuildTaskResolver
 from support.git_engine import GitEngine
 
@@ -1223,15 +1227,39 @@ def test_decision_timeout_retries_with_fallback_model() -> None:
 
         def structured_chat(self, *args, **kwargs):
             self.calls.append(kwargs)
-            if len(self.calls) == 1:
+            call_number = len(self.calls)
+            if call_number == 1:
                 self.last_structured_response_metadata = {
                     "model": kwargs["model"],
                     "timed_out": True,
+                    "timeout_kind": "hard",
                     "timeout_seconds": kwargs["read_timeout"],
                 }
                 raise StructuredRequestTimeout(
                     kwargs["model"],
                     kwargs["read_timeout"],
+                )
+            self.last_structured_response_metadata = {
+                "model": kwargs["model"],
+                "elapsed_seconds": 1.0,
+                "prompt_tokens_per_second": 20.0,
+                "output_tokens_per_second": 10.0,
+                "first_token_latency_seconds": 0.1,
+            }
+            if call_number == 2:
+                return json.dumps(
+                    {
+                        "facts": [
+                            {
+                                "evidence_id": "E1",
+                                "line_start": 1,
+                                "line_end": 1,
+                                "surface": "supporting",
+                                "fact": "The navigation function currently exists.",
+                            }
+                        ],
+                        "unknowns": [],
+                    }
                 )
             return json.dumps(_decision_package(False))
 
@@ -1253,21 +1281,26 @@ def test_decision_timeout_retries_with_fallback_model() -> None:
     )
     client = TimeoutThenSuccessClient()
     collaboration = AICollaborationLayer(client, FallbackRouter())
-    package = collaboration.request_decision_package(
-        "",
-        {"summary": "One source file selected."},
-        "Investigate Navigation.kt and determine whether a change is needed.",
-        [record],
-    )
+    previous_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            package = collaboration.request_decision_package(
+                "",
+                {"summary": "One source file selected."},
+                "Investigate Navigation.kt and determine whether a change is needed.",
+                [record],
+            )
+        finally:
+            os.chdir(previous_cwd)
     assert package["plan"]["change_required"] is False
     assert [call["model"] for call in client.calls] == [
         "model-a",
         "model-b",
+        "model-a",
     ]
-    assert [call["read_timeout"] for call in client.calls] == [
-        collaboration.PRIMARY_DECISION_TIMEOUT,
-        collaboration.FALLBACK_DECISION_TIMEOUT,
-    ]
+    assert all(call["read_timeout"] >= 600 for call in client.calls)
+    assert all(call["idle_timeout"] >= 240 for call in client.calls)
     assert client.calls[0]["response_format"]["type"] == "object"
     assert client.unloaded == ["model-a"]
 
@@ -1327,9 +1360,317 @@ def test_double_decision_timeout_blocks_without_workspace_crash() -> None:
         assert result.outcome == "BLOCKED"
         assert orchestrator.current_phase() == "STOP"
         assert any(
-            "timed out" in error.lower()
+            "timeout" in error.lower()
             for error in result.validation_errors
         ), result.validation_errors
+
+
+
+
+def test_evidence_overlap_dedup_and_minimal_required_set() -> None:
+    records = [
+        EvidenceRecord(
+            evidence_id="E1",
+            name="MainActivity.kt",
+            path="src/MainActivity.kt",
+            lines=[f"line {number}" for number in range(100, 172)],
+            total_lines=500,
+            required_for_decision=True,
+            source_line_start=100,
+            relevance_score=100,
+            coverage_tags=[
+                "preference_observation_path",
+                "navigation_graph",
+                "live_destination_transition",
+                "online_home_reachability",
+            ],
+        ),
+        EvidenceRecord(
+            evidence_id="E2",
+            name="MainActivity.kt",
+            path="src/MainActivity.kt",
+            lines=[f"line {number}" for number in range(150, 222)],
+            total_lines=500,
+            required_for_decision=True,
+            source_line_start=150,
+            relevance_score=90,
+            coverage_tags=[
+                "navigation_graph",
+                "live_destination_transition",
+            ],
+        ),
+        EvidenceRecord(
+            evidence_id="E3",
+            name="PreferenceKeys.kt",
+            path="src/PreferenceKeys.kt",
+            lines=["val CollectorModeKey = key()"],
+            total_lines=1,
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=80,
+            coverage_tags=["preference_declaration"],
+        ),
+        EvidenceRecord(
+            evidence_id="E4",
+            name="ContentSettings.kt",
+            path="src/ContentSettings.kt",
+            lines=["set CollectorModeKey"],
+            total_lines=1,
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=70,
+            coverage_tags=["preference_write_path"],
+        ),
+    ]
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    merged = collaboration._merge_overlapping_evidence_records(records)
+    assert len([r for r in merged if r.path == "src/MainActivity.kt"]) == 2
+    # Union is 122 lines, beyond the 120-line merge cap, so no unsafe giant
+    # window is created. A smaller overlap is covered by the dedicated budget
+    # batching test below.
+    collaboration._mark_minimal_required_records(
+        merged,
+        phase7_regression_goal(),
+    )
+    required = [record for record in merged if record.required_for_decision]
+    covered = {tag for record in required for tag in record.coverage_tags}
+    assert set(collaboration._required_architecture_coverage(
+        phase7_regression_goal()
+    )).issubset(covered)
+    assert len(required) == 3
+
+
+def test_prompt_budget_splits_large_evidence() -> None:
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    records = []
+    for index in range(6):
+        lines = [
+            (f"fun block{index}_{line}() = \"" + "x" * 120 + "\"")
+            for line in range(72)
+        ]
+        records.append(
+            EvidenceRecord(
+                evidence_id=f"E{index + 1}",
+                name=f"Source{index}.kt",
+                path=f"src/Source{index}.kt",
+                lines=lines,
+                total_lines=72,
+                required_for_decision=index < 3,
+                source_line_start=1,
+                relevance_score=100 - index,
+                coverage_tags=["navigation_graph"] if index == 0 else [],
+            )
+        )
+    batches = collaboration._pack_stage_a_batches(
+        "Investigate a navigation defect.",
+        records,
+    )
+    assert len(batches) > 1
+    for number, batch in enumerate(batches, start=1):
+        prompt = collaboration._stage_a_prompt(
+            "Investigate a navigation defect.",
+            batch,
+            number,
+            len(batches),
+        )
+        assert collaboration._choose_context_window(
+            prompt,
+            collaboration.FACT_EXTRACTION_OUTPUT_TOKENS,
+        ) is not None
+
+
+def test_stage_a_checkpoint_resume() -> None:
+    class Router:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+
+        def describe_routes(self):
+            return {"decision": ["model-a", "model-b"]}
+
+        def installed_models(self):
+            return {"model-a", "model-b"}
+
+    class SuccessfulClient:
+        def __init__(self):
+            self.calls = []
+            self.last_structured_response_metadata = {}
+
+        def structured_chat(self, *args, **kwargs):
+            call = dict(kwargs)
+            call["messages"] = args[0]
+            self.calls.append(call)
+            self.last_structured_response_metadata = {
+                "model": kwargs["model"],
+                "elapsed_seconds": 1.0,
+                "prompt_tokens_per_second": 20.0,
+                "output_tokens_per_second": 10.0,
+                "first_token_latency_seconds": 0.1,
+            }
+            prompt = args[0][0]["content"]
+            if "STAGE A" in prompt:
+                match = re.search(
+                    r"(E\d+) \| .*?\n.*?source-line window: (\d+)-(\d+)",
+                    prompt,
+                    re.DOTALL,
+                )
+                assert match, prompt
+                return json.dumps(
+                    {
+                        "facts": [
+                            {
+                                "evidence_id": match.group(1),
+                                "line_start": int(match.group(2)),
+                                "line_end": int(match.group(2)),
+                                "surface": "supporting",
+                                "fact": "The current source contains the navigation function.",
+                            }
+                        ],
+                        "unknowns": [],
+                    }
+                )
+            return json.dumps(_decision_package(False))
+
+        def unload_model(self, model):
+            return True
+
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="Navigation.kt",
+        path="src/Navigation.kt",
+        lines=["fun navigation() = Unit"],
+        total_lines=1,
+        required_for_decision=True,
+        source_line_start=1,
+        relevance_score=50,
+    )
+    previous_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            first_client = SuccessfulClient()
+            first = AICollaborationLayer(first_client, Router())
+            first.request_decision_package(
+                "",
+                {"summary": "Navigation source selected."},
+                "Investigate Navigation.kt.",
+                [record],
+            )
+            assert len(first_client.calls) == 2
+
+            second_client = SuccessfulClient()
+            second = AICollaborationLayer(second_client, Router())
+            second.request_decision_package(
+                "",
+                {"summary": "Navigation source selected."},
+                "Investigate Navigation.kt.",
+                [record],
+            )
+            assert len(second_client.calls) == 1
+            assert "STAGE B" in second_client.calls[0]["messages"][0]["content"]
+        finally:
+            os.chdir(previous_cwd)
+
+
+def test_streaming_structured_chat_records_progress() -> None:
+    class FakeResponse:
+        ok = True
+        status_code = 200
+        text = ""
+
+        def iter_lines(self):
+            yield json.dumps(
+                {
+                    "model": "fake-model",
+                    "message": {"content": '{"ok":'},
+                    "done": False,
+                }
+            ).encode("utf-8")
+            yield json.dumps(
+                {
+                    "model": "fake-model",
+                    "message": {"content": "true}"},
+                    "done": True,
+                    "done_reason": "stop",
+                    "prompt_eval_count": 10,
+                    "eval_count": 3,
+                    "prompt_eval_duration": 1_000_000_000,
+                    "eval_duration": 1_000_000_000,
+                }
+            ).encode("utf-8")
+
+        def close(self):
+            return None
+
+    import integrations.openwebui_client as client_module
+
+    original_post = client_module.requests.post
+    client_module.requests.post = lambda *args, **kwargs: FakeResponse()
+    try:
+        client = OpenWebUIClient(
+            "http://localhost:3000",
+            "a@example.invalid",
+            "password",
+            model="fake-model",
+        )
+        result = client.structured_chat(
+            [{"role": "user", "content": "Return JSON."}],
+            response_format={"type": "json_object"},
+            context_window=8192,
+            read_timeout=600,
+            idle_timeout=240,
+        )
+    finally:
+        client_module.requests.post = original_post
+
+    assert json.loads(result) == {"ok": True}
+    metadata = client.last_structured_response_metadata
+    assert metadata["chunks_seen"] == 2
+    assert metadata["prompt_tokens_per_second"] == 10.0
+    assert metadata["output_tokens_per_second"] == 3.0
+    assert metadata["hard_timeout_seconds"] == 600
+    assert metadata["idle_timeout_seconds"] == 240
+
+def test_stage_b_citations_must_reuse_validated_facts() -> None:
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="Navigation.kt",
+        path="src/Navigation.kt",
+        lines=[
+            "fun observedFact() = true",
+            "fun unrelatedLine() = false",
+        ],
+        total_lines=2,
+        required_for_decision=True,
+        source_line_start=1,
+        relevance_score=50,
+    )
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    collaboration._last_validated_facts = [
+        {
+            "evidence_id": "E1",
+            "line_start": 1,
+            "line_end": 1,
+            "surface": "supporting",
+            "fact": "The observed fact returns true.",
+        }
+    ]
+    package = _decision_package(False)
+    package["analysis"]["evidence_references"][0].update(
+        {
+            "line_start": 2,
+            "line_end": 2,
+            "claim": "The unrelated line returns false.",
+        }
+    )
+    errors = collaboration.validate_decision_package(
+        package,
+        [record],
+        "Investigate Navigation.kt.",
+    )
+    assert any(
+        "not validated by Stage A" in error
+        for error in errors
+    ), errors
 
 
 def main() -> int:
@@ -1351,11 +1692,16 @@ def main() -> int:
         test_phase7_multiregion_windows_cover_architecture,
         test_decision_timeout_retries_with_fallback_model,
         test_double_decision_timeout_blocks_without_workspace_crash,
+        test_evidence_overlap_dedup_and_minimal_required_set,
+        test_prompt_budget_splits_large_evidence,
+        test_stage_a_checkpoint_resume,
+        test_streaming_structured_chat_records_progress,
+        test_stage_b_citations_must_reuse_validated_facts,
     ]
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v1.5.4 ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v1.5.5 ACCEPTANCE: PASS")
     return 0
 
 

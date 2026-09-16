@@ -6,14 +6,22 @@ import requests
 
 
 class StructuredRequestTimeout(RuntimeError):
-    """A bounded Ollama structured-output request exceeded its deadline."""
+    """A bounded Ollama structured-output request exceeded a deadline."""
 
-    def __init__(self, model: str, timeout_seconds: int):
+    def __init__(
+        self,
+        model: str,
+        timeout_seconds: int,
+        *,
+        timeout_kind: str = "hard",
+    ):
         self.model = model
         self.timeout_seconds = timeout_seconds
+        self.timeout_kind = timeout_kind
+        label = "idle" if timeout_kind == "idle" else "hard"
         super().__init__(
-            f"Ollama structured request for {model} timed out after "
-            f"{timeout_seconds} seconds."
+            f"Ollama structured request for {model} exceeded its {label} "
+            f"timeout after {timeout_seconds} seconds."
         )
 
 
@@ -183,12 +191,14 @@ class OpenWebUIClient:
         model: Optional[str] = None,
         context_window: Optional[int] = None,
         read_timeout: Optional[int] = None,
+        idle_timeout: Optional[int] = None,
+        progress_label: str = "structured request",
     ) -> str:
         """Request strict structured output directly from Ollama.
 
-        Open WebUI remains the transport for normal streamed collaboration.
-        Structured JSON bypasses Open WebUI so Ollama receives its native
-        ``think: false`` and ``format`` controls without translation loss.
+        The request uses Ollama streaming even though callers receive one
+        completed string. Streaming exposes first-token latency, token progress,
+        and an idle deadline independently from the bounded hard deadline.
         """
 
         selected_model = model or self.default_model
@@ -213,7 +223,7 @@ class OpenWebUIClient:
         payload: Dict[str, Any] = {
             "model": selected_model,
             "messages": messages,
-            "stream": False,
+            "stream": True,
             "think": False,
             "format": ollama_format,
             "options": options,
@@ -222,30 +232,51 @@ class OpenWebUIClient:
         if keep_alive is not None:
             payload["keep_alive"] = keep_alive
 
-        effective_read_timeout = int(read_timeout or self.read_timeout)
+        hard_timeout = int(read_timeout or self.read_timeout)
+        effective_idle_timeout = int(
+            idle_timeout
+            or min(max(180, hard_timeout // 3), 600)
+        )
         print(
             "\nRequesting strict JSON from Ollama "
-            "(native API, thinking disabled)..."
+            "(native API, thinking disabled, progress streaming enabled)..."
         )
+        print(
+            f"{progress_label}: hard timeout={hard_timeout}s, "
+            f"idle timeout={effective_idle_timeout}s"
+        )
+
         started = time.monotonic()
+        first_token_at: Optional[float] = None
+        last_progress_at = started
+        content_parts: List[str] = []
+        final_data: Dict[str, Any] = {}
+        chunks_seen = 0
+        last_reported_chars = 0
 
         try:
             response = requests.post(
                 f"{self.ollama_url}/api/chat",
                 json=payload,
-                timeout=(self.connect_timeout, effective_read_timeout),
+                stream=True,
+                timeout=(self.connect_timeout, effective_idle_timeout),
             )
         except requests.Timeout as error:
             self.last_structured_response_metadata = {
                 "model": selected_model,
                 "timed_out": True,
-                "timeout_seconds": effective_read_timeout,
+                "timeout_kind": "idle",
+                "timeout_seconds": effective_idle_timeout,
+                "hard_timeout_seconds": hard_timeout,
+                "idle_timeout_seconds": effective_idle_timeout,
                 "requested_num_ctx": context_window,
                 "requested_num_predict": max_tokens,
+                "elapsed_seconds": time.monotonic() - started,
             }
             raise StructuredRequestTimeout(
                 selected_model,
-                effective_read_timeout,
+                effective_idle_timeout,
+                timeout_kind="idle",
             ) from error
         except requests.RequestException as error:
             raise RuntimeError(
@@ -261,38 +292,194 @@ class OpenWebUIClient:
             )
 
         try:
-            data = response.json()
-        except ValueError as error:
+            for raw_line in response.iter_lines():
+                now = time.monotonic()
+                elapsed = now - started
+                if elapsed > hard_timeout:
+                    self.last_structured_response_metadata = {
+                        "model": selected_model,
+                        "timed_out": True,
+                        "timeout_kind": "hard",
+                        "timeout_seconds": hard_timeout,
+                        "hard_timeout_seconds": hard_timeout,
+                        "idle_timeout_seconds": effective_idle_timeout,
+                        "requested_num_ctx": context_window,
+                        "requested_num_predict": max_tokens,
+                        "elapsed_seconds": elapsed,
+                        "first_token_latency_seconds": (
+                            None
+                            if first_token_at is None
+                            else first_token_at - started
+                        ),
+                        "response_characters": sum(
+                            len(part) for part in content_parts
+                        ),
+                        "chunks_seen": chunks_seen,
+                    }
+                    response.close()
+                    raise StructuredRequestTimeout(
+                        selected_model,
+                        hard_timeout,
+                        timeout_kind="hard",
+                    )
+
+                if not raw_line:
+                    continue
+
+                try:
+                    data = json.loads(raw_line.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+
+                chunks_seen += 1
+                final_data = data
+                message = data.get("message")
+                if isinstance(message, dict):
+                    fragment = str(message.get("content") or "")
+                    if fragment:
+                        if first_token_at is None:
+                            first_token_at = now
+                            print(
+                                f"{progress_label}: first output after "
+                                f"{first_token_at - started:.1f}s"
+                            )
+                        content_parts.append(fragment)
+                        last_progress_at = now
+
+                current_chars = sum(len(part) for part in content_parts)
+                if current_chars - last_reported_chars >= 1000:
+                    print(
+                        f"{progress_label}: {current_chars:,} response "
+                        f"characters received"
+                    )
+                    last_reported_chars = current_chars
+
+                if bool(data.get("done", False)):
+                    break
+        except requests.Timeout as error:
+            elapsed = time.monotonic() - started
+            self.last_structured_response_metadata = {
+                "model": selected_model,
+                "timed_out": True,
+                "timeout_kind": "idle",
+                "timeout_seconds": effective_idle_timeout,
+                "hard_timeout_seconds": hard_timeout,
+                "idle_timeout_seconds": effective_idle_timeout,
+                "requested_num_ctx": context_window,
+                "requested_num_predict": max_tokens,
+                "elapsed_seconds": elapsed,
+                "first_token_latency_seconds": (
+                    None
+                    if first_token_at is None
+                    else first_token_at - started
+                ),
+                "seconds_since_progress": elapsed - (
+                    last_progress_at - started
+                ),
+                "response_characters": sum(
+                    len(part) for part in content_parts
+                ),
+                "chunks_seen": chunks_seen,
+            }
+            raise StructuredRequestTimeout(
+                selected_model,
+                effective_idle_timeout,
+                timeout_kind="idle",
+            ) from error
+        except requests.RequestException as error:
+            if "timed out" in str(error).lower():
+                elapsed = time.monotonic() - started
+                self.last_structured_response_metadata = {
+                    "model": selected_model,
+                    "timed_out": True,
+                    "timeout_kind": "idle",
+                    "timeout_seconds": effective_idle_timeout,
+                    "hard_timeout_seconds": hard_timeout,
+                    "idle_timeout_seconds": effective_idle_timeout,
+                    "requested_num_ctx": context_window,
+                    "requested_num_predict": max_tokens,
+                    "elapsed_seconds": elapsed,
+                    "first_token_latency_seconds": (
+                        None
+                        if first_token_at is None
+                        else first_token_at - started
+                    ),
+                    "response_characters": sum(
+                        len(part) for part in content_parts
+                    ),
+                    "chunks_seen": chunks_seen,
+                }
+                raise StructuredRequestTimeout(
+                    selected_model,
+                    effective_idle_timeout,
+                    timeout_kind="idle",
+                ) from error
             raise RuntimeError(
-                "Ollama returned a non-JSON API response."
+                f"Ollama structured stream failed: {error}"
             ) from error
 
-        self.last_structured_response_metadata = {
-            "model": str(data.get("model") or selected_model),
-            "done": bool(data.get("done", False)),
-            "done_reason": str(data.get("done_reason") or ""),
-            "prompt_eval_count": data.get("prompt_eval_count"),
-            "eval_count": data.get("eval_count"),
-            "total_duration": data.get("total_duration"),
-            "load_duration": data.get("load_duration"),
-            "requested_num_ctx": context_window,
-            "requested_num_predict": max_tokens,
-        }
+        content = "".join(content_parts)
+        elapsed = time.monotonic() - started
+        prompt_eval_count = final_data.get("prompt_eval_count")
+        eval_count = final_data.get("eval_count")
+        prompt_eval_duration = final_data.get("prompt_eval_duration")
+        eval_duration = final_data.get("eval_duration")
 
-        message = data.get("message")
-        if not isinstance(message, dict):
-            raise RuntimeError(
-                "Ollama response did not contain an assistant message."
+        prompt_tps = None
+        if (
+            isinstance(prompt_eval_count, (int, float))
+            and isinstance(prompt_eval_duration, (int, float))
+            and prompt_eval_duration > 0
+        ):
+            prompt_tps = float(prompt_eval_count) / (
+                float(prompt_eval_duration) / 1_000_000_000
             )
 
-        content = str(message.get("content") or "")
-        reasoning = (
-            message.get("thinking")
-            or message.get("reasoning_content")
-            or message.get("reasoning")
-        )
+        output_tps = None
+        if (
+            isinstance(eval_count, (int, float))
+            and isinstance(eval_duration, (int, float))
+            and eval_duration > 0
+        ):
+            output_tps = float(eval_count) / (
+                float(eval_duration) / 1_000_000_000
+            )
+
+        self.last_structured_response_metadata = {
+            "model": str(final_data.get("model") or selected_model),
+            "done": bool(final_data.get("done", False)),
+            "done_reason": str(final_data.get("done_reason") or ""),
+            "prompt_eval_count": prompt_eval_count,
+            "eval_count": eval_count,
+            "prompt_eval_duration": prompt_eval_duration,
+            "eval_duration": eval_duration,
+            "prompt_tokens_per_second": prompt_tps,
+            "output_tokens_per_second": output_tps,
+            "total_duration": final_data.get("total_duration"),
+            "load_duration": final_data.get("load_duration"),
+            "requested_num_ctx": context_window,
+            "requested_num_predict": max_tokens,
+            "hard_timeout_seconds": hard_timeout,
+            "idle_timeout_seconds": effective_idle_timeout,
+            "elapsed_seconds": elapsed,
+            "first_token_latency_seconds": (
+                None
+                if first_token_at is None
+                else first_token_at - started
+            ),
+            "response_characters": len(content),
+            "chunks_seen": chunks_seen,
+        }
 
         if not content.strip():
+            message = final_data.get("message")
+            reasoning = None
+            if isinstance(message, dict):
+                reasoning = (
+                    message.get("thinking")
+                    or message.get("reasoning_content")
+                    or message.get("reasoning")
+                )
             if reasoning:
                 raise RuntimeError(
                     "Ollama produced reasoning but no final structured answer "
@@ -302,7 +489,6 @@ class OpenWebUIClient:
                 "Ollama returned an empty structured response."
             )
 
-        elapsed = time.monotonic() - started
         print(f"✅ Structured response received in {elapsed:.1f}s.")
         return content
 

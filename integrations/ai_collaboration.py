@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -76,16 +77,22 @@ class AICollaborationLayer:
     GOAL_MAX_CHARS = 6500
     MAX_OUTPUT_TOKENS = 1200
     MAX_REPAIR_OUTPUT_TOKENS = 700
+    FACT_EXTRACTION_OUTPUT_TOKENS = 700
     MAX_JSON_PROTOCOL_ATTEMPTS = 2
 
-    # The observed failure consumed 4065 prompt tokens and stopped after
-    # 31 output tokens: exactly a 4096-token context boundary. Reserve an
-    # explicit context window instead of relying on Ollama's model default.
-    DECISION_CONTEXT_WINDOW = 8192
-    JSON_PROTOCOL_RETRY_CONTEXT_WINDOW = 8192
-    JSON_PROTOCOL_RETRY_TOKENS = 1400
-    PRIMARY_DECISION_TIMEOUT = 360
-    FALLBACK_DECISION_TIMEOUT = 480
+    # v1.5.5 never sends an unbudgeted monolithic DECIDE request. Evidence is
+    # interpreted in bounded Stage-A batches, then a compact Stage-B synthesis
+    # consumes only citation-validated facts.
+    CONTEXT_WINDOW_OPTIONS = (8192, 12288, 16384)
+    MAX_CONTEXT_WINDOW = 16384
+    TOKEN_SAFETY_MARGIN = 768
+    CONSERVATIVE_CHARS_PER_TOKEN = 3.0
+    CHECKPOINT_VERSION = "1.5.5"
+    MAX_HARD_TIMEOUT_SECONDS = 3600
+    MIN_HARD_TIMEOUT_SECONDS = 600
+    MIN_IDLE_TIMEOUT_SECONDS = 240
+    MAX_IDLE_TIMEOUT_SECONDS = 900
+    MAX_MERGED_EVIDENCE_LINES = 120
     REPAIR_CONTEXT_LINES = 5
     REPAIR_FALLBACK_LINES = 100
     MAX_REFERENCE_LINES = 100
@@ -180,6 +187,35 @@ class AICollaborationLayer:
                         "enum": ["LOW", "MEDIUM", "HIGH"],
                     },
                 },
+            },
+        },
+    }
+
+    FACT_EXTRACTION_JSON_SCHEMA = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["facts", "unknowns"],
+        "properties": {
+            "facts": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": [
+                        "evidence_id", "line_start", "line_end",
+                        "surface", "fact",
+                    ],
+                    "properties": {
+                        "evidence_id": {"type": "string"},
+                        "line_start": {"type": "integer"},
+                        "line_end": {"type": "integer"},
+                        "surface": {"type": "string"},
+                        "fact": {"type": "string"},
+                    },
+                },
+            },
+            "unknowns": {
+                "type": "array", "items": {"type": "string"}
             },
         },
     }
@@ -489,6 +525,7 @@ class AICollaborationLayer:
         self.client = client
         self.model_router = model_router
         self._last_decision_package: Optional[Dict[str, Any]] = None
+        self._last_validated_facts: List[Dict[str, Any]] = []
 
     @staticmethod
     def _extract_json_object(text: str) -> Dict[str, Any]:
@@ -642,6 +679,168 @@ class AICollaborationLayer:
             os.path.abspath(project_path),
         ).replace("\\", "/")
 
+    @classmethod
+    def _merge_overlapping_evidence_records(
+        cls,
+        records: List[EvidenceRecord],
+    ) -> List[EvidenceRecord]:
+        """Merge overlapping windows from the same source file.
+
+        v1.5.4 could send the same source lines more than once (for example,
+        103-174 and 141-212). Merging preserves original line numbers and
+        coverage tags while eliminating duplicated model input.
+        """
+
+        grouped: Dict[str, List[EvidenceRecord]] = {}
+        path_order: List[str] = []
+        for record in records:
+            key = record.path.lower()
+            if key not in grouped:
+                grouped[key] = []
+                path_order.append(key)
+            grouped[key].append(record)
+
+        merged_records: List[EvidenceRecord] = []
+        for key in path_order:
+            pending = sorted(
+                grouped[key],
+                key=lambda item: (
+                    item.source_line_start,
+                    item.source_line_end,
+                ),
+            )
+            current: Optional[EvidenceRecord] = None
+            for record in pending:
+                if current is None:
+                    current = EvidenceRecord(
+                        evidence_id="",
+                        name=record.name,
+                        path=record.path,
+                        lines=list(record.lines),
+                        total_lines=record.total_lines,
+                        required_for_decision=record.required_for_decision,
+                        selection_reason=record.selection_reason,
+                        source_line_start=record.source_line_start,
+                        artifact_kind=record.artifact_kind,
+                        relevance_score=record.relevance_score,
+                        matched_terms=list(record.matched_terms),
+                        focus_source_lines=list(record.focus_source_lines),
+                        coverage_tags=list(record.coverage_tags),
+                    )
+                    continue
+
+                union_start = min(
+                    current.source_line_start,
+                    record.source_line_start,
+                )
+                union_end = max(
+                    current.source_line_end,
+                    record.source_line_end,
+                )
+                overlaps = record.source_line_start <= current.source_line_end + 1
+                union_size = union_end - union_start + 1
+
+                if overlaps and union_size <= cls.MAX_MERGED_EVIDENCE_LINES:
+                    line_map: Dict[int, str] = {}
+                    for existing in (current, record):
+                        for number, line in enumerate(
+                            existing.lines,
+                            start=existing.source_line_start,
+                        ):
+                            line_map[number] = line
+                    current.source_line_start = union_start
+                    current.lines = [
+                        line_map.get(number, "")
+                        for number in range(union_start, union_end + 1)
+                    ]
+                    current.required_for_decision = (
+                        current.required_for_decision
+                        or record.required_for_decision
+                    )
+                    current.relevance_score = max(
+                        current.relevance_score,
+                        record.relevance_score,
+                    )
+                    current.coverage_tags = sorted(
+                        set(current.coverage_tags)
+                        | set(record.coverage_tags)
+                    )
+                    current.focus_source_lines = sorted(
+                        set(current.focus_source_lines)
+                        | set(record.focus_source_lines)
+                    )
+                    current.matched_terms = sorted(
+                        set(current.matched_terms)
+                        | set(record.matched_terms)
+                    )
+                    current.selection_reason = "merged_coverage_windows"
+                    continue
+
+                merged_records.append(current)
+                current = EvidenceRecord(
+                    evidence_id="",
+                    name=record.name,
+                    path=record.path,
+                    lines=list(record.lines),
+                    total_lines=record.total_lines,
+                    required_for_decision=record.required_for_decision,
+                    selection_reason=record.selection_reason,
+                    source_line_start=record.source_line_start,
+                    artifact_kind=record.artifact_kind,
+                    relevance_score=record.relevance_score,
+                    matched_terms=list(record.matched_terms),
+                    focus_source_lines=list(record.focus_source_lines),
+                    coverage_tags=list(record.coverage_tags),
+                )
+
+            if current is not None:
+                merged_records.append(current)
+
+        for index, record in enumerate(merged_records, start=1):
+            record.evidence_id = f"E{index}"
+        return merged_records
+
+    @classmethod
+    def _mark_minimal_required_records(
+        cls,
+        records: List[EvidenceRecord],
+        goal: str,
+    ) -> None:
+        """Mark only a minimal architecture-covering subset as REQUIRED."""
+
+        for record in records:
+            record.required_for_decision = False
+
+        required = set(cls._required_architecture_coverage(goal))
+        source_records = [
+            record
+            for record in records
+            if record.artifact_kind != "documentation"
+        ]
+
+        if not required:
+            for record in source_records[:2]:
+                record.required_for_decision = True
+            return
+
+        uncovered = set(required)
+        remaining = list(source_records)
+        while uncovered and remaining:
+            best = max(
+                remaining,
+                key=lambda record: (
+                    len(uncovered.intersection(record.coverage_tags)),
+                    record.relevance_score,
+                    -len(record.lines),
+                ),
+            )
+            covered = uncovered.intersection(best.coverage_tags)
+            if not covered:
+                break
+            best.required_for_decision = True
+            uncovered.difference_update(covered)
+            remaining.remove(best)
+
     def prepare_evidence(
         self,
         project_path: str,
@@ -650,6 +849,7 @@ class AICollaborationLayer:
     ) -> List[EvidenceRecord]:
         # A decision repair package belongs only to one owner request.
         self._last_decision_package = None
+        self._last_validated_facts = []
         files = list(investigation.get("files", []))
         source_required = self._goal_requires_source_evidence(goal)
         required_coverage = set(
@@ -851,6 +1051,8 @@ class AICollaborationLayer:
                 )
             )
 
+        records = self._merge_overlapping_evidence_records(records)
+        self._mark_minimal_required_records(records, goal)
         return records
 
     def _compact_project_context(self, project_context: str) -> str:
@@ -1264,6 +1466,692 @@ Rules:
         return merged
 
 
+    @classmethod
+    def _estimate_tokens(cls, text: str) -> int:
+        """Conservative dependency-free token estimate for mixed code/text.
+
+        Qwen tokenization is model-specific and the local Workspace does not
+        require a heavyweight tokenizer package. Three UTF-8 characters per
+        token intentionally overestimates typical English/Kotlin input.
+        """
+
+        byte_count = len((text or "").encode("utf-8", errors="replace"))
+        return max(
+            1,
+            int(math.ceil(byte_count / cls.CONSERVATIVE_CHARS_PER_TOKEN)),
+        )
+
+    @classmethod
+    def _choose_context_window(
+        cls,
+        prompt: str,
+        output_tokens: int,
+    ) -> Optional[int]:
+        input_tokens = cls._estimate_tokens(prompt)
+        required = input_tokens + int(output_tokens) + cls.TOKEN_SAFETY_MARGIN
+        for context_window in cls.CONTEXT_WINDOW_OPTIONS:
+            if required <= context_window:
+                return context_window
+        return None
+
+    @staticmethod
+    def _performance_history_path() -> Path:
+        return Path.cwd() / "workspace_logs" / "model_performance.json"
+
+    @classmethod
+    def _load_performance_history(cls) -> Dict[str, Any]:
+        path = cls._performance_history_path()
+        if not path.exists():
+            return {"version": 1, "models": {}}
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {"version": 1, "models": {}}
+        if not isinstance(payload, dict):
+            return {"version": 1, "models": {}}
+        payload.setdefault("version", 1)
+        payload.setdefault("models", {})
+        return payload
+
+    @classmethod
+    def _record_model_performance(
+        cls,
+        *,
+        model: str,
+        stage: str,
+        outcome: str,
+        metadata: Dict[str, Any],
+        estimated_input_tokens: int,
+        requested_output_tokens: int,
+    ) -> None:
+        history = cls._load_performance_history()
+        models = history.setdefault("models", {})
+        model_entry = models.setdefault(model, {"stages": {}})
+        stages = model_entry.setdefault("stages", {})
+        entry = stages.setdefault(
+            stage,
+            {
+                "requests": 0,
+                "successes": 0,
+                "timeouts": 0,
+                "prompt_tokens_per_second_avg": None,
+                "output_tokens_per_second_avg": None,
+                "first_token_latency_seconds_avg": None,
+            },
+        )
+        entry["requests"] = int(entry.get("requests", 0)) + 1
+        if outcome == "success":
+            entry["successes"] = int(entry.get("successes", 0)) + 1
+        if outcome == "timeout":
+            entry["timeouts"] = int(entry.get("timeouts", 0)) + 1
+
+        successful_count = max(1, int(entry.get("successes", 0)))
+        for metadata_key, history_key in (
+            ("prompt_tokens_per_second", "prompt_tokens_per_second_avg"),
+            ("output_tokens_per_second", "output_tokens_per_second_avg"),
+            ("first_token_latency_seconds", "first_token_latency_seconds_avg"),
+        ):
+            value = metadata.get(metadata_key)
+            if not isinstance(value, (int, float)) or value <= 0:
+                continue
+            previous = entry.get(history_key)
+            if not isinstance(previous, (int, float)) or successful_count <= 1:
+                entry[history_key] = float(value)
+            else:
+                entry[history_key] = (
+                    float(previous) * (successful_count - 1) + float(value)
+                ) / successful_count
+
+        entry["last_outcome"] = outcome
+        entry["last_estimated_input_tokens"] = estimated_input_tokens
+        entry["last_requested_output_tokens"] = requested_output_tokens
+        entry["last_elapsed_seconds"] = metadata.get("elapsed_seconds")
+        entry["last_timeout_kind"] = metadata.get("timeout_kind")
+        entry["updated_utc"] = datetime.now(timezone.utc).isoformat()
+
+        path = cls._performance_history_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix(".tmp")
+        temporary.write_text(
+            json.dumps(history, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        temporary.replace(path)
+
+    @classmethod
+    def _adaptive_timeouts(
+        cls,
+        *,
+        model: str,
+        stage: str,
+        input_tokens: int,
+        output_tokens: int,
+        fallback: bool,
+    ) -> tuple[int, int]:
+        lower_model = model.lower()
+        default_prompt_tps = 8.0 if "14b" in lower_model else 12.0
+        default_output_tps = 1.5 if "14b" in lower_model else 2.4
+        first_token_seconds = 90.0
+
+        history = cls._load_performance_history()
+        stage_history = (
+            history.get("models", {})
+            .get(model, {})
+            .get("stages", {})
+            .get(stage, {})
+        )
+        prompt_tps = stage_history.get("prompt_tokens_per_second_avg")
+        output_tps = stage_history.get("output_tokens_per_second_avg")
+        first_token = stage_history.get("first_token_latency_seconds_avg")
+        if isinstance(prompt_tps, (int, float)) and prompt_tps > 0:
+            default_prompt_tps = max(0.5, float(prompt_tps) * 0.75)
+        if isinstance(output_tps, (int, float)) and output_tps > 0:
+            default_output_tps = max(0.25, float(output_tps) * 0.70)
+        if isinstance(first_token, (int, float)) and first_token > 0:
+            first_token_seconds = float(first_token) * 1.75
+
+        estimated_seconds = (
+            120.0
+            + first_token_seconds
+            + (input_tokens / default_prompt_tps) * 1.35
+            + (output_tokens / default_output_tps) * 1.45
+        )
+        if stage == "decision_synthesis":
+            estimated_seconds *= 1.15
+        if fallback:
+            estimated_seconds *= 1.30
+
+        hard_timeout = int(math.ceil(estimated_seconds / 30.0) * 30)
+        hard_timeout = max(cls.MIN_HARD_TIMEOUT_SECONDS, hard_timeout)
+        hard_timeout = min(cls.MAX_HARD_TIMEOUT_SECONDS, hard_timeout)
+
+        estimated_prompt_seconds = input_tokens / default_prompt_tps
+        idle_timeout = int(
+            math.ceil(
+                max(
+                    cls.MIN_IDLE_TIMEOUT_SECONDS,
+                    first_token_seconds + estimated_prompt_seconds * 1.75 + 120,
+                )
+                / 30.0
+            )
+            * 30
+        )
+        idle_timeout = min(cls.MAX_IDLE_TIMEOUT_SECONDS, idle_timeout)
+        idle_timeout = min(idle_timeout, max(240, hard_timeout - 60))
+        return hard_timeout, idle_timeout
+
+    @staticmethod
+    def _record_fingerprint(record: EvidenceRecord) -> str:
+        digest = hashlib.sha256()
+        digest.update(record.path.encode("utf-8", errors="replace"))
+        digest.update(str(record.source_line_start).encode("ascii"))
+        digest.update(str(record.source_line_end).encode("ascii"))
+        digest.update("\n".join(record.lines).encode("utf-8", errors="replace"))
+        return digest.hexdigest().upper()
+
+    @classmethod
+    def _decision_checkpoint_key(
+        cls,
+        goal: str,
+        records: List[EvidenceRecord],
+    ) -> str:
+        digest = hashlib.sha256()
+        digest.update(cls.CHECKPOINT_VERSION.encode("ascii"))
+        digest.update((goal or "").encode("utf-8", errors="replace"))
+        for record in records:
+            digest.update(cls._record_fingerprint(record).encode("ascii"))
+        return digest.hexdigest().upper()
+
+    @classmethod
+    def _decision_checkpoint_path(
+        cls,
+        goal: str,
+        records: List[EvidenceRecord],
+    ) -> Path:
+        key = cls._decision_checkpoint_key(goal, records)
+        return (
+            Path.cwd()
+            / "workspace_logs"
+            / "decision_checkpoints"
+            / f"DECIDE_{key[:20]}.json"
+        )
+
+    @classmethod
+    def _load_decision_checkpoint(
+        cls,
+        goal: str,
+        records: List[EvidenceRecord],
+    ) -> Dict[str, Any]:
+        key = cls._decision_checkpoint_key(goal, records)
+        path = cls._decision_checkpoint_path(goal, records)
+        if not path.exists():
+            return {
+                "version": cls.CHECKPOINT_VERSION,
+                "key": key,
+                "completed_batches": {},
+            }
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {
+                "version": cls.CHECKPOINT_VERSION,
+                "key": key,
+                "completed_batches": {},
+            }
+        if (
+            not isinstance(payload, dict)
+            or payload.get("version") != cls.CHECKPOINT_VERSION
+            or payload.get("key") != key
+        ):
+            return {
+                "version": cls.CHECKPOINT_VERSION,
+                "key": key,
+                "completed_batches": {},
+            }
+        payload.setdefault("completed_batches", {})
+        return payload
+
+    @classmethod
+    def _save_decision_checkpoint(
+        cls,
+        goal: str,
+        records: List[EvidenceRecord],
+        payload: Dict[str, Any],
+    ) -> str:
+        path = cls._decision_checkpoint_path(goal, records)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload["version"] = cls.CHECKPOINT_VERSION
+        payload["key"] = cls._decision_checkpoint_key(goal, records)
+        payload["updated_utc"] = datetime.now(timezone.utc).isoformat()
+        temporary = path.with_suffix(".tmp")
+        temporary.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        temporary.replace(path)
+        return str(path)
+
+    def _stage_a_prompt(
+        self,
+        goal: str,
+        records: List[EvidenceRecord],
+        batch_number: int,
+        batch_count: int,
+    ) -> str:
+        required_surfaces = self._required_architecture_coverage(goal)
+        compact_goal = self._compact_goal(goal)
+        if len(compact_goal) > 2600:
+            compact_goal = (
+                compact_goal[:1300]
+                + "\n[Owner-goal middle omitted for evidence extraction.]\n"
+                + compact_goal[-1300:]
+            )
+        required_ids = [
+            record.evidence_id
+            for record in records
+            if record.required_for_decision
+        ]
+        return "\n".join(
+            [
+                "STAGE A — CITATION-VALIDATED SOURCE FACT EXTRACTION",
+                f"Evidence batch {batch_number} of {batch_count}.",
+                "Return exactly one JSON object matching the supplied schema.",
+                "",
+                "OWNER OBJECTIVE (COMPACT)",
+                compact_goal,
+                "",
+                "REQUIRED ARCHITECTURE SURFACES",
+                ", ".join(required_surfaces) or "supporting",
+                "",
+                "REQUIRED EVIDENCE IDS IN THIS BATCH",
+                ", ".join(required_ids) or "None",
+                "",
+                "LINE-NUMBERED SOURCE EVIDENCE",
+                self._numbered_evidence(records),
+                "",
+                "EXTRACTION RULES",
+                "- Extract implementation facts only; do not propose a fix.",
+                "- Every fact must cite one supplied evidence ID and a range "
+                "inside that ID's exact source-line bounds.",
+                "- Use a coverage tag as surface when the fact supports it; "
+                "otherwise use supporting.",
+                "- Produce at least one meaningful fact for every REQUIRED "
+                "evidence ID in this batch.",
+                "- Cover every required architecture surface present in this "
+                "batch's evidence tags.",
+                "- Record unresolved questions in unknowns; never invent facts.",
+                "- Keep facts concise.",
+            ]
+        )
+
+    def _pack_stage_a_batches(
+        self,
+        goal: str,
+        records: List[EvidenceRecord],
+    ) -> List[List[EvidenceRecord]]:
+        ordered = sorted(
+            records,
+            key=lambda record: (
+                not record.required_for_decision,
+                -record.relevance_score,
+                record.path.lower(),
+                record.source_line_start,
+            ),
+        )
+        batches: List[List[EvidenceRecord]] = []
+        current: List[EvidenceRecord] = []
+        for record in ordered:
+            proposed = current + [record]
+            probe = self._stage_a_prompt(goal, proposed, 1, 1)
+            if self._choose_context_window(
+                probe,
+                self.FACT_EXTRACTION_OUTPUT_TOKENS,
+            ) is not None:
+                current = proposed
+                continue
+            if not current:
+                raise RuntimeError(
+                    "DECIDE preflight blocked: one evidence window exceeds "
+                    "the maximum supported context budget. Investigation must "
+                    "produce a smaller source window."
+                )
+            batches.append(current)
+            current = [record]
+            single = self._stage_a_prompt(goal, current, 1, 1)
+            if self._choose_context_window(
+                single,
+                self.FACT_EXTRACTION_OUTPUT_TOKENS,
+            ) is None:
+                raise RuntimeError(
+                    "DECIDE preflight blocked: one evidence window exceeds "
+                    "the maximum supported context budget."
+                )
+        if current:
+            batches.append(current)
+        return batches
+
+    @staticmethod
+    def _batch_fingerprint(records: List[EvidenceRecord]) -> str:
+        digest = hashlib.sha256()
+        for record in records:
+            digest.update(
+                AICollaborationLayer._record_fingerprint(record).encode("ascii")
+            )
+        return digest.hexdigest().upper()
+
+    def _validate_fact_payload(
+        self,
+        payload: Dict[str, Any],
+        records: List[EvidenceRecord],
+    ) -> tuple[List[Dict[str, Any]], List[str], List[str]]:
+        errors: List[str] = []
+        allowed = {
+            record.evidence_id.upper(): record
+            for record in records
+        }
+        raw_facts = payload.get("facts")
+        raw_unknowns = payload.get("unknowns")
+        if not isinstance(raw_facts, list):
+            return [], [], ["Stage-A facts must be a list."]
+        if not isinstance(raw_unknowns, list):
+            errors.append("Stage-A unknowns must be a list.")
+            raw_unknowns = []
+
+        facts: List[Dict[str, Any]] = []
+        cited_ids = set()
+        for index, fact in enumerate(raw_facts, start=1):
+            if not isinstance(fact, dict):
+                errors.append(f"Stage-A fact {index} is not an object.")
+                continue
+            evidence_id = str(fact.get("evidence_id", "")).strip().upper()
+            record = allowed.get(evidence_id)
+            if record is None:
+                errors.append(
+                    f"Stage-A fact {index} uses unknown evidence ID "
+                    f"{evidence_id or '[empty]'}."
+                )
+                continue
+            try:
+                line_start = int(fact.get("line_start"))
+                line_end = int(fact.get("line_end"))
+            except (TypeError, ValueError):
+                errors.append(f"Stage-A fact {index} has invalid line numbers.")
+                continue
+            if not record.contains_source_range(line_start, line_end):
+                errors.append(
+                    f"Stage-A fact {index} is outside {record.evidence_id} "
+                    f"bounds {record.source_line_start}-{record.source_line_end}."
+                )
+                continue
+            statement = str(fact.get("fact", "")).strip()
+            if len(statement) < 10:
+                errors.append(f"Stage-A fact {index} is not meaningful.")
+                continue
+            surface = str(fact.get("surface", "supporting")).strip()
+            if surface != "supporting" and surface not in record.coverage_tags:
+                errors.append(
+                    f"Stage-A fact {index} assigns unsupported surface "
+                    f"{surface} to {record.evidence_id}."
+                )
+                continue
+            canonical = {
+                "evidence_id": record.evidence_id,
+                "file": record.path,
+                "line_start": line_start,
+                "line_end": line_end,
+                "surface": surface,
+                "fact": statement,
+                "verified_excerpt": "\n".join(
+                    record.excerpt(line_start, line_end)
+                ),
+            }
+            facts.append(canonical)
+            cited_ids.add(record.evidence_id.upper())
+
+        for record in records:
+            if (
+                record.required_for_decision
+                and record.evidence_id.upper() not in cited_ids
+            ):
+                errors.append(
+                    "Stage A did not extract a fact from REQUIRED evidence: "
+                    f"{record.evidence_id} | {record.path}."
+                )
+
+        unknowns = [
+            str(item).strip()
+            for item in raw_unknowns
+            if str(item).strip()
+        ]
+        if not facts:
+            errors.append("Stage A produced no citation-valid facts.")
+        return facts, unknowns, errors
+
+    def _stage_b_prompt(
+        self,
+        goal: str,
+        investigation: Dict[str, Any],
+        records: List[EvidenceRecord],
+        facts: List[Dict[str, Any]],
+        unknowns: List[str],
+    ) -> str:
+        manifest = [
+            {
+                "evidence_id": record.evidence_id,
+                "path": record.path,
+                "valid_line_start": record.source_line_start,
+                "valid_line_end": record.source_line_end,
+                "required": record.required_for_decision,
+                "coverage": record.coverage_tags,
+            }
+            for record in records
+        ]
+        compact_goal = self._compact_goal(goal)
+        compact_facts = [
+            {
+                "evidence_id": fact.get("evidence_id"),
+                "file": fact.get("file"),
+                "line_start": fact.get("line_start"),
+                "line_end": fact.get("line_end"),
+                "surface": fact.get("surface"),
+                "fact": fact.get("fact"),
+            }
+            for fact in facts
+        ]
+        return "\n".join(
+            [
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION",
+                "Return exactly one JSON object matching the supplied schema.",
+                "",
+                "OWNER GOAL",
+                compact_goal,
+                "",
+                "INVESTIGATION SUMMARY",
+                str(investigation.get("summary", "")),
+                "",
+                "EVIDENCE MANIFEST AND VALID CITATION BOUNDS",
+                json.dumps(manifest, ensure_ascii=False, separators=(",", ":")),
+                "",
+                "CITATION-VALIDATED SOURCE FACTS",
+                json.dumps(compact_facts, ensure_ascii=False, separators=(",", ":")),
+                "",
+                "UNRESOLVED SOURCE QUESTIONS",
+                json.dumps(unknowns, ensure_ascii=False, separators=(",", ":")),
+                "",
+                "DECISION RULES",
+                "- Use only the validated facts above.",
+                "- Reuse their evidence IDs and source-line ranges exactly.",
+                "- Cite every evidence item marked required.",
+                "- Demonstrate the failure path before asserting root cause.",
+                "- Unknown is valid when facts are insufficient.",
+                "- Propose only the smallest evidence-backed correction.",
+                "- Include desktop verification, grouped device verification "
+                "when required, rollback, risks, and exact expected outcome.",
+                "- Never invent files, paths, facts, defects, or citations.",
+                "- Keep all strings concise.",
+            ]
+        )
+
+    def _run_bounded_structured_request(
+        self,
+        *,
+        prompt: str,
+        response_format: Any,
+        output_tokens: int,
+        goal: str,
+        stage: str,
+        validator=None,
+    ) -> Dict[str, Any]:
+        primary_model = self.model_router.resolve("decision", prompt=goal)
+        candidates = self._decision_model_candidates(
+            primary_model=primary_model,
+            goal=goal,
+        )
+        failures: List[str] = []
+
+        for attempt in range(1, self.MAX_JSON_PROTOCOL_ATTEMPTS + 1):
+            model_index = min(attempt - 1, len(candidates) - 1)
+            selected_model = candidates[model_index]
+            request_prompt = prompt
+            if attempt > 1:
+                request_prompt += (
+                    "\n\nRETRY REQUIREMENT: The previous model failed "
+                    "transport or validation. Return the same requested JSON "
+                    "more concisely without omitting required fields."
+                )
+
+            context_window = self._choose_context_window(
+                request_prompt,
+                output_tokens,
+            )
+            input_tokens = self._estimate_tokens(request_prompt)
+            if context_window is None:
+                raise RuntimeError(
+                    "DECIDE preflight blocked an oversized model request: "
+                    f"estimated_input={input_tokens} tokens, "
+                    f"output_reserve={output_tokens}, "
+                    f"maximum_context={self.MAX_CONTEXT_WINDOW}."
+                )
+
+            hard_timeout, idle_timeout = self._adaptive_timeouts(
+                model=selected_model,
+                stage=stage,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+                fallback=attempt > 1,
+            )
+            print(
+                f"{stage}: model={selected_model}, estimated_input="
+                f"{input_tokens:,} tokens, output_reserve={output_tokens}, "
+                f"context={context_window}, hard_timeout={hard_timeout}s, "
+                f"idle_timeout={idle_timeout}s"
+            )
+
+            try:
+                response_text = self.client.structured_chat(
+                    [{"role": "user", "content": request_prompt}],
+                    max_tokens=output_tokens,
+                    temperature=0,
+                    response_format=response_format,
+                    model=selected_model,
+                    context_window=context_window,
+                    read_timeout=hard_timeout,
+                    idle_timeout=idle_timeout,
+                    progress_label=stage,
+                )
+            except StructuredRequestTimeout as error:
+                metadata = self._structured_output_metadata(self.client)
+                log_path = self._write_json_protocol_failure(
+                    model=selected_model,
+                    attempt=attempt,
+                    error=error,
+                    raw_response="",
+                    metadata=metadata,
+                )
+                self._record_model_performance(
+                    model=selected_model,
+                    stage=stage,
+                    outcome="timeout",
+                    metadata=metadata,
+                    estimated_input_tokens=input_tokens,
+                    requested_output_tokens=output_tokens,
+                )
+                failures.append(f"{error} Evidence: {log_path}")
+                print(
+                    f"⚠ {stage} timeout; evidence preserved at {log_path}"
+                )
+                unload = getattr(self.client, "unload_model", None)
+                if callable(unload):
+                    unload(selected_model)
+                continue
+
+            metadata = self._structured_output_metadata(self.client)
+            try:
+                response_object = self._extract_json_object(response_text)
+            except ValueError as error:
+                log_path = self._write_json_protocol_failure(
+                    model=selected_model,
+                    attempt=attempt,
+                    error=error,
+                    raw_response=response_text,
+                    metadata=metadata,
+                )
+                self._record_model_performance(
+                    model=selected_model,
+                    stage=stage,
+                    outcome="invalid_json",
+                    metadata=metadata,
+                    estimated_input_tokens=input_tokens,
+                    requested_output_tokens=output_tokens,
+                )
+                failures.append(f"{error} Evidence: {log_path}")
+                print(f"⚠ {stage} invalid JSON: {log_path}")
+                unload = getattr(self.client, "unload_model", None)
+                if callable(unload):
+                    unload(selected_model)
+                continue
+
+            validation_errors = validator(response_object) if validator else []
+            if validation_errors:
+                error = ValueError("; ".join(validation_errors))
+                log_path = self._write_json_protocol_failure(
+                    model=selected_model,
+                    attempt=attempt,
+                    error=error,
+                    raw_response=response_text,
+                    metadata=metadata,
+                )
+                self._record_model_performance(
+                    model=selected_model,
+                    stage=stage,
+                    outcome="invalid_payload",
+                    metadata=metadata,
+                    estimated_input_tokens=input_tokens,
+                    requested_output_tokens=output_tokens,
+                )
+                failures.append(f"{error} Evidence: {log_path}")
+                print(f"⚠ {stage} validation failed: {log_path}")
+                unload = getattr(self.client, "unload_model", None)
+                if callable(unload):
+                    unload(selected_model)
+                continue
+
+            self._record_model_performance(
+                model=selected_model,
+                stage=stage,
+                outcome="success",
+                metadata=metadata,
+                estimated_input_tokens=input_tokens,
+                requested_output_tokens=output_tokens,
+            )
+            return response_object
+
+        raise RuntimeError(
+            f"{stage} failed after {self.MAX_JSON_PROTOCOL_ATTEMPTS} "
+            "bounded attempts.\n"
+            + "\n".join(f"- {failure}" for failure in failures)
+        )
+
     def request_decision_package(
         self,
         project_context: str,
@@ -1284,206 +2172,193 @@ Rules:
                 self._last_decision_package,
                 validation_feedback,
             )
-            max_tokens = self.MAX_REPAIR_OUTPUT_TOKENS
-            response_format: Any = {"type": "json_object"}
             print(
                 "Using Patch Engine v0.1: requesting only invalid "
                 "decision fields."
             )
-        else:
-            prompt = self.build_decision_prompt(
-                project_context,
-                investigation,
-                goal,
-                records,
-                validation_feedback,
+            patch = self._run_bounded_structured_request(
+                prompt=prompt,
+                response_format={"type": "json_object"},
+                output_tokens=self.MAX_REPAIR_OUTPUT_TOKENS,
+                goal=goal,
+                stage="decision_repair",
             )
-            max_tokens = self.MAX_OUTPUT_TOKENS
-            response_format = self.DECISION_JSON_SCHEMA
-
-        print(f"Decision prompt size: {len(prompt):,} characters")
-
-        primary_model = self.model_router.resolve(
-            "decision",
-            prompt=goal,
-        )
-        candidates = self._decision_model_candidates(
-            primary_model=primary_model,
-            goal=goal,
-        )
-
-        protocol_failures: List[str] = []
-        response_object: Optional[Dict[str, Any]] = None
-
-        for protocol_attempt in range(
-            1,
-            self.MAX_JSON_PROTOCOL_ATTEMPTS + 1,
-        ):
-            previous_metadata = (
-                self._structured_output_metadata(self.client)
-                if protocol_attempt > 1
-                else {}
-            )
-            previous_done_reason = str(
-                previous_metadata.get("done_reason") or ""
-            ).strip().lower()
-            previous_timed_out = bool(
-                previous_metadata.get("timed_out", False)
-            )
-
-            if protocol_attempt == 1:
-                selected_model = candidates[0]
-                request_prompt = prompt
-                request_tokens = max_tokens
-                request_context = self.DECISION_CONTEXT_WINDOW
-                request_timeout = self.PRIMARY_DECISION_TIMEOUT
-                print(f"Selected decision model: {selected_model}")
-                print(
-                    "Decision context window: "
-                    f"{request_context} tokens"
-                )
-            else:
-                if previous_done_reason == "length":
-                    selected_model = candidates[0]
-                    retry_reason = "bounded context retry"
-                else:
-                    model_index = min(1, len(candidates) - 1)
-                    selected_model = candidates[model_index]
-                    retry_reason = (
-                        "timeout fallback model"
-                        if previous_timed_out
-                        else "JSON fallback model"
-                    )
-
-                if previous_timed_out:
-                    request_prompt = (
-                        prompt
-                        + "\n\nTRANSPORT RETRY: The previous local model "
-                        "exceeded its deadline. Return the same decision in "
-                        "the most concise schema-valid form."
-                    )
-                else:
-                    request_prompt = self._json_protocol_retry_prompt(
-                        prompt,
-                        previous_error=(
-                            protocol_failures[-1]
-                            if protocol_failures
-                            else "invalid JSON"
-                        ),
-                        previous_metadata=previous_metadata,
-                    )
-
-                request_tokens = max(
-                    max_tokens,
-                    self.JSON_PROTOCOL_RETRY_TOKENS,
-                )
-                request_context = self.JSON_PROTOCOL_RETRY_CONTEXT_WINDOW
-                request_timeout = self.FALLBACK_DECISION_TIMEOUT
-                print(
-                    f"Retrying DECIDE using {retry_reason}: "
-                    f"{selected_model}"
-                )
-                print(
-                    "Decision retry context window: "
-                    f"{request_context} tokens"
-                )
-
-            try:
-                response_text = self.client.structured_chat(
-                    [
-                        {
-                            "role": "user",
-                            "content": request_prompt,
-                        }
-                    ],
-                    max_tokens=request_tokens,
-                    temperature=0,
-                    response_format=response_format,
-                    model=selected_model,
-                    context_window=request_context,
-                    read_timeout=request_timeout,
-                )
-            except StructuredRequestTimeout as error:
-                metadata = self._structured_output_metadata(self.client)
-                log_path = self._write_json_protocol_failure(
-                    model=selected_model,
-                    attempt=protocol_attempt,
-                    error=error,
-                    raw_response="",
-                    metadata=metadata,
-                )
-                protocol_failures.append(
-                    f"{error} Evidence: {log_path}"
-                )
-                print(
-                    "⚠ DECIDE model deadline exceeded; "
-                    f"evidence preserved at {log_path}"
-                )
-                unload = getattr(self.client, "unload_model", None)
-                if callable(unload):
-                    unload(selected_model)
-                if protocol_attempt < self.MAX_JSON_PROTOCOL_ATTEMPTS:
-                    continue
-                break
-
-            try:
-                response_object = self._extract_json_object(response_text)
-                break
-            except ValueError as error:
-                metadata = self._structured_output_metadata(self.client)
-                log_path = self._write_json_protocol_failure(
-                    model=selected_model,
-                    attempt=protocol_attempt,
-                    error=error,
-                    raw_response=response_text,
-                    metadata=metadata,
-                )
-                protocol_failures.append(
-                    f"{error} Evidence: {log_path}"
-                )
-
-                done_reason = str(
-                    metadata.get("done_reason") or "unknown"
-                )
-                prompt_tokens = metadata.get("prompt_eval_count")
-                output_tokens = metadata.get("eval_count")
-                requested_ctx = metadata.get("requested_num_ctx")
-                print(
-                    "⚠ Decision model returned malformed JSON "
-                    f"(done_reason={done_reason}, "
-                    f"prompt_tokens={prompt_tokens}, "
-                    f"output_tokens={output_tokens}, "
-                    f"num_ctx={requested_ctx})."
-                )
-                print(f"Raw response evidence: {log_path}")
-
-                if protocol_attempt < self.MAX_JSON_PROTOCOL_ATTEMPTS:
-                    unload = getattr(self.client, "unload_model", None)
-                    if callable(unload):
-                        unload(selected_model)
-                    continue
-
-        if response_object is None:
-            raise RuntimeError(
-                "DECIDE model transport/protocol failed after "
-                f"{self.MAX_JSON_PROTOCOL_ATTEMPTS} bounded attempts.\n"
-                + "\n".join(
-                    f"- {failure}"
-                    for failure in protocol_failures
-                )
-            )
-
-        if is_repair:
             package = self.apply_decision_patch(
                 self._last_decision_package,
-                response_object,
+                patch,
             )
-        else:
-            package = response_object
+            self._last_decision_package = package
+            return package
 
+        batches = self._pack_stage_a_batches(goal, records)
+        checkpoint = self._load_decision_checkpoint(goal, records)
+        completed = checkpoint.setdefault("completed_batches", {})
+        checkpoint_path = self._decision_checkpoint_path(goal, records)
+        print(
+            "DECIDE pipeline: "
+            f"{len(records)} evidence record(s), "
+            f"{len(batches)} Stage-A batch(es)."
+        )
+        print(f"Resumable checkpoint: {checkpoint_path}")
+
+        all_facts: List[Dict[str, Any]] = []
+        all_unknowns: List[str] = []
+
+        for batch_index, batch in enumerate(batches, start=1):
+            batch_key = self._batch_fingerprint(batch)
+            saved = completed.get(batch_key)
+            if isinstance(saved, dict):
+                saved_facts = saved.get("facts")
+                saved_unknowns = saved.get("unknowns")
+                if isinstance(saved_facts, list) and isinstance(
+                    saved_unknowns,
+                    list,
+                ):
+                    all_facts.extend(saved_facts)
+                    all_unknowns.extend(
+                        str(item) for item in saved_unknowns
+                    )
+                    print(
+                        f"Stage A batch {batch_index}/{len(batches)}: "
+                        "resumed from validated checkpoint."
+                    )
+                    continue
+
+            prompt = self._stage_a_prompt(
+                goal,
+                batch,
+                batch_index,
+                len(batches),
+            )
+            def validate_stage_a(payload):
+                _, _, errors = self._validate_fact_payload(
+                    payload,
+                    batch,
+                )
+                return errors
+
+            payload = self._run_bounded_structured_request(
+                prompt=prompt,
+                response_format=self.FACT_EXTRACTION_JSON_SCHEMA,
+                output_tokens=self.FACT_EXTRACTION_OUTPUT_TOKENS,
+                goal=goal,
+                stage="decision_fact_extraction",
+                validator=validate_stage_a,
+            )
+            facts, unknowns, errors = self._validate_fact_payload(
+                payload,
+                batch,
+            )
+            if errors:
+                raise RuntimeError(
+                    "Stage-A validation failed after model acceptance: "
+                    + "; ".join(errors)
+                )
+
+            completed[batch_key] = {
+                "batch_number": batch_index,
+                "record_ids": [record.evidence_id for record in batch],
+                "facts": facts,
+                "unknowns": unknowns,
+            }
+            checkpoint_location = self._save_decision_checkpoint(
+                goal,
+                records,
+                checkpoint,
+            )
+            print(
+                f"Stage A batch {batch_index}/{len(batches)}: "
+                f"validated and checkpointed at {checkpoint_location}"
+            )
+            all_facts.extend(facts)
+            all_unknowns.extend(unknowns)
+
+        required_surfaces = set(
+            self._required_architecture_coverage(goal)
+        )
+        represented_surfaces = {
+            str(fact.get("surface", ""))
+            for fact in all_facts
+        }
+        missing_surfaces = sorted(
+            required_surfaces - represented_surfaces
+        )
+        if missing_surfaces:
+            raise RuntimeError(
+                "DECIDE Stage A is incomplete; citation-valid facts are "
+                "missing required architecture surfaces: "
+                + ", ".join(missing_surfaces)
+                + "."
+            )
+
+        # Deduplicate exact fact/citation repeats before final synthesis.
+        unique_facts: List[Dict[str, Any]] = []
+        seen_facts = set()
+        for fact in all_facts:
+            key = (
+                str(fact.get("evidence_id")),
+                int(fact.get("line_start", 0)),
+                int(fact.get("line_end", 0)),
+                str(fact.get("surface")),
+                str(fact.get("fact")),
+            )
+            if key in seen_facts:
+                continue
+            seen_facts.add(key)
+            unique_facts.append(fact)
+
+        unique_unknowns = self._unique_strings(all_unknowns)
+        self._last_validated_facts = list(unique_facts)
+        synthesis_prompt = self._stage_b_prompt(
+            goal,
+            investigation,
+            records,
+            unique_facts,
+            unique_unknowns,
+        )
+        synthesis_context = self._choose_context_window(
+            synthesis_prompt,
+            self.MAX_OUTPUT_TOKENS,
+        )
+        if synthesis_context is None:
+            raise RuntimeError(
+                "DECIDE Stage-B preflight blocked: validated facts still "
+                "exceed the maximum supported synthesis context."
+            )
+        print(
+            "Stage B preflight: "
+            f"prompt={len(synthesis_prompt):,} characters, "
+            f"estimated_input={self._estimate_tokens(synthesis_prompt):,} "
+            f"tokens, context={synthesis_context}."
+        )
+
+        def validate_stage_b(payload):
+            errors = []
+            if not isinstance(payload.get("analysis"), dict):
+                errors.append("Stage B omitted analysis object.")
+            if not isinstance(payload.get("plan"), dict):
+                errors.append("Stage B omitted plan object.")
+            return errors
+
+        package = self._run_bounded_structured_request(
+            prompt=synthesis_prompt,
+            response_format=self.DECISION_JSON_SCHEMA,
+            output_tokens=self.MAX_OUTPUT_TOKENS,
+            goal=goal,
+            stage="decision_synthesis",
+            validator=validate_stage_b,
+        )
+        checkpoint["stage_b_completed"] = True
+        checkpoint["stage_b_package_sha256"] = hashlib.sha256(
+            json.dumps(
+                package,
+                ensure_ascii=False,
+                sort_keys=True,
+            ).encode("utf-8")
+        ).hexdigest().upper()
+        self._save_decision_checkpoint(goal, records, checkpoint)
         self._last_decision_package = package
         return package
-
 
     @staticmethod
     def _goal_requires_verification_cycle(goal: str) -> bool:
@@ -1773,6 +2648,7 @@ Rules:
             references = []
 
         referenced_ids = set()
+        referenced_ranges = set()
 
         for index, reference in enumerate(references, start=1):
             if not isinstance(reference, dict):
@@ -1839,6 +2715,45 @@ Rules:
             reference["verified_source_line_start"] = line_start
             reference["verified_source_line_end"] = line_end
             referenced_ids.add(record.evidence_id.upper())
+            referenced_ranges.add(
+                (record.evidence_id.upper(), line_start, line_end)
+            )
+
+        if self._last_validated_facts:
+            fact_by_range = {
+                (
+                    str(fact.get("evidence_id", "")).upper(),
+                    int(fact.get("line_start", 0)),
+                    int(fact.get("line_end", 0)),
+                ): fact
+                for fact in self._last_validated_facts
+            }
+            unsupported_ranges = sorted(
+                referenced_ranges - set(fact_by_range)
+            )
+            for evidence_id, line_start, line_end in unsupported_ranges:
+                errors.append(
+                    "Stage-B citation was not validated by Stage A: "
+                    f"{evidence_id} {line_start}-{line_end}."
+                )
+
+            referenced_fact_surfaces = {
+                str(fact_by_range[key].get("surface", ""))
+                for key in referenced_ranges.intersection(fact_by_range)
+            }
+            required_surfaces = set(
+                self._required_architecture_coverage(goal)
+            )
+            missing_surfaces = sorted(
+                required_surfaces - referenced_fact_surfaces
+            )
+            if missing_surfaces:
+                errors.append(
+                    "Stage-B citations do not cover all Stage-A validated "
+                    "architecture surfaces: "
+                    + ", ".join(missing_surfaces)
+                    + "."
+                )
 
         required_records = [
             record

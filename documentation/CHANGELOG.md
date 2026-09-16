@@ -319,3 +319,47 @@ The first real Echo Music Phase 7 rerun completed file ranking and then blocked 
 - Tests used temporary repositories and fake model transports only.
 - Echo Music source, Git state, APK, ADB state, and phone state were not modified.
 
+
+
+---
+
+# v1.5.5 — DECIDE Pipeline Reliability
+
+**Date:** 2026-07-17
+
+### Trigger
+
+The v1.5.4 real Phase 7 rerun selected eight implementation evidence windows and built a 52,147-character DECIDE request for an 8,192-token context. `qwen3.5:9b-q4_K_M` and `qwen2.5-coder:14b` both reached bounded deadlines. The Workspace stopped safely, but no engineering decision was produced.
+
+### Changed
+
+- Added conservative dependency-free input-token estimation, explicit output reservation, safety margins, and adaptive 8,192/12,288/16,384 context selection.
+- Added deterministic preflight blocking for requests that cannot fit the maximum supported context.
+- Added safe merging of overlapping evidence windows and minimal set-cover marking for `REQUIRED` records.
+- Replaced monolithic DECIDE with Stage A fact extraction and Stage B decision synthesis.
+- Added strict Stage-A evidence-ID, source-line range, surface, and claim validation.
+- Removed source excerpts from Stage-B transport; only compact validated facts are sent.
+- Added evidence/goal fingerprints and resumable Stage-A checkpoints.
+- Added streamed Ollama structured-output transport for first-token and progress visibility.
+- Added adaptive idle and hard deadlines based on request size, model size, and recorded local throughput, with a one-hour maximum hard bound.
+- Added persistent per-model/per-stage performance telemetry.
+- Preserved finite fallback routing and safe `BLOCKED` termination.
+- Updated the CLI identity to AI Engineering Workspace v1.5.5.
+
+### Added tests
+
+- Overlapping evidence does not duplicate model input or create unsafe giant windows.
+- Minimal required evidence still covers every required architecture surface.
+- Large evidence is divided into context-safe Stage-A batches.
+- Completed Stage-A work is reused after a rerun.
+- A first model timeout falls back without losing completed work.
+- Two model timeouts block safely.
+- Streaming structured output records progress and throughput metadata.
+- Stage-B citations are rejected unless they reuse exact Stage-A validated evidence ranges.
+
+### Verification
+
+- All active Python modules compiled successfully.
+- Twenty-two offline acceptance tests passed.
+- The actual overlay archive was applied to a fresh v1.5.4 installation and retested before release.
+- No Echo Music source, Git, build, APK, ADB, or phone state was modified.

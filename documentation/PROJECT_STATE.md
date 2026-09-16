@@ -366,3 +366,47 @@ The run also exposed that the v1.5.3 adequacy rule was too weak: it proved that 
 4. Review the selected coverage windows and decision package before approval.
 5. Complete desktop execution before implementing and invoking the grouped device block.
 
+
+
+---
+
+## Current Verified State — v1.5.5 DECIDE Pipeline Reliability
+
+**Date:** 2026-07-17
+
+**Status:** Offline acceptance passed. Windows-local acceptance and one real Phase 7 DECIDE rerun remain required. Phone and ADB work are still intentionally excluded.
+
+### Real failure investigated
+
+The v1.5.4 Phase 7 rerun correctly selected implementation evidence and stopped safely, but it assembled eight source windows into a 52,147-character DECIDE prompt while reserving only an 8,192-token model context. Both local models reached their bounded deadlines. No Echo Music source, Git, APK, ADB, or phone state changed.
+
+### Verified v1.5.5 safeguards
+
+- Overlapping evidence windows from the same source file are merged when the union remains safely bounded.
+- Only a minimal architecture-covering evidence subset is marked `REQUIRED`; additional useful windows remain supporting evidence.
+- Every model request receives a conservative preflight token estimate, output reserve, safety margin, and selected context window.
+- Oversized evidence is split into bounded Stage-A batches rather than sent as one monolithic prompt.
+- Stage A extracts implementation facts only, validates every citation against original source-line bounds, and records unresolved questions.
+- Stage B receives compact validated facts instead of raw source windows and produces the final decision package.
+- Completed Stage-A batches are persisted under `workspace_logs/decision_checkpoints` and reused when evidence and the owner goal are unchanged.
+- Ollama structured output now streams internally so the Workspace records first-output latency, response progress, prompt throughput, and generation throughput.
+- Separate adaptive idle and hard deadlines are calculated from prompt size, output reserve, model size, and recorded laptop performance. Hard deadlines remain bounded to one hour.
+- Model performance history is persisted under `workspace_logs/model_performance.json` and influences later deadlines.
+- Transport, timeout, invalid JSON, and invalid Stage-A payload failures preserve evidence and stop safely as `BLOCKED` after the finite fallback policy.
+- Stage-B citations must reuse exact Stage-A validated evidence ranges and collectively cover the required architecture surfaces.
+
+### Acceptance evidence
+
+- All active Python modules compiled successfully.
+- Twenty-two offline acceptance tests passed.
+- New tests cover evidence overlap handling, minimal required evidence, context-budget batching, resumable checkpoints, adaptive fallback, double-timeout blocking, and streamed progress telemetry.
+- The suite used temporary repositories and fake model transports only.
+- Echo Music and all device state remained untouched.
+
+### Next engineering order
+
+1. Install the v1.5.5 overlay with rollback available.
+2. Pass the Windows-local acceptance suite.
+3. Rerun the Phase 7 UNDERSTAND → DECIDE request with the phone disconnected.
+4. Verify Stage-A batch sizes, checkpoint output, telemetry, and the final citation-valid decision package.
+5. Only after desktop execution succeeds, implement the separate grouped ADB/device engine.

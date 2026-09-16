@@ -432,3 +432,32 @@ Implement v1.5.4 with architecture set-cover, multi-region evidence windows, exp
 
 Seventeen acceptance tests passed after the correction. Real Ollama and real Echo Music execution remain intentionally unverified until Windows-local acceptance succeeds.
 
+
+
+---
+
+## 2026-07-17 — Real Phase 7 Rerun on v1.5.4
+
+### Observed
+
+- UNDERSTAND ranked real Echo Music implementation artifacts and reported all six required Collector Mode/navigation architecture surfaces as covered.
+- DECIDE selected eight source windows from `MainActivity.kt`, `PreferenceKeys.kt`, `ContentSettings.kt`, and `LibraryScreen.kt`.
+- The assembled model prompt was 52,147 characters while the configured context was 8,192 tokens.
+- The primary `qwen3.5:9b-q4_K_M` request reached its 360-second deadline.
+- The fallback `qwen2.5-coder:14b` request reached its 480-second deadline.
+- The Orchestrator preserved both protocol logs and stopped as `BLOCKED`.
+
+### Classification
+
+- Echo Music defect status: no valid DECIDE conclusion yet.
+- Workspace defect: the transport layer bounded time but did not bound or decompose the reasoning payload.
+- Echo Music modifications: none.
+- Build/APK/device operations: none.
+
+### Corrective decision
+
+Implement v1.5.5 with conservative context preflight, overlapping-window deduplication, minimal required evidence, Stage-A citation-valid fact extraction, compact Stage-B synthesis, resumable checkpoints, streamed progress telemetry, adaptive idle/hard deadlines, and per-model performance history.
+
+### Offline result
+
+Twenty-two acceptance tests passed. The next evidence must come from a Windows-local acceptance run followed by one real Phase 7 DECIDE rerun with the phone disconnected.

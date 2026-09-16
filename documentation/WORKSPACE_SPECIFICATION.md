@@ -570,3 +570,70 @@ A timed-out attempt must preserve evidence, unload the failed model when possibl
 
 Transport recovery does not authorize EXECUTE. A valid, citation-checked DECIDE package and owner approval remain mandatory.
 
+
+
+---
+
+## DECIDE Decomposition, Budget, and Progress Contract — v1.5.5
+
+### Preflight budget
+
+Before every local structured-output request, the Workspace must:
+
+1. conservatively estimate input tokens from UTF-8 payload size;
+2. reserve the requested output budget;
+3. reserve a fixed safety margin;
+4. select the smallest supported context window that fits;
+5. refuse transport when the request cannot fit the maximum supported context.
+
+The estimator is deliberately conservative and dependency-free. It is not represented as exact Qwen tokenization.
+
+### Evidence normalization
+
+Overlapping evidence windows from the same source file should be merged only when their bounded union remains safe. The final records must retain original source-line numbering, coverage tags, and project-relative paths. Only a minimal set-cover subset should be marked `REQUIRED`; other relevant records remain available as supporting evidence.
+
+### Two-stage DECIDE
+
+`Stage A — Source Fact Extraction`
+
+- Operates on bounded evidence batches.
+- Extracts implementation facts and unknowns only.
+- Does not propose a correction.
+- Validates evidence IDs, original source-line ranges, architecture surfaces, and meaningful claims before persistence.
+- Saves every completed batch under a goal/evidence fingerprint.
+
+`Stage B — Decision Synthesis`
+
+- Receives only compact citation-valid Stage-A facts, unknowns, evidence bounds, the investigation summary, and the owner goal.
+- Must reproduce the static failure path before asserting root cause.
+- Must cite every `REQUIRED` evidence item.
+- Must propose the smallest safe correction, verification, grouped device policy when required, risks, rollback, and expected outcome.
+
+### Resume contract
+
+A Stage-A checkpoint is reusable only when:
+
+- Workspace checkpoint version matches;
+- complete owner goal hash matches;
+- evidence paths, line bounds, and source bytes match.
+
+Any evidence or goal change creates a different checkpoint key. Stage B is rerun so final decisions always reflect the current request.
+
+### Progress and deadline contract
+
+Ollama structured output must stream internally. The client must record:
+
+- first-output latency;
+- response characters/chunks;
+- prompt evaluation tokens and duration when provided;
+- output tokens and duration when provided;
+- prompt and output throughput;
+- selected context and output budget;
+- idle and hard deadline values;
+- timeout kind and termination evidence.
+
+Idle timeout detects absence of transport progress. Hard timeout bounds total execution even while progress continues. Deadline calculation may use historical machine/model performance but must remain finite; v1.5.5 caps each attempt at 3,600 seconds.
+
+### Failure contract
+
+Oversized input, invalid Stage-A citations, malformed JSON, idle timeout, hard timeout, or exhausted fallback attempts must preserve evidence and stop as `BLOCKED`. None of these failures authorizes source modification or device work.

@@ -260,3 +260,19 @@ Evidence basis for this principle:
 - Large source files require multi-region evidence; one contiguous window can omit the code that joins state observation, navigation construction, and destination transitions.
 - A model transport failure is a Workspace orchestration failure, not an Echo Music defect. It must never trigger an Echo Music workaround or source modification.
 
+
+
+---
+
+## Verified Knowledge — Local DECIDE Reliability (2026-07-17)
+
+1. Character count is not a model context guarantee. Every local-model request needs an input estimate, output reserve, and safety margin before transport.
+2. A large evidence set should be decomposed by reasoning stage, not merely granted a longer HTTP timeout.
+3. Raw source interpretation and final engineering synthesis are separate responsibilities. Citation-valid extracted facts form a safer boundary between them.
+4. Completed source interpretation is reusable only when the owner goal and evidence bytes have identical fingerprints.
+5. Local-model progress requires streamed transport. A non-streaming HTTP call cannot distinguish active generation from a stalled process.
+6. Idle timeout and hard timeout solve different failures: idle timeout detects loss of progress; hard timeout prevents an active request from consuming unlimited time.
+7. Deadline selection should learn from measured prompt throughput, output throughput, and first-token latency on the actual machine.
+8. Adaptive does not mean unlimited. The v1.5.5 DECIDE hard deadline is always bounded to one hour per attempt.
+9. Supporting evidence may supply a missing architecture fact even when another minimal set-cover record is marked `REQUIRED`; architecture completeness is validated globally after Stage A.
+10. Device automation remains a separate milestone and must not be mixed into a patch whose failure surface is local-model decision transport.
