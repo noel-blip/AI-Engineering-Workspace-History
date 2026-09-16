@@ -5,12 +5,14 @@ from typing import Dict, Iterable, List, Sequence, Set, Tuple
 from support.source_finder import build_file_context, read_file, scan_project
 
 
-MAX_FILES = 8
+MAX_FILES = 12
 MAX_DOCUMENTATION_FILES = 1
+MAX_EXTERNAL_EVIDENCE_SIZE = 8 * 1024 * 1024
 MIN_SOURCE_RELEVANCE_SCORE = 18
 MIN_SUPPORTING_RELEVANCE_SCORE = 10
 
 DOCUMENTATION_EXTENSIONS = {".md"}
+RUNTIME_EVIDENCE_EXTENSIONS = {".txt", ".log", ".json", ".trace", ".out"}
 
 STOP_WORDS = {
     "the", "this", "that", "with", "from", "into", "about", "there",
@@ -42,12 +44,24 @@ DOCUMENTATION_ONLY_TERMS = {
 }
 
 FILE_PATTERN = re.compile(
-    r"[A-Za-z0-9_.-]+\.(?:kt|java|xml|gradle|kts|properties|json|md)",
+    r"[A-Za-z0-9_.-]+\.(?:kt|java|xml|gradle|kts|properties|json|md|txt|log|trace|out)",
     re.IGNORECASE,
 )
 CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 TOKEN_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9_]{2,}")
 IDENTIFIER_PATTERN = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{3,}\b")
+
+WINDOWS_EVIDENCE_PATH_PATTERN = re.compile(
+    r"(?im)([A-Za-z]:\\[^\r\n<>|\"?*]+?\.(?:txt|log|json|trace|out))(?=\s*$|\s+[A-Z][A-Z _-]{3,}:|\s*[`'\"),;])"
+)
+POSIX_EVIDENCE_PATH_PATTERN = re.compile(
+    r"(?m)(/[^\r\n]+?\.(?:txt|log|json|trace|out))(?=\s*$|\s+[A-Z][A-Z _-]{3,}:|\s*[`'\"),;])"
+)
+
+RUNTIME_CRASH_COVERAGE = (
+    "runtime_fatal_exception",
+    "runtime_stack_trace",
+)
 
 # Deterministic architecture coverage used for Collector Mode live-navigation
 # investigations. The gate checks selected evidence windows, not filenames.
@@ -67,6 +81,8 @@ DISPLAY_COVERAGE = {
     "navigation_graph": "navigation graph/destination construction",
     "live_destination_transition": "active-destination transition surface",
     "online_home_reachability": "Online Home reachability surface",
+    "runtime_fatal_exception": "captured fatal exception",
+    "runtime_stack_trace": "captured relevant stack trace",
 }
 
 
@@ -90,6 +106,71 @@ def _unique(values: Iterable[str]) -> List[str]:
 
 def _explicit_filenames(user_request: str) -> List[str]:
     return _unique(FILE_PATTERN.findall(user_request or ""))
+
+
+
+def _clean_explicit_path(value: str) -> str:
+    cleaned = value.strip().strip("`'\"")
+    return cleaned.rstrip(".,);]")
+
+
+def _explicit_evidence_paths(user_request: str) -> List[str]:
+    """Return readable explicit runtime-evidence paths named by the owner.
+
+    These paths may live outside the selected project (for example under the
+    Workspace's preserved device logs). They are read-only evidence and are
+    never discovered by recursively scanning unrelated directories.
+    """
+
+    request = user_request or ""
+    raw = WINDOWS_EVIDENCE_PATH_PATTERN.findall(request)
+    raw.extend(POSIX_EVIDENCE_PATH_PATTERN.findall(request))
+    paths: List[str] = []
+    seen = set()
+    for value in raw:
+        candidate = _clean_explicit_path(value)
+        key = os.path.normcase(os.path.abspath(candidate))
+        if key in seen:
+            continue
+        seen.add(key)
+        extension = os.path.splitext(candidate)[1].lower()
+        if extension not in RUNTIME_EVIDENCE_EXTENSIONS:
+            continue
+        if not os.path.isfile(candidate):
+            continue
+        try:
+            if os.path.getsize(candidate) > MAX_EXTERNAL_EVIDENCE_SIZE:
+                continue
+        except OSError:
+            continue
+        paths.append(os.path.abspath(candidate))
+    return paths
+
+
+def _named_evidence_paths(user_request: str) -> List[str]:
+    """Return every syntactically named evidence path, including missing ones."""
+
+    request = user_request or ""
+    raw = WINDOWS_EVIDENCE_PATH_PATTERN.findall(request)
+    raw.extend(POSIX_EVIDENCE_PATH_PATTERN.findall(request))
+    result: List[str] = []
+    seen = set()
+    for value in raw:
+        candidate = _clean_explicit_path(value)
+        key = os.path.normcase(os.path.abspath(candidate))
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(candidate)
+    return result
+
+
+def _is_runtime_crash_request(user_request: str) -> bool:
+    lower = (user_request or "").lower()
+    return (
+        any(marker in lower for marker in ("runtime crash", "fatal exception", "logcat"))
+        and any(marker in lower for marker in ("collector mode", "app crash", "crashed"))
+    )
 
 
 def _meaningful_terms(user_request: str) -> List[str]:
@@ -168,13 +249,18 @@ def _required_coverage_tags(user_request: str) -> List[str]:
             "live disable", "start destination", "nav graph",
         )
     )
+    required: List[str] = []
     if collector and navigation:
-        return list(COLLECTOR_NAVIGATION_COVERAGE)
-    return []
+        required.extend(COLLECTOR_NAVIGATION_COVERAGE)
+    if _is_runtime_crash_request(user_request):
+        required.extend(RUNTIME_CRASH_COVERAGE)
+    return list(dict.fromkeys(required))
 
 
 def _artifact_kind(file_info: Dict[str, str]) -> str:
     extension = str(file_info.get("extension", "")).lower()
+    if bool(file_info.get("external_evidence")):
+        return "runtime_evidence"
     if extension in DOCUMENTATION_EXTENSIONS:
         return "documentation"
     if extension in {".xml", ".properties", ".json"}:
@@ -244,7 +330,7 @@ def _coverage_hits(lines: Sequence[str]) -> Tuple[List[str], Dict[str, List[int]
     write_lines = _marker_lines(
         lines,
         (
-            "onCheckedChange", "preferences.edit", "dataStore.edit",
+            "onCheckedChange", "onCollectorModeChange", "preferences.edit", "dataStore.edit",
             "putBoolean", "setPreference", "SwitchPreference",
             "rememberPreference",
         ),
@@ -322,6 +408,31 @@ def _coverage_hits(lines: Sequence[str]) -> Tuple[List[str], Dict[str, List[int]
     return tags, coverage_lines
 
 
+
+def _runtime_coverage_hits(lines: Sequence[str]) -> Tuple[List[str], Dict[str, List[int]]]:
+    coverage: Dict[str, List[int]] = {}
+    fatal_lines: List[int] = []
+    stack_lines: List[int] = []
+    for number, line in enumerate(lines, start=1):
+        lower = line.lower()
+        if (
+            "fatal exception" in lower
+            or ("androidruntime" in lower and ("exception" in lower or "error" in lower))
+        ):
+            fatal_lines.append(number)
+        if (
+            "caused by:" in lower
+            or re.search(r"\bat\s+[a-zA-Z0-9_.$]+\([^)]*\)", line)
+            or re.search(r"\b(?:java|kotlin|androidx)\.[A-Za-z0-9_.$]*(?:Exception|Error)\b", line)
+        ):
+            stack_lines.append(number)
+    if fatal_lines:
+        coverage["runtime_fatal_exception"] = fatal_lines
+    if fatal_lines and stack_lines:
+        coverage["runtime_stack_trace"] = stack_lines
+    return [tag for tag in RUNTIME_CRASH_COVERAGE if tag in coverage], coverage
+
+
 def _score_file(
     file_info: Dict[str, str],
     content: str,
@@ -347,7 +458,10 @@ def _score_file(
         goal_terms,
         identifiers,
     )
-    coverage_tags, coverage_lines = _coverage_hits(content_lines)
+    if kind == "runtime_evidence":
+        coverage_tags, coverage_lines = _runtime_coverage_hits(content_lines)
+    else:
+        coverage_tags, coverage_lines = _coverage_hits(content_lines)
     focus_lines = sorted(
         set(
             line
@@ -363,7 +477,10 @@ def _score_file(
 
     explicit = name.lower() in {item.lower() for item in explicit_names}
     if explicit:
-        if kind == "documentation" and source_decision_request:
+        if kind == "runtime_evidence":
+            score += 140
+            reasons.append("explicit_runtime_evidence_reference")
+        elif kind == "documentation" and source_decision_request:
             score += 8
             reasons.append("explicit_documentation_reference")
         else:
@@ -405,9 +522,12 @@ def _score_file(
         reasons.append("coverage:" + ",".join(coverage_tags))
 
     if source_decision_request:
-        if kind != "documentation":
+        if kind in {"source", "resource_or_configuration"}:
             score += 16
             reasons.append("implementation_artifact")
+        elif kind == "runtime_evidence":
+            score += 24
+            reasons.append("captured_runtime_evidence")
         elif not explicit:
             score -= 28
             reasons.append("documentation_penalty")
@@ -415,7 +535,7 @@ def _score_file(
         score += 20
         reasons.append("documentation_task")
 
-    if kind != "documentation" and not matched_terms and not explicit:
+    if kind not in {"documentation", "runtime_evidence"} and not matched_terms and not explicit:
         score -= 10
 
     return {
@@ -447,6 +567,13 @@ def _select_ranked_files(
         if item.get("artifact_kind") != "documentation"
         and int(item.get("relevance_score", 0)) >= MIN_SUPPORTING_RELEVANCE_SCORE
     ]
+    implementation.sort(
+        key=lambda item: (
+            0 if item.get("artifact_kind") == "runtime_evidence" and item.get("explicit_reference") else 1,
+            -int(item.get("relevance_score", 0)),
+            str(item.get("path", "")).lower(),
+        )
+    )
     documentation = [
         item
         for item in ranked
@@ -493,6 +620,17 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
     print("\n========== Evidence Collection ==========\n")
 
     scanned_files = scan_project(project_path)
+    named_external_paths = _named_evidence_paths(user_request)
+    readable_external_paths = _explicit_evidence_paths(user_request)
+    external_files = [
+        {
+            "name": os.path.basename(path),
+            "path": path,
+            "extension": os.path.splitext(path)[1].lower(),
+            "external_evidence": True,
+        }
+        for path in readable_external_paths
+    ]
     explicit_names = _explicit_filenames(user_request)
     goal_terms = _meaningful_terms(user_request)
     identifiers = _identifier_terms(user_request)
@@ -504,7 +642,7 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
     ranked: List[Dict[str, object]] = []
     unreadable: List[str] = []
 
-    for file_info in scanned_files:
+    for file_info in external_files + scanned_files:
         content = read_file(str(file_info.get("path", "")))
         if content is None:
             unreadable.append(str(file_info.get("path", "")))
@@ -540,7 +678,12 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
 
     adequacy_errors: List[str] = []
     implementation_files = [
-        item for item in files if item.get("artifact_kind") != "documentation"
+        item
+        for item in files
+        if item.get("artifact_kind") in {"source", "resource_or_configuration"}
+    ]
+    runtime_files = [
+        item for item in files if item.get("artifact_kind") == "runtime_evidence"
     ]
     if source_decision_request:
         if not implementation_files:
@@ -573,10 +716,26 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
     selected_coverage = sorted(
         {
             tag
-            for item in implementation_files
+            for item in files
+            if item.get("artifact_kind") != "documentation"
             for tag in item.get("coverage_tags", [])
         }
     )
+    if _is_runtime_crash_request(user_request):
+        missing_named_paths = [
+            path for path in named_external_paths if not os.path.isfile(path)
+        ]
+        if missing_named_paths:
+            adequacy_errors.append(
+                "Named runtime evidence path(s) are missing or unreadable: "
+                + ", ".join(missing_named_paths)
+                + "."
+            )
+        if not runtime_files:
+            adequacy_errors.append(
+                "Runtime-crash investigation requires the explicitly named Logcat/device evidence, but no readable runtime evidence was selected."
+            )
+
     missing_coverage = [
         tag for tag in required_coverage if tag not in selected_coverage
     ]
@@ -662,5 +821,6 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
         "query_terms": goal_terms,
         "identifier_terms": identifiers,
         "scanned_file_count": len(scanned_files),
-        "unreadable_file_count": len(unreadable),
+        "unreadable_file_count": len(unreadable) + len([p for p in named_external_paths if not os.path.isfile(p)]),
+        "external_evidence_paths": readable_external_paths,
     }

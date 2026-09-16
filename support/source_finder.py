@@ -13,7 +13,7 @@ SOURCE_EXTENSIONS = {
 }
 
 
-MAX_FILE_SIZE = 1024 * 1024  # 1 MB
+MAX_FILE_SIZE = 8 * 1024 * 1024  # 8 MB; supports explicit preserved runtime logs
 
 
 def scan_project(project_path):

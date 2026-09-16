@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.5.0 — Runtime Evidence Investigation — July 18, 2026
+
+- Added read-only ingestion of explicitly named `.txt`, `.log`, `.json`, `.trace`, and `.out` evidence outside the selected project.
+- Added mandatory fatal-exception and relevant-stack-trace coverage for runtime-crash investigations.
+- Excluded runtime-crash goals from the deterministic Phase 7 transition/verification-only compiler.
+- Added deterministic Stage-A facts for captured fatal exception and stack trace while retaining exact source-line citations.
+- Added a decision-quality invariant that rejects `VERIFY_ONLY` or no-change when captured fatal runtime evidence exists.
+- Preserved runtime Logcat citations during Stage-B reference canonicalization alongside implementation targets.
+- Added missing-path fail-fast behavior before any model request.
+- Added four new runtime-evidence regressions; 80 top-level offline acceptance tests pass.
+
 ## v2.4.0 — Deterministic Verification-Only Review — July 18, 2026
 
 - Fixed the real already-corrected Phase 7 rerun where `VERIFY_ONLY` current-state review still called Qwen twice and timed out.

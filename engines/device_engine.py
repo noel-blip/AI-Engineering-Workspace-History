@@ -589,7 +589,7 @@ class DeviceEngine:
             item.get("status") == "PASS" for item in checks
         )
         report = {
-            "version": "2.4.0",
+            "version": "2.5.0",
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "success": success,
             "serial": serial,

@@ -121,8 +121,8 @@ class DecisionAttempt:
 class AICollaborationLayer:
     """Creates and verifies structured AI outputs from project evidence."""
 
-    MAX_DECISION_FILES = 6
-    MAX_EVIDENCE_RECORDS = 8
+    MAX_DECISION_FILES = 10
+    MAX_EVIDENCE_RECORDS = 12
     DECISION_WINDOW_LINE_LIMIT = 72
     MAX_WINDOWS_PER_FILE = 3
     MIN_SOURCE_RELEVANCE_SCORE = 18
@@ -449,7 +449,15 @@ class AICollaborationLayer:
         return best_start, list(all_lines[best_start - 1 : end])
 
     @staticmethod
-    def _required_architecture_coverage(goal: str) -> List[str]:
+    def _is_phase7_runtime_crash_goal(goal: str) -> bool:
+        lower = (goal or "").lower()
+        return (
+            any(marker in lower for marker in ("runtime crash", "fatal exception", "logcat"))
+            and any(marker in lower for marker in ("collector mode", "app crash", "crashed"))
+        )
+
+    @classmethod
+    def _required_architecture_coverage(cls, goal: str) -> List[str]:
         lower = (goal or "").lower()
         collector = "collector mode" in lower or "collectormodekey" in lower
         navigation = any(
@@ -459,16 +467,21 @@ class AICollaborationLayer:
                 "live disable", "start destination", "nav graph",
             )
         )
+        required: List[str] = []
         if collector and navigation:
-            return [
-                "preference_declaration",
-                "preference_write_path",
-                "preference_observation_path",
-                "navigation_graph",
-                "live_destination_transition",
-                "online_home_reachability",
-            ]
-        return []
+            required.extend(
+                [
+                    "preference_declaration",
+                    "preference_write_path",
+                    "preference_observation_path",
+                    "navigation_graph",
+                    "live_destination_transition",
+                    "online_home_reachability",
+                ]
+            )
+        if cls._is_phase7_runtime_crash_goal(goal):
+            required.extend(["runtime_fatal_exception", "runtime_stack_trace"])
+        return list(dict.fromkeys(required))
 
     @staticmethod
     def _select_line_windows(
@@ -755,10 +768,18 @@ class AICollaborationLayer:
 
     @staticmethod
     def _project_relative_path(project_path: str, filepath: str) -> str:
-        return os.path.relpath(
-            os.path.abspath(filepath),
-            os.path.abspath(project_path),
-        ).replace("\\", "/")
+        project_abs = os.path.abspath(project_path)
+        file_abs = os.path.abspath(filepath)
+        try:
+            inside_project = os.path.commonpath([project_abs, file_abs]) == project_abs
+        except (OSError, ValueError):
+            inside_project = False
+        if inside_project:
+            return os.path.relpath(file_abs, project_abs).replace("\\", "/")
+        # Explicit preserved runtime evidence may live under the Workspace logs,
+        # outside the selected repository. Keep its absolute read-only path so
+        # later evidence hydration never accidentally joins it to the project.
+        return file_abs.replace("\\", "/")
 
     @classmethod
     def _merge_overlapping_evidence_records(
@@ -1189,7 +1210,10 @@ class AICollaborationLayer:
             return
         project_root = Path(project_path)
         for record in records:
-            candidate_path = project_root / Path(record.path)
+            if record.artifact_kind == "runtime_evidence":
+                continue
+            record_path = Path(record.path)
+            candidate_path = record_path if record_path.is_absolute() else project_root / record_path
             content = read_source_file(str(candidate_path)) or ""
             full_lines = content.splitlines()
             if not full_lines:
@@ -1833,7 +1857,17 @@ class AICollaborationLayer:
         if not facts:
             return
 
-        uncovered_ids = set(target_ids)
+        mandatory_ids = set(target_ids)
+        if self._is_phase7_runtime_crash_goal(goal):
+            mandatory_ids.update(
+                record.evidence_id.upper()
+                for record in records
+                if record.artifact_kind == "runtime_evidence"
+                and set(record.coverage_tags).intersection(
+                    {"runtime_fatal_exception", "runtime_stack_trace"}
+                )
+            )
+        uncovered_ids = set(mandatory_ids)
         selected = []
         remaining = list(facts)
         while remaining and uncovered_ids:
@@ -1865,7 +1899,7 @@ class AICollaborationLayer:
             analysis = {}
             package["analysis"] = analysis
         current = analysis.get("evidence_references", [])
-        if isinstance(current, list) and not target_ids:
+        if isinstance(current, list) and not mandatory_ids:
             fact_by_key = {
                 (
                     str(fact.get("evidence_id", "")).upper(),
@@ -2484,6 +2518,17 @@ class AICollaborationLayer:
                 "homescreen(",
                 "onlinehome(",
             ),
+            "runtime_fatal_exception": (
+                "fatal exception",
+                "androidruntime",
+                "process:",
+            ),
+            "runtime_stack_trace": (
+                "caused by:",
+                " at ",
+                "exception",
+                "error",
+            ),
         }
         return marker_groups.get(surface, ())
 
@@ -2501,6 +2546,92 @@ class AICollaborationLayer:
             return True
         return any(marker in lower for marker in markers)
 
+    @staticmethod
+    def _runtime_fatal_block(
+        record: EvidenceRecord,
+    ) -> Optional[tuple[int, int, List[str]]]:
+        lines = list(record.lines)
+        fatal_offset = next(
+            (
+                index
+                for index, line in enumerate(lines)
+                if "fatal exception" in line.lower()
+            ),
+            None,
+        )
+        if fatal_offset is None:
+            return None
+        end = min(len(lines) - 1, fatal_offset + 79)
+        # Stop after the useful exception/stack region when Logcat moves to an
+        # unrelated process lifecycle line. Preserve at least eight lines.
+        for index in range(fatal_offset + 8, min(len(lines), fatal_offset + 80)):
+            lower = lines[index].lower()
+            if any(
+                marker in lower
+                for marker in (
+                    "process has died",
+                    "force finishing activity",
+                    "am_crash",
+                    "win death",
+                )
+            ):
+                end = index
+                break
+        return (
+            record.source_line_start + fatal_offset,
+            record.source_line_start + end,
+            lines[fatal_offset : end + 1],
+        )
+
+    @classmethod
+    def _runtime_surface_anchor(
+        cls,
+        record: EvidenceRecord,
+        surface: str,
+    ) -> Optional[tuple[int, int, str]]:
+        block = cls._runtime_fatal_block(record)
+        if block is None:
+            return None
+        block_start, block_end, block_lines = block
+        if surface == "runtime_fatal_exception":
+            exception_offsets = [
+                index
+                for index, line in enumerate(block_lines)
+                if (
+                    "fatal exception" in line.lower()
+                    or re.search(r"(?:exception|error)(?::|$)", line, re.IGNORECASE)
+                    or "process:" in line.lower()
+                )
+            ]
+            if not exception_offsets:
+                return None
+            start_offset = min(exception_offsets)
+            end_offset = min(max(exception_offsets) + 1, len(block_lines) - 1)
+            return (
+                block_start + start_offset,
+                block_start + end_offset,
+                "\n".join(block_lines[start_offset : end_offset + 1]),
+            )
+        if surface == "runtime_stack_trace":
+            frame_offsets = [
+                index
+                for index, line in enumerate(block_lines)
+                if (
+                    "caused by:" in line.lower()
+                    or re.search(r"\bat\s+[A-Za-z0-9_.$]+\([^)]*\)", line)
+                )
+            ]
+            if not frame_offsets:
+                return None
+            start_offset = min(frame_offsets)
+            end_offset = max(frame_offsets)
+            return (
+                block_start + start_offset,
+                block_start + end_offset,
+                "\n".join(block_lines[start_offset : end_offset + 1]),
+            )
+        return None
+
     @classmethod
     def _surface_anchor(
         cls,
@@ -2515,6 +2646,8 @@ class AICollaborationLayer:
         for the surface.
         """
 
+        if surface in {"runtime_fatal_exception", "runtime_stack_trace"}:
+            return cls._runtime_surface_anchor(record, surface)
         markers = cls._surface_markers(surface)
         if not markers:
             return None
@@ -2560,18 +2693,17 @@ class AICollaborationLayer:
             for line in excerpt.splitlines()
             if line.strip()
         )
-        if len(compact_code) > cls.DETERMINISTIC_FACT_CODE_CHARS:
-            compact_code = (
-                compact_code[: cls.DETERMINISTIC_FACT_CODE_CHARS - 3]
-                + "..."
-            )
+        limit = 900 if surface.startswith("runtime_") else cls.DETERMINISTIC_FACT_CODE_CHARS
+        if len(compact_code) > limit:
+            compact_code = compact_code[: limit - 3] + "..."
         label = surface.replace("_", " ")
+        evidence_kind = "captured runtime evidence" if surface.startswith("runtime_") else "source code"
         return {
             "evidence_id": record.evidence_id,
             "line_start": line_start,
             "line_end": line_end,
             "surface": surface,
-            "fact": f"{label} is evidenced by source code: {compact_code}",
+            "fact": f"{label} is evidenced by {evidence_kind}: {compact_code}",
         }
 
     @classmethod
@@ -2842,6 +2974,8 @@ class AICollaborationLayer:
     @classmethod
     def _is_phase7_transition_goal(cls, goal: str) -> bool:
         lower = (goal or "").lower()
+        if cls._is_phase7_runtime_crash_goal(goal):
+            return False
         return bool(cls._required_architecture_coverage(goal)) and all(
             marker in lower
             for marker in ("collector mode", "online home")
@@ -2857,7 +2991,8 @@ class AICollaborationLayer:
         project_path = str(getattr(self, "_prepared_project_path", "") or "")
         if not project_path:
             return []
-        candidate = Path(project_path) / Path(record.path)
+        record_path = Path(record.path)
+        candidate = record_path if record_path.is_absolute() else Path(project_path) / record_path
         content = read_source_file(str(candidate)) or ""
         return content.splitlines()
 
@@ -3262,10 +3397,10 @@ class AICollaborationLayer:
                 "EVIDENCE MANIFEST AND VALID CITATION BOUNDS",
                 json.dumps(manifest, ensure_ascii=False, separators=(",", ":")),
                 "",
-                "CITATION-VALIDATED SOURCE FACTS",
+                "CITATION-VALIDATED IMPLEMENTATION AND RUNTIME FACTS",
                 json.dumps(compact_facts, ensure_ascii=False, separators=(",", ":")),
                 "",
-                "UNRESOLVED SOURCE QUESTIONS",
+                "UNRESOLVED EVIDENCE QUESTIONS",
                 json.dumps(unknowns, ensure_ascii=False, separators=(",", ":")),
                 "",
                 "DECISION RULES",
@@ -3599,8 +3734,9 @@ class AICollaborationLayer:
             checkpoint.get("stage_b_completed")
             or checkpoint.get("stage_b_package")
         )
-        phase7_deterministic = bool(
-            self._required_architecture_coverage(goal)
+        phase7_deterministic = (
+            self._is_phase7_transition_goal(goal)
+            or self._is_phase7_runtime_crash_goal(goal)
         )
 
         for batch_index, batch in enumerate(batches, start=1):
@@ -4445,6 +4581,34 @@ class AICollaborationLayer:
 
         change_required = bool(plan.get("change_required", True))
         verification_only = bool(plan.get("verification_only", False))
+        if self._is_phase7_runtime_crash_goal(goal):
+            runtime_records = [
+                record for record in records if record.artifact_kind == "runtime_evidence"
+            ]
+            referenced_runtime = {
+                str(reference.get("evidence_id", "")).strip().upper()
+                for reference in analysis.get("evidence_references", [])
+                if isinstance(reference, dict)
+            }
+            required_runtime_ids = {
+                record.evidence_id.upper()
+                for record in runtime_records
+                if set(record.coverage_tags).intersection(
+                    {"runtime_fatal_exception", "runtime_stack_trace"}
+                )
+            }
+            if not required_runtime_ids:
+                errors.append(
+                    "Runtime-crash decision gate: no captured fatal exception/stack-trace evidence was supplied."
+                )
+            elif not required_runtime_ids.intersection(referenced_runtime):
+                errors.append(
+                    "Runtime-crash decision gate: the root-cause package must cite the captured Logcat evidence."
+                )
+            if not change_required or verification_only:
+                errors.append(
+                    "Runtime-crash decision gate: a verified fatal runtime failure cannot be normalized into VERIFY_ONLY or no-change."
+                )
         if not change_required or verification_only:
             return errors
 
@@ -4724,7 +4888,11 @@ class AICollaborationLayer:
             plan.get("verification_only", False)
         )
 
-        if not change_required:
+        if not change_required and self._is_phase7_runtime_crash_goal(goal):
+            errors.append(
+                "Runtime-crash decision gate: current captured fatal evidence requires a change decision or an explicit evidence-insufficient BLOCK, never verification-only normalization."
+            )
+        elif not change_required:
             findings = (
                 CodeReviewEngine.deterministic_contract_findings(
                     goal,

@@ -1,3 +1,24 @@
+# AI Engineering Workspace — Project State
+
+**Version:** v2.5.0 Runtime Evidence Investigation Release  
+**Date:** July 18, 2026  
+**Status:** Offline acceptance verified. Runtime-crash investigations now consume explicitly named preserved Logcat/device evidence and cannot be misclassified as the already-fixed Phase 7 verification-only path.
+
+## v2.5.0 correction
+
+The real Phase 7 crash-investigation rerun exposed two orchestration defects in v2.4.0:
+
+1. explicit absolute paths to preserved Logcat/device reports outside the Echo Music repository were ignored by project-only source scanning;
+2. the generic deterministic Phase 7 transition compiler classified the runtime-crash investigation as `VERIFY_ONLY`, then execution reached the unrelated current-state review path.
+
+v2.5.0 adds read-only external runtime-evidence ingestion, fatal-exception/stack-trace adequacy gates, deterministic Stage-A runtime facts, and a runtime-crash decision gate. A captured fatal crash can no longer be normalized into `VERIFY_ONLY` or no-change. The transition compiler is explicitly excluded from runtime-crash goals.
+
+## Required next behavior
+
+Rerun the Phase 7 runtime-crash investigation prompt. UNDERSTAND must list the named Logcat as `runtime_evidence`, show `[FOUND] captured fatal exception` and `[FOUND] captured relevant stack trace`, and Stage B must synthesize a change decision citing Logcat plus current implementation evidence. Stop at owner approval; do not approve execution until the decision package is independently reviewed.
+
+---
+
 # AI Engineering Workspace Project State
 
 **Version:** v2.4.0 Deterministic Verification-Only Review Release  
