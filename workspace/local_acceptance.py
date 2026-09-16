@@ -7,7 +7,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 from .configuration import build_provider_router, load_workspace_config
-from .constants import DEFAULT_FACT_CHUNK_RECORDS
+from .constants import (
+    DEFAULT_FACT_CHUNK_RECORDS,
+    DEFAULT_FACT_CLAIM_MAX_CHARS,
+    DEFAULT_FACT_MAX_ITEMS,
+    DEFAULT_FACT_NUM_PREDICT,
+)
 from .errors import ProviderProtocolError
 from .io_utils import utc_now
 from .protocol import fact_response_contract
@@ -153,13 +158,16 @@ def validate_local_models(config_path: Path | str, output_dir: Path | str) -> Di
     })
 
     return {
-        "schema": "workspace-v7-local-model-acceptance-5",
+        "schema": "workspace-v7-local-model-acceptance-6",
         "created_utc": utc_now(),
         "config": str(Path(config_path).resolve()),
         "model_count": len(identities),
         "probe_count": len(results),
         "fact_record_cap": DEFAULT_FACT_CHUNK_RECORDS,
         "structured_thinking": "disabled",
+        "fact_output_max_items": DEFAULT_FACT_MAX_ITEMS,
+        "fact_claim_max_chars": DEFAULT_FACT_CLAIM_MAX_CHARS,
+        "fact_num_predict": DEFAULT_FACT_NUM_PREDICT,
         "models": results,
         "status": "PASS",
     }

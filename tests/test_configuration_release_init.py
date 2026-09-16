@@ -276,6 +276,14 @@ class ReleaseVerifierTests(unittest.TestCase):
         self.assertIn(b"INSTALLATION_ACCEPTANCE: FAIL", installer)
 
 
+    def test_baseline_orchestrator_reports_fact_progress(self):
+        release_root = Path(__file__).resolve().parents[1]
+        orchestrator = (release_root / "workspace" / "orchestrator.py").read_text(encoding="utf-8")
+        self.assertIn("[UNDERSTAND] model facts started:", orchestrator)
+        self.assertIn("[UNDERSTAND] checkpoint saved:", orchestrator)
+        self.assertIn("[UNDERSTAND] reused checkpoint:", orchestrator)
+        self.assertIn("flush=True", orchestrator)
+
     def test_local_launchers_use_only_shipped_local_config(self):
         release_root = Path(__file__).resolve().parents[1]
         local_config = "examples\\config\\workspace.local-ollama.json"

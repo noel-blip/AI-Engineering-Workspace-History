@@ -89,4 +89,4 @@ Install this candidate transactionally, run the installed Echo read-only preflig
 
 ## Structured-thinking acceptance receipt
 
-`RUN_LOCAL_MODEL_ACCEPTANCE.cmd` must report schema `workspace-v7-local-model-acceptance-5`, `structured_thinking: disabled`, and `think: false` for each probe. If any probe times out, emits malformed JSON, returns the wrong model identity, or does not produce that receipt, installation must not begin.
+`RUN_LOCAL_MODEL_ACCEPTANCE.cmd` must report schema `workspace-v7-local-model-acceptance-6`, `structured_thinking: disabled`, `think: false`, `fact_output_max_items: 6`, `fact_claim_max_chars: 360`, and `fact_num_predict: 1024`. If any probe times out, emits malformed JSON, returns the wrong model identity, or does not produce that receipt, installation must not begin.

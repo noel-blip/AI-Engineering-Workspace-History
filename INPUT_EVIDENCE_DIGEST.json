@@ -1,5 +1,5 @@
 {
-  "schema": "workspace-v7-gate4-fact-record-density-correction-input-evidence-digest-1",
+  "schema": "workspace-v7-gate4-bounded-fact-output-input-evidence-digest-1",
   "source_archive": {
     "name": "AI_ENGINEERING_WORKSPACE_V7_LOCAL_ONLY_SCHEMA_GUARDED_BASELINE_CANDIDATE.zip",
     "sha256": "b676af3a7abc2b906330d2272bf3d9b91428a79e313f7d1dc3d13c833538bcb7"
@@ -36,13 +36,13 @@
     "qwen3.5:9b-q4_K_M"
   ],
   "construction_environment_accessed_live_owner_paths": false,
-  "architecture": "LOCAL_OLLAMA_ONLY_GATE3_ACCEPTED_PLUS_GATE4_DUAL_BOUND_FACT_CHUNKING_AND_STRUCTURED_THINKING_DISABLED",
+  "architecture": "LOCAL_OLLAMA_ONLY_WITH_BOUNDED_FACT_INPUT_AND_OUTPUT_AND_VISIBLE_PROGRESS",
   "unverified_owner_gates": [
-    "235/235 owner Windows offline acceptance for this correction",
-    "all three real local-model probes with top-level think=false and acceptance schema 5",
+    "237/237 owner Windows offline acceptance for this consolidated correction",
+    "real local-model acceptance schema 6 with bounded fact output",
     "transactional replacement installation",
     "installed Echo read-only preflight",
-    "resume of the exact durable baseline task reaching sealed owner approval",
+    "resume of the existing durable baseline task reaching sealed owner approval",
     "real build, APK, device, target-only commit, rollback/resume, and evidence verification"
   ],
   "gate3_owner_failure_evidence": {
@@ -312,5 +312,19 @@
     "timeouts_changed": false,
     "models_changed": false,
     "routes_changed": false
+  },
+  "gate4_latest_real_fact_body_timeout": {
+    "name": "GATE4_REAL_FACT_BODY_TIMEOUT_AFTER_12_CHUNKS.zip",
+    "sha256": "d4b155dfc871dcbc7866f5501d3dc8d379dcce4d67360dfcc1a93671c46ec478",
+    "checkpointed_chunks": 12,
+    "fact_count": 89,
+    "failed_file": "INVESTIGATION_LOG.md",
+    "failed_records": "1-64",
+    "request_bytes": 9581,
+    "partial_response_bytes": 135658,
+    "stream_events": 1005,
+    "content_chars": 3860,
+    "terminal_done": false,
+    "classification": "UNBOUNDED_FACT_ARRAY_AND_CLAIM_OUTPUT_CAUSED_REDUNDANT_LOCAL_CPU_GENERATION_AND_MID_JSON_STALL"
   }
 }

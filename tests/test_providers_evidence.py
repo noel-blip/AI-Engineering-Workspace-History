@@ -7,7 +7,13 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from workspace.constants import DEFAULT_FACT_CHUNK_BYTES, DEFAULT_FACT_CHUNK_RECORDS
+from workspace.constants import (
+    DEFAULT_FACT_CHUNK_BYTES,
+    DEFAULT_FACT_CHUNK_RECORDS,
+    DEFAULT_FACT_CLAIM_MAX_CHARS,
+    DEFAULT_FACT_MAX_ITEMS,
+    DEFAULT_FACT_NUM_PREDICT,
+)
 from workspace.errors import EvidenceError, ProviderProtocolError, ProviderQuota, ProviderUnavailable
 from workspace.io_utils import canonical_json_bytes
 from workspace.evidence import EvidenceCollector
@@ -181,6 +187,40 @@ class ProviderTests(unittest.TestCase):
             self.assertEqual(item_schema["properties"]["start_record"]["minimum"], 4)
             self.assertEqual(item_schema["properties"]["start_record"]["maximum"], 5)
             self.assertEqual(item_schema["properties"]["claim"]["minLength"], 1)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_ollama_facts_use_bounded_generation_options(self):
+        _OllamaFixtureHandler.response_model = "fixture-model"
+        _OllamaFixtureHandler.response_payload = {"facts": []}
+        _OllamaFixtureHandler.response_payloads = []
+        _OllamaFixtureHandler.requests = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local", f"http://127.0.0.1:{server.server_port}", {"facts": "fixture-model"}
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                provider.call_json(
+                    purpose="facts",
+                    system_prompt="strict",
+                    user_payload={"records": []},
+                    response_contract=fact_response_contract(1, 1),
+                    call_dir=Path(temp),
+                )
+            request = _OllamaFixtureHandler.requests[-1]
+            self.assertFalse(request["think"])
+            self.assertEqual(request["options"]["num_ctx"], 8192)
+            self.assertEqual(request["options"]["num_predict"], DEFAULT_FACT_NUM_PREDICT)
+            schema = request["format"]
+            self.assertEqual(schema["properties"]["facts"]["maxItems"], DEFAULT_FACT_MAX_ITEMS)
+            self.assertEqual(
+                schema["properties"]["facts"]["items"]["properties"]["claim"]["maxLength"],
+                DEFAULT_FACT_CLAIM_MAX_CHARS,
+            )
         finally:
             server.shutdown()
             server.server_close()
@@ -796,6 +836,8 @@ class EvidenceTests(unittest.TestCase):
             item_schema = schema["properties"]["facts"]["items"]
             self.assertEqual(item_schema["properties"]["start_record"]["minimum"], 1)
             self.assertEqual(item_schema["properties"]["end_record"]["maximum"], DEFAULT_FACT_CHUNK_RECORDS)
+            self.assertEqual(schema["properties"]["facts"]["maxItems"], DEFAULT_FACT_MAX_ITEMS)
+            self.assertEqual(item_schema["properties"]["claim"]["maxLength"], DEFAULT_FACT_CLAIM_MAX_CHARS)
 
     def test_production_fact_chunks_are_bounded_to_four_kibibytes(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -6,7 +6,11 @@ from dataclasses import asdict
 from typing import Any, Dict, Iterable, List, Mapping, Sequence
 
 from .errors import ProviderProtocolError
-from .constants import DEFAULT_SELECTION_MAX_ITEMS
+from .constants import (
+    DEFAULT_FACT_CLAIM_MAX_CHARS,
+    DEFAULT_FACT_MAX_ITEMS,
+    DEFAULT_SELECTION_MAX_ITEMS,
+)
 from .models import Fact, LineEdit, ProposedChange, ProjectProfile, TaskRequest
 
 
@@ -46,14 +50,24 @@ def selection_response_contract(
     }
 
 
-def fact_response_contract(first_record: int = 1, last_record: int | None = None) -> Dict[str, Any]:
-    """Return a closed fact contract tied to the exact numbered source-record boundary."""
+def fact_response_contract(
+    first_record: int = 1,
+    last_record: int | None = None,
+    *,
+    max_items: int = DEFAULT_FACT_MAX_ITEMS,
+    claim_max_length: int = DEFAULT_FACT_CLAIM_MAX_CHARS,
+) -> Dict[str, Any]:
+    """Return a closed, output-bounded fact contract for one exact source chunk."""
 
     first = int(first_record)
     if first < 1:
         first = 1
     if last_record is not None and int(last_record) < first:
         raise ProviderProtocolError("Fact response record boundary is invalid.")
+    if int(max_items) < 1:
+        raise ProviderProtocolError("Fact response maximum item count must be positive.")
+    if int(claim_max_length) < 1:
+        raise ProviderProtocolError("Fact claim maximum length must be positive.")
     integer_bounds: Dict[str, Any] = {"type": "integer", "minimum": first}
     if last_record is not None:
         integer_bounds["maximum"] = int(last_record)
@@ -61,6 +75,7 @@ def fact_response_contract(first_record: int = 1, last_record: int | None = None
         "required": ["facts"],
         "allowed": ["facts"],
         "types": {"facts": "array"},
+        "array_max_items": {"facts": int(max_items)},
         "array_items": {
             "facts": {
                 "type": "object",
@@ -69,7 +84,11 @@ def fact_response_contract(first_record: int = 1, last_record: int | None = None
                 "properties": {
                     "start_record": dict(integer_bounds),
                     "end_record": dict(integer_bounds),
-                    "claim": {"type": "string", "min_length": 1},
+                    "claim": {
+                        "type": "string",
+                        "min_length": 1,
+                        "max_length": int(claim_max_length),
+                    },
                 },
             }
         },
@@ -169,6 +188,9 @@ def fact_prompt_payload(request: TaskRequest, chunk: Any) -> Dict[str, Any]:
         "first_record": chunk.first_record,
         "last_record": chunk.last_record,
         "rules": [
+            "Return at most six concise facts that are directly relevant to the owner goal.",
+            "Merge adjacent records that support one engineering conclusion into one fact.",
+            "Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.",
             "Return claims plus contiguous record-number ranges only.",
             "Do not copy or paraphrase source as an excerpt field.",
             "Every claim must be directly supported by its exact record range.",

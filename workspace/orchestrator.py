@@ -603,7 +603,17 @@ class WorkspaceOrchestrator:
                     if checkpoint.get("chunk_sha256") != chunk_sha:
                         raise EvidenceError(f"Fact checkpoint no longer matches source chunk: {item.relative_path}#{chunk.chunk_index}")
                     provider_facts = checkpoint.get("provider_facts", [])
+                    print(
+                        f"[UNDERSTAND] reused checkpoint: {item.relative_path} "
+                        f"chunk {chunk.chunk_index}/{len(chunks)}",
+                        flush=True,
+                    )
                 else:
+                    print(
+                        f"[UNDERSTAND] model facts started: {item.relative_path} "
+                        f"chunk {chunk.chunk_index}/{len(chunks)}; completed_chunks={checkpoint_count}",
+                        flush=True,
+                    )
                     response = self.router.call_json(
                         purpose="facts",
                         system_prompt=fact_system_prompt(),
@@ -621,6 +631,11 @@ class WorkspaceOrchestrator:
                         "provider": {"provider_id": response.provider_id, "actual_model": response.actual_model},
                         "provider_facts": provider_facts,
                     })
+                    print(
+                        f"[UNDERSTAND] checkpoint saved: {item.relative_path} "
+                        f"chunk {chunk.chunk_index}/{len(chunks)}; returned_facts={len(provider_facts)}",
+                        flush=True,
+                    )
                 facts.extend(collector.validate_facts(item, [chunk], provider_facts))
                 checkpoint_count += 1
                 state.evidence["checkpointed_chunks"] = checkpoint_count

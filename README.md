@@ -2,6 +2,10 @@
 
 Evidence-first, local-only engineering controller for Echo Music and other Git-backed Android projects.
 
+## Gate 4 bounded fact output and progress
+
+Real owner evidence proved that a dense repeated documentation chunk could generate an unbounded number of facts and stall mid-response. Fact extraction is now capped at six concise claims of at most 360 characters, uses a 1,024-token generation ceiling, preserves existing chunk/checkpoint identities, and prints visible per-chunk progress.
+
 ## Certification position
 
 Gate 3 remains owner-accepted and closed. The fact-record-density correction passed 234/234 owner-Windows offline tests, but local-model acceptance failed before installation on the `qwen3.5:9b-q4_K_M` implementation probe.

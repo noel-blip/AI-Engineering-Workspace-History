@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Protocol, Sequence
 
+from .constants import DEFAULT_FACT_NUM_PREDICT
 from .errors import ProviderProtocolError, ProviderQuota, ProviderUnavailable
 from .io_utils import atomic_write_bytes, atomic_write_json, atomic_write_text, canonical_json_bytes, sha256_bytes, utc_now
 
@@ -608,6 +609,9 @@ class OllamaProvider:
                 # Selection and numbered fact prompts must remain fully visible instead of
                 # silently falling back to Ollama's approximately 2K-token default context.
                 options["num_ctx"] = 8192
+            if purpose == "facts":
+                # Bound local generation after the response schema has bounded fact count and claim length.
+                options["num_predict"] = DEFAULT_FACT_NUM_PREDICT
             request_payload = {
                 "model": model,
                 # Every Workspace provider call is a strict structured-output transaction.
