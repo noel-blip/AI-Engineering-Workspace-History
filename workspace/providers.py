@@ -925,7 +925,10 @@ class OllamaProvider:
                     "max_request_bytes": decision_boundary,
                 }
                 atomic_write_json(attempt_dir / "request-boundary-error.json", boundary_record)
-                atomic_write_json(call_dir / "attempt-summary.json", {"attempts": [boundary_record], "status": "BLOCKED_PROVIDER_PROTOCOL"})
+                atomic_write_json(
+                    call_dir / "attempt-summary.json",
+                    {"attempts": [*attempts, boundary_record], "status": "BLOCKED_PROVIDER_PROTOCOL"},
+                )
                 raise ProviderProtocolError(
                     "Provider request exceeds the configured byte boundary.",
                     details=boundary_record,
@@ -1187,6 +1190,10 @@ class OllamaProvider:
             }
             attempts.append(error_record)
             atomic_write_json(attempt_dir / "protocol-error.json", error_record)
+            atomic_write_json(
+                call_dir / "attempt-summary.json",
+                {"attempts": attempts, "status": "RETRYING_PROVIDER_PROTOCOL"},
+            )
             live_event(
                 "LOCAL MODEL",
                 "response rejected",

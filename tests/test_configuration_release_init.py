@@ -441,6 +441,9 @@ class ReleaseVerifierTests(unittest.TestCase):
             "GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json",
             "docs/GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CORRECTION.md",
             "GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_REAL_EVIDENCE_REPLAY.json",
+            "docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md",
+            "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json",
+            "GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch",
             "tests/test_gate4_controller_owned_goal.py",
             "docs/context/current_state.json",
             "docs/context/gate_matrix.json",
@@ -466,7 +469,7 @@ class ReleaseVerifierTests(unittest.TestCase):
         missing = [item for item in required if not (release_root / item).is_file()]
         self.assertEqual(missing, [])
         current = json.loads((release_root / "docs/context/current_state.json").read_text())
-        self.assertEqual(current["workspace"]["gates"]["4"], "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN")
+        self.assertEqual(current["workspace"]["gates"]["4"], "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN")
         echo_map = json.loads((release_root / "docs/echo-draft/context/file_map.json").read_text())
         self.assertGreaterEqual(len(echo_map), 1200)
 

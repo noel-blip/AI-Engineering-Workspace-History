@@ -10720,19 +10720,11 @@
     }
   ],
   "latest_owner_evidence": {
-    "name": "Pasted text(87).txt",
-    "sha256": "d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04",
-    "date": "2026-08-02",
-    "authority": "EXACT_OWNER_RUNTIME_OUTPUT",
-    "proves": [
-      "construction-site owner view operated",
-      "safety/local-model/install/runtime/preflight passed",
-      "same task and evidence preserved",
-      "planner sealed only 3 of 4 required targets",
-      "MainActivity.kt was omitted",
-      "no owner approval",
-      "no Echo Music mutation"
-    ]
+    "source": "construction-site-20260803-000805.log",
+    "sha256": "0c0c5954c34d05199f54708e3d344b52c90e3c3a7709cc5e7c05ff5ab3bf3504",
+    "result": "STAGE5_BLOCKED_CONTRACT_INVALID",
+    "echo_mutation": false,
+    "summary": "Acceptance/install/preflight passed; fixed-path recovery receipts absent; exact task remained resumable."
   },
   "current_gate4_evidence": [
     {
@@ -10747,6 +10739,21 @@
       "sha256": null,
       "summary": "Exact file-level correction diff from the four-piece candidate.",
       "integrity_reference": "Exact size and SHA-256 are sealed by RELEASE_MANIFEST.json."
+    },
+    {
+      "path": "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json",
+      "authority": "VERIFIED_OWNER_RUNTIME_LOG",
+      "summary": "Stage 5 blocked because both fixed-path per-attempt receipts were absent; exact durable attempt-2 request seal remained; no Echo mutation."
+    },
+    {
+      "path": "docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md",
+      "authority": "CORRECTION_DESIGN",
+      "summary": "Exact recovery fallback and worksite failure explanation correction."
+    },
+    {
+      "path": "GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch",
+      "authority": "AUDIT_PATCH",
+      "summary": "Exact diff from the previous owner-checklist candidate."
     }
   ]
 }

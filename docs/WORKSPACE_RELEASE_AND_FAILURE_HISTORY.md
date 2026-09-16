@@ -89,3 +89,15 @@ The owner did not approve. Echo was not modified. This release adds exact contra
 - Exact failed retry SHA-256: `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`.
 - Echo mutation, approval, build, phone action, commit and side effects: none.
 - Correction: immutable owner finish criteria are controller-stamped after raw response preservation; protocol-repair hints are bounded; exact failed DECIDE evidence is archived before redraw; worksite wording distinguishes first transport from retry preparation.
+
+
+## 2026-08-03 — Stage-5 recovery assumed missing fixed-path receipts
+
+- The owner run passed 314/314 offline tests, both real local-worker acceptance jobs, transactional installation, exact runtime preservation, and Echo read-only preflight.
+- Stage 5 then blocked before any task-state change with `CONTRACT_INVALID`: both `first_protocol_error_exists` and `retry_boundary_error_exists` were false.
+- Root cause: the recovery routine required two old per-attempt files at fixed active paths even though the durable task still carried the exact attempt-2 request-boundary seal.
+- Exact retry identity: 15,550 bytes, 14,336-byte boundary, SHA-256 `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`.
+- Correction: canonical state/failure identity plus the exact known attempt-2 seal can authorize one recovery when old per-attempt files are absent; all other hashes, sizes, attempts, task states, Git states, target bytes, approvals, and side effects still block.
+- Provider attempt summaries now retain both the rejected first response and any retry-boundary record.
+- Construction View now prints the concrete blocker, evidence flags, protected state, and technical code instead of a generic stop.
+- Echo mutation, approval, build, phone action, commit, and durable side effect: none.

@@ -4,10 +4,12 @@ import json
 import tempfile
 import threading
 import unittest
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from workspace.constants import DEFAULT_DECISION_REQUEST_MAX_BYTES
+from workspace.errors import ContractError, ProviderProtocolError
 from workspace.io_utils import atomic_write_json, canonical_json_bytes, sha256_bytes
 from workspace.models import Fact, ProjectProfile, TaskRequest, Verdict
 from workspace.orchestrator import WorkspaceOrchestrator, _SUPPORTED_DEVICE_ACTIONS
@@ -187,6 +189,62 @@ class Gate4ControllerOwnedGoalTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
+
+    def test_retry_boundary_summary_preserves_the_first_protocol_error(self):
+        first = {
+            "status": "READY_FOR_IMPLEMENTATION",
+            "target_paths": ["a.txt"],
+            "approved_paths": ["a.txt"],
+            "risks": [],
+            "desktop_checks": ["Build."],
+            "device_steps": [],
+            "documentation_targets": [],
+            "goal_achieved_condition": ["done"],
+            "fact_ids": ["f-a"],
+            "blockers": [],
+        }
+        server = self._server([first])
+        try:
+            provider = OllamaProvider(
+                "local",
+                f"http://127.0.0.1:{server.server_port}",
+                {"decision": "fixture-model"},
+                high_risk_allowed=True,
+                allow_sensitive_payload=True,
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                call_dir = Path(temp)
+                with mock.patch("workspace.providers.DEFAULT_DECISION_REQUEST_MAX_BYTES", 4096), mock.patch(
+                    "workspace.providers._compact_protocol_repair_hint", return_value="x" * 5000
+                ):
+                    with self.assertRaises(ProviderProtocolError):
+                        provider.call_json(
+                            purpose="decision",
+                            system_prompt="strict",
+                            user_payload={"facts": []},
+                            response_contract=decision_response_contract(
+                                ["f-a", "f-b"],
+                                ["a.txt", "b.txt"],
+                                [],
+                                ["launch_activity"],
+                                ["done"],
+                                ["a.txt", "b.txt"],
+                                ["f-a", "f-b"],
+                            ),
+                            call_dir=call_dir,
+                        )
+                summary = json.loads((call_dir / "attempt-summary.json").read_text(encoding="utf-8"))
+                self.assertEqual(summary["status"], "BLOCKED_PROVIDER_PROTOCOL")
+                self.assertEqual(len(summary["attempts"]), 2)
+                self.assertEqual(summary["attempts"][0]["attempt"], 1)
+                self.assertEqual(summary["attempts"][1]["attempt"], 2)
+                self.assertEqual(summary["attempts"][1]["kind"], "request_too_large")
+                self.assertTrue((call_dir / "protocol-error.json").is_file())
+                self.assertTrue((call_dir / "retry-2" / "request-boundary-error.json").is_file())
+        finally:
+            server.shutdown()
+            server.server_close()
+
     def test_exact_failed_decide_transaction_is_archived_before_redraw(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -220,7 +278,7 @@ class Gate4ControllerOwnedGoalTests(unittest.TestCase):
                 "status": "BLOCKED_PROVIDER_PROTOCOL",
                 "kind": "request_too_large",
                 "attempt": 2,
-                "request_sha256": "e" * 64,
+                "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
                 "request_bytes": 15550,
                 "max_request_bytes": 14336,
             })
@@ -237,7 +295,13 @@ class Gate4ControllerOwnedGoalTests(unittest.TestCase):
                 "verdict": "BLOCKED_PROVIDER_PROTOCOL",
                 "code": "PROVIDER_PROTOCOL",
                 "message": "Provider request exceeds the configured byte boundary.",
-                "details": {"kind": "request_too_large", "attempt": 2},
+                "details": {
+                    "kind": "request_too_large",
+                    "attempt": 2,
+                    "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+                    "request_bytes": 15550,
+                    "max_request_bytes": 14336,
+                },
             }
             atomic_write_json(task_root / "failure.json", state.failure)
             orchestrator._state_store(task_root).save(state)
@@ -257,7 +321,124 @@ class Gate4ControllerOwnedGoalTests(unittest.TestCase):
             receipt = json.loads((task_root / "decision_retry_current.json").read_text(encoding="utf-8"))
             self.assertEqual(receipt["retry_request_bytes"], 15550)
             self.assertEqual(receipt["retry_request_max_bytes"], 14336)
+            self.assertEqual(receipt["recovery_basis"], "per-attempt-files-and-state-signature")
             self.assertTrue(Path(receipt["archive_path"]).is_dir())
+            self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
+
+
+    def test_exact_failed_decide_recovers_from_durable_state_signature_when_old_attempt_files_are_absent(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fixture = integration_fixture.OrchestratorIntegrationTests()
+            owner, config, profile_path, request_path, runtime, provider, router = fixture._fixture(root, adopt=True)
+            request_data = json.loads(request_path.read_text(encoding="utf-8"))
+            owner_state = GitRepository(owner).inspect()
+            request_data["goal"] = "Reconcile the exact current dirty fixture baseline into one verified clean Git commit."
+            request_data["required_git_head"] = owner_state.head
+            request_data["required_status_sha256"] = owner_state.status_sha256
+            request_data["required_file_sha256"]["app.txt"] = sha256_bytes((owner / "app.txt").read_bytes())
+            request_path.write_text(json.dumps(request_data), encoding="utf-8")
+
+            orchestrator = WorkspaceOrchestrator(config, router=router)
+            state = orchestrator.start(profile_path, request_path)
+            task_root = Path(state.task_root)
+            for relative in ["contract", "candidate", "decision", "provider_calls/decision"]:
+                path = task_root / relative
+                if path.is_dir():
+                    import shutil
+                    shutil.rmtree(path)
+                elif path.exists():
+                    path.unlink()
+            state.completed_phases = ["UNDERSTAND"]
+            state.current_phase = "DECIDE"
+            state.verdict = "BLOCKED_PROVIDER_PROTOCOL"
+            state.contract_path = None
+            state.contract_sha256 = None
+            state.approval_path = None
+            state.completed_side_effects = []
+            state.decision = {}
+            state.failure = {
+                "phase": "DECIDE",
+                "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+                "code": "PROVIDER_PROTOCOL",
+                "message": "Provider request exceeds the configured byte boundary.",
+                "details": {
+                    "status": "BLOCKED_PROVIDER_PROTOCOL",
+                    "kind": "request_too_large",
+                    "attempt": 2,
+                    "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+                    "request_bytes": 15550,
+                    "max_request_bytes": 14336,
+                },
+            }
+            atomic_write_json(task_root / "failure.json", state.failure)
+            orchestrator._state_store(task_root).save(state)
+            checkpoints = state.evidence["checkpointed_chunks"]
+            facts = state.evidence["fact_count"]
+
+            reopened = orchestrator.prepare_required_target_plan(
+                state.task_id,
+                "Archive the exact owner-checklist retry identified by its durable request seal.",
+            )
+            self.assertEqual(reopened.current_phase, "DECIDE")
+            self.assertEqual(reopened.verdict, Verdict.PENDING.value)
+            self.assertIsNone(reopened.failure)
+            self.assertEqual(reopened.evidence["checkpointed_chunks"], checkpoints)
+            self.assertEqual(reopened.evidence["fact_count"], facts)
+            receipt = json.loads((task_root / "decision_retry_current.json").read_text(encoding="utf-8"))
+            self.assertEqual(receipt["recovery_basis"], "exact-state-boundary-signature")
+            self.assertFalse(receipt["first_protocol_error_present"])
+            self.assertFalse(receipt["retry_boundary_error_present"])
+            self.assertEqual(receipt["retry_request_sha256"], "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b")
+            self.assertTrue(Path(receipt["archive_path"]).is_dir())
+            self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
+
+    def test_missing_attempt_files_with_wrong_state_signature_fail_closed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fixture = integration_fixture.OrchestratorIntegrationTests()
+            owner, config, profile_path, request_path, runtime, provider, router = fixture._fixture(root, adopt=True)
+            request_data = json.loads(request_path.read_text(encoding="utf-8"))
+            owner_state = GitRepository(owner).inspect()
+            request_data["required_git_head"] = owner_state.head
+            request_data["required_status_sha256"] = owner_state.status_sha256
+            request_data["required_file_sha256"]["app.txt"] = sha256_bytes((owner / "app.txt").read_bytes())
+            request_path.write_text(json.dumps(request_data), encoding="utf-8")
+            orchestrator = WorkspaceOrchestrator(config, router=router)
+            state = orchestrator.start(profile_path, request_path)
+            task_root = Path(state.task_root)
+            for relative in ["contract", "candidate", "decision", "provider_calls/decision"]:
+                path = task_root / relative
+                if path.is_dir():
+                    import shutil
+                    shutil.rmtree(path)
+                elif path.exists():
+                    path.unlink()
+            state.completed_phases = ["UNDERSTAND"]
+            state.current_phase = "DECIDE"
+            state.verdict = "BLOCKED_PROVIDER_PROTOCOL"
+            state.contract_path = None
+            state.contract_sha256 = None
+            state.completed_side_effects = []
+            state.failure = {
+                "phase": "DECIDE",
+                "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+                "code": "PROVIDER_PROTOCOL",
+                "message": "Provider request exceeds the configured byte boundary.",
+                "details": {
+                    "kind": "request_too_large",
+                    "attempt": 2,
+                    "request_sha256": "0" * 64,
+                    "request_bytes": 15550,
+                    "max_request_bytes": 14336,
+                },
+            }
+            atomic_write_json(task_root / "failure.json", state.failure)
+            orchestrator._state_store(task_root).save(state)
+            before = (task_root / "state.json").read_bytes()
+            with self.assertRaises(ContractError):
+                orchestrator.prepare_required_target_plan(state.task_id, "Wrong seal must block.")
+            self.assertEqual((task_root / "state.json").read_bytes(), before)
             self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
 
 

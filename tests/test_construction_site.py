@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from workspace.construction_site import _friendly_line
+from workspace.construction_site import _friendly_line, _last_failure_payload, _plain_failure_lines
 
 
 class ConstructionSiteTests(unittest.TestCase):
@@ -40,6 +40,35 @@ class ConstructionSiteTests(unittest.TestCase):
         self.assertIn("RESUMING THE REAL JOB", session)
         self.assertIn("Technical session log", session)
         self.assertIn("now - last_visible >= 30.0", session)
+
+
+    def test_stage_failure_parser_surfaces_the_exact_recovery_blocker(self):
+        raw = """
+noise before
+{
+  "code": "CONTRACT_INVALID",
+  "details": {
+    "first_protocol_error_exists": false,
+    "retry_boundary_error_exists": false
+  },
+  "message": "Failed-DECIDE recovery evidence is incomplete.",
+  "success": false,
+  "verdict": "BLOCKED_CONTRACT_INVALID"
+}
+"""
+        payload = _last_failure_payload(raw)
+        self.assertEqual(payload["code"], "CONTRACT_INVALID")
+        lines = _plain_failure_lines("recovery", payload)
+        joined = "\n".join(lines)
+        self.assertIn("old planning receipts", joined)
+        self.assertIn("Nothing was archived or cleared", joined)
+        self.assertIn("first_protocol_error_exists=False", joined)
+        self.assertIn("Technical blocker: CONTRACT_INVALID", joined)
+
+    def test_live_worksite_translates_validated_model_response_without_model_name(self):
+        source = (Path(__file__).resolve().parents[1] / "workspace" / "live_progress.py").read_text(encoding="utf-8")
+        self.assertIn('if action_key == "validated response"', source)
+        self.assertIn("structured draft passed the first safety check", source)
 
     def test_retry_capacity_stop_is_described_after_first_draft(self):
         source = (Path(__file__).resolve().parents[1] / "workspace" / "live_progress.py").read_text(encoding="utf-8")

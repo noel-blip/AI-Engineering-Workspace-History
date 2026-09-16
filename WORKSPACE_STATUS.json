@@ -6,8 +6,8 @@
     "implementation": "qwen3.5:9b-q4_K_M"
   },
   "construction_compileall": "PASS",
-  "construction_output_sha256": "565d6ff56ee8ccb681c059e2206174099cc194d27a90081c9a31297927b23205",
-  "construction_test_duration_seconds": 49.858,
+  "construction_output_sha256": "61db6f7e99f6688978cbd96537e3c1117292699c6ed30bfe10546076570a54e8",
+  "construction_test_duration_seconds": 64.276,
   "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
   "decision_limits": {
     "max_selected_facts": 24,
@@ -64,26 +64,26 @@
     "num_predict": 1024
   },
   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
-  "gate4": "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN",
+  "gate4": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
   "gate4_echo_mutation": false,
-  "gate4_root_cause": "IMMUTABLE_OWNER_GOAL_CRITERIA_WERE_MODEL_AUTHORED_AND_VERBOSE_REPAIR_REPEATED_SCHEMA_VALUES_UNTIL_REQUEST_OVERFLOW",
+  "gate4_root_cause": "FAILED_DECIDE_RECOVERY_REQUIRED_LEGACY_PER_ATTEMPT_FILES_AT_FIXED_PATHS_DESPITE_EXACT_DURABLE_ATTEMPT2_BOUNDARY_SEAL",
   "goal_achieved_for_release": false,
-  "next_gate": "Run the construction-site owner launcher; archive only the exact failed DECIDE transaction; resume same task; controller-stamp exact owner criteria; require all four targets; stop for independent review.",
-  "offline_acceptance": "CONSTRUCTION_314_OF_314_PASS; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
-  "offline_test_count": 314,
+  "next_gate": "Run the construction-site launcher; recover only the exact known attempt-2 failure by canonical state/failure identity and request seal; preserve the same task; redraw the four-target contract; stop for independent review.",
+  "offline_acceptance": "CONSTRUCTION_319_OF_319_PASS_ACROSS_22_ISOLATED_MODULES; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
+  "offline_test_count": 319,
   "owner_windows_acceptance": "PENDING OWNER RUN OF THIS EXACT SEALED RELEASE",
   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
-  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_CONTROLLER_OWNED_FINISH_CHECKLIST_FOUR_PIECE_CHECKLIST_30_SECOND_HEARTBEATS_AND_SEPARATE_RAW_EVIDENCE",
+  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_EXACT_STAGE_FAILURE_REASON_PROTECTED_STATE_TECHNICAL_CODE_AND_SEPARATE_RAW_EVIDENCE",
   "provider_deadlines": {
     "connect_seconds": 30,
     "first_byte_seconds": 900,
     "idle_seconds": 400,
     "wall_seconds": 1200
   },
-  "real_evidence_replay": "GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_REAL_EVIDENCE_REPLAY.json",
-  "reason": "The latest real planner completed a four-piece decision response but copied only one of eleven immutable owner finish criteria; the verbose repair retry then exceeded the request boundary. No Echo mutation occurred.",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTROLLER-OWNED-GOAL-CRITERIA-AND-WORKSITE-ACCURACY-CANDIDATE-20260802",
-  "release_status": "GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CANDIDATE",
+  "real_evidence_replay": "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json",
+  "reason": "The latest owner run passed all acceptance and preflight stages but Stage 5 blocked because both fixed-path per-attempt recovery receipts were absent. The exact durable attempt-2 request seal remains available and Echo was untouched.",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
+  "release_status": "GATE4_EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CANDIDATE",
   "runtime_preservation": {
     "mismatch_restores_previous_installation": true,
     "relative_path_size_sha256_fingerprint": true,
@@ -168,7 +168,7 @@
     "hidden_reasoning_exposed": false,
     "progress_failure_changes_verdict": false
   },
-  "gate4_status": "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN",
+  "gate4_status": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
   "latest_blocker": {
     "phase": "DECIDE",
     "first_response_completed": true,
@@ -243,5 +243,29 @@
   },
   "module_count": 22,
   "release_file_count": 162,
-  "manifest_verification": "PASS"
+  "manifest_verification": "PASS",
+  "failed_decide_recovery": {
+    "canonical_state_and_failure_receipt_match_required": true,
+    "exact_attempt": 2,
+    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "exact_request_bytes": 15550,
+    "exact_max_request_bytes": 14336,
+    "legacy_per_attempt_files_hashed_when_present": true,
+    "exact_state_signature_fallback_when_absent": true,
+    "wrong_signature_blocks_without_state_change": true,
+    "git_and_guarded_target_bytes_reverified": true,
+    "approval_and_side_effects_forbidden": true,
+    "preserves_understand": true
+  },
+  "provider_protocol_evidence": {
+    "attempt_summary_preserves_prior_protocol_errors": true,
+    "retry_boundary_record_appended_not_overwritten": true
+  },
+  "construction_site_failure_explanation": {
+    "parses_last_machine_readable_failure": true,
+    "prints_plain_reason": true,
+    "prints_evidence_flags": true,
+    "prints_technical_code": true,
+    "model_names_hidden_from_validated_response_events": true
+  }
 }

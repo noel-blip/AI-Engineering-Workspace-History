@@ -8,6 +8,7 @@ concrete project actions and safe-stop explanations.
 
 from __future__ import annotations
 
+import json
 import locale
 import os
 import queue
@@ -113,6 +114,68 @@ def _friendly_line(kind: str, line: str, seen: set[str]) -> Optional[str]:
     return None
 
 
+def _last_failure_payload(text: str) -> Optional[dict]:
+    """Return the last machine-readable failure object from one stage output."""
+
+    decoder = json.JSONDecoder()
+    candidates: list[dict] = []
+    for index, character in enumerate(text):
+        if character != "{":
+            continue
+        try:
+            value, _ = decoder.raw_decode(text[index:])
+        except (json.JSONDecodeError, TypeError):
+            continue
+        if isinstance(value, dict) and (
+            value.get("success") is False
+            or value.get("code")
+            or str(value.get("verdict", "")).startswith("BLOCKED")
+        ):
+            candidates.append(value)
+    return candidates[-1] if candidates else None
+
+
+def _plain_failure_lines(kind: str, payload: Optional[dict]) -> list[str]:
+    if not payload:
+        return [
+            "    [SAFE STOP] This stage returned a failure without a readable summary.",
+            "    The exact raw output is preserved in the technical session log.",
+            "    No later stage was allowed to start.",
+        ]
+
+    code = str(payload.get("code", "UNKNOWN_BLOCKER"))
+    message = str(payload.get("message", "The stage did not pass.")).strip()
+    details = payload.get("details", {}) if isinstance(payload.get("details"), dict) else {}
+    lines = ["    [SAFE STOP] " + message]
+    if kind == "recovery" and message == "Failed-DECIDE recovery evidence is incomplete.":
+        lines = [
+            "    [SAFE STOP] The cleanup gate looked for two old planning receipts at fixed paths,",
+            "    but those per-attempt files were not present in the preserved task folder.",
+            "    Nothing was archived or cleared; the app and completed inspection stayed untouched.",
+        ]
+    elif kind == "recovery" and "owner-checklist retry failure" in message:
+        lines = [
+            "    [SAFE STOP] The cleanup gate could not prove that this is the exact failed owner-checklist retry.",
+            "    Nothing was archived or cleared; the app and completed inspection stayed untouched.",
+        ]
+    if details:
+        readable = []
+        for key in (
+            "first_protocol_error_exists",
+            "retry_boundary_error_exists",
+            "request_bytes",
+            "max_request_bytes",
+            "request_sha256",
+        ):
+            if key in details:
+                readable.append(f"{key}={details[key]}")
+        if readable:
+            lines.append("    Evidence: " + "; ".join(readable))
+    lines.append(f"    Technical blocker: {code}")
+    lines.append("    No later stage was allowed to start.")
+    return lines
+
+
 def _run_command(
     *,
     title: str,
@@ -159,6 +222,7 @@ def _run_command(
     started = time.monotonic()
     last_visible = started
     seen: set[str] = set()
+    captured: list[str] = []
     reader_done = False
 
     while not reader_done or process.poll() is None or not output_queue.empty():
@@ -169,6 +233,7 @@ def _run_command(
         if item is None:
             reader_done = True
         elif item:
+            captured.append(item)
             raw_log.write(item)
             raw_log.flush()
             friendly = _friendly_line(kind, item, seen)
@@ -186,8 +251,9 @@ def _run_command(
     raw_log.flush()
     if returncode not in set(int(item) for item in allowed_returncodes):
         print()
-        print("    WORK STOPPED SAFELY.")
-        print("    The current stage did not pass, so no later stage was allowed to start.")
+        payload = _last_failure_payload("".join(captured))
+        for line in _plain_failure_lines(kind, payload):
+            print(line)
     return returncode
 
 

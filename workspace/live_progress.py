@@ -207,6 +207,29 @@ def _construction_message(stage: str, action: str, detail: str, data: Mapping[st
             lines.append("The first draft was rejected, so one strictly bounded correction attempt is running.")
         return lines
 
+    if action_key == "validated response":
+        purpose = str(data.get("purpose", "work")).casefold()
+        descriptions = {
+            "decision": "The planner finished the repair map, and its structured draft passed the first safety check.",
+            "implementation": "The repair worker finished the bounded edit draft, and its structure passed the first safety check.",
+            "review": "The second inspector finished its report, and the report structure passed the safety check.",
+            "facts": "The evidence reader finished this page without dropping the required records.",
+            "selection": "The evidence reader finished selecting the smallest relevant file set.",
+        }
+        lines.append(descriptions.get(purpose, "The local worker finished its structured assignment successfully."))
+        return lines
+
+    if action_key == "response rejected":
+        purpose = str(data.get("purpose", "work")).casefold()
+        descriptions = {
+            "decision": "The planner's first draft did not satisfy the locked repair checklist.",
+            "implementation": "The bounded edit draft did not satisfy the exact file-and-line contract.",
+            "review": "The inspector report did not satisfy the independent-review contract.",
+        }
+        lines.append(descriptions.get(purpose, "The local worker's first draft did not pass deterministic validation."))
+        lines.append("The rejected draft is preserved as evidence before any bounded correction attempt.")
+        return lines
+
     if action_key == "connection established":
         lines.append("The local worker is connected and actively working on this laptop.")
         return lines

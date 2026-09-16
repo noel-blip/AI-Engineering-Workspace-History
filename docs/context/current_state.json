@@ -6,7 +6,7 @@
       "1": "CLOSED",
       "2": "CLOSED",
       "3": "CLOSED",
-      "4": "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN",
+      "4": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
       "5": "NOT_STARTED",
       "6": "NOT_STARTED",
       "7": "NOT_STARTED",
@@ -62,13 +62,32 @@
       "final_task_exact_set_validation": true,
       "schema_values_repeated_in_retry_prompt": false
     },
-    "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTROLLER-OWNED-GOAL-CRITERIA-AND-WORKSITE-ACCURACY-CANDIDATE-20260802",
+    "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
     "construction_acceptance": {
-      "tests_passed": 314,
-      "tests_total": 314,
+      "tests_passed": 319,
+      "tests_total": 319,
       "module_count": 22,
       "compileall": "PASS",
-      "release_verify": "PASS"
+      "release_verify": "PENDING_MANIFEST_RESEAL",
+      "owner_windows": "PENDING"
+    },
+    "latest_stage5_failure": {
+      "code": "CONTRACT_INVALID",
+      "message": "Failed-DECIDE recovery evidence is incomplete.",
+      "first_protocol_error_exists": false,
+      "retry_boundary_error_exists": false,
+      "echo_mutation": false,
+      "approval": false,
+      "completed_side_effects": []
+    },
+    "exact_failed_retry_recovery": {
+      "attempt": 2,
+      "request_bytes": 15550,
+      "max_request_bytes": 14336,
+      "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+      "canonical_state_failure_match_required": true,
+      "per_attempt_files_optional_only_for_this_exact_signature": true,
+      "all_other_signatures_block": true
     }
   },
   "echo": {
@@ -93,8 +112,8 @@
     "start Phase 8",
     "copy Echo draft docs before baseline closure"
   ],
-  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-REQUIRED-TARGET-COMPLETENESS-AND-CONSTRUCTION-VIEW-REFINEMENT-CANDIDATE-20260802",
-  "gate4_status": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
-  "latest_blocker": "The last real planner sealed only three ADOPT pieces and omitted the mandatory MainActivity.kt diagnostic removal. The contract is unapproved and Echo remains untouched.",
-  "next_authorized_action": "Run this release to discover and quarantine only the incomplete unapproved plan, then redraw the same task with all four exact targets. Do not approve the resulting contract before independent review."
+  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
+  "gate4_status": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
+  "latest_blocker": "Stage 5 required two old fixed-path per-attempt receipts that were absent, even though the durable state retained the exact known attempt-2 request seal. No task state or Echo file changed.",
+  "next_authorized_action": "Run this release to recover only the exact 15,550-byte attempt-2 failure by its durable seal, redraw the same four-piece task, and stop for independent contract review."
 }

@@ -112,6 +112,10 @@ from .repository import (
 from .state_store import StateStore
 from .live_progress import event as live_event
 
+_GATE4_OWNER_CHECKLIST_RETRY_SHA256 = "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b"
+_GATE4_OWNER_CHECKLIST_RETRY_BYTES = 15550
+_GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES = 14336
+
 _SUPPORTED_DEVICE_ACTIONS = {
     "launch_activity",
     "wait",
@@ -599,32 +603,68 @@ class WorkspaceOrchestrator:
         decision_calls = task_root / "provider_calls" / "decision"
         first_error_path = decision_calls / "protocol-error.json"
         retry_boundary_path = decision_calls / "retry-2" / "request-boundary-error.json"
-        if not first_error_path.is_file() or not retry_boundary_path.is_file():
+        failure_path = task_root / "failure.json"
+        if not failure_path.is_file():
+            raise ContractError("Failed-DECIDE recovery requires the durable failure receipt.")
+        durable_failure = load_json(failure_path)
+        if not isinstance(durable_failure, Mapping) or canonical_json_bytes(durable_failure) != canonical_json_bytes(state.failure):
+            raise ContractError("Failed-DECIDE recovery state and durable failure receipt do not match exactly.")
+
+        state_boundary = state.failure.get("details", {})
+        if not isinstance(state_boundary, Mapping):
+            state_boundary = {}
+        exact_state_signature = (
+            state_boundary.get("kind") == "request_too_large"
+            and int(state_boundary.get("attempt", 0) or 0) == 2
+            and str(state_boundary.get("request_sha256", "")).casefold()
+                == _GATE4_OWNER_CHECKLIST_RETRY_SHA256
+            and int(state_boundary.get("request_bytes", 0) or 0)
+                == _GATE4_OWNER_CHECKLIST_RETRY_BYTES
+            and int(state_boundary.get("max_request_bytes", 0) or 0)
+                == _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES
+        )
+
+        first_error = load_json(first_error_path) if first_error_path.is_file() else None
+        retry_boundary = load_json(retry_boundary_path) if retry_boundary_path.is_file() else None
+        first_message = str(first_error.get("message", "")) if isinstance(first_error, Mapping) else ""
+        file_evidence_matches = (
+            isinstance(first_error, Mapping)
+            and "goal_achieved_condition" in first_message
+            and "controller-required" in first_message
+            and isinstance(retry_boundary, Mapping)
+            and retry_boundary.get("kind") == "request_too_large"
+            and int(retry_boundary.get("attempt", 0) or 0) == 2
+            and str(retry_boundary.get("request_sha256", "")).casefold()
+                == _GATE4_OWNER_CHECKLIST_RETRY_SHA256
+            and int(retry_boundary.get("request_bytes", 0) or 0)
+                == _GATE4_OWNER_CHECKLIST_RETRY_BYTES
+            and int(retry_boundary.get("max_request_bytes", 0) or 0)
+                == _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES
+        )
+        if not file_evidence_matches and not exact_state_signature:
             raise ContractError(
-                "Failed-DECIDE recovery evidence is incomplete.",
+                "Failed-DECIDE recovery does not match the exact owner-checklist retry failure.",
                 details={
                     "first_protocol_error_exists": first_error_path.is_file(),
                     "retry_boundary_error_exists": retry_boundary_path.is_file(),
+                    "state_boundary": dict(state_boundary),
+                    "required_request_sha256": _GATE4_OWNER_CHECKLIST_RETRY_SHA256,
+                    "required_request_bytes": _GATE4_OWNER_CHECKLIST_RETRY_BYTES,
+                    "required_max_request_bytes": _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES,
                 },
             )
-        first_error = load_json(first_error_path)
-        retry_boundary = load_json(retry_boundary_path)
-        first_message = str(first_error.get("message", "")) if isinstance(first_error, Mapping) else ""
-        if "goal_achieved_condition" not in first_message or "controller-required" not in first_message:
-            raise ContractError(
-                "Failed-DECIDE recovery does not match the exact incomplete owner-checklist failure.",
-                details={"first_protocol_message": first_message},
-            )
-        if (
-            not isinstance(retry_boundary, Mapping)
-            or retry_boundary.get("kind") != "request_too_large"
-            or int(retry_boundary.get("request_bytes", 0) or 0)
-                <= int(retry_boundary.get("max_request_bytes", 0) or 0)
-        ):
-            raise ContractError(
-                "Failed-DECIDE recovery does not match the exact oversized protocol-repair retry.",
-                details={"retry_boundary": retry_boundary},
-            )
+
+        # A retry with attempt=2 can only be constructed after an attempt-1 deterministic
+        # protocol rejection. The exact request seal above identifies the real owner-checklist
+        # retry even when the old per-attempt files were not retained by the earlier release.
+        recovery_basis = (
+            "per-attempt-files-and-state-signature"
+            if file_evidence_matches and exact_state_signature
+            else "per-attempt-files"
+            if file_evidence_matches
+            else "exact-state-boundary-signature"
+        )
+        retry_boundary_record = dict(retry_boundary) if isinstance(retry_boundary, Mapping) else dict(state_boundary)
 
         owner_root = Path(profile.project_root).resolve()
         owner_state = GitRepository(owner_root).inspect()
@@ -654,7 +694,7 @@ class WorkspaceOrchestrator:
         archive_root = task_root / "decision_retry_archives"
         archive_root.mkdir(parents=True, exist_ok=True)
         sequence = len([item for item in archive_root.iterdir() if item.is_dir() and item.name.startswith("retry-")]) + 1
-        boundary_sha = str(retry_boundary.get("request_sha256", ""))
+        boundary_sha = str(retry_boundary_record.get("request_sha256", ""))
         suffix = boundary_sha[:12] if boundary_sha else f"attempt-{state.phase_attempts.get(Phase.DECIDE.value, 0)}"
         archive = archive_root / f"retry-{sequence:03d}-{suffix}"
         if archive.exists():
@@ -698,11 +738,15 @@ class WorkspaceOrchestrator:
             "owner_git_head": owner_state.head,
             "owner_status_sha256": owner_state.status_sha256,
             "owner_index_sha256": owner_state.index_sha256,
-            "first_protocol_error_sha256": sha256_file(first_error_path),
-            "retry_boundary_error_sha256": sha256_file(retry_boundary_path),
+            "recovery_basis": recovery_basis,
+            "first_protocol_error_present": first_error_path.is_file(),
+            "retry_boundary_error_present": retry_boundary_path.is_file(),
+            "first_protocol_error_sha256": sha256_file(first_error_path) if first_error_path.is_file() else None,
+            "retry_boundary_error_sha256": sha256_file(retry_boundary_path) if retry_boundary_path.is_file() else None,
+            "durable_failure_sha256": sha256_file(failure_path),
             "retry_request_sha256": boundary_sha or None,
-            "retry_request_bytes": int(retry_boundary.get("request_bytes", 0) or 0),
-            "retry_request_max_bytes": int(retry_boundary.get("max_request_bytes", 0) or 0),
+            "retry_request_bytes": int(retry_boundary_record.get("request_bytes", 0) or 0),
+            "retry_request_max_bytes": int(retry_boundary_record.get("max_request_bytes", 0) or 0),
             "preserved_understand_checkpoint_count": int(state.evidence.get("checkpointed_chunks", 0)),
             "preserved_fact_count": int(state.evidence.get("fact_count", 0)),
             "copied_active_items": copied,
