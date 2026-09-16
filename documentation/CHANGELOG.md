@@ -1,3 +1,14 @@
+# Changelog
+
+## v1.6.2 — Claim-Scoped Decision Validation — July 18, 2026
+
+- Removed the false Stage-B requirement to cite every architecture surface investigated during UNDERSTAND.
+- Preserved strict Stage-A architecture coverage before DECIDE.
+- Preserved original source-line bounds, Stage-A citation provenance, required-evidence citations, bounded schemas, and rollback safeguards.
+- Canonical citation repair now prioritizes required and targeted evidence records instead of trying to satisfy an impossible global surface checklist within the 12-reference schema cap.
+- Existing v1.5.6-compatible Stage-A and v1.6.1 Stage-B checkpoints remain reusable.
+- Consolidated suite: **43/43 offline tests passed**.
+
 # AI Engineering Workspace — Changelog
 
 ## v1.6.1 — Resumable Decision Repair — July 17, 2026

@@ -1,6 +1,6 @@
 # AI Engineering Workspace — Project State
 
-**Version:** v1.6.1 Consolidated Release  
+**Version:** v1.6.2 Consolidated Release  
 **Status:** Acceptance-tested; Phase 7 DECIDE repair resume pending  
 **Primary target:** Echo Music  
 **Last updated:** July 17, 2026
@@ -13,7 +13,7 @@ The Workspace implements:
 UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
 ```
 
-v1.6.1 is a complete replacement release. It preserves the existing v1.5.6-compatible Stage-A checkpoint contract and adds independently resumable Stage-B and repair state.
+v1.6.2 is a complete replacement release. It preserves the existing v1.5.6-compatible Stage-A checkpoint contract and v1.6.1 resumable Stage-B/repair state while correcting the final citation gate to validate actual decision claims rather than requiring redundant citation coverage of every investigated architecture surface.
 
 ## Verified Capabilities
 
@@ -31,7 +31,7 @@ v1.6.1 is a complete replacement release. It preserves the existing v1.5.6-compa
 - All seven Phase 7 Stage-A batches are validated and preserved.
 - v1.6.0 completed Stage-B synthesis but failed because its repair prompt expanded to an estimated 18,261 input tokens.
 - Echo Music source, Git state, APK, ADB, and phone were not modified.
-- v1.6.1 removes full-goal and raw-source replay from repair requests and checkpoints completed Stage-B packages for future resume.
+- v1.6.2 keeps compact resumable repair and removes the false global Stage-B surface-coverage requirement; Stage-A remains the authoritative architecture-coverage gate.
 
 ## Next Milestone
 

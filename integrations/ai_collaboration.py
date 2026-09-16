@@ -85,7 +85,7 @@ class AICollaborationLayer:
     MAX_STAGE_A_ESTIMATED_INPUT_TOKENS = 3600
     MAX_JSON_PROTOCOL_ATTEMPTS = 2
 
-    # v1.6.1 preserves the v1.5.6 Stage-A checkpoint contract while making
+    # v1.6.2 preserves the v1.5.6 Stage-A checkpoint contract while making
     # Stage B and decision repair independently resumable. Repair requests are
     # built only from validated facts, exact gate feedback, and invalid fields;
     # they never replay the full owner goal or raw source windows.
@@ -1598,7 +1598,10 @@ class AICollaborationLayer:
             for record in records
             if record.required_for_decision
         }
-        required_surfaces = set(self._required_architecture_coverage(goal))
+        # Architecture-surface completeness is an UNDERSTAND/Stage-A
+        # adequacy invariant. Final Stage-B citations are claim-scoped: they
+        # must cite validated facts that support the decision's actual claims,
+        # but they are not required to restate every surface investigated.
         plan = package.get("plan", {})
         target_ids = set()
         if isinstance(plan, dict):
@@ -1617,22 +1620,19 @@ class AICollaborationLayer:
         if not facts:
             return
 
-        uncovered_surfaces = set(required_surfaces)
         uncovered_ids = set(required_ids | target_ids)
         selected = []
         remaining = list(facts)
-        while remaining and (uncovered_surfaces or uncovered_ids):
+        while remaining and uncovered_ids:
             best = max(
                 remaining,
                 key=lambda fact: (
-                    int(str(fact.get("surface", "")) in uncovered_surfaces),
                     int(str(fact.get("evidence_id", "")).upper() in uncovered_ids),
                     -int(fact.get("line_end", 0)) + int(fact.get("line_start", 0)),
                 ),
             )
             selected.append(best)
             remaining.remove(best)
-            uncovered_surfaces.discard(str(best.get("surface", "")))
             uncovered_ids.discard(str(best.get("evidence_id", "")).upper())
             if len(selected) >= 12:
                 break
@@ -3228,23 +3228,11 @@ class AICollaborationLayer:
                     f"{evidence_id} {line_start}-{line_end}."
                 )
 
-            referenced_fact_surfaces = {
-                str(fact_by_range[key].get("surface", ""))
-                for key in referenced_ranges.intersection(fact_by_range)
-            }
-            required_surfaces = set(
-                self._required_architecture_coverage(goal)
-            )
-            missing_surfaces = sorted(
-                required_surfaces - referenced_fact_surfaces
-            )
-            if missing_surfaces:
-                errors.append(
-                    "Stage-B citations do not cover all Stage-A validated "
-                    "architecture surfaces: "
-                    + ", ".join(missing_surfaces)
-                    + "."
-                )
+            # Do not require Stage B to cite every architecture surface.
+            # Stage A already proved complete coverage before synthesis. Stage B
+            # is validated claim-by-claim: every cited range must be a
+            # citation-validated Stage-A fact, while required evidence records
+            # remain enforced below.
 
         required_records = [
             record

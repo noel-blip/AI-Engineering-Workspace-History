@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v1.6.1 consolidated release.
+"""Offline acceptance suite for AI Engineering Workspace v1.6.2 consolidated release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -2217,7 +2217,8 @@ def test_deterministic_citation_repair_uses_only_validated_facts() -> None:
         for fact in facts
     }
     assert ranges.issubset(expected)
-    assert len(ranges) == 6
+    assert len(ranges) == 3
+    assert {evidence_id for evidence_id, _, _ in ranges} == {"E1", "E2", "E3"}
 
 
 def test_stage_b_complete_package_resumes_without_model_call() -> None:
@@ -2310,6 +2311,78 @@ def test_repair_schema_is_bounded_to_known_evidence() -> None:
     )
     assert evidence_enum == ["E1", "E2", "E3"]
     assert target_enum == ["E1", "E2", "E3"]
+
+
+
+def test_stage_b_claim_scoped_citations_do_not_require_every_surface() -> None:
+    """Stage B cites actual claims, while Stage A owns global coverage."""
+    records = []
+    facts = []
+    coverage = [
+        "preference_declaration",
+        "preference_write_path",
+        "preference_observation_path",
+        "navigation_graph",
+        "live_destination_transition",
+        "online_home_reachability",
+        "supporting",
+    ]
+    for index, surface in enumerate(coverage, start=1):
+        lines = [f"claim-scoped fact {index}"]
+        record = EvidenceRecord(
+            evidence_id=f"E{index}",
+            name=f"Source{index}.kt",
+            path=f"src/Source{index}.kt",
+            lines=lines,
+            total_lines=len(lines),
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=100 - index,
+            coverage_tags=[surface],
+        )
+        records.append(record)
+        # E3/E4 deliberately expose claim-scoped supporting facts even though
+        # their records provided observation/graph coverage during UNDERSTAND.
+        fact_surface = "supporting" if index in {3, 4} else surface
+        facts.append({
+            "evidence_id": record.evidence_id,
+            "line_start": 1,
+            "line_end": 1,
+            "surface": fact_surface,
+            "fact": f"Validated implementation fact {index} supports the decision claim.",
+        })
+
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    collaboration._last_validated_facts = facts
+    package = _valid_phase7_change_package()
+    package["analysis"]["evidence_references"] = [
+        {
+            "evidence_id": fact["evidence_id"],
+            "line_start": 1,
+            "line_end": 1,
+            "claim": fact["fact"],
+        }
+        for fact in facts
+    ]
+    package["plan"]["target_evidence_ids"] = ["E5"]
+
+    referenced_surfaces = {fact["surface"] for fact in facts}
+    assert "navigation_graph" not in referenced_surfaces
+    assert "preference_observation_path" not in referenced_surfaces
+    errors = collaboration.validate_decision_package(
+        package, records, phase7_regression_goal()
+    )
+    assert errors == [], errors
+
+    # UNDERSTAND remains strict: removing a coverage record still blocks.
+    incomplete = [record for record in records if record.evidence_id != "E6"]
+    adequacy_errors = collaboration.validate_evidence_adequacy(
+        incomplete, phase7_regression_goal()
+    )
+    assert any(
+        "online_home_reachability" in error
+        for error in adequacy_errors
+    ), adequacy_errors
 
 def test_desktop_and_device_verification_are_separated() -> None:
     plan = SimpleNamespace(
@@ -2505,6 +2578,7 @@ def main() -> int:
         test_stage_b_complete_package_resumes_without_model_call,
         test_deterministic_repair_is_checkpointed_without_model,
         test_repair_schema_is_bounded_to_known_evidence,
+        test_stage_b_claim_scoped_citations_do_not_require_every_surface,
         test_desktop_and_device_verification_are_separated,
         test_project_documentation_root_is_target_project,
         test_grouped_device_block_restores_phone_state,
@@ -2516,7 +2590,7 @@ def main() -> int:
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v1.6.1 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v1.6.2 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 
