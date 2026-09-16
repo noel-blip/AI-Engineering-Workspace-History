@@ -75,7 +75,11 @@ def base_fixture(root: Path, steps: list[DeviceStep], *, logcat: str = "", locke
     add(["logcat", "-c"])
     add(["install", "-r", "-g", str(apk)], "Success\n")
     add(["shell", "dumpsys", "package", "pkg"], "Package [pkg]\n")
-    add(["shell", "pm", "path", "pkg"], "package:/data/app/pkg/base.apk\n")
+    pm_path = ["shell", "pm", "path", "pkg"]
+    responses[tuple(pm_path)] = [
+        response(pm_path, ""),
+        response(pm_path, "package:/data/app/pkg/base.apk\n"),
+    ]
     add(["shell", "sha256sum", "/data/app/pkg/base.apk"], sha256_file(apk) + "  /data/app/pkg/base.apk\n")
     add(["shell", "monkey", "-p", "pkg", "-c", "android.intent.category.LAUNCHER", "1"], "Events injected: 1\n")
     add(["logcat", "-d", "-v", "threadtime"], logcat)
@@ -180,6 +184,83 @@ class DeviceFaultTests(unittest.TestCase):
                 ("get-serialno",),
                 command,
             ])
+
+    def test_serial_quoted_device_not_found_reconnects_exact_device_once_then_retries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            command = ("shell", "echo", "ok")
+            responses = {
+                command: [
+                    response(command, "", "adb.exe: device 'serial' not found", 1),
+                    response(command, "ok\n"),
+                ],
+                ("get-state",): response(["get-state"], "device\n"),
+                ("get-serialno",): response(["get-serialno"], "serial\n"),
+            }
+            transport = FakeADBTransport(responses)
+            verifier = DeviceVerifier(
+                transport,
+                "serial",
+                root / "logs",
+                reconnect_timeout_seconds=1,
+                sleep_fn=lambda _seconds: None,
+            )
+            result = verifier._run_required(list(command), "Quoted serial reconnect fixture")
+            self.assertTrue(result.success)
+            self.assertEqual(result.stdout.strip(), "ok")
+            self.assertEqual(transport.calls, [
+                command,
+                ("get-state",),
+                ("get-serialno",),
+                command,
+            ])
+
+    def test_exact_preinstalled_apk_skips_reinstall_and_preserves_verified_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            apk, contract, responses, binary = base_fixture(root, [DeviceStep("wait", {"seconds": 0})])
+            responses[("shell", "pm", "path", "pkg")] = response([], "package:/data/app/pkg/base.apk\n")
+            result, transport = self.verify(root, apk, contract, responses, binary)
+            self.assertTrue(result.success, result.failures)
+            self.assertEqual(result.installed_artifact_sha256, sha256_file(apk))
+            self.assertNotIn(("install", "-r", "-g", str(apk)), transport.calls)
+            receipt = root / "logs" / "installed-artifact.json"
+            self.assertTrue(receipt.is_file())
+            self.assertIn('"install_action": "SKIPPED_EXACT_MATCH"', receipt.read_text(encoding="utf-8"))
+
+    def test_streamed_install_transport_loss_probes_reconnect_and_retries_once(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            apk, contract, responses, binary = base_fixture(root, [DeviceStep("wait", {"seconds": 0})])
+            install_command = ("install", "-r", "-g", str(apk))
+            responses[("shell", "pm", "path", "pkg")] = [
+                response([], ""),
+                response([], "package:/data/app/pkg/base.apk\n"),
+            ]
+            responses[install_command] = [
+                response(install_command, "Performing Streamed Install\n", "", 1),
+                response(install_command, "Success\n"),
+            ]
+            responses[("get-state",)] = [
+                response([], "device\n"),
+                response([], "", "adb.exe: device 'serial' not found", 1),
+                response([], "device\n"),
+            ]
+            responses[("get-serialno",)] = [
+                response([], "serial\n"),
+                response([], "serial\n"),
+            ]
+            result, transport = self.verify(
+                root,
+                apk,
+                contract,
+                responses,
+                binary,
+                reconnect_timeout_seconds=1,
+                sleep_fn=lambda _seconds: None,
+            )
+            self.assertTrue(result.success, result.failures)
+            self.assertEqual(transport.calls.count(install_command), 2)
 
     def test_power_heartbeat_receipts_are_in_device_evidence_paths(self):
         with tempfile.TemporaryDirectory() as temp:

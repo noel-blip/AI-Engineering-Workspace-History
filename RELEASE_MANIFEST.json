@@ -712,8 +712,8 @@
     },
     {
       "path": "tests/test_device_faults.py",
-      "sha256": "564a9addf0cf165b180bcd5c93dc2acd181ec09856936816e1de24a1bd2f4756",
-      "size_bytes": 28653
+      "sha256": "70ea10905cd831b380ae34df0ba6d72cff2266ded588a16454a0be97cabb36fe",
+      "size_bytes": 32372
     },
     {
       "path": "tests/test_echo_autonomous_device.py",
@@ -857,8 +857,8 @@
     },
     {
       "path": "workspace/device_verify.py",
-      "sha256": "cf88d900430094763241faef4af4ab53b73f81fad8e66d246c4a2a72f7784087",
-      "size_bytes": 47026
+      "sha256": "8403d1a0a7e847edfe086dac378f6b28d8f5eed41bc559e45bd4d7c29a7a3a40",
+      "size_bytes": 50783
     },
     {
       "path": "workspace/echo_device_verify.py",
@@ -956,7 +956,7 @@
       "size_bytes": 17486
     }
   ],
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE5-NATIVE-VISION-BOUNDED-PROTOCOL-SMALL-UPDATE-20260912-R7",
-  "schema": "workspace-v7-release-manifest-1",
-  "manifest_sha256": "302c9993ffe593b3f68d8316c8217f03fcebfd635062b92f93885a5578eda68a"
+  "manifest_sha256": "4f2f4fbecfa100ac759dbce3b74ec717de4d438b3058a2103bac57213644dc34",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-ADB-RESILIENCE-EXACT-INSTALLED-SKIP-SMALL-UPDATE-20260913-R8",
+  "schema": "workspace-v7-release-manifest-1"
 }

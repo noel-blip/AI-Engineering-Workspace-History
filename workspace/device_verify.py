@@ -390,7 +390,11 @@ class DeviceVerifier:
             "closed",
             "transport error",
         )
-        return any(marker in folded for marker in markers)
+        if any(marker in folded for marker in markers):
+            return True
+        return bool(
+            re.search(r"\bdevice(?:\s+'[^']+'|\s+\"[^\"]+\"|\s+\S+)?\s+not found\b", folded)
+        )
 
     @classmethod
     def _transport_disconnected(cls, result: ADBResult) -> bool:
@@ -790,6 +794,84 @@ class DeviceVerifier:
         lines = [line.strip() for line in (result.stdout + "\n" + result.stderr).splitlines() if line.strip()]
         return any(line == "Success" or line.startswith("Success ") for line in lines)
 
+    def _probe_exact_installed_artifact(
+        self,
+        package_name: str,
+        expected_sha256: str,
+        contract: SealedContract,
+    ) -> Optional[Tuple[str, str, str]]:
+        path_result = self.adb.run(["shell", "pm", "path", package_name], timeout=60)
+        if not path_result.success and self._transport_disconnected(path_result):
+            if self._wait_for_reconnect():
+                path_result = self.adb.run(["shell", "pm", "path", package_name], timeout=60)
+        if not path_result.success:
+            return None
+        package_paths = [
+            line.split(":", 1)[1].strip()
+            for line in path_result.stdout.splitlines()
+            if line.strip().startswith("package:")
+        ]
+        if not package_paths:
+            return None
+        base_path = next((path for path in package_paths if path.endswith("/base.apk")), package_paths[0])
+
+        hash_result = self.adb.run(["shell", "sha256sum", base_path], timeout=120)
+        if not hash_result.success and self._transport_disconnected(hash_result):
+            if self._wait_for_reconnect():
+                hash_result = self.adb.run(["shell", "sha256sum", base_path], timeout=120)
+        installed_sha: Optional[str] = None
+        if hash_result.success:
+            match = re.search(r"\b([0-9a-fA-F]{64})\b", hash_result.stdout)
+            if match:
+                installed_sha = match.group(1).lower()
+        if installed_sha is None:
+            try:
+                data = self._run_bytes_required(
+                    ["exec-out", "cat", base_path],
+                    "Read preinstalled APK bytes",
+                    timeout=240,
+                )
+            except VerificationError:
+                return None
+            installed_sha = sha256_bytes(data)
+        if installed_sha != expected_sha256:
+            return None
+
+        package_dump_result = self._run_required(
+            ["shell", "dumpsys", "package", package_name],
+            "Verify exact preinstalled package",
+        )
+        try:
+            self._verify_package_dump(package_dump_result.stdout, package_name, contract)
+        except VerificationError:
+            return None
+        return package_dump_result.stdout, base_path, installed_sha
+
+    def _install_exact_apk(self, artifact_path: Path) -> ADBResult:
+        args = ["install", "-r", "-g", str(artifact_path)]
+        result = self.adb.run(args, timeout=180)
+        if not result.success:
+            disconnected = self._transport_disconnected(result)
+            if not disconnected:
+                state = self.adb.run(["get-state"], timeout=15)
+                disconnected = (
+                    not state.success
+                    and self._transport_disconnected(state)
+                ) or (
+                    state.success
+                    and state.stdout.strip().casefold() != "device"
+                )
+            if disconnected and self._wait_for_reconnect():
+                result = self.adb.run(args, timeout=180)
+        if not result.success:
+            raise VerificationError(
+                f"Install exact verified APK failed: {(result.stderr or result.stdout).strip() or f'return code {result.returncode}'}",
+                device=True,
+            )
+        if not self._install_reported_success(result):
+            raise VerificationError("ADB install did not report an exact Success result.", device=True)
+        return result
+
     @staticmethod
     def _launch_reported_failure(result: ADBResult) -> Optional[str]:
         text = result.stdout + "\n" + result.stderr
@@ -890,15 +972,19 @@ class DeviceVerifier:
             state = self.capture_state()
             self.prepare(state)
             self._run_required(["logcat", "-c"], "Clear Logcat")
-            install = self._run_required(["install", "-r", "-g", str(artifact_path)], "Install exact verified APK", timeout=180)
-            if not self._install_reported_success(install):
-                raise VerificationError("ADB install did not report an exact Success result.", device=True)
-            package_dump = self._run_required(["shell", "dumpsys", "package", package_name], "Verify installed package").stdout
+            preinstalled = self._probe_exact_installed_artifact(package_name, artifact_sha, contract)
+            install_action = "SKIPPED_EXACT_MATCH"
+            if preinstalled is not None:
+                package_dump, base_path, installed_sha = preinstalled
+            else:
+                install_action = "INSTALLED_OR_REINSTALLED"
+                self._install_exact_apk(artifact_path)
+                package_dump = self._run_required(["shell", "dumpsys", "package", package_name], "Verify installed package").stdout
+                self._verify_package_dump(package_dump, package_name, contract)
+                base_path, installed_sha = self._verify_installed_artifact(package_name, artifact_sha)
             package_path = self.log_dir / "package.txt"
             atomic_write_bytes(package_path, package_dump.encode("utf-8"))
             evidence_paths.append(str(package_path))
-            self._verify_package_dump(package_dump, package_name, contract)
-            base_path, installed_sha = self._verify_installed_artifact(package_name, artifact_sha)
             installed_receipt = self.log_dir / "installed-artifact.json"
             atomic_write_json(installed_receipt, {
                 "schema": "workspace-v7-installed-artifact-1",
@@ -907,6 +993,7 @@ class DeviceVerifier:
                 "base_apk_path": base_path,
                 "expected_sha256": artifact_sha,
                 "installed_sha256": installed_sha,
+                "install_action": install_action,
             })
             evidence_paths.append(str(installed_receipt))
 
