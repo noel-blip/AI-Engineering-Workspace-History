@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v1.6.0 consolidated release.
+"""Offline acceptance suite for AI Engineering Workspace v1.6.1 consolidated release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -995,13 +995,22 @@ def test_source_line_windows_and_strict_citations() -> None:
             for error in errors
         ), errors
 
+        collaboration._last_validated_facts = [{
+            "evidence_id": "E1",
+            "line_start": 604,
+            "line_end": 604,
+            "surface": "supporting",
+            "fact": "CollectorModeKey is defined on source line 604.",
+        }]
         repair_prompt = collaboration.build_repair_prompt(
             goal,
             records,
             invalid,
             "Citation is outside the supplied source-line window.",
         )
-        assert "L0604 | val CollectorModeKey" in repair_prompt
+        assert '"evidence_id":"E1"' in repair_prompt
+        assert '"line_start":604' in repair_prompt
+        assert "L0604 |" not in repair_prompt
 
 
 def test_evidence_adequacy_blocks_documentation_only_code_decision() -> None:
@@ -1099,18 +1108,27 @@ def test_repair_prompt_exposes_valid_citation_bounds() -> None:
             "rollback_plan": ["Restore checkpoint."],
         }
     )
-    prompt = AICollaborationLayer(
+    collaboration = AICollaborationLayer(
         NeverCallClient(),
         FakeRouter(),
-    ).build_repair_prompt(
+    )
+    collaboration._last_validated_facts = [{
+        "evidence_id": "E1",
+        "line_start": 580,
+        "line_end": 580,
+        "surface": "supporting",
+        "fact": "Navigation uses the current destination state.",
+    }]
+    prompt = collaboration.build_repair_prompt(
         "Fix navigation crash.",
         [record],
         previous,
         "Citation is outside supplied evidence.",
     )
     assert "E1=580-582" in prompt
-    assert "VALID SUPPLIED BOUNDS: 580-582" in prompt
-    assert "L0580 | line 580" in prompt
+    assert "CITATION-VALIDATED STAGE-A FACT CATALOG" in prompt
+    assert '"line_start":580' in prompt
+    assert "L0580 | line 580" not in prompt
 
 
 
@@ -1575,8 +1593,7 @@ def test_stage_a_checkpoint_resume() -> None:
                 "Investigate Navigation.kt.",
                 [record],
             )
-            assert len(second_client.calls) == 1
-            assert "STAGE B" in second_client.calls[0]["messages"][0]["content"]
+            assert len(second_client.calls) == 0
         finally:
             os.chdir(previous_cwd)
 
@@ -2082,6 +2099,218 @@ def test_stage_b_schema_has_concise_bounded_fields() -> None:
 
 
 
+
+def _phase7_repair_records_and_facts():
+    records = [
+        EvidenceRecord(
+            evidence_id="E1",
+            name="PreferenceKeys.kt",
+            path="src/PreferenceKeys.kt",
+            lines=["declaration", "write"],
+            total_lines=2,
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=100,
+            coverage_tags=["preference_declaration", "preference_write_path"],
+        ),
+        EvidenceRecord(
+            evidence_id="E2",
+            name="ContentSettings.kt",
+            path="src/ContentSettings.kt",
+            lines=["observe", "graph"],
+            total_lines=2,
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=95,
+            coverage_tags=["preference_observation_path", "navigation_graph"],
+        ),
+        EvidenceRecord(
+            evidence_id="E3",
+            name="MainActivity.kt",
+            path="src/MainActivity.kt",
+            lines=["transition", "home"],
+            total_lines=2,
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=90,
+            coverage_tags=["live_destination_transition", "online_home_reachability"],
+        ),
+    ]
+    facts = [
+        {"evidence_id": "E1", "line_start": 1, "line_end": 1, "surface": "preference_declaration", "fact": "Collector Mode has a persisted preference key."},
+        {"evidence_id": "E1", "line_start": 2, "line_end": 2, "surface": "preference_write_path", "fact": "The settings toggle writes the persisted value."},
+        {"evidence_id": "E2", "line_start": 1, "line_end": 1, "surface": "preference_observation_path", "fact": "The UI observes the Collector Mode preference live."},
+        {"evidence_id": "E2", "line_start": 2, "line_end": 2, "surface": "navigation_graph", "fact": "The navigation graph is built from the observed mode."},
+        {"evidence_id": "E3", "line_start": 1, "line_end": 1, "surface": "live_destination_transition", "fact": "The active destination must change when the mode changes."},
+        {"evidence_id": "E3", "line_start": 2, "line_end": 2, "surface": "online_home_reachability", "fact": "Online Home is the non-Collector destination."},
+    ]
+    return records, facts
+
+
+def _valid_phase7_change_package():
+    package = _decision_package(True)
+    package["analysis"]["root_cause"] = ["The active destination can become invalid after a live mode change."]
+    package["analysis"]["implementation_strategy"] = ["Redirect the active destination with the smallest navigation-only change."]
+    package["analysis"]["confidence"] = "HIGH"
+    package["plan"].update({
+        "decision_reason": "A bounded navigation correction is required.",
+        "summary": "Correct the live destination transition.",
+        "target_evidence_ids": ["E3"],
+        "implementation_tasks": ["Modify only the live destination transition."],
+        "verification_plan": ["Build the APK.", "Verify the grouped runtime transition."],
+        "rollback_plan": ["Restore the pre-change Git checkpoint."],
+        "risks": ["Navigation state may retain a stale route."],
+        "expected_outcome": "Disabling Collector Mode reaches Online Home without a crash.",
+        "estimated_impact": "LOW",
+    })
+    return package
+
+
+def test_decision_repair_prompt_is_compact_by_construction() -> None:
+    records, facts = _phase7_repair_records_and_facts()
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    collaboration._last_validated_facts = facts
+    package = _valid_phase7_change_package()
+    long_goal = "OWNER_GOAL_MUST_NOT_BE_REPLAYED " + ("x" * 30000)
+    prompt = collaboration.build_repair_prompt(
+        long_goal,
+        records,
+        package,
+        "Stage-B citations do not cover all required architecture surfaces.",
+    )
+    assert "OWNER_GOAL_MUST_NOT_BE_REPLAYED" not in prompt
+    assert "LINE-NUMBERED SOURCE EVIDENCE" not in prompt
+    assert "CITATION-VALIDATED STAGE-A FACT CATALOG" in prompt
+    output_tokens = collaboration._repair_output_tokens(prompt)
+    assert collaboration._choose_context_window(prompt, output_tokens) is not None
+    assert collaboration._estimate_tokens(prompt) < 6000
+
+
+def test_deterministic_citation_repair_uses_only_validated_facts() -> None:
+    records, facts = _phase7_repair_records_and_facts()
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    collaboration._last_validated_facts = facts
+    package = _valid_phase7_change_package()
+    package["analysis"]["evidence_references"] = [{
+        "evidence_id": "E3",
+        "line_start": 99,
+        "line_end": 99,
+        "claim": "Invalid range.",
+    }]
+    collaboration._canonicalize_decision_references(
+        package,
+        records,
+        phase7_regression_goal(),
+    )
+    errors = collaboration.validate_decision_package(
+        package,
+        records,
+        phase7_regression_goal(),
+    )
+    assert errors == [], errors
+    ranges = {
+        (item["evidence_id"], item["line_start"], item["line_end"])
+        for item in package["analysis"]["evidence_references"]
+    }
+    expected = {
+        (fact["evidence_id"], fact["line_start"], fact["line_end"])
+        for fact in facts
+    }
+    assert ranges.issubset(expected)
+    assert len(ranges) == 6
+
+
+def test_stage_b_complete_package_resumes_without_model_call() -> None:
+    goal = "Investigate a navigation function."
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="Navigation.kt",
+        path="src/Navigation.kt",
+        lines=["fun navigation() = Unit"],
+        total_lines=1,
+        required_for_decision=False,
+        source_line_start=1,
+        relevance_score=100,
+        coverage_tags=[],
+    )
+    fact = {
+        "evidence_id": "E1",
+        "file": record.path,
+        "line_start": 1,
+        "line_end": 1,
+        "surface": "supporting",
+        "fact": "The current source defines the navigation function.",
+        "verified_excerpt": record.lines[0],
+    }
+    package = _decision_package(False)
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            batch_key = collaboration._batch_fingerprint([record])
+            checkpoint = {
+                "completed_batches": {
+                    batch_key: {"facts": [fact], "unknowns": []}
+                },
+                "stage_b_completed": True,
+                "stage_b_package": package,
+            }
+            collaboration._save_decision_checkpoint(goal, [record], checkpoint)
+            returned = collaboration.request_decision_package(
+                "", {"summary": ""}, goal, [record]
+            )
+            assert returned["plan"] == package["plan"]
+            assert collaboration._last_decision_package is not None
+        finally:
+            os.chdir(previous)
+
+
+def test_deterministic_repair_is_checkpointed_without_model() -> None:
+    records, facts = _phase7_repair_records_and_facts()
+    package = _valid_phase7_change_package()
+    package["analysis"]["evidence_references"] = []
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            collaboration._last_validated_facts = facts
+            collaboration._last_decision_package = package
+            repaired = collaboration.request_decision_package(
+                "",
+                {"summary": ""},
+                phase7_regression_goal(),
+                records,
+                "- At least one evidence reference is required.",
+            )
+            assert collaboration.validate_decision_package(
+                repaired, records, phase7_regression_goal()
+            ) == []
+            checkpoint = collaboration._load_decision_checkpoint(
+                phase7_regression_goal(), records
+            )
+            assert checkpoint["stage_b_completed"] is True
+            assert isinstance(checkpoint["stage_b_package"], dict)
+        finally:
+            os.chdir(previous)
+
+
+def test_repair_schema_is_bounded_to_known_evidence() -> None:
+    records, _ = _phase7_repair_records_and_facts()
+    schema = AICollaborationLayer(None, None)._decision_repair_schema(records)
+    evidence_enum = (
+        schema["properties"]["analysis"]["properties"]
+        ["evidence_references"]["items"]["properties"]
+        ["evidence_id"]["enum"]
+    )
+    target_enum = (
+        schema["properties"]["plan"]["properties"]
+        ["target_evidence_ids"]["items"]["enum"]
+    )
+    assert evidence_enum == ["E1", "E2", "E3"]
+    assert target_enum == ["E1", "E2", "E3"]
+
 def test_desktop_and_device_verification_are_separated() -> None:
     plan = SimpleNamespace(
         goal=(
@@ -2271,6 +2500,11 @@ def main() -> int:
         test_stage_b_phase7_prompt_reserves_full_output_budget,
         test_stage_b_truncation_fallback_expands_output_budget,
         test_stage_b_schema_has_concise_bounded_fields,
+        test_decision_repair_prompt_is_compact_by_construction,
+        test_deterministic_citation_repair_uses_only_validated_facts,
+        test_stage_b_complete_package_resumes_without_model_call,
+        test_deterministic_repair_is_checkpointed_without_model,
+        test_repair_schema_is_bounded_to_known_evidence,
         test_desktop_and_device_verification_are_separated,
         test_project_documentation_root_is_target_project,
         test_grouped_device_block_restores_phone_state,
@@ -2282,7 +2516,7 @@ def main() -> int:
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v1.6.0 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v1.6.1 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

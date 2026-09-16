@@ -77,16 +77,18 @@ class AICollaborationLayer:
     GOAL_MAX_CHARS = 6500
     MAX_OUTPUT_TOKENS = 3200
     MAX_STAGE_B_OUTPUT_TOKENS = 4096
-    MAX_REPAIR_OUTPUT_TOKENS = 700
+    MIN_REPAIR_OUTPUT_TOKENS = 900
+    MAX_REPAIR_OUTPUT_TOKENS = 2048
     FACT_EXTRACTION_OUTPUT_TOKENS = 900
     MIN_STAGE_A_OUTPUT_TOKENS = 700
     MAX_STAGE_A_OUTPUT_TOKENS = 1200
     MAX_STAGE_A_ESTIMATED_INPUT_TOKENS = 3600
     MAX_JSON_PROTOCOL_ATTEMPTS = 2
 
-    # v1.6.0 preserves the v1.5.6 Stage-A checkpoint contract while giving
-    # Stage B a schema-bounded output reserve large enough for the complete
-    # analysis + plan package proven to exceed the former 1,200-token ceiling.
+    # v1.6.1 preserves the v1.5.6 Stage-A checkpoint contract while making
+    # Stage B and decision repair independently resumable. Repair requests are
+    # built only from validated facts, exact gate feedback, and invalid fields;
+    # they never replay the full owner goal or raw source windows.
     CONTEXT_WINDOW_OPTIONS = (8192, 12288, 16384)
     MAX_CONTEXT_WINDOW = 16384
     TOKEN_SAFETY_MARGIN = 768
@@ -1357,6 +1359,171 @@ class AICollaborationLayer:
         return "\n".join(sections)
 
 
+    @staticmethod
+    def _compact_previous_decision(
+        previous_package: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """Return only fields that a repair request may need to inspect.
+
+        The first v1.6.0 real run proved that replaying the complete goal,
+        complete decision and source excerpts can exceed the local context
+        window. The repair contract therefore carries only the existing plan
+        plus analysis citations/claims needed to correct deterministic errors.
+        """
+
+        analysis = previous_package.get("analysis", {})
+        plan = previous_package.get("plan", {})
+        compact_analysis = {}
+        if isinstance(analysis, dict):
+            for key in (
+                "evidence_references",
+                "root_cause",
+                "implementation_strategy",
+                "confidence",
+            ):
+                if key in analysis:
+                    compact_analysis[key] = analysis[key]
+        compact_plan = plan if isinstance(plan, dict) else {}
+        return {
+            "analysis": compact_analysis,
+            "plan": compact_plan,
+        }
+
+    def _validated_fact_catalog(self) -> List[Dict[str, Any]]:
+        return [
+            {
+                "evidence_id": str(fact.get("evidence_id", "")),
+                "line_start": int(fact.get("line_start", 0)),
+                "line_end": int(fact.get("line_end", 0)),
+                "surface": str(fact.get("surface", "supporting")),
+                "fact": str(fact.get("fact", ""))[:260],
+            }
+            for fact in self._last_validated_facts
+            if str(fact.get("evidence_id", "")).strip()
+        ]
+
+    def _decision_repair_schema(
+        self,
+        records: List[EvidenceRecord],
+    ) -> Dict[str, Any]:
+        evidence_ids = sorted({record.evidence_id for record in records})
+        minimum_line = min(
+            (record.source_line_start for record in records),
+            default=1,
+        )
+        maximum_line = max(
+            (record.source_line_end for record in records),
+            default=1,
+        )
+        return {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "analysis": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "evidence_references": {
+                            "type": "array",
+                            "maxItems": 12,
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": False,
+                                "required": [
+                                    "evidence_id", "line_start",
+                                    "line_end", "claim",
+                                ],
+                                "properties": {
+                                    "evidence_id": {
+                                        "type": "string",
+                                        "enum": evidence_ids,
+                                    },
+                                    "line_start": {
+                                        "type": "integer",
+                                        "minimum": minimum_line,
+                                        "maximum": maximum_line,
+                                    },
+                                    "line_end": {
+                                        "type": "integer",
+                                        "minimum": minimum_line,
+                                        "maximum": maximum_line,
+                                    },
+                                    "claim": {
+                                        "type": "string",
+                                        "maxLength": 240,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+                "plan": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "change_required": {"type": "boolean"},
+                        "verification_only": {"type": "boolean"},
+                        "decision_reason": {
+                            "type": "string", "maxLength": 700,
+                        },
+                        "summary": {"type": "string", "maxLength": 500},
+                        "target_evidence_ids": {
+                            "type": "array",
+                            "maxItems": 8,
+                            "items": {
+                                "type": "string",
+                                "enum": evidence_ids,
+                            },
+                        },
+                        "implementation_tasks": {
+                            "type": "array",
+                            "maxItems": 6,
+                            "items": {"type": "string", "maxLength": 240},
+                        },
+                        "verification_plan": {
+                            "type": "array",
+                            "maxItems": 10,
+                            "items": {"type": "string", "maxLength": 240},
+                        },
+                        "rollback_plan": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "items": {"type": "string", "maxLength": 240},
+                        },
+                        "risks": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "items": {"type": "string", "maxLength": 240},
+                        },
+                        "expected_outcome": {
+                            "type": "string", "maxLength": 600,
+                        },
+                        "estimated_impact": {
+                            "type": "string",
+                            "enum": ["LOW", "MEDIUM", "HIGH"],
+                        },
+                    },
+                },
+            },
+        }
+
+    @classmethod
+    def _repair_output_tokens(cls, prompt: str) -> int:
+        estimated = cls._estimate_tokens(prompt)
+        # Repair responses are patches, not full decisions. Scale modestly for
+        # multiple invalid fields while preserving a bounded context reserve.
+        desired = max(cls.MIN_REPAIR_OUTPUT_TOKENS, min(
+            cls.MAX_REPAIR_OUTPUT_TOKENS,
+            900 + estimated // 5,
+        ))
+        available = cls.MAX_CONTEXT_WINDOW - estimated - cls.TOKEN_SAFETY_MARGIN
+        if available < cls.MIN_REPAIR_OUTPUT_TOKENS:
+            raise RuntimeError(
+                "DECIDE repair preflight blocked: compact repair context "
+                "still exceeds the supported local-model budget."
+            )
+        return min(desired, available)
+
     def build_repair_prompt(
         self,
         goal: str,
@@ -1364,11 +1531,7 @@ class AICollaborationLayer:
         previous_package: Dict[str, Any],
         validation_feedback: str,
     ) -> str:
-        compact_evidence = self._build_repair_evidence(
-            records,
-            goal,
-            previous_package,
-        )
+        del goal  # The deterministic feedback and validated facts are enough.
         allowed_ids = ", ".join(
             (
                 f"{record.evidence_id}="
@@ -1376,69 +1539,153 @@ class AICollaborationLayer:
             )
             for record in records
         )
+        fact_catalog = self._validated_fact_catalog()
+        previous = self._compact_previous_decision(previous_package)
 
-        return (
-            "Repair only the invalid fields in the previous engineering "
-            "decision. Do not regenerate the full decision package.\n\n"
-            "ENGINEERING TASK\n"
-            + goal
-            + "\n\nVALIDATION FAILURES\n"
-            + validation_feedback
-            + "\n\nALLOWED EVIDENCE IDS\n"
-            + allowed_ids
-            + "\n\nPREVIOUS JSON\n"
-            + json.dumps(
-                previous_package,
-                ensure_ascii=False,
-                separators=(",", ":"),
-            )
-            + "\n\nCOMPACT SOURCE EVIDENCE\n"
-            + compact_evidence
-            + """
-
-Return exactly one JSON patch object using this schema:
-{
-  "analysis": {
-    "evidence_references": [
-      {
-        "evidence_id": "E1",
-        "line_start": 1,
-        "line_end": 5,
-        "claim": "fact supported by those lines"
-      }
-    ]
-  },
-  "plan": {
-    "change_required": false,
-    "verification_only": false,
-    "decision_reason": "string",
-    "summary": "string",
-    "target_evidence_ids": [],
-    "implementation_tasks": [],
-    "verification_plan": [],
-    "rollback_plan": [],
-    "risks": [],
-    "expected_outcome": "string",
-    "estimated_impact": "LOW|MEDIUM|HIGH"
-  }
-}
-
-Rules:
-- Return only the patch object, not the complete previous package.
-- Use only the allowed evidence IDs and source-line bounds listed above.
-- Every citation must remain entirely inside its evidence item's valid bounds.
-- Correct the listed validation failures.
-- Do not invent files, paths, evidence IDs, defects, or project facts.
-- For a terminal no-action decision, change_required and verification_only
-  must both be false and all target, implementation, verification, and
-  rollback arrays must be empty.
-- For verification-only work, change_required must be false,
-  verification_only must be true, target IDs must be evidence-backed,
-  implementation_tasks must be empty, and verification_plan must be non-empty.
-- Preserve valid information by omitting unrelated fields from the patch.
-- Keep the patch concise.
-"""
+        return "\n".join(
+            [
+                "DECISION REPAIR — INVALID FIELDS ONLY",
+                "Return exactly one JSON patch object matching the supplied schema.",
+                "Do not regenerate the complete decision package.",
+                "",
+                "EXACT DETERMINISTIC VALIDATION FAILURES",
+                validation_feedback.strip() or "No validation feedback supplied.",
+                "",
+                "ALLOWED EVIDENCE IDS AND SOURCE-LINE BOUNDS",
+                allowed_ids,
+                "",
+                "CITATION-VALIDATED STAGE-A FACT CATALOG",
+                json.dumps(
+                    fact_catalog,
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                ),
+                "",
+                "CURRENT DECISION FIELDS THAT MAY REQUIRE REPAIR",
+                json.dumps(
+                    previous,
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                ),
+                "",
+                "REPAIR RULES",
+                "- Patch only fields needed to correct the listed failures.",
+                "- Reuse citation ranges exactly from the validated fact catalog.",
+                "- Never invent evidence IDs, line ranges, files, defects, or facts.",
+                "- Omit every unrelated field so valid content remains unchanged.",
+                "- Keep the patch concise.",
+            ]
         )
+
+    def _canonicalize_decision_references(
+        self,
+        package: Dict[str, Any],
+        records: List[EvidenceRecord],
+        goal: str,
+    ) -> None:
+        """Replace citation drift with a minimal validated Stage-A set.
+
+        This changes only analysis.evidence_references. Root cause and plan
+        semantics remain model-owned. Every inserted citation is copied from a
+        previously validated Stage-A fact.
+        """
+
+        if not self._last_validated_facts:
+            return
+        allowed_ids = {record.evidence_id.upper(): record for record in records}
+        required_ids = {
+            record.evidence_id.upper()
+            for record in records
+            if record.required_for_decision
+        }
+        required_surfaces = set(self._required_architecture_coverage(goal))
+        plan = package.get("plan", {})
+        target_ids = set()
+        if isinstance(plan, dict):
+            target_ids = {
+                str(item).strip().upper()
+                for item in plan.get("target_evidence_ids", [])
+                if str(item).strip().upper() in allowed_ids
+            }
+
+        facts = []
+        for fact in self._last_validated_facts:
+            evidence_id = str(fact.get("evidence_id", "")).strip().upper()
+            if evidence_id not in allowed_ids:
+                continue
+            facts.append(fact)
+        if not facts:
+            return
+
+        uncovered_surfaces = set(required_surfaces)
+        uncovered_ids = set(required_ids | target_ids)
+        selected = []
+        remaining = list(facts)
+        while remaining and (uncovered_surfaces or uncovered_ids):
+            best = max(
+                remaining,
+                key=lambda fact: (
+                    int(str(fact.get("surface", "")) in uncovered_surfaces),
+                    int(str(fact.get("evidence_id", "")).upper() in uncovered_ids),
+                    -int(fact.get("line_end", 0)) + int(fact.get("line_start", 0)),
+                ),
+            )
+            selected.append(best)
+            remaining.remove(best)
+            uncovered_surfaces.discard(str(best.get("surface", "")))
+            uncovered_ids.discard(str(best.get("evidence_id", "")).upper())
+            if len(selected) >= 12:
+                break
+
+        # Preserve any valid model-selected citation that adds distinct detail,
+        # but never exceed the schema cap.
+        selected_keys = {
+            (
+                str(fact.get("evidence_id", "")).upper(),
+                int(fact.get("line_start", 0)),
+                int(fact.get("line_end", 0)),
+            )
+            for fact in selected
+        }
+        analysis = package.setdefault("analysis", {})
+        if not isinstance(analysis, dict):
+            analysis = {}
+            package["analysis"] = analysis
+        current = analysis.get("evidence_references", [])
+        if isinstance(current, list):
+            fact_by_key = {
+                (
+                    str(fact.get("evidence_id", "")).upper(),
+                    int(fact.get("line_start", 0)),
+                    int(fact.get("line_end", 0)),
+                ): fact
+                for fact in facts
+            }
+            for reference in current:
+                if not isinstance(reference, dict):
+                    continue
+                try:
+                    key = (
+                        str(reference.get("evidence_id", "")).upper(),
+                        int(reference.get("line_start", 0)),
+                        int(reference.get("line_end", 0)),
+                    )
+                except (TypeError, ValueError):
+                    continue
+                fact = fact_by_key.get(key)
+                if fact is not None and key not in selected_keys and len(selected) < 12:
+                    selected.append(fact)
+                    selected_keys.add(key)
+
+        analysis["evidence_references"] = [
+            {
+                "evidence_id": str(fact.get("evidence_id")),
+                "line_start": int(fact.get("line_start", 0)),
+                "line_end": int(fact.get("line_end", 0)),
+                "claim": str(fact.get("fact", ""))[:240],
+            }
+            for fact in selected
+        ]
 
     @staticmethod
     def apply_decision_patch(
@@ -2362,27 +2609,62 @@ Rules:
         )
 
         if is_repair:
+            package = json.loads(json.dumps(self._last_decision_package))
+            self._canonicalize_decision_references(package, records, goal)
+            deterministic_errors = self.validate_decision_package(
+                package, records, goal,
+            )
+            if not deterministic_errors:
+                print(
+                    "Decision repair completed deterministically from "
+                    "validated Stage-A facts."
+                )
+                checkpoint = self._load_decision_checkpoint(goal, records)
+                checkpoint["stage_b_completed"] = True
+                checkpoint["stage_b_package"] = package
+                checkpoint["stage_b_validation_errors"] = []
+                self._save_decision_checkpoint(goal, records, checkpoint)
+                self._last_decision_package = package
+                return package
+
+            exact_feedback = "\n".join(
+                f"- {error}" for error in deterministic_errors
+            )
             prompt = self.build_repair_prompt(
                 goal,
                 records,
-                self._last_decision_package,
-                validation_feedback,
+                package,
+                exact_feedback,
             )
+            repair_tokens = self._repair_output_tokens(prompt)
             print(
-                "Using Patch Engine v0.1: requesting only invalid "
-                "decision fields."
+                "Using compact Decision Repair Engine: requesting only "
+                "remaining invalid fields."
             )
+            def validate_repair_patch(payload):
+                if not isinstance(payload, dict) or not payload:
+                    return ["Decision repair patch must change at least one field."]
+                candidate = self.apply_decision_patch(package, payload)
+                self._canonicalize_decision_references(candidate, records, goal)
+                return self.validate_decision_package(
+                    candidate, records, goal,
+                )
+
             patch = self._run_bounded_structured_request(
                 prompt=prompt,
-                response_format={"type": "json_object"},
-                output_tokens=self.MAX_REPAIR_OUTPUT_TOKENS,
+                response_format=self._decision_repair_schema(records),
+                output_tokens=repair_tokens,
                 goal=goal,
                 stage="decision_repair",
+                validator=validate_repair_patch,
             )
-            package = self.apply_decision_patch(
-                self._last_decision_package,
-                patch,
-            )
+            package = self.apply_decision_patch(package, patch)
+            self._canonicalize_decision_references(package, records, goal)
+            checkpoint = self._load_decision_checkpoint(goal, records)
+            checkpoint["stage_b_completed"] = True
+            checkpoint["stage_b_package"] = package
+            checkpoint["stage_b_validation_errors"] = deterministic_errors
+            self._save_decision_checkpoint(goal, records, checkpoint)
             self._last_decision_package = package
             return package
 
@@ -2506,6 +2788,15 @@ Rules:
 
         unique_unknowns = self._unique_strings(all_unknowns)
         self._last_validated_facts = list(unique_facts)
+
+        saved_stage_b = checkpoint.get("stage_b_package")
+        if checkpoint.get("stage_b_completed") and isinstance(saved_stage_b, dict):
+            package = json.loads(json.dumps(saved_stage_b))
+            self._canonicalize_decision_references(package, records, goal)
+            self._last_decision_package = package
+            print("Stage B: resumed completed decision package from checkpoint.")
+            return package
+
         synthesis_prompt = self._stage_b_prompt(
             goal,
             investigation,
@@ -2546,7 +2837,9 @@ Rules:
             stage="decision_synthesis",
             validator=validate_stage_b,
         )
+        self._canonicalize_decision_references(package, records, goal)
         checkpoint["stage_b_completed"] = True
+        checkpoint["stage_b_package"] = package
         checkpoint["stage_b_package_sha256"] = hashlib.sha256(
             json.dumps(
                 package,

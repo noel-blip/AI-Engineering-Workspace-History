@@ -1,5 +1,27 @@
 # AI Engineering Workspace — Changelog
 
+## v1.6.1 — Resumable Decision Repair — July 17, 2026
+
+### Repair Pipeline
+
+- Removed the full owner goal and raw source excerpts from decision-repair prompts.
+- Repair now uses exact deterministic validation failures, the Stage-A validated fact catalogue, and only current fields that may need correction.
+- Added a bounded repair-specific JSON schema and adaptive 900–2,048-token output reserve.
+- Added deterministic citation canonicalization using only Stage-A validated ranges.
+- The fallback repair model receives validation errors from the fully merged candidate package, not merely the patch object.
+
+### Resume and Failure Recovery
+
+- Completed Stage-B packages are now stored in the DECIDE checkpoint, not only their SHA-256.
+- Restarting after a repair failure resumes the Stage-B package and goes directly to repair.
+- Deterministically repaired packages are checkpointed without a model call.
+- The Stage-A checkpoint version remains `1.5.6`, preserving all existing Phase 7 extraction work.
+
+### Verification
+
+- Added five regression tests for compact repair preflight, validated-fact citation repair, Stage-B package resume, deterministic repair checkpointing, and bounded repair schemas.
+- Consolidated suite: **42/42 offline tests passed**.
+
 ## v1.6.0 — Consolidated Release — July 17, 2026
 
 ### Consolidation

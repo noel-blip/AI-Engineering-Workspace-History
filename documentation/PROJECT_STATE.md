@@ -1,44 +1,38 @@
 # AI Engineering Workspace — Project State
 
-**Version:** v1.6.0 Consolidated Release  
-**Status:** Acceptance-tested; real Phase 7 DECIDE resume pending  
+**Version:** v1.6.1 Consolidated Release  
+**Status:** Acceptance-tested; Phase 7 DECIDE repair resume pending  
 **Primary target:** Echo Music  
 **Last updated:** July 17, 2026
 
 ## Current State
 
-The Workspace now implements the six-phase lifecycle:
+The Workspace implements:
 
 ```text
 UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
 ```
 
-The v1.6.0 release consolidates all fixes previously delivered across v1.5.3–v1.5.8 into one clean installation. Historical patch overlays are no longer part of the active release.
+v1.6.1 is a complete replacement release. It preserves the existing v1.5.6-compatible Stage-A checkpoint contract and adds independently resumable Stage-B and repair state.
 
 ## Verified Capabilities
 
-- Semantic source-evidence ranking and documentation/source separation.
-- Architecture-coverage gating before DECIDE.
-- Original source-line citation validation.
-- Evidence-window deduplication and practical Stage-A batching.
-- Resumable Stage-A checkpoints.
-- Structured-output truncation detection.
-- Adaptive bounded model timeouts and progress telemetry.
-- Stage-B output capacity and concise schema bounds.
-- Git checkpoint, structured patching, semantic code review, build, APK integrity, rollback, Evaluation, and Learning.
-- Desktop and phone verification are separated.
-- One grouped ADB phone block with temporary USB stay-awake, Logcat, APK install/launch, explicit owner observations, and exact state restoration.
-- Target-project documentation is updated instead of Workspace documentation during project engineering runs.
-- Final Git closure commits only approved source and project-documentation paths.
+- Semantic source-evidence ranking, architecture-coverage gating, and documentation/source separation.
+- Strict original source-line citations and Stage-A-validated Stage-B citations.
+- Evidence deduplication, practical Stage-A batching, resumable checkpoints, adaptive timeouts, truncation detection, and progress telemetry.
+- Bounded 4,096-token Stage-B synthesis.
+- Compact decision repair built only from exact validation feedback, validated facts, and current invalid fields.
+- Deterministic citation repair from validated Stage-A facts.
+- Stage-B package checkpointing so repair failures do not repeat synthesis.
+- Git checkpoint, bounded implementation, code review, build, APK verification, rollback, Evaluation, Learning, grouped ADB verification, phone-state restoration, project-documentation updates, and scoped Git closure.
 
 ## Current Echo Music Run State
 
-- Phase 7 evidence extraction completed all seven Stage-A batches.
-- The preserved checkpoint is compatible with v1.6.0.
-- The previous run stopped because Stage-B JSON was truncated at 1,200 output tokens.
-- v1.6.0 includes the 4,096-token bounded Stage-B output correction and a tighter response schema.
-- Echo Music source, Git state, APK, and phone state were not modified by the failed DECIDE runs.
+- All seven Phase 7 Stage-A batches are validated and preserved.
+- v1.6.0 completed Stage-B synthesis but failed because its repair prompt expanded to an estimated 18,261 input tokens.
+- Echo Music source, Git state, APK, ADB, and phone were not modified.
+- v1.6.1 removes full-goal and raw-source replay from repair requests and checkpoints completed Stage-B packages for future resume.
 
 ## Next Milestone
 
-Resume the existing Phase 7 checkpoint and obtain a valid DECIDE package. Only after owner approval may the Workspace modify Echo Music, complete desktop verification, request the phone once, perform grouped runtime verification, update project documentation, and create final Git closure.
+Resume Phase 7. The existing Stage-A batches should be reused. Stage B may need to run once because v1.6.0 stored only its package hash, not the package body. After that, any validation repair is compact, bounded, and checkpointed. No Echo Music modification is allowed before owner approval.
