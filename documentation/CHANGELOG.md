@@ -399,3 +399,37 @@ The v1.5.5 real Phase 7 rerun produced one 13,644-estimated-token Stage-A batch.
 - Twenty-seven offline acceptance tests passed.
 - The final overlay archive was applied to a fresh v1.5.5 installation and retested.
 - Echo Music source, Git, build, APK, ADB, and phone state were not modified.
+
+---
+
+# v1.5.7 — Stage-A Surface Contract Reliability
+
+**Date:** 2026-07-17
+
+### Trigger
+
+The v1.5.6 real Phase 7 rerun successfully checkpointed Stage-A batches 1 and 2. Batch 3 produced complete JSON from both Qwen models, but both assigned global architecture surfaces to E5 that were not permitted by E5's evidence coverage. The strict validator correctly blocked the decision, but the prompt and schema did not constrain the model strongly enough before generation.
+
+### Changed
+
+- Added batch-specific Stage-A JSON schemas with explicit evidence-ID enums, allowed-surface enums, and source-line numeric bounds.
+- Added an `ALLOWED SURFACES BY EVIDENCE ID` section to every Stage-A prompt.
+- Marked the overall architecture-surface list as context-only rather than a permitted-label list.
+- Added explicit rules prohibiting surfaces not listed for the cited evidence ID.
+- Added exact deterministic validation feedback to the bounded fallback request.
+- Preserved the v1.5.6 checkpoint format so completed real batches remain resumable.
+- Updated CLI identity to v1.5.7.
+
+### Added tests
+
+- Stage-A prompts expose only the permitted surface labels for each evidence ID.
+- Batch schemas constrain evidence IDs, surface labels, and source-line bounds.
+- Fallback requests receive the exact unsupported-surface validation error.
+- v1.5.6 Stage-A checkpoints remain compatible.
+
+### Verification
+
+- All active Python modules compiled successfully.
+- Thirty offline acceptance tests passed.
+- The final overlay archive was applied to a fresh v1.5.6 installation and retested.
+- No Echo Music source, Git, build, APK, ADB, or phone state was modified.

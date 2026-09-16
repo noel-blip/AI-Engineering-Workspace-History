@@ -453,3 +453,42 @@ The v1.5.5 parser then scanned the incomplete response and accepted a complete n
 4. Confirm multiple Stage-A batches complete and checkpoint individually.
 5. Review the final DECIDE package before any Echo Music execution approval.
 6. Implement the grouped ADB/device engine only after desktop execution succeeds.
+
+---
+
+## Current Verified State — v1.5.7 Stage-A Surface Contract Reliability
+
+**Date:** 2026-07-17
+
+**Status:** Offline acceptance passed. Windows-local acceptance and resumed Phase 7 DECIDE remain required. Echo Music and phone state remain untouched.
+
+### Exact real-run evidence
+
+The v1.5.6 Phase 7 rerun correctly split seven evidence windows into seven practical Stage-A batches. Batches 1 and 2 completed with Qwen3.5 and were validated and checkpointed. Batch 3 returned complete structured responses from both configured models, but both were rejected because facts cited E5 while assigning architecture-surface labels not allowed by E5's evidence manifest.
+
+E5 allowed `navigation_graph`, `preference_observation_path`, and `preference_write_path`. The primary response additionally assigned `preference_declaration`, `live_destination_transition`, and `online_home_reachability`; the fallback additionally assigned `live_destination_transition` and `online_home_reachability`. The deterministic gate correctly blocked the run. No Echo Music source, build, Git, APK, ADB, or phone operation occurred.
+
+### Verified v1.5.7 safeguards
+
+- Stage-A prompts now distinguish overall investigation surfaces from the exact surface labels permitted for each evidence ID.
+- Every batch prints an `ALLOWED SURFACES BY EVIDENCE ID` contract.
+- Batch-specific JSON schemas constrain evidence IDs, surface labels, and source-line numeric bounds before generation.
+- The deterministic evidence-ID-to-surface validator remains authoritative.
+- A fallback request receives the exact prior validation errors instead of a generic retry instruction.
+- Valid v1.5.6 Stage-A checkpoints remain compatible, allowing the real rerun to resume after batches 1 and 2 instead of repeating them.
+
+### Acceptance evidence
+
+- All active Python modules compiled successfully.
+- Thirty offline acceptance tests passed.
+- New tests cover per-evidence prompt constraints, batch-specific structured schemas, exact validation feedback to fallback, and v1.5.6 checkpoint compatibility.
+- Echo Music source, Git, build, APK, ADB, and phone state were not modified.
+
+### Next engineering order
+
+1. Install v1.5.7 with rollback available.
+2. Pass Windows-local acceptance.
+3. Rerun the same Phase 7 goal with the phone disconnected.
+4. Confirm batches 1 and 2 resume from `DECIDE_E77304730011CCA0C5DE.json` and batch 3 is regenerated under the corrected surface contract.
+5. Review the final DECIDE package before any Echo Music execution approval.
+6. Implement the grouped ADB/device engine only after desktop execution succeeds.

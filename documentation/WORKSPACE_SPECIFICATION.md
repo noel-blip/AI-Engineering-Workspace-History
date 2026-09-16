@@ -664,3 +664,34 @@ Stage-A output reservation MUST scale with the number of required evidence recor
 - `done_reason=length` MUST be classified as output truncation before JSON or schema validation.
 - Truncated responses MUST be preserved in protocol evidence and MUST NOT authorize partial engineering facts.
 - Retry and fallback remain finite and evidence-preserving.
+
+---
+
+## Stage-A Evidence/Surface Contract — v1.5.7
+
+### Prompt contract
+
+Each Stage-A request MUST include:
+
+- an overall architecture-surface list marked as context-only;
+- an explicit `ALLOWED SURFACES BY EVIDENCE ID` map;
+- a rule that each fact's `surface` must be one of the labels allowed for its cited evidence ID;
+- `supporting` as the fallback label when no permitted architecture surface applies.
+
+### Schema contract
+
+The structured schema for each Stage-A batch MUST constrain:
+
+- `evidence_id` to IDs present in that batch;
+- `surface` to the union of permitted labels for that batch plus `supporting`;
+- source-line integers to the batch's numeric source-line envelope.
+
+The deterministic validator MUST still enforce exact per-record line bounds and the evidence-ID-to-surface relationship.
+
+### Retry contract
+
+When a complete payload fails deterministic validation, the next bounded attempt MUST receive the exact validation errors. It MUST NOT receive only generic retry language.
+
+### Resume compatibility
+
+v1.5.7 retains the v1.5.6 Stage-A checkpoint contract. Previously validated batches MAY resume when the goal and evidence fingerprints match exactly. Invalid or incomplete batches MUST be regenerated.

@@ -1,0 +1,61 @@
+{
+  "workspace_version": "1.5.7",
+  "checkpoint_version": "1.5.6",
+  "files": [
+    {
+      "path": "V1_5_7_APPLY_AND_TEST.txt",
+      "bytes": 649,
+      "sha256": "2A05D91F4757AB1670FF28BB9A693B797E14C765DC0D0D2EE9402D1DC9D7A934"
+    },
+    {
+      "path": "documentation/CHANGELOG.md",
+      "bytes": 15171,
+      "sha256": "66F7C7DA67FD1326A5557CBAF5B222BF7DF9505DFD5050CA23F6A86B2B394166"
+    },
+    {
+      "path": "documentation/INVESTIGATION_LOG.md",
+      "bytes": 23321,
+      "sha256": "C2FFADA1BF4257FBA28D9B3C0D2DBC2BE4AA64270B33B329710A85F5A050A1E1"
+    },
+    {
+      "path": "documentation/KNOWLEDGE_BASE.md",
+      "bytes": 11832,
+      "sha256": "E87BBF9701E8B27E36064788C6610C948F0F3A7ED5A43F7E754719383CC59FAC"
+    },
+    {
+      "path": "documentation/OFFLINE_ACCEPTANCE_OUTPUT_20260717_V1_5_7.txt",
+      "bytes": 17756,
+      "sha256": "B97B132E3154535CFC02A66B0600D9D1B3935A47C022AFA0645A367EFEDC009D"
+    },
+    {
+      "path": "documentation/OFFLINE_ACCEPTANCE_REPORT_20260717_V1_5_7.md",
+      "bytes": 2021,
+      "sha256": "421D8FC321CFBF50A03F4B5983BD7D76650EDAC5185B4B16E74A0C1905ABBBDA"
+    },
+    {
+      "path": "documentation/PROJECT_STATE.md",
+      "bytes": 20320,
+      "sha256": "4FE5FB598197E78CFDE08531DBA979441B0ECFD5D5F86C20C2F8FD83A0536883"
+    },
+    {
+      "path": "documentation/WORKSPACE_SPECIFICATION.md",
+      "bytes": 21180,
+      "sha256": "BC98DC42F97D3A689971743C7E87A4EBB34B9F12547A203064B4D62C4523D6F3"
+    },
+    {
+      "path": "integrations/ai_collaboration.py",
+      "bytes": 113320,
+      "sha256": "16828B9CCEC9F59444EA58D261188D825A014379E0367707D07087E6CF0B419F"
+    },
+    {
+      "path": "main.py",
+      "bytes": 15526,
+      "sha256": "0E78B5AAB93C67C7FC396B016E5D0A9523A7411C9205F05766712A574E2F602D"
+    },
+    {
+      "path": "workspace_acceptance_test.py",
+      "bytes": 70360,
+      "sha256": "B13B156EDD896A22220F6BDAA783E6248ABEB581ECBC1A56612D3E388C1BE1AA"
+    }
+  ]
+}

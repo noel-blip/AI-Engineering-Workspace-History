@@ -1844,6 +1844,161 @@ def test_done_reason_length_is_classified_before_nested_json() -> None:
         finally:
             os.chdir(previous_cwd)
 
+
+
+def test_stage_a_prompt_and_schema_constrain_surface_contract() -> None:
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    record = EvidenceRecord(
+        evidence_id="E5",
+        name="ContentSettings.kt",
+        path="src/ContentSettings.kt",
+        lines=[
+            "val collectorMode by rememberPreference(CollectorModeKey, false)",
+            "Switch(checked = collectorMode, onCheckedChange = { collectorMode = it })",
+        ],
+        total_lines=2,
+        required_for_decision=True,
+        source_line_start=103,
+        relevance_score=422,
+        coverage_tags=[
+            "navigation_graph",
+            "preference_observation_path",
+            "preference_write_path",
+        ],
+    )
+    prompt = collaboration._stage_a_prompt(
+        phase7_regression_goal(),
+        [record],
+        3,
+        7,
+    )
+    allowed_section = prompt.split(
+        "ALLOWED SURFACES BY EVIDENCE ID", 1
+    )[1].split("REQUIRED EVIDENCE IDS IN THIS BATCH", 1)[0]
+    assert "E5:" in allowed_section
+    assert "navigation_graph" in allowed_section
+    assert "preference_observation_path" in allowed_section
+    assert "preference_write_path" in allowed_section
+    assert "supporting" in allowed_section
+    assert "preference_declaration" not in allowed_section
+    assert "online_home_reachability" not in allowed_section
+    assert "surface MUST be exactly one label" in prompt
+
+    schema = collaboration._fact_extraction_schema([record])
+    properties = schema["properties"]["facts"]["items"]["properties"]
+    assert properties["evidence_id"]["enum"] == ["E5"]
+    assert set(properties["surface"]["enum"]) == {
+        "navigation_graph",
+        "preference_observation_path",
+        "preference_write_path",
+        "supporting",
+    }
+    assert properties["line_start"]["minimum"] == 103
+    assert properties["line_end"]["maximum"] == 104
+
+
+def test_stage_a_fallback_receives_exact_validation_feedback() -> None:
+    class Router:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+
+        def describe_routes(self):
+            return {"decision": ["model-a", "model-b"]}
+
+        def installed_models(self):
+            return {"model-a", "model-b"}
+
+    class Client:
+        def __init__(self):
+            self.calls = []
+            self.last_structured_response_metadata = {}
+
+        def structured_chat(self, messages, **kwargs):
+            self.calls.append({
+                "model": kwargs["model"],
+                "prompt": messages[0]["content"],
+            })
+            self.last_structured_response_metadata = {
+                "done_reason": "stop",
+                "elapsed_seconds": 1.0,
+                "prompt_tokens_per_second": 10.0,
+                "output_tokens_per_second": 5.0,
+                "first_token_latency_seconds": 0.1,
+            }
+            if kwargs["model"] == "model-a":
+                return json.dumps({
+                    "facts": [{
+                        "evidence_id": "E5",
+                        "line_start": 103,
+                        "line_end": 104,
+                        "surface": "online_home_reachability",
+                        "fact": "The toggle observes and writes Collector Mode state.",
+                    }],
+                    "unknowns": [],
+                })
+            return json.dumps({
+                "facts": [{
+                    "evidence_id": "E5",
+                    "line_start": 103,
+                    "line_end": 104,
+                    "surface": "preference_write_path",
+                    "fact": "The toggle writes the Collector Mode preference.",
+                }],
+                "unknowns": [],
+            })
+
+        def unload_model(self, model):
+            return True
+
+    previous_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            record = EvidenceRecord(
+                evidence_id="E5",
+                name="ContentSettings.kt",
+                path="src/ContentSettings.kt",
+                lines=["line one", "line two"],
+                total_lines=2,
+                required_for_decision=True,
+                source_line_start=103,
+                coverage_tags=["preference_write_path"],
+            )
+            client = Client()
+            collaboration = AICollaborationLayer(client, Router())
+
+            def validator(payload):
+                return collaboration._validate_fact_payload(
+                    payload,
+                    [record],
+                )[2]
+
+            payload = collaboration._run_bounded_structured_request(
+                prompt="Extract facts for E5. E5 allows preference_write_path or supporting.",
+                response_format=collaboration._fact_extraction_schema([record]),
+                output_tokens=700,
+                goal="Investigate Collector Mode navigation.",
+                stage="decision_fact_extraction",
+                validator=validator,
+            )
+            assert payload["facts"][0]["surface"] == "preference_write_path"
+            assert [call["model"] for call in client.calls] == [
+                "model-a",
+                "model-b",
+            ]
+            retry_prompt = client.calls[1]["prompt"]
+            assert "VALIDATION FEEDBACK FROM THE DETERMINISTIC GATE" in retry_prompt
+            assert (
+                "unsupported surface online_home_reachability to E5"
+                in retry_prompt
+            )
+        finally:
+            os.chdir(previous_cwd)
+
+
+def test_v156_stage_a_checkpoint_compatibility_is_preserved() -> None:
+    assert AICollaborationLayer.CHECKPOINT_VERSION == "1.5.6"
+
 def main() -> int:
     tests = [
         test_build_resolution,
@@ -1870,6 +2025,9 @@ def main() -> int:
         test_markdown_fenced_complete_json_is_accepted,
         test_stage_a_output_budget_scales_with_required_records,
         test_done_reason_length_is_classified_before_nested_json,
+        test_stage_a_prompt_and_schema_constrain_surface_contract,
+        test_stage_a_fallback_receives_exact_validation_feedback,
+        test_v156_stage_a_checkpoint_compatibility_is_preserved,
         test_stage_a_checkpoint_resume,
         test_streaming_structured_chat_records_progress,
         test_stage_b_citations_must_reuse_validated_facts,
@@ -1877,7 +2035,7 @@ def main() -> int:
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v1.5.6 ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v1.5.7 ACCEPTANCE: PASS")
     return 0
 
 

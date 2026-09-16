@@ -288,3 +288,15 @@ Evidence basis for this principle:
 4. Never scan incomplete structured output for a valid nested object. Only a complete top-level payload can authorize engineering decisions.
 5. Output reservation must scale with the number of required records and required fields.
 6. Preserve protocol evidence and correct the diagnosis from exact metadata rather than assuming model noncompliance.
+
+---
+
+## v1.5.7 Learned Rule — Global Goals Are Not Per-Evidence Labels
+
+1. A global architecture requirement describes what the complete investigation must cover; it does not authorize assigning every surface to every evidence window.
+2. Structured-output schemas should constrain categorical fields before generation, not rely only on post-generation rejection.
+3. Every Stage-A evidence ID requires an explicit allowed-surface map.
+4. Deterministic validation must continue checking the evidence-ID-to-surface relationship even when the model receives an enum-constrained schema.
+5. A complete response with invalid metadata is a semantic-contract failure, not a timeout or truncation failure.
+6. Fallback prompts must include exact deterministic validation feedback; generic retry text wastes local inference time and may repeat the same error.
+7. Valid completed batches should survive a prompt-contract hotfix when their source bytes, goal, citations, and checkpoint schema remain compatible.

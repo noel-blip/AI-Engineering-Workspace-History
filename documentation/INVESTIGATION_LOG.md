@@ -494,3 +494,34 @@ Implement v1.5.6 as a focused hotfix: practical Stage-A batching, scaled output 
 ### Offline result
 
 Twenty-seven acceptance tests passed. The next proof is Windows-local acceptance followed by the same real Phase 7 DECIDE rerun with the phone disconnected.
+
+---
+
+## 2026-07-17 — Real Phase 7 Rerun on v1.5.6
+
+### Observed
+
+- Seven evidence records were split into seven Stage-A batches.
+- Batch 1 completed with Qwen3.5 in 307.0 seconds and was checkpointed.
+- Batch 2 completed with Qwen3.5 in 269.2 seconds and was checkpointed.
+- Batch 3 completed with Qwen3.5 in 418.4 seconds but failed deterministic validation.
+- The fallback Qwen2.5-Coder response completed in 701.4 seconds and failed the same validation class.
+- E5 permitted `navigation_graph`, `preference_observation_path`, and `preference_write_path`.
+- Both models assigned one or more unsupported global surfaces to E5.
+- The Workspace stopped safely as `BLOCKED` and preserved both protocol logs.
+
+### Classification
+
+- Echo Music root cause status: not yet decided.
+- Workspace defect: Stage-A prompt/schema ambiguity between global required surfaces and per-evidence permitted surfaces.
+- Safety gate: correct.
+- Checkpoint behavior: correct; batches 1 and 2 are preserved.
+- Echo Music/device modifications: none.
+
+### Corrective decision
+
+Implement v1.5.7 with a per-evidence surface map in the prompt, batch-specific structured schemas, exact validation feedback on fallback, and compatibility with the existing v1.5.6 checkpoint.
+
+### Offline result
+
+Thirty acceptance tests passed. The next proof is Windows-local acceptance followed by resuming the same Phase 7 goal with the phone disconnected.

@@ -83,7 +83,7 @@ class AICollaborationLayer:
     MAX_STAGE_A_ESTIMATED_INPUT_TOKENS = 3600
     MAX_JSON_PROTOCOL_ATTEMPTS = 2
 
-    # v1.5.6 keeps DECIDE requests both context-safe and practical for local throughput. Evidence is
+    # v1.5.7 preserves v1.5.6 batching while tightening the Stage-A evidence/surface contract. Evidence is
     # interpreted in bounded Stage-A batches, then a compact Stage-B synthesis
     # consumes only citation-validated facts.
     CONTEXT_WINDOW_OPTIONS = (8192, 12288, 16384)
@@ -1750,6 +1750,80 @@ Rules:
         temporary.replace(path)
         return str(path)
 
+    @classmethod
+    def _fact_extraction_schema(
+        cls,
+        records: List[EvidenceRecord],
+    ) -> Dict[str, Any]:
+        """Build a batch-specific schema for the Stage-A contract.
+
+        Ollama receives only evidence IDs and surface labels that are valid for
+        the current batch. The deterministic validator still enforces the
+        evidence-ID-to-surface relationship and exact source-line bounds.
+        """
+        evidence_ids = sorted({
+            record.evidence_id for record in records
+        })
+        allowed_surfaces = sorted(
+            {
+                tag
+                for record in records
+                for tag in record.coverage_tags
+            }
+            | {"supporting"}
+        )
+        minimum_line = min(
+            (record.source_line_start for record in records),
+            default=1,
+        )
+        maximum_line = max(
+            (record.source_line_end for record in records),
+            default=1,
+        )
+        return {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["facts", "unknowns"],
+            "properties": {
+                "facts": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "required": [
+                            "evidence_id", "line_start", "line_end",
+                            "surface", "fact",
+                        ],
+                        "properties": {
+                            "evidence_id": {
+                                "type": "string",
+                                "enum": evidence_ids,
+                            },
+                            "line_start": {
+                                "type": "integer",
+                                "minimum": minimum_line,
+                                "maximum": maximum_line,
+                            },
+                            "line_end": {
+                                "type": "integer",
+                                "minimum": minimum_line,
+                                "maximum": maximum_line,
+                            },
+                            "surface": {
+                                "type": "string",
+                                "enum": allowed_surfaces,
+                            },
+                            "fact": {"type": "string"},
+                        },
+                    },
+                },
+                "unknowns": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                },
+            },
+        }
+
     def _stage_a_prompt(
         self,
         goal: str,
@@ -1770,6 +1844,11 @@ Rules:
             for record in records
             if record.required_for_decision
         ]
+        allowed_surface_lines = [
+            f"{record.evidence_id}: "
+            + ", ".join(sorted(set(record.coverage_tags) | {"supporting"}))
+            for record in records
+        ]
         return "\n".join(
             [
                 "STAGE A — CITATION-VALIDATED SOURCE FACT EXTRACTION",
@@ -1779,8 +1858,12 @@ Rules:
                 "OWNER OBJECTIVE (COMPACT)",
                 compact_goal,
                 "",
-                "REQUIRED ARCHITECTURE SURFACES",
+                "OVERALL ARCHITECTURE SURFACES (CONTEXT ONLY)",
                 ", ".join(required_surfaces) or "supporting",
+                "Do not use a surface label merely because it appears above.",
+                "",
+                "ALLOWED SURFACES BY EVIDENCE ID",
+                *allowed_surface_lines,
                 "",
                 "REQUIRED EVIDENCE IDS IN THIS BATCH",
                 ", ".join(required_ids) or "None",
@@ -1792,8 +1875,13 @@ Rules:
                 "- Extract implementation facts only; do not propose a fix.",
                 "- Every fact must cite one supplied evidence ID and a range "
                 "inside that ID's exact source-line bounds.",
-                "- Use a coverage tag as surface when the fact supports it; "
-                "otherwise use supporting.",
+                "- For each fact, surface MUST be exactly one label listed "
+                "for that fact's evidence ID under ALLOWED SURFACES BY "
+                "EVIDENCE ID.",
+                "- Never copy an overall architecture surface into a fact "
+                "unless that exact label is allowed for the cited evidence ID.",
+                "- If a fact does not cleanly match an allowed architecture "
+                "surface, use supporting.",
                 "- Produce at least one meaningful fact for every REQUIRED "
                 "evidence ID in this batch.",
                 "- Cover every required architecture surface present in this "
@@ -2055,6 +2143,7 @@ Rules:
             goal=goal,
         )
         failures: List[str] = []
+        last_validation_feedback = ""
 
         for attempt in range(1, self.MAX_JSON_PROTOCOL_ATTEMPTS + 1):
             model_index = min(attempt - 1, len(candidates) - 1)
@@ -2066,6 +2155,14 @@ Rules:
                     "transport or validation. Return the same requested JSON "
                     "more concisely without omitting required fields."
                 )
+                if last_validation_feedback:
+                    request_prompt += (
+                        "\nVALIDATION FEEDBACK FROM THE DETERMINISTIC GATE: "
+                        + last_validation_feedback
+                        + "\nCorrect these exact contract violations. Do not "
+                        "change valid evidence IDs or citation ranges merely "
+                        "to bypass validation."
+                    )
 
             context_window = self._choose_context_window(
                 request_prompt,
@@ -2188,7 +2285,8 @@ Rules:
 
             validation_errors = validator(response_object) if validator else []
             if validation_errors:
-                error = ValueError("; ".join(validation_errors))
+                last_validation_feedback = "; ".join(validation_errors)
+                error = ValueError(last_validation_feedback)
                 log_path = self._write_json_protocol_failure(
                     model=selected_model,
                     attempt=attempt,
@@ -2315,7 +2413,7 @@ Rules:
             stage_a_output_tokens = self._stage_a_output_tokens(batch)
             payload = self._run_bounded_structured_request(
                 prompt=prompt,
-                response_format=self.FACT_EXTRACTION_JSON_SCHEMA,
+                response_format=self._fact_extraction_schema(batch),
                 output_tokens=stage_a_output_tokens,
                 goal=goal,
                 stage="decision_fact_extraction",
