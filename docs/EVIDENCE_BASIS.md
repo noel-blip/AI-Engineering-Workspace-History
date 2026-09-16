@@ -47,3 +47,7 @@ The owner Windows run proved 208/208 offline tests before a non-streaming qwen3.
 ## Gate 4 owner evidence
 
 The owner console showed exact Git/status guards passing, `current_phase=UNDERSTAND`, no contract or approval path, and a false missing-evidence list derived from candidate relevance signals. This is sufficient to classify the defect at the selector/controller boundary; no Echo root-cause inference is involved.
+## Gate 4 exact-key evidence
+
+The preserved real task bundle proves the failed value `09f40cc4e`, the exact `EnumDialog.kt` candidate key `1bc71be09f40cc4e`, a 300-record verbose candidate index, and `prompt_eval_count: 2050`. This evidence supports the closed enum, compact shortlist, explicit selection context, and deterministic required-path correction.
+

@@ -10,7 +10,12 @@ from pathlib import Path
 from workspace.errors import EvidenceError, ProviderProtocolError, ProviderQuota, ProviderUnavailable
 from workspace.evidence import EvidenceCollector
 from workspace.models import ProjectProfile, TaskRequest
-from workspace.protocol import SELECT_CONTRACT, selection_prompt_payload, selection_system_prompt
+from workspace.protocol import (
+    SELECT_CONTRACT,
+    selection_prompt_payload,
+    selection_response_contract,
+    selection_system_prompt,
+)
 from workspace.providers import DeterministicFakeProvider, OllamaProvider, ProviderRouter
 from workspace.protocol import FACT_CONTRACT
 
@@ -274,6 +279,56 @@ class SelectionProtocolTests(unittest.TestCase):
                     call_dir=Path(temp),
                 )
 
+    def test_real_truncated_evidence_key_is_rejected_by_closed_selection_contract(self):
+        exact_key = "1bc71be09f40cc4e"
+        provider = DeterministicFakeProvider({
+            "selection": {
+                "selected_keys": ["09f40cc4e"],
+                "reasoning_summary": "copied only a suffix of EnumDialog.kt key",
+            }
+        })
+        with tempfile.TemporaryDirectory() as temp, self.assertRaises(ProviderProtocolError):
+            provider.call_json(
+                purpose="selection",
+                system_prompt=selection_system_prompt(),
+                user_payload={"candidates": [{"key": exact_key}]},
+                response_contract=selection_response_contract([exact_key]),
+                call_dir=Path(temp),
+            )
+
+    def test_ollama_schema_closes_selected_keys_over_exact_candidate_enum(self):
+        exact_keys = ["1bc71be09f40cc4e", "1563d5b8888f9585"]
+        _OllamaFixtureHandler.response_model = "fixture-model"
+        _OllamaFixtureHandler.response_payload = {
+            "selected_keys": [exact_keys[1]],
+            "reasoning_summary": "exact fixture",
+        }
+        _OllamaFixtureHandler.response_payloads = []
+        _OllamaFixtureHandler.requests = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local", f"http://127.0.0.1:{server.server_port}", {"selection": "fixture-model"}
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                provider.call_json(
+                    purpose="selection",
+                    system_prompt=selection_system_prompt(),
+                    user_payload={"candidates": []},
+                    response_contract=selection_response_contract(exact_keys),
+                    call_dir=Path(temp),
+                )
+            self.assertEqual(_OllamaFixtureHandler.last_request["options"]["num_ctx"], 8192)
+            selected_schema = _OllamaFixtureHandler.last_request["format"]["properties"]["selected_keys"]
+            self.assertEqual(selected_schema["items"]["enum"], exact_keys)
+            self.assertEqual(selected_schema["minItems"], 1)
+            self.assertTrue(selected_schema["uniqueItems"])
+        finally:
+            server.shutdown()
+            server.server_close()
+
 class EvidenceTests(unittest.TestCase):
     def _profile_request(self, root: Path, **request_overrides):
         profile = ProjectProfile(
@@ -323,6 +378,70 @@ class EvidenceTests(unittest.TestCase):
             manifest = collector.complete_selection([scanner.key])
             roles = {item.role for item in manifest.selected}
             self.assertEqual(roles, {"scanner", "ui"})
+
+    def test_candidate_shortlist_pins_guarded_owner_paths_outside_score_cutoff(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            for index in range(50):
+                (root / "src" / f"HighlyRelevant{index:02d}.kt").write_text(
+                    "class HighlyRelevant scanner metadata ui " + ("goal " * 30) + "\n"
+                )
+            guarded = root / "src" / "GuardedTarget.kt"
+            guarded.write_text("class GuardedTarget\n")
+            profile, request = self._profile_request(
+                root,
+                requested_roles=["source"],
+                required_file_sha256={"src/GuardedTarget.kt": "0" * 64},
+            )
+            collector = EvidenceCollector(profile, request, root / "task")
+            collector.build_inventory()
+            candidates = collector.candidate_index(limit=12, per_role=1)
+            paths = [item.relative_path for item in candidates]
+            self.assertIn("src/GuardedTarget.kt", paths)
+            self.assertLessEqual(len(candidates), 12)
+
+    def test_complete_selection_adds_controller_required_owner_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            (root / "src" / "Selected.kt").write_text("class Selected\n")
+            (root / "src" / "Guarded.kt").write_text("class Guarded\n")
+            (root / "src" / "Adopted.kt").write_text("class Adopted\n")
+            profile, request = self._profile_request(
+                root,
+                requested_roles=["source"],
+                required_file_sha256={"src/Guarded.kt": "0" * 64},
+                adopt_existing_paths=["src/Adopted.kt"],
+            )
+            collector = EvidenceCollector(profile, request, root / "task")
+            records = collector.build_inventory()
+            selected = next(item for item in records if item.relative_path == "src/Selected.kt")
+            manifest = collector.complete_selection([selected.key])
+            paths = {item.relative_path for item in manifest.selected}
+            self.assertTrue({"src/Selected.kt", "src/Guarded.kt", "src/Adopted.kt"}.issubset(paths))
+            reasons = {entry["path"]: entry["reason"] for entry in manifest.additions}
+            self.assertEqual(reasons["src/Guarded.kt"], "controller-required-path")
+            self.assertEqual(reasons["src/Adopted.kt"], "controller-required-path")
+
+    def test_selection_prompt_is_compact_and_omits_ranking_bloat(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            for index in range(45):
+                (root / "src" / f"Candidate{index:02d}.kt").write_text(f"class Candidate{index:02d}\n")
+            profile, request = self._profile_request(root, requested_roles=["source"])
+            collector = EvidenceCollector(profile, request, root / "task")
+            collector.build_inventory()
+            candidates = collector.candidate_index()
+            payload = selection_prompt_payload(request, candidates)
+            encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            self.assertLess(len(encoded), 24 * 1024)
+            self.assertLessEqual(len(payload["candidates"]), 40)
+            self.assertEqual(
+                set(payload["candidates"][0]),
+                {"key", "path", "role"},
+            )
 
     def test_unknown_selected_key_blocks(self):
         with tempfile.TemporaryDirectory() as temp:

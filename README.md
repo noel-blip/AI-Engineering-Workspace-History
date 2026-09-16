@@ -1,20 +1,21 @@
-# AI Engineering Workspace V7 — Gate 4 Evidence-Selection Protocol Correction Candidate
+# AI Engineering Workspace V7 — Gate 4 Exact Selection-Key Contract Correction Candidate
 
 Evidence-first, local-only engineering controller for Echo Music and other Git-backed Android projects.
 
 ## Certification position
 
-Gate 3 is owner-accepted and closed: 209/209 Windows tests, both real local Ollama structured-protocol probes, transactional installation, installed-copy certification, Echo Music read-only preflight, and `OWNER_ACCEPTANCE: PASS` all succeeded.
+Gate 3 remains owner-accepted and closed. The previous Gate 4 evidence-selection correction also passed 213/213 Windows tests, both real local Ollama probes, transactional installation, installed-copy verification, and Echo Music read-only preflight.
 
-The first guarded Echo baseline-reconciliation run then failed closed in `UNDERSTAND`. The selector copied candidate relevance signals such as `content:all` and `path:music` into a free-form `missing_evidence` array. The shipped baseline request also used semantic topics (`artwork`, `audio`, `navigation`, `diagnostic`) where the controller expected its closed evidence-role taxonomy. No contract was created and Echo Music was not modified.
+The next real baseline-reconciliation run failed closed in `UNDERSTAND` because the selection model returned `09f40cc4e`, a shortened suffix of the exact candidate key `1bc71be09f40cc4e` for `EnumDialog.kt`. The preserved request was 526,897 bytes while Ollama evaluated only about 2,050 prompt tokens, proving that the oversized 300-candidate prompt lost the owner goal and early candidates. No contract was created and Echo Music was not modified.
 
-This candidate consolidates the complete Gate 4 selection-boundary correction:
+This candidate consolidates the exact-key and prompt-boundary correction:
 
-- evidence selection returns only exact candidate keys and a reasoning summary;
-- missing-evidence decisions are deterministic controller responsibilities;
-- task requests reject unsupported or duplicate evidence roles before any model call;
-- the Echo baseline request uses only supported evidence roles: `scanner`, `source`, `ui`, `build`, and `documentation`;
-- regression tests reject the exact observed `content:*` / `path:*` false-missing pattern.
+- the selector schema now restricts every `selected_keys` item to an exact enum of the current candidate keys;
+- runtime validation independently rejects shortened, invented, duplicate, empty, or wrong-type keys;
+- the candidate shortlist is capped at 24 and deterministically pins owner-guarded/adopted paths, project documents, the build wrapper, and requested-role coverage;
+- the selector prompt carries only compact key/path/role records and uses an explicit 8,192-token local context;
+- `complete_selection` deterministically includes all controller-required owner paths before model-selected expansion;
+- regression coverage reproduces and rejects the exact observed `09f40cc4e` failure.
 
 ## Architecture
 
@@ -31,7 +32,7 @@ UNDERSTAND → DECIDE → owner approval → EXECUTE → BUILD & VERIFY → EVAL
 
 ## Owner acceptance
 
-From a fresh extraction, with Ollama already running:
+From a fresh extraction, with Ollama running:
 
 ```bat
 RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd
@@ -48,8 +49,6 @@ The reconciliation must stop at `READY_FOR_OWNER_APPROVAL`. Do not approve, buil
 ## Non-negotiable boundaries
 
 - No Echo mutation before a sealed contract and exact owner approval.
-- No model-authored missing-evidence verdicts.
-- No unsupported evidence roles.
-- No silent evidence truncation or invented facts.
-- No model shell, Git, Gradle, APK, ADB, or repository-mutation authority.
-- No `GOAL_ACHIEVED` until every desktop, device, scope, rollback, commit, and evidence gate passes.
+- No phase-specific patch chain: this is one consolidated Gate 4 correction candidate.
+- No cloud provider, API key, router service, or external repository access.
+- No runtime claim without preserved evidence.

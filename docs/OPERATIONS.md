@@ -75,3 +75,7 @@ The owner acceptance command may spend more than eleven minutes on `qwen3.5:9b-q
 ## Gate 4 retry rule
 
 Install this candidate transactionally, then rerun `RUN_ECHO_BASELINE_RECONCILIATION.cmd`. A correct first pass stops at owner approval. Do not approve or proceed to Phase 8 until the contract is independently reviewed.
+## Gate 4 exact-key owner rerun
+
+Fresh-extract this candidate and run `RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd`. After `OWNER_ACCEPTANCE: PASS`, run `RUN_ECHO_BASELINE_RECONCILIATION.cmd`. Stop at `READY_FOR_OWNER_APPROVAL`; do not enter approval until the contract is reviewed.
+

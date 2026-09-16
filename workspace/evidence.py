@@ -260,14 +260,59 @@ class EvidenceCollector:
         })
         return ordered
 
-    def candidate_index(self, limit: int = 300) -> List[InventoryRecord]:
+    def _controller_required_paths(self) -> List[str]:
+        paths = set(self.request.adopt_existing_paths)
+        paths.update(self.request.required_file_sha256)
+        if self.request.allow_project_documentation:
+            paths.update(self.profile.document_paths)
+        if self.profile.build_wrapper:
+            paths.add(self.profile.build_wrapper)
+        return sorted(path.replace("\\", "/") for path in paths if path)
+
+    def candidate_index(self, limit: int = 24, per_role: int = 2) -> List[InventoryRecord]:
+        """Return a bounded shortlist with controller-required paths pinned exactly."""
+
         if not self.inventory:
             self.build_inventory()
+        if limit < 1 or per_role < 1:
+            raise EvidenceError("Candidate shortlist boundaries must be positive.")
         candidates = [item for item in self.inventory.values() if item.score > -1000]
-        selected = candidates[:limit]
+        by_path = {item.relative_path: item for item in candidates}
+        selected_keys: set[str] = set()
+        missing_required_paths: List[str] = []
+        for relative in self._controller_required_paths():
+            item = by_path.get(relative)
+            if item is None:
+                missing_required_paths.append(relative)
+            else:
+                selected_keys.add(item.key)
+        if missing_required_paths:
+            raise EvidenceError(
+                "Controller-required evidence paths are absent from the inventory.",
+                details={"missing_paths": missing_required_paths},
+            )
+        for role in sorted(set(self.request.requested_roles)):
+            role_candidates = [item for item in candidates if item.role == role]
+            selected_keys.update(item.key for item in role_candidates[:per_role])
+        if len(selected_keys) > limit:
+            raise EvidenceError(
+                "Controller-required candidate shortlist exceeds its configured boundary.",
+                details={
+                    "required_candidates": len(selected_keys),
+                    "candidate_limit": limit,
+                    "required_paths": self._controller_required_paths(),
+                },
+            )
+        for item in candidates:
+            if len(selected_keys) >= limit:
+                break
+            selected_keys.add(item.key)
+        selected = [item for item in candidates if item.key in selected_keys]
         atomic_write_json(self.evidence_root / "candidate_index.json", {
             "candidate_limit": limit,
+            "per_role": per_role,
             "count": len(selected),
+            "controller_required_paths": self._controller_required_paths(),
             "records": [asdict(item) for item in selected],
         })
         return selected
@@ -282,23 +327,18 @@ class EvidenceCollector:
                 raise ProviderProtocolError(f"Provider selected unknown evidence key: {key}")
             selected[key] = self.inventory[key]
 
-        # Explicit project documents and build contract are deterministic evidence, not model guesses.
-        explicit_paths = []
-        if self.request.allow_project_documentation:
-            explicit_paths.extend(self.profile.document_paths)
-        if self.profile.build_wrapper:
-            explicit_paths.append(self.profile.build_wrapper)
-        for artifact in self.profile.artifact_paths:
-            parent = Path(artifact)
-            # Artifact may not exist yet; build configuration files are covered by role selection.
-            _ = parent
+        # Owner-guarded paths, project documents, and the build wrapper are controller-owned evidence.
         by_path = {item.relative_path: item for item in self.inventory.values()}
-        for relative in explicit_paths:
-            normalized = relative.replace("\\", "/")
+        for normalized in self._controller_required_paths():
             item = by_path.get(normalized)
-            if item and item.key not in selected:
+            if item is None:
+                raise EvidenceError(
+                    "Controller-required evidence path disappeared after inventory.",
+                    details={"path": normalized},
+                )
+            if item.key not in selected:
                 selected[item.key] = item
-                additions.append({"key": item.key, "path": item.relative_path, "reason": "explicit-project-contract"})
+                additions.append({"key": item.key, "path": item.relative_path, "reason": "controller-required-path"})
 
         missing_roles = []
         requested_roles = sorted(set(self.request.requested_roles))

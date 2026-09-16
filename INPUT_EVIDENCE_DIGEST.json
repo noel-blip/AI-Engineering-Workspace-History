@@ -1,5 +1,5 @@
 {
-  "schema": "workspace-v7-gate4-selection-correction-input-evidence-digest-1",
+  "schema": "workspace-v7-gate4-exact-key-correction-input-evidence-digest-1",
   "source_archive": {
     "name": "AI_ENGINEERING_WORKSPACE_V7_LOCAL_ONLY_SCHEMA_GUARDED_BASELINE_CANDIDATE.zip",
     "sha256": "b676af3a7abc2b906330d2272bf3d9b91428a79e313f7d1dc3d13c833538bcb7"
@@ -36,10 +36,10 @@
     "qwen3.5:9b-q4_K_M"
   ],
   "construction_environment_accessed_live_owner_paths": false,
-  "architecture": "LOCAL_OLLAMA_ONLY_GATE2_GATE3_ACCEPTED_PLUS_GATE4_SELECTION_CORRECTION",
+  "architecture": "LOCAL_OLLAMA_ONLY_GATE3_ACCEPTED_PLUS_GATE4_EXACT_KEY_CORRECTION",
   "unverified_owner_gates": [
-    "Windows offline acceptance for this Gate 4 correction",
-    "real structured-protocol acceptance after selection-contract correction",
+    "Windows offline acceptance for this exact-key correction",
+    "real qwen2.5 exact-key selection under the compact bounded prompt",
     "transactional replacement installation",
     "corrected real Echo baseline run reaching sealed owner approval",
     "real build, APK, device, target-only commit, rollback/resume, and evidence verification"
@@ -97,5 +97,20 @@
       "path:music"
     ],
     "classification": "MODEL_AUTHORED_SCORE_REASONS_USED_AS_BLOCKER_PLUS_UNSUPPORTED_REQUESTED_ROLE_TAXONOMY"
+  },
+  "gate4_second_run": {
+    "task_bundle_name": "GATE4_UNKNOWN_EVIDENCE_KEY_TASK.zip",
+    "task_bundle_sha256": "590c02a4146e103d03cf66a31f462111c3e45864ccd3790eae149eb63c6e1124",
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+    "selected_value": "09f40cc4e",
+    "intended_candidate_key": "1bc71be09f40cc4e",
+    "candidate_path": "app/src/main/kotlin/com/music/echo/ui/component/EnumDialog.kt",
+    "candidate_count": 300,
+    "prompt_eval_count": 2050,
+    "contract_created": false,
+    "echo_modified": false,
+    "classification": "TRUNCATED_EXACT_KEY_FROM_OVERSIZED_CONTEXT_PLUS_UNCONSTRAINED_ARRAY_ITEM_SCHEMA",
+    "request_size_bytes": 526897
   }
 }

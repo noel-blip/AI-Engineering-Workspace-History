@@ -58,3 +58,7 @@ A streamed Ollama response cannot pass from partial output. The complete raw NDJ
 ## Model-authored blocker prohibition
 
 Free-form selector strings cannot directly create a missing-evidence verdict. Unsupported requested roles are rejected during task loading, before any provider call or project mutation.
+## Selection-key trust boundary
+
+Evidence selectors cannot invent or shorten identifiers. Every selected key must be one exact value from the current per-call enum, must be unique, and must pass independent controller validation. Owner-required paths are deterministic and do not depend on model recall.
+

@@ -1,25 +1,25 @@
 {
   "schema": "workspace-v7-status-2",
   "workspace_protocol": "7",
-  "release_status": "GATE4_EVIDENCE_SELECTION_PROTOCOL_CORRECTION_CANDIDATE",
+  "release_status": "GATE4_EXACT_SELECTION_KEY_CONTRACT_CORRECTION_CANDIDATE",
   "goal_achieved_for_release": false,
-  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_213_TESTS",
-  "offline_test_count": 213,
-  "owner_windows_acceptance": "GATE3_CLOSED_OWNER_ACCEPTANCE_PASS; GATE4_CORRECTION_PENDING_OWNER_RERUN",
+  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_218_TESTS",
+  "offline_test_count": 218,
+  "owner_windows_acceptance": "GATE3_CLOSED; PRIOR_GATE4_INSTALL_PASS; EXACT_KEY_CORRECTION_PENDING_OWNER_RERUN",
   "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
   "configured_models": {
     "analysis_decision_review": "qwen2.5-coder:14b",
     "implementation": "qwen3.5:9b-q4_K_M"
   },
   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
-  "gate4": "CORRECTION_CANDIDATE_AFTER_FALSE_MODEL_AUTHORED_MISSING_EVIDENCE",
+  "gate4": "EXACT_SELECTION_KEY_AND_PROMPT_BOUNDARY_CORRECTION_CANDIDATE",
   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
-  "next_gate": "Fresh-extract, run RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd, then rerun RUN_ECHO_BASELINE_RECONCILIATION.cmd and stop at owner approval.",
-  "reason": "The first baseline run falsely treated candidate score reasons as missing evidence and used unsupported semantic requested roles. Both defects are corrected at the selection boundary.",
+  "next_gate": "Fresh-extract, run owner acceptance/install, rerun baseline reconciliation, and stop at sealed owner approval.",
+  "reason": "The real selector shortened 1bc71be09f40cc4e to 09f40cc4e after a 526,897-byte prompt was evaluated in about 2050 tokens. Exact enum, compact shortlist, explicit context, and deterministic owner-path coverage are now enforced.",
   "construction_compileall": "PASS",
-  "gate4_root_cause": "MODEL_AUTHORED_FREE_FORM_MISSING_EVIDENCE_PLUS_REQUEST_ROLE_TAXONOMY_MISMATCH",
+  "gate4_root_cause": "UNCONSTRAINED_ARRAY_ITEMS_PLUS_OVERSIZED_TRUNCATED_SELECTOR_PROMPT_PLUS_NONDETERMINISTIC_OWNER_PATH_COVERAGE",
   "gate4_echo_mutation": false,
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EVIDENCE-SELECTION-PROTOCOL-CORRECTION-CANDIDATE-20260801",
-  "construction_test_duration_seconds": 48.919,
-  "construction_test_output_sha256": "6fca55d8c0b495677447843d5325808ddd3df30838d720db75e12ebaddaef984"
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-SELECTION-KEY-CONTRACT-CORRECTION-CANDIDATE-20260801",
+  "construction_test_duration_seconds": 39.769,
+  "construction_test_output_sha256": "c143a651a85d3c7ab75a105f0df1494cc443011d2d840c1afd33c73dbdb85f69"
 }

@@ -14,6 +14,28 @@ SELECT_CONTRACT = {
     "allowed": ["selected_keys", "reasoning_summary"],
     "types": {"selected_keys": "array", "reasoning_summary": "string"},
 }
+
+
+def selection_response_contract(candidate_keys: Sequence[str]) -> Dict[str, Any]:
+    """Return a selection contract whose array values are closed over exact candidate keys."""
+
+    keys = [str(item) for item in candidate_keys]
+    if not keys:
+        raise ProviderProtocolError("Evidence selection requires at least one candidate key.")
+    if len(set(keys)) != len(keys):
+        raise ProviderProtocolError("Evidence selection candidate keys must be unique.")
+    return {
+        "required": list(SELECT_CONTRACT["required"]),
+        "allowed": list(SELECT_CONTRACT["allowed"]),
+        "types": dict(SELECT_CONTRACT["types"]),
+        "array_items": {
+            "selected_keys": {"type": "string", "enum": keys},
+        },
+        "array_min_items": {"selected_keys": 1},
+        "array_unique_items": ["selected_keys"],
+    }
+
+
 FACT_CONTRACT = {
     "required": ["facts"],
     "allowed": ["facts"],
@@ -68,33 +90,26 @@ REVIEW_CONTRACT = {
 
 
 def selection_prompt_payload(request: TaskRequest, candidates: Sequence[Any]) -> Dict[str, Any]:
+    """Build a compact selector prompt that preserves the owner goal inside small local contexts."""
+
+    exact_paths = sorted(set(request.adopt_existing_paths).union(request.required_file_sha256))
     return {
         "owner_goal": request.goal,
         "requested_roles": request.requested_roles,
         "forbidden_scope": request.forbidden_scope,
-        "adopt_existing_paths": request.adopt_existing_paths,
-        "baseline_guards": {
-            "required_git_head": request.required_git_head,
-            "required_status_sha256": request.required_status_sha256,
-            "required_file_sha256": request.required_file_sha256,
-        },
-        "success_criteria": request.success_criteria,
+        "controller_required_paths": exact_paths,
         "rules": [
-            "Select exact candidate keys only.",
-            "Select every integration surface needed to answer the owner goal.",
+            "Copy complete exact candidate keys from this payload; never shorten, hash, transform, or invent a key.",
+            "Select additional integration surfaces needed to understand the owner goal.",
             "Do not select forbidden-scope files.",
-            "Do not decide whether evidence is missing; the controller performs deterministic role and path coverage checks after selection.",
+            "The controller deterministically adds owner-required paths, project documents, the build wrapper, and missing role coverage.",
+            "Do not decide whether evidence is missing.",
         ],
         "candidates": [
             {
                 "key": item.key,
                 "path": item.relative_path,
-                "size_bytes": item.size_bytes,
                 "role": item.role,
-                "score": item.score,
-                "score_reasons": item.score_reasons,
-                "symbols": item.symbol_names[:30],
-                "references": item.referenced_symbols[:50],
             }
             for item in candidates
         ],

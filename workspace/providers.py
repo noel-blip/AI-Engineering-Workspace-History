@@ -282,6 +282,31 @@ def _response_contract_json_schema(contract: Mapping[str, Any]) -> Dict[str, Any
     for key in sorted(keys):
         type_name = types.get(key)
         properties[key] = {"type": json_types[type_name]} if type_name in json_types else {}
+
+    array_items = dict(contract.get("array_items", {}))
+    for key, raw_spec in array_items.items():
+        if properties.get(key, {}).get("type") != "array":
+            raise ProviderProtocolError(f"Response contract array_items references non-array key: {key}")
+        spec = dict(raw_spec)
+        item_type = str(spec.get("type", ""))
+        if item_type not in json_types:
+            raise ProviderProtocolError(f"Response contract has unsupported array item type for {key}: {item_type}")
+        item_schema: Dict[str, Any] = {"type": json_types[item_type]}
+        if "enum" in spec:
+            values = list(spec["enum"])
+            if not values or len(set(values)) != len(values):
+                raise ProviderProtocolError(f"Response contract enum for {key} must be non-empty and unique.")
+            item_schema["enum"] = values
+        properties[key]["items"] = item_schema
+
+    for key, value in dict(contract.get("array_min_items", {})).items():
+        if properties.get(key, {}).get("type") != "array" or int(value) < 0:
+            raise ProviderProtocolError(f"Response contract has invalid minItems for {key}.")
+        properties[key]["minItems"] = int(value)
+    for key in contract.get("array_unique_items", []):
+        if properties.get(key, {}).get("type") != "array":
+            raise ProviderProtocolError(f"Response contract uniqueItems references non-array key: {key}")
+        properties[key]["uniqueItems"] = True
     schema: Dict[str, Any] = {
         "type": "object",
         "properties": properties,
@@ -307,6 +332,29 @@ def _validate_response_contract(payload: Mapping[str, Any], contract: Mapping[st
     for key, type_name in types.items():
         if key in payload and type_name in type_map and not isinstance(payload[key], type_map[type_name]):
             raise ProviderProtocolError(f"Provider key {key!r} must be {type_name}.")
+
+    for key, raw_spec in dict(contract.get("array_items", {})).items():
+        if key not in payload or not isinstance(payload[key], list):
+            continue
+        spec = dict(raw_spec)
+        item_type = str(spec.get("type", ""))
+        expected_type = type_map.get(item_type)
+        allowed_values = set(spec.get("enum", [])) if "enum" in spec else None
+        for index, item in enumerate(payload[key]):
+            if expected_type is not None and not isinstance(item, expected_type):
+                raise ProviderProtocolError(f"Provider key {key!r} item {index} must be {item_type}.")
+            if allowed_values is not None and item not in allowed_values:
+                raise ProviderProtocolError(
+                    f"Provider key {key!r} item {index} is not one exact allowed value: {item!r}."
+                )
+    for key, minimum in dict(contract.get("array_min_items", {})).items():
+        if key in payload and isinstance(payload[key], list) and len(payload[key]) < int(minimum):
+            raise ProviderProtocolError(f"Provider key {key!r} must contain at least {int(minimum)} items.")
+    for key in contract.get("array_unique_items", []):
+        if key in payload and isinstance(payload[key], list):
+            values = payload[key]
+            if len(values) != len(set(values)):
+                raise ProviderProtocolError(f"Provider key {key!r} must not contain duplicate items.")
 
 
 def _decode_ollama_response(raw: bytes, *, expected_model: str) -> tuple[Dict[str, Any], int]:
@@ -458,6 +506,10 @@ class OllamaProvider:
                     "\n\nThis is the single protocol-repair retry. The previous response violated the schema. "
                     "Return the required root keys directly and nothing else."
                 )
+            options: Dict[str, Any] = {"temperature": 0}
+            if purpose == "selection":
+                # Keep the compact candidate prompt fully visible on local Ollama defaults.
+                options["num_ctx"] = 8192
             request_payload = {
                 "model": model,
                 "stream": True,
@@ -466,7 +518,7 @@ class OllamaProvider:
                     {"role": "system", "content": prompt},
                     {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
                 ],
-                "options": {"temperature": 0},
+                "options": options,
             }
             request_bytes = canonical_json_bytes(request_payload)
             request_sha = sha256_bytes(request_bytes)

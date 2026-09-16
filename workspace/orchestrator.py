@@ -71,6 +71,7 @@ from .protocol import (
     IMPLEMENTATION_CONTRACT,
     REVIEW_CONTRACT,
     SELECT_CONTRACT,
+    selection_response_contract,
     decision_prompt_payload,
     decision_system_prompt,
     fact_prompt_payload,
@@ -552,7 +553,7 @@ class WorkspaceOrchestrator:
                 purpose="selection",
                 system_prompt=selection_system_prompt(),
                 user_payload=selection_prompt_payload(request, candidates),
-                response_contract=SELECT_CONTRACT,
+                response_contract=selection_response_contract([item.key for item in candidates]),
                 call_dir=task_root / "provider_calls" / "understand-selection",
             ).payload
             keys = [str(item) for item in selection.get("selected_keys", [])]

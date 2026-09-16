@@ -64,3 +64,7 @@ The correction was bounded to `workspace/providers.py`, provider tests, release 
 ## Gate 4 selection-boundary correction
 
 The first real baseline reconciliation exposed a false `MISSING_EVIDENCE` verdict composed of candidate score reasons. The correction removes model authority over missing-evidence verdicts, validates the closed role taxonomy before provider calls, corrects the shipped baseline request, and adds exact regression coverage. Echo Music was not accessed during construction.
+## Gate 4 exact-key and prompt-boundary correction
+
+The second real Gate 4 run exposed a shortened evidence key after a 526,897-byte selector request was evaluated in only about 2,050 prompt tokens. The correction closes selected keys over the exact candidate enum, bounds and compacts the shortlist, pins controller-required paths, and adds the exact observed suffix regression. Construction compilation passed and 218/218 unique tests passed in seven non-overlapping groups (39.769s aggregate). Echo Music was not accessed during construction.
+

@@ -49,3 +49,12 @@ No missing gate may be replaced by a screenshot-only or model-authored PASS.
 - Unsupported evidence roles block before model calls: required.
 - Shipped baseline request contains only supported roles: required.
 - Real baseline run reaches owner-approval gate without Echo mutation: owner gate.
+## Gate 4 exact selection-key contract correction
+
+- Exact candidate enum in the Ollama JSON schema: required.
+- Independent runtime rejection of shortened, invented, duplicate, empty, and wrong-type keys: required.
+- Bounded 24-record shortlist with owner-required paths pinned: required.
+- Compact selector payload and explicit 8,192-token selection context: required.
+- Exact observed `09f40cc4e` suffix regression: required.
+- Real baseline run reaches sealed owner approval without Echo mutation: owner gate.
+

@@ -65,3 +65,7 @@ Ollama `/api/chat` requests are schema-constrained and streamed as NDJSON. The t
 ## Evidence-selection authority boundary
 
 The selector may choose only exact inventory keys. It cannot declare evidence missing. Structural missing-role and path coverage are controller-owned deterministic checks; evidence sufficiency is evaluated later from validated fact IDs.
+## Bounded evidence-selection interface
+
+The controller now constructs a compact 24-record shortlist. Owner-guarded/adopted paths, configured documents, the build wrapper, and requested-role coverage are deterministic. The model may add integration surfaces only by returning exact keys from a per-call enum schema. Selection requests use an explicit 8,192-token local context; invalid key material is rejected before manifest construction.
+
