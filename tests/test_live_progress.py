@@ -116,6 +116,54 @@ class LiveProgressTests(unittest.TestCase):
         self.assertNotIn("PROVIDER_PROTOCOL", text)
 
 
+    def test_construction_view_prints_exact_independent_review_finding(self):
+        output = io.StringIO()
+        with patch.dict(
+            os.environ,
+            {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_STYLE": "construction"},
+            clear=True,
+        ), redirect_stdout(output):
+            event(
+                "DECIDE",
+                "blocked safely",
+                "DESKTOP_VERIFICATION: Independent review blocked the candidate.",
+                data={
+                    "verdict": "FAILED_DESKTOP_VERIFICATION",
+                    "code": "DESKTOP_VERIFICATION",
+                    "details": {
+                        "findings": [{
+                            "code": "UNSAFE_STATE_CHANGE",
+                            "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+                            "description": "A hypothetical risk was reported without an observed defect.",
+                            "fact_id": "82fac14678daeedc6ef5",
+                        }],
+                    },
+                },
+            )
+        text = output.getvalue()
+        self.assertIn("Inspector finding(s):", text)
+        self.assertIn("UNSAFE_STATE_CHANGE", text)
+        self.assertIn("EmbeddedArtworkFetcher.kt", text)
+        self.assertIn("hypothetical risk", text)
+        self.assertIn("Echo Music is untouched", text)
+
+    def test_construction_view_explains_speculative_review_archival(self):
+        output = io.StringIO()
+        with patch.dict(
+            os.environ,
+            {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_STYLE": "construction"},
+            clear=True,
+        ), redirect_stdout(output):
+            event(
+                "REVIEW",
+                "speculative review archived",
+                "exact hypothetical review preserved",
+                data={"checkpointed_chunks": 49, "fact_count": 207},
+            )
+        text = output.getvalue()
+        self.assertIn("hypothetical risk claim was archived", text)
+        self.assertIn("checkpoints", text)
+
     def test_construction_view_shows_four_piece_checklist_and_real_checkpoint_count(self):
         output = io.StringIO()
         required = [

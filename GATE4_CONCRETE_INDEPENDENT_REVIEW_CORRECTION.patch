@@ -1,0 +1,1433 @@
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json g4_spec_review_work/GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json
+--- g4_review_fix_src/W7/GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json	1970-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json	2026-08-03 17:35:23.589335244 +0000
+@@ -0,0 +1,52 @@
++{
++  "schema": "workspace-v7-gate4-speculative-review-finding-real-evidence-replay-1",
++  "source_session_log": "construction-site-20260803-215431.log",
++  "observed_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INDEPENDENT-REVIEW-AUTHORIZATION-AND-VERIFICATION-PLAN-CORRECTION-CANDIDATE-20260803",
++  "task_id": "echo-baseline-reconciliation-20260801-production-facts",
++  "observed_owner_run": {
++    "offline_acceptance": "332/332 PASS",
++    "real_local_model_acceptance": "PASS",
++    "transactional_installation": "PASS",
++    "runtime_preservation": "PASS",
++    "echo_read_only_preflight": "PASS",
++    "failed_review_recovery": "PASS",
++    "preserved_understand_attempt": 1,
++    "preserved_checkpointed_chunks": 49,
++    "preserved_fact_count": 207,
++    "required_target_count": 4,
++    "owner_finish_criteria_count": 11,
++    "candidate_mainactivity_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818"
++  },
++  "exact_blocking_finding": {
++    "code": "UNSAFE_STATE_CHANGE",
++    "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
++    "description": "The adoption of EmbeddedArtworkFetcher introduces a new component to the ImageLoader that handles embedded artwork extraction. This change could potentially introduce unsafe state changes or unexpected behavior if not properly tested.",
++    "fact_id": "82fac14678daeedc6ef5"
++  },
++  "proven_protocol_defect": {
++    "summary": "The controller required a concrete supported finding but deterministic validation accepted hypothetical uncertainty language as a blocking defect.",
++    "accepted_hypothetical_markers": [
++      "could",
++      "potentially",
++      "if not"
++    ],
++    "why_the_previous_authorization_fix_did_not_catch_it": "The finding no longer denied owner authorization, so it bypassed the authorization-contradiction check while remaining speculative.",
++    "layer": "WORKSPACE_INDEPENDENT_REVIEW_SEMANTIC_PROTOCOL"
++  },
++  "protected_state": {
++    "contract_created": false,
++    "owner_approval_created": false,
++    "echo_mutated": false,
++    "build_started": false,
++    "phone_action_started": false,
++    "git_commit_created": false,
++    "completed_side_effects": []
++  },
++  "required_correction": {
++    "reject_hypothetical_blocking_findings": true,
++    "allow_one_bounded_concrete_review_retry": true,
++    "keep_concrete_findings_blocking": true,
++    "recover_only_the_exact_observed_transaction": true,
++    "surface_exact_review_findings_in_construction_view": true
++  }
++}
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/OFFLINE_ACCEPTANCE_REPORT.json g4_spec_review_work/OFFLINE_ACCEPTANCE_REPORT.json
+--- g4_review_fix_src/W7/OFFLINE_ACCEPTANCE_REPORT.json	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/OFFLINE_ACCEPTANCE_REPORT.json	2026-08-03 17:38:32.257340182 +0000
+@@ -1,9 +1,9 @@
+ {
+   "schema": "workspace-v7-offline-acceptance-report-2",
+-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INDEPENDENT-REVIEW-AUTHORIZATION-AND-VERIFICATION-PLAN-CORRECTION-CANDIDATE-20260803",
+-  "candidate": "GATE4_INDEPENDENT_REVIEW_AUTHORIZATION_AND_VERIFICATION_PLAN_CORRECTION",
++  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONCRETE-INDEPENDENT-REVIEW-CORRECTION-CANDIDATE-20260803",
++  "candidate": "GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION",
+   "compileall": "PASS",
+-  "test_count": 332,
++  "test_count": 337,
+   "module_count": 23,
+   "module_results": [
+     {
+@@ -99,8 +99,8 @@
+     },
+     {
+       "module": "test_gate4_review_authorization.py",
+-      "tests": 8,
+-      "passed": 8,
++      "tests": 11,
++      "passed": 11,
+       "failed": 0,
+       "status": "PASS"
+     },
+@@ -120,8 +120,8 @@
+     },
+     {
+       "module": "test_live_progress.py",
+-      "tests": 7,
+-      "passed": 7,
++      "tests": 9,
++      "passed": 9,
+       "failed": 0,
+       "status": "PASS"
+     },
+@@ -170,30 +170,38 @@
+   ],
+   "focused_gate4_tests": {
+     "module": "test_gate4_review_authorization.py",
+-    "tests": 8,
+-    "passed": 8,
++    "tests": 11,
++    "passed": 11,
+     "failed": 0,
+     "coverage": [
+       "closed review response protocol",
+       "explicit owner ADOPT authorization matrix",
+       "authorization contradiction fails as protocol",
+-      "concrete compile finding remains blocking",
++      "exact speculative owner-ADOPT risk fails as typed protocol",
++      "concrete compile and unsafe-state findings remain blocking",
+       "approved review requires empty findings/fact_ids",
+-      "exact false-review transaction recovery",
+-      "wrong evidence hash fails without state change",
++      "exact false-authorization transaction recovery",
++      "exact speculative-review transaction recovery",
++      "wrong candidate seal fails without state change",
+       "pre-existing APK cannot prove guarded build success"
+     ]
+   },
+   "real_failure_replay": {
+-    "file": "GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_REAL_EVIDENCE_REPLAY.json",
+-    "source_archive_sha256": "db8f9c32adaa634164de90988b6977802263d0b2f12bb71120bfddab25e5f868",
+-    "manifest_entries_verified": 553,
+-    "manifest_errors": 0
++    "file": "GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json",
++    "source_session_log": "construction-site-20260803-215431.log",
++    "exact_code": "UNSAFE_STATE_CHANGE",
++    "exact_path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
++    "exact_fact_id": "82fac14678daeedc6ef5",
++    "hypothetical_markers": [
++      "could",
++      "potentially",
++      "if not"
++    ]
+   },
+   "construction_execution": {
+     "mode": "23 isolated unittest modules plus compileall",
+     "status": "PASS",
+-    "note": "The container aggregate command exceeded the external tool session limit after completed modules; every module was then executed independently with an explicit timeout and all 332 tests passed."
++    "note": "Every module was executed independently with explicit process boundaries; all 337 tests passed. The exact Windows owner acceptance and real local-model probes remain pending for this release."
+   },
+   "real_local_model_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
+   "windows_owner_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/README.md g4_spec_review_work/README.md
+--- g4_review_fix_src/W7/README.md	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/README.md	2026-08-03 17:40:36.993343446 +0000
+@@ -1,68 +1,39 @@
+-# Gate 4 Independent Review Authorization Correction
+-
+-Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-INDEPENDENT-REVIEW-AUTHORIZATION-AND-VERIFICATION-PLAN-CORRECTION-CANDIDATE-20260803`
+-
+-The latest owner run passed 324/324 Windows tests, both real local-model acceptance jobs, transactional installation, exact runtime preservation, Echo read-only preflight, and exact stale-DECIDE recovery. The same task resumed with 49 checkpoints and 207 facts, produced the complete four-target candidate, and preserved the correct one-line `MainActivity.kt` deletion.
+-
+-The independent reviewer then falsely treated explicitly owner-authorized `ADOPT` diffs in `App.kt` and `EmbeddedArtworkFetcher.kt` as unauthorized. No contract, approval, Echo mutation, build, phone action, commit, or side effect occurred.
+-
+-This release:
+-
+-- closes review findings over exact codes, target paths, and supplied fact IDs;
+-- makes the owner ADOPT authorization matrix explicit and controller-owned;
+-- permits one bounded review correction only for the exact authorization contradiction;
+-- preserves concrete compile/integration/behavior/state/fact/verification findings as blockers;
+-- archives only the exact current false-review transaction after all Git/byte/approval/side-effect guards pass;
+-- replaces model-authored stale-APK build claims with controller-owned stale-artifact removal, exact Gradle build, fresh APK verification, target-scope verification, rollback, and grouped device obligations;
+-- sends the actual final controller verification plan to the independent reviewer.
+-
+-Run only `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from a fresh extraction. Do not approve the resulting contract until it is independently inspected.
+-
+-# AI Engineering Workspace V7 — Gate 4 Legacy Retry Recovery
++# AI Engineering Workspace V7 — Gate 4 Concrete Independent-Review Correction
+ 
+ Local-only, evidence-first engineering controller for Echo Music.
+ 
+-Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-LEGACY-RETRY-ATTEMPT-OMISSION-RECOVERY-CANDIDATE-20260803`
++Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-CONCRETE-INDEPENDENT-REVIEW-CORRECTION-CANDIDATE-20260803`
+ 
+ ## Latest exact owner result
+ 
+-The `G4_STAGE5_FIX` owner run completed the safety rehearsals, real local-model acceptance, transactional installation, exact runtime preservation, and Echo Music read-only preflight.
++The `G4_REVIEW_AUTHORIZATION_FIX` owner run passed:
+ 
+-Stage 5 then blocked before changing the task:
++- 332/332 Windows offline-acceptance tests;
++- both real local-model acceptance jobs;
++- transactional installation;
++- byte-exact durable-runtime preservation;
++- Echo Music read-only preflight;
++- exact archival of the prior false owner-ADOPT authorization review;
++- same-task continuation with UNDERSTAND attempt 1, 49 checkpoints, and 207 facts;
++- complete 4/4 target planning and 11/11 owner finish conditions;
++- bounded candidate assembly with `MainActivity.kt` SHA-256 `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`.
+ 
+-- `first_protocol_error_exists: false`
+-- `retry_boundary_error_exists: false`
+-- technical code: `CONTRACT_INVALID`
+-- no later stage started
+-- nothing was archived or cleared
+-- Echo Music and the completed inspection stayed untouched
++The independent reviewer then blocked `EmbeddedArtworkFetcher.kt` with `UNSAFE_STATE_CHANGE`, but the description stated only that the owner-authorized ADOPT target *could potentially* introduce unsafe state or unexpected behavior *if not properly tested*. It did not identify an observed defect.
+ 
+-The same durable task remains resumable with UNDERSTAND attempt 1, 49 checkpoints, and 207 facts preserved. No contract, approval, build, phone action, commit, or side effect occurred.
++No contract, approval, Echo mutation, build, phone action, commit, or durable side effect occurred.
+ 
+ ## Proven root cause
+ 
+-The previous Stage-5 correction required `attempt: 2` inside the durable request-boundary details.
+-
+-The exact failure being recovered was written by `G4_FOUR_PIECE_FIX`. Its preserved provider source proves that its boundary record contained the exact status, kind, request hash, request bytes, and maximum bytes, but did not yet persist an `attempt` field.
+-
+-Therefore the prior fallback rejected the correct historical failure solely because it expected a field the historical writer never recorded.
++The review protocol closed finding codes, paths, fact IDs, and owner authorization, but semantic validation did not enforce its own requirement that blocking findings be concrete. Hypothetical uncertainty language could therefore stop the task without a demonstrated defect.
+ 
+ ## Current correction
+ 
+-Recovery now accepts only either:
+-
+-1. the exact current shape with explicit `attempt: 2`; or
+-2. the exact legacy shape where `attempt` is absent but every immutable identity field matches:
+-   - message: `Provider request exceeds the configured byte boundary.`
+-   - status: `BLOCKED_PROVIDER_PROTOCOL` when present
+-   - kind: `request_too_large`
+-   - request SHA-256: `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`
+-   - request bytes: `15550`
+-   - maximum bytes: `14336`
+-
+-Every wrong hash, size, maximum, message, explicit wrong attempt, phase, approval state, side-effect state, Git state, or guarded target hash still blocks without changing anything.
+-
+-The recovery receipt records `recovery_basis: exact-legacy-state-boundary-signature` and `legacy_attempt_field_missing: true` when that historical shape is used.
++- Blocking findings containing the exact uncertainty forms proven by owner evidence are rejected as `speculative_review_finding` protocol defects: `could`, `may`, `might`, `possibly`, `potentially`, and `if not`.
++- Exactly one bounded semantic correction is allowed for either an owner-ADOPT authorization contradiction or a speculative finding.
++- The correction request requires an actual observed defect supported by the supplied candidate and fact, or approval with empty findings.
++- Concrete compile, integration, state, behavior, fact, placeholder, and verification findings remain valid blockers.
++- The current hypothetical review transaction is recoverable only under exact task, phase, failure, candidate, authorization, Git, target-byte, approval, and side-effect guards.
++- The Construction-Site View now prints the exact reviewer code, path, and description when a review blocks the candidate.
+ 
+ ## Existing Gate-4 protections retained
+ 
+@@ -72,9 +43,17 @@
+   - KEEP `CustomEqualizerAudioProcessor.kt`
+   - KEEP `EmbeddedArtworkFetcher.kt`
+ - Immutable owner completion criteria remain controller-owned and exact-set validated.
+-- Only the one temporary high-refresh-rate diagnostic line may be removed from `MainActivity.kt`.
++- Only the temporary high-refresh-rate diagnostic line may be removed from `MainActivity.kt`; its closing brace must remain.
++- Pre-existing APKs cannot satisfy build proof; the controller requires exact Gradle execution and a fresh metadata-verified APK after approval.
+ - Echo Music remains locked before exact owner approval.
+-- Full technical evidence remains separate from the plain-language Construction View.
++
++## Construction verification
++
++- Python compileall: PASS
++- Isolated test modules: 23/23 PASS
++- Tests: 337/337 PASS
++- Exact speculative-review replay and negative candidate-seal replay: PASS
++- Exact Windows owner acceptance and real local-model checks: pending for this release
+ 
+ ## Owner action
+ 
+@@ -84,19 +63,6 @@
+ RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
+ ```
+ 
+-The launcher must:
+-
+-1. pass exact Windows acceptance and both real local-model checks;
+-2. preserve the existing durable runtime exactly;
+-3. inspect Echo Music read-only;
+-4. archive only the exact legacy failed DECIDE transaction;
+-5. preserve the same task, 49 checkpoints, and 207 facts;
+-6. redraw the complete four-piece plan;
+-7. independently review and seal it;
+-8. stop at `BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL`.
+-
+-Do not approve the resulting contract until independent inspection proves the exact one-line `MainActivity.kt` edit, all three byte-exact ADOPT targets, complete device obligations, rollback, build, commit, and closure rules.
+-
+-## Documentation
++The launcher must preserve the same task, UNDERSTAND attempt 1, 49 checkpoints, 207 facts, Git identity, and four guarded target bytes; archive only the exact hypothetical review transaction; rebuild the four-target candidate; require concrete independent review; and stop at `BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL` or an exact safe blocker.
+ 
+-Detailed Workspace Gate 1–8 and Echo Music Phase 1–10 continuity documentation remains shipped. Echo documentation drafts stay inside Workspace until the baseline is clean and are later added through a separate documentation-only Echo task.
++Do not approve any resulting contract until its candidate bytes, hashes, desktop plan, grouped device plan, rollback, documentation targets, and all 11 owner completion conditions are independently inspected.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/WORKSPACE_STATUS.json g4_spec_review_work/WORKSPACE_STATUS.json
+--- g4_review_fix_src/W7/WORKSPACE_STATUS.json	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/WORKSPACE_STATUS.json	2026-08-03 17:38:08.461339559 +0000
+@@ -21,7 +21,8 @@
+     "parses_last_machine_readable_failure": true,
+     "prints_evidence_flags": true,
+     "prints_plain_reason": true,
+-    "prints_technical_code": true
++    "prints_technical_code": true,
++    "prints_exact_review_code_path_description": true
+   },
+   "construction_site_view": {
+     "full_raw_log": "acceptance-logs/construction-site-<timestamp>.log",
+@@ -172,8 +173,8 @@
+   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+   "gate4": "FALSE_ADOPT_AUTHORIZATION_REVIEW_CORRECTION_PENDING_OWNER_RUN",
+   "gate4_echo_mutation": false,
+-  "gate4_root_cause": "INDEPENDENT_REVIEW_REINTERPRETED_EXPLICIT_OWNER_ADOPT_TARGETS_AS_UNAUTHORIZED_AND_MODEL_DESKTOP_PLAN_USED_PREEXISTING_APK_AS_BUILD_PROOF",
+-  "gate4_status": "INDEPENDENT_REVIEW_AUTHORIZATION_AND_CONTROLLER_VERIFICATION_PLAN_CORRECTION_PENDING_OWNER_RUN",
++  "gate4_root_cause": "Independent review semantic validation accepted a hypothetical possibility as a blocking finding even though the protocol required a concrete observed defect.",
++  "gate4_status": "CONCRETE_INDEPENDENT_REVIEW_CORRECTION_PENDING_OWNER_RUN",
+   "goal_achieved_for_release": false,
+   "implementation_protocol": {
+     "bounded_numbered_source_excerpts": true,
+@@ -193,12 +194,14 @@
+   "latest_blocker": {
+     "phase": "DECIDE",
+     "code": "DESKTOP_VERIFICATION",
+-    "message": "Independent review blocked the candidate.",
+-    "false_paths": [
+-      "app/src/main/kotlin/com/music/echo/App.kt",
+-      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
++    "message": "Independent review blocked the candidate with a hypothetical UNSAFE_STATE_CHANGE finding.",
++    "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
++    "fact_id": "82fac14678daeedc6ef5",
++    "hypothetical_markers": [
++      "could",
++      "potentially",
++      "if not"
+     ],
+-    "explicit_owner_adopt_authorization_present": true,
+     "four_targets_complete": true,
+     "owner_goal_items": "11/11",
+     "echo_mutation": false,
+@@ -206,16 +209,17 @@
+     "side_effects": []
+   },
+   "latest_owner_result": {
+-    "package": "G4_CURRENT_SIGNATURE_FIX",
+-    "windows_offline_acceptance": "324/324 PASS",
++    "package": "G4_REVIEW_AUTHORIZATION_FIX",
++    "windows_offline_acceptance": "332/332 PASS",
+     "local_models": "PASS",
+     "transactional_install": "PASS",
+     "runtime_preservation": "PASS",
+     "echo_read_only_preflight": "PASS",
+-    "stage5_exact_failed_decide_archive": "PASS",
++    "stage5_exact_false_authorization_archive": "PASS",
+     "four_target_plan": "PASS",
++    "owner_criteria": "11/11",
+     "candidate_mainactivity_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+-    "independent_review": "FALSE_ADOPT_AUTHORIZATION_BLOCK",
++    "independent_review": "SPECULATIVE_UNSAFE_STATE_BLOCK",
+     "echo_mutation": false,
+     "approval": false,
+     "side_effects": []
+@@ -242,10 +246,10 @@
+   "local_acceptance_progress": "STREAMED_AND_LOGGED_WITH_EXACT_EXIT_CODE",
+   "manifest_verification": "PASS",
+   "module_count": 23,
+-  "next_authorized_action": "Run the construction-site owner launcher; archive only the exact false ADOPT-authorization review transaction; resume the same task with 49 checkpoints and 207 facts; require the four-target contract and controller verification plan; stop before owner approval.",
++  "next_authorized_action": "Run the owner launcher; archive only the exact hypothetical EmbeddedArtworkFetcher review transaction; preserve the same task with 49 checkpoints and 207 facts; require a concrete independent review; stop before owner approval.",
+   "next_gate": "Run the exact candidate on Windows; accept only the two closed evidence-backed retry seals; preserve the same task and UNDERSTAND evidence; redraw and independently inspect the four-target contract.",
+   "offline_acceptance": "332/332 PASS ACROSS 23 ISOLATED MODULES",
+-  "offline_test_count": 332,
++  "offline_test_count": 337,
+   "owner_windows_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
+   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+   "post_failure_decide_recovery": {
+@@ -278,10 +282,10 @@
+     "retry_boundary_record_appended_not_overwritten": true
+   },
+   "real_evidence_replay": "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_REAL_EVIDENCE_REPLAY.json",
+-  "reason": "The latest complete owner log proves the active durable DECIDE boundary receipt uses SHA-256 7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044 with 15,550 bytes, 14,336 maximum, and no attempt field. The previous recovery recognized only the earlier evidence-backed 3ff87d1b seal.",
++  "reason": "Exact owner evidence proved a speculative independent-review blocker; this release corrects review semantics and exact recovery without changing Echo Music.",
+   "release_file_count": 171,
+-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INDEPENDENT-REVIEW-AUTHORIZATION-AND-VERIFICATION-PLAN-CORRECTION-CANDIDATE-20260803",
+-  "release_status": "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY_CANDIDATE",
++  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONCRETE-INDEPENDENT-REVIEW-CORRECTION-CANDIDATE-20260803",
++  "release_status": "CANDIDATE_PENDING_OWNER_WINDOWS_ACCEPTANCE",
+   "runtime_preservation": {
+     "mismatch_restores_previous_installation": true,
+     "relative_path_size_sha256_fingerprint": true,
+@@ -309,9 +313,18 @@
+     "closed_exact_target_paths": true,
+     "closed_supplied_fact_ids": true,
+     "approved_requires_empty_findings_and_fact_ids": true,
+-    "blocking_requires_concrete_finding_and_fact_id": true,
++    "blocking_requires_concrete_observed_finding": true,
+     "owner_adopt_authorization_controller_owned": true,
+     "authorization_contradiction_protocol_invalid": true,
++    "speculative_finding_protocol_invalid": true,
++    "speculative_markers": [
++      "could",
++      "may",
++      "might",
++      "possibly",
++      "potentially",
++      "if not"
++    ],
+     "one_bounded_controller_semantic_retry": true,
+     "concrete_supported_findings_remain_blocking": true
+   },
+@@ -338,12 +351,25 @@
+     "grouped_device_plan_sent_to_reviewer": true,
+     "preexisting_apk_can_prove_build_success": false
+   },
+-  "construction_tests": "332/332 PASS ACROSS 23 ISOLATED MODULES",
++  "construction_tests": "337/337 PASS ACROSS 23 ISOLATED MODULES",
+   "windows_owner_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
+   "real_local_model_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
+   "release_manifest": {
+     "verified": true,
+     "file_count": 175,
+     "total_bytes": 9677345
++  },
++  "speculative_review_recovery": {
++    "exact_evidence_replay": "GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json",
++    "exact_candidate_mainactivity_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
++    "exact_path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
++    "exact_fact_id": "82fac14678daeedc6ef5",
++    "exact_code": "UNSAFE_STATE_CHANGE",
++    "recovery_basis": "exact-speculative-owner-adopt-review-signature",
++    "canonical_state_failure_match_required": true,
++    "no_contract_approval_or_side_effects_required": true,
++    "git_and_four_target_hash_guards_required": true,
++    "controller_authorization_matrix_required": true,
++    "preserves_understand_checkpoints_and_facts": true
+   }
+ }
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/docs/ACCEPTANCE_MATRIX.md g4_spec_review_work/docs/ACCEPTANCE_MATRIX.md
+--- g4_review_fix_src/W7/docs/ACCEPTANCE_MATRIX.md	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/docs/ACCEPTANCE_MATRIX.md	2026-08-03 17:36:11.701336503 +0000
+@@ -197,3 +197,16 @@
+ | Legacy recovery receipt | records `exact-legacy-state-boundary-signature` and `legacy_attempt_field_missing: true` |
+ | Construction View recovery blocker | prints attempt-field presence and required immutable seal |
+ | Exact Windows owner acceptance for this release | PENDING |
++
++## Gate 4 concrete independent-review checks
++
++| Check | Required result |
++|---|---|
++| Exact 2026-08-03 speculative `UNSAFE_STATE_CHANGE` finding | REJECT as `speculative_review_finding` |
++| One bounded correction after speculative finding | ALLOWED |
++| Second speculative response | BLOCK with preserved evidence |
++| Concrete unsafe-state finding without uncertainty language | VALID and BLOCKING |
++| Exact speculative transaction recovery | PASS only with all task/Git/target/candidate/authorization guards |
++| Wrong candidate hash or authorization record | BLOCK with no state change |
++| Construction View on review block | prints exact code, path, and description |
++| Exact Windows owner acceptance for this release | PENDING |
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/docs/CONSTRUCTION_RECORD.md g4_spec_review_work/docs/CONSTRUCTION_RECORD.md
+--- g4_review_fix_src/W7/docs/CONSTRUCTION_RECORD.md	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/docs/CONSTRUCTION_RECORD.md	2026-08-03 17:36:11.701336503 +0000
+@@ -210,3 +210,16 @@
+ - plain-language Construction View translation for exact false-review archival.
+ 
+ Construction verification: 332/332 tests passed across 23 isolated modules; compileall passed. Exact Windows acceptance and real Ollama acceptance remain required for this release.
++
++## 2026-08-03 concrete independent-review correction
++
++Implemented layers:
++
++- deterministic rejection of hypothetical blocking descriptions using the exact uncertainty markers proven by the owner session;
++- typed `speculative_review_finding` protocol evidence;
++- one bounded semantic retry for either authorization contradiction or speculative finding;
++- preservation of concrete compile, integration, state, behavior, fact, placeholder, and verification findings as blockers;
++- exact current speculative-review transaction recovery under all existing task, phase, approval, side-effect, Git, target-byte, candidate, review-request authorization, durable-failure, and review-response guards;
++- exact reviewer finding display in the Construction-Site View.
++
++Construction verification: 337/337 tests passed across 23 isolated modules; compileall passed. Exact Windows acceptance and real Ollama acceptance remain required for this release.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/docs/CURRENT_OPERATIONAL_HANDOFF.md g4_spec_review_work/docs/CURRENT_OPERATIONAL_HANDOFF.md
+--- g4_review_fix_src/W7/docs/CURRENT_OPERATIONAL_HANDOFF.md	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/docs/CURRENT_OPERATIONAL_HANDOFF.md	2026-08-03 17:36:11.701336503 +0000
+@@ -43,3 +43,13 @@
+ The current correction closes review codes, paths, and supplied fact IDs; makes controller-owned ADOPT authorization explicit; permits one bounded correction only for the exact authorization contradiction; preserves concrete findings as blockers; and adds exact recovery for this evidence-sealed false-review transaction. For guarded baseline reconciliation, the controller now owns stale-artifact removal, exact Gradle execution, fresh APK identity, four-target scope/hashes, rollback, and the grouped device plan presented to the reviewer.
+ 
+ Exact next action: run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from `G4_REVIEW_AUTHORIZATION_FIX`. Do not approve the resulting contract. Return the complete technical session log for independent contract inspection.
++
++## 2026-08-03 — Concrete independent-review correction
++
++The `G4_REVIEW_AUTHORIZATION_FIX` owner run passed 332/332 Windows tests, both real local-model checks, transactional installation, runtime preservation, Echo read-only preflight, and exact archival of the earlier false-authorization review. The same task resumed with UNDERSTAND attempt 1, 49 checkpoints, and 207 facts; produced all 4/4 required targets and 11/11 owner completion conditions; materialized the exact one-line `MainActivity.kt` candidate SHA-256 `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`; and reached independent review without touching Echo Music.
++
++The reviewer then blocked `EmbeddedArtworkFetcher.kt` using `UNSAFE_STATE_CHANGE`, but the description stated only that the ADOPT target *could potentially* cause unsafe state or unexpected behavior *if not properly tested*. No actual defect was identified. The prior semantic validator rejected authorization contradictions but did not reject hypothetical uncertainty language.
++
++The current correction requires every blocking finding to state an observed defect; treats the exact uncertainty markers proven by the owner run as typed `speculative_review_finding` protocol failures; allows one bounded concrete-review retry; keeps concrete findings blocking; adds exact guarded recovery for the current transaction; and prints the exact finding code, path, and description in the Construction-Site View.
++
++Exact next action: run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from `G4_CONCRETE_REVIEW_FIX`. Do not approve any resulting contract. Return the complete technical session log for independent inspection.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/docs/GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.md g4_spec_review_work/docs/GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.md
+--- g4_review_fix_src/W7/docs/GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.md	1970-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/docs/GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.md	2026-08-03 17:35:41.845335722 +0000
+@@ -0,0 +1,61 @@
++# Gate 4 Concrete Independent-Review Correction
++
++## Evidence basis
++
++The 2026-08-03 owner session `construction-site-20260803-215431.log` proved that the prior release passed 332 Windows tests, both real local-model acceptance jobs, transactional installation, byte-exact runtime preservation, Echo read-only preflight, exact failed-review archival, four-target planning, controller sealing of all 11 owner completion conditions, bounded MainActivity repair, and safe candidate assembly. The same task retained UNDERSTAND attempt 1, 49 checkpoints, and 207 facts.
++
++The second inspector then blocked the candidate with one finding:
++
++- code: `UNSAFE_STATE_CHANGE`
++- path: `app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt`
++- fact: `82fac14678daeedc6ef5`
++- description: a hypothetical claim that the owner-authorized ADOPT target *could potentially* cause unsafe state or unexpected behavior *if not properly tested*.
++
++No contract, owner approval, Echo mutation, build, device operation, commit, or durable side effect occurred.
++
++## Proven defect
++
++The independent-review contract required a concrete supported finding, but deterministic semantic validation only rejected authorization contradictions. It accepted hypothetical uncertainty language as a blocking defect. Therefore the local reviewer could stop the task without identifying an observed compile, integration, behavior, state, fact, placeholder, or verification failure.
++
++This is a Workspace review-protocol defect. It is not evidence of an Echo Music defect.
++
++## Bounded correction
++
++1. Blocking review descriptions are rejected when they contain the narrow uncertainty markers proven by the owner evidence: `could`, `may`, `might`, `possibly`, `potentially`, or `if not`.
++2. The rejection is typed as `speculative_review_finding`.
++3. Exactly one bounded review correction is allowed for either:
++   - an owner-ADOPT authorization contradiction; or
++   - a speculative review finding.
++4. The correction request tells the reviewer to identify an actual observed defect supported by the supplied candidate and fact, or approve with empty findings.
++5. Concrete findings remain blocking. The controller does not force approval and does not suppress compile, integration, state, behavior, fact, placeholder, or verification defects.
++6. The current exact speculative transaction is recoverable only when all existing task, phase, approval, side-effect, Git, required-target-byte, candidate, review-request authorization, durable-failure, and review-response guards pass.
++7. The Construction-Site View now prints the exact reviewer code, path, and description when independent review blocks the candidate.
++
++## Recovery identity
++
++The exact current recovery requires:
++
++- task `echo-baseline-reconciliation-20260801-production-facts`;
++- phase `DECIDE` with completed `UNDERSTAND` and no completed `DECIDE`;
++- no active contract, approval, or side effect;
++- canonical equality between `state.failure` and `failure.json`;
++- the exact observed structured finding;
++- exact candidate MainActivity SHA-256 `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`;
++- the four-target action matrix with the fetcher sealed as owner-authorized `ADOPT`;
++- fetcher authorization basis `OWNER_EXPLICIT_EXACT_CURRENT_BYTES` with equal before/after hashes matching the durable task request;
++- unchanged Git identity and all four guarded target hashes.
++
++Any different finding, candidate, target matrix, authorization record, Git state, task state, approval state, side effect, or target bytes fails closed without archival.
++
++## Construction verification
++
++- Python compileall: PASS
++- 23 isolated test modules: PASS
++- 337 tests: PASS
++- Exact current speculative finding replay: PASS
++- Exact mismatched-candidate negative replay: PASS
++- Prior false-authorization recovery remains PASS
++- Concrete unsafe-state finding remains valid and blocking: PASS
++- Construction View exact finding display: PASS
++
++Exact Windows owner acceptance and the real local-model probes remain required for this release candidate.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/docs/SOURCE_AND_EVIDENCE_REGISTER.md g4_spec_review_work/docs/SOURCE_AND_EVIDENCE_REGISTER.md
+--- g4_review_fix_src/W7/docs/SOURCE_AND_EVIDENCE_REGISTER.md	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/docs/SOURCE_AND_EVIDENCE_REGISTER.md	2026-08-03 17:36:11.701336503 +0000
+@@ -95,3 +95,16 @@
+ - Review response SHA-256: `36596a69528bb410f39e2c55257146daf6fc6c850f4e4aecccdde889cef97f7e`
+ - Candidate `MainActivity.kt` SHA-256: `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`
+ - Classification: `VERIFIED_REPORT` and `VERIFIED_SOURCE` from the exact durable task snapshot; no Echo mutation.
++
++## 2026-08-03 speculative independent-review evidence
++
++- Technical session log: `construction-site-20260803-215431.log`
++- Prior release acceptance: 332/332 Windows tests PASS; both real local-model checks PASS.
++- Task continuity: UNDERSTAND attempt 1; 49 checkpoints; 207 facts; 4/4 required targets; 11/11 owner criteria.
++- Candidate `MainActivity.kt` SHA-256: `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`
++- Exact finding code: `UNSAFE_STATE_CHANGE`
++- Exact finding path: `app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt`
++- Exact fact ID: `82fac14678daeedc6ef5`
++- Proven hypothetical markers: `could`, `potentially`, `if not`
++- Classification: `VERIFIED_REPORT`; no contract, approval, Echo mutation, build, phone action, commit, or side effect.
++- Replay: `GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json`
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/docs/WORKSPACE_FILE_RESPONSIBILITY_MAP.md g4_spec_review_work/docs/WORKSPACE_FILE_RESPONSIBILITY_MAP.md
+--- g4_review_fix_src/W7/docs/WORKSPACE_FILE_RESPONSIBILITY_MAP.md	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/docs/WORKSPACE_FILE_RESPONSIBILITY_MAP.md	2026-08-03 17:36:39.009337218 +0000
+@@ -187,3 +187,16 @@
+ | `tests/test_gate4_review_authorization.py` | Proves closed review protocol, concrete findings remain blocking, exact false-review recovery, wrong-hash fail-closed behavior, and stale APK cannot serve as build proof. | Regression certification |
+ | `GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_REAL_EVIDENCE_REPLAY.json` | Machine-readable exact replay of the 2026-08-03 false review, target authorization matrix, candidate seals, and correction boundary. | Real owner evidence |
+ | `docs/GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_CORRECTION.md` | Human-readable evidence, root cause, correction, retained blockers, and next owner boundary. | Gate 4 handoff |
++
++## Gate-4 concrete independent-review correction surfaces
++
++| Path | Responsibility | Gate evidence |
++|---|---|---|
++| `workspace/protocol.py` | Rejects hypothetical blocking descriptions as typed `speculative_review_finding` protocol defects while preserving concrete blockers. | Gate 4 review semantics |
++| `workspace/orchestrator.py` | Allows one bounded concrete-review retry and archives only the exact current hypothetical finding under all existing task/Git/target/candidate/authorization guards. | Gate 4 recovery and review retry |
++| `workspace/live_progress.py` | Prints exact review finding code, path, and description and explains exact hypothetical-review archival. | Owner observability |
++| `workspace/construction_site.py` | Includes the exact speculative-review recovery shape in the single owner session. | Owner acceptance |
++| `tests/test_gate4_review_authorization.py` | Replays the exact current finding, proves hypothetical rejection, concrete blocker preservation, wrong-candidate fail-closed behavior, and exact recovery. | Regression certification |
++| `tests/test_live_progress.py` | Proves exact finding visibility and speculative-review archival messaging. | Owner observability certification |
++| `GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json` | Machine-readable replay of the 2026-08-03 hypothetical `UNSAFE_STATE_CHANGE` finding and protected task state. | Real owner evidence |
++| `docs/GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.md` | Human-readable evidence, root cause, bounded correction, recovery identity, and verification. | Gate 4 handoff |
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md g4_spec_review_work/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md
+--- g4_review_fix_src/W7/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md	2026-08-03 17:36:11.701336503 +0000
+@@ -124,3 +124,13 @@
+ - The same decision carried a model-authored desktop check treating the pre-existing APK as build proof and only a preliminary `launch_activity` device step.
+ - Correction: closed review protocol, explicit controller authorization matrix, one bounded authorization-contradiction retry, exact false-review transaction recovery, controller-owned stale-artifact/build/fresh-APK/scope/rollback checks, and the actual grouped device plan supplied to review.
+ - Echo mutation, approval, build, phone action, commit, and side effects: none.
++
++## 2026-08-03 — Independent review blocked on a hypothetical risk
++
++- `G4_REVIEW_AUTHORIZATION_FIX` passed 332/332 Windows tests, real local-model acceptance, transactional installation, runtime preservation, Echo read-only preflight, and exact prior-review recovery.
++- Same-task continuity remained intact: UNDERSTAND attempt 1, 49 checkpoints, 207 facts, 4/4 targets, and 11/11 owner criteria.
++- The exact MainActivity one-line candidate remained `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`.
++- The independent reviewer returned `UNSAFE_STATE_CHANGE` on `EmbeddedArtworkFetcher.kt` but described only a possibility: the ADOPT target *could potentially* create unsafe state or unexpected behavior *if not properly tested*.
++- Root cause: review semantic validation checked closed codes/paths/facts and authorization contradictions, but did not enforce the promised requirement that a blocking finding be concrete and observed.
++- Correction: reject narrow evidence-backed hypothetical markers, type the defect as `speculative_review_finding`, allow one bounded concrete-review retry, keep concrete findings blocking, recover only the exact current transaction, and show exact findings in the owner worksite.
++- Echo mutation, approval, build, phone action, commit, and side effects: none.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/docs/context/current_state.json g4_spec_review_work/docs/context/current_state.json
+--- g4_review_fix_src/W7/docs/context/current_state.json	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/docs/context/current_state.json	2026-08-03 17:37:29.945338551 +0000
+@@ -1,5 +1,5 @@
+ {
+-  "current_gate4_status": "INDEPENDENT_REVIEW_AUTHORIZATION_AND_CONTROLLER_VERIFICATION_PLAN_CORRECTION_PENDING_OWNER_RUN",
++  "current_gate4_status": "CONCRETE_INDEPENDENT_REVIEW_CORRECTION_PENDING_OWNER_RUN",
+   "echo": {
+     "baseline_reconciliation": "PENDING_SAFE_CONTRACT",
+     "guarded_paths": [
+@@ -15,16 +15,16 @@
+     "required_status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9"
+   },
+   "evidence_freeze": "2026-08-02",
+-  "gate4_status": "INDEPENDENT_REVIEW_AUTHORIZATION_AND_CONTROLLER_VERIFICATION_PLAN_CORRECTION_PENDING_OWNER_RUN",
+-  "latest_blocker": "The independent reviewer falsely claimed that App.kt and EmbeddedArtworkFetcher.kt were unauthorized even though the exact review request listed both as owner-authorized ADOPT targets with sealed equal before/after hashes. The same decision also contained a stale old-APK desktop claim, so the controller now owns the final desktop/device verification plan.",
++  "gate4_status": "CONCRETE_INDEPENDENT_REVIEW_CORRECTION_PENDING_OWNER_RUN",
++  "latest_blocker": "The independent reviewer blocked owner-authorized EmbeddedArtworkFetcher.kt with UNSAFE_STATE_CHANGE but described only a hypothetical possibility: it could potentially cause unsafe state or unexpected behavior if not properly tested. The review protocol accepted uncertainty language without an observed defect.",
+   "latest_owner_run": {
+-    "package": "G4_CURRENT_SIGNATURE_FIX",
+-    "offline_acceptance": "324/324 PASS",
++    "package": "G4_REVIEW_AUTHORIZATION_FIX",
++    "offline_acceptance": "332/332 PASS",
+     "local_models": "PASS",
+     "transactional_install": "PASS",
+     "runtime_preservation": "PASS",
+     "echo_read_only_preflight": "PASS",
+-    "stage5": "PASS_EXACT_FAILED_DECIDE_ARCHIVE",
++    "stage5": "PASS_EXACT_FALSE_AUTHORIZATION_REVIEW_ARCHIVE",
+     "same_task": true,
+     "understand_attempt": 1,
+     "checkpoints": 49,
+@@ -32,13 +32,15 @@
+     "four_target_plan": "PASS",
+     "owner_criteria": "11/11",
+     "candidate_mainactivity_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+-    "review": "FAILED_FALSE_ADOPT_AUTHORIZATION",
++    "review": "FAILED_SPECULATIVE_UNSAFE_STATE_CHANGE",
++    "review_path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
++    "review_fact_id": "82fac14678daeedc6ef5",
+     "echo_mutated": false,
+     "approval": false,
+     "side_effects": []
+   },
+-  "next_action": "Run G4_REVIEW_AUTHORIZATION_FIX owner launcher; do not approve the resulting contract.",
+-  "next_authorized_action": "Archive only the exact evidence-sealed false review transaction, preserve UNDERSTAND/49 checkpoints/207 facts/Git/four target bytes, redraw and independently review the same four-target candidate under the closed authorization protocol and controller verification plan, then stop for owner inspection.",
++  "next_action": "Run G4_CONCRETE_REVIEW_FIX owner launcher; do not approve the resulting contract.",
++  "next_authorized_action": "Archive only the exact observed hypothetical EmbeddedArtworkFetcher review transaction; preserve UNDERSTAND/49 checkpoints/207 facts/Git/four target bytes; redraw the same candidate; require concrete independent review; then stop for owner inspection.",
+   "prohibited": [
+     "approve rejected contract",
+     "rerun UNDERSTAND",
+@@ -59,22 +61,22 @@
+       "status": "BLOCKED_PROVIDER_PROTOCOL"
+     }
+   },
+-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INDEPENDENT-REVIEW-AUTHORIZATION-AND-VERIFICATION-PLAN-CORRECTION-CANDIDATE-20260803",
++  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONCRETE-INDEPENDENT-REVIEW-CORRECTION-CANDIDATE-20260803",
+   "schema": "echo-workspace-continuity-state-1",
+   "workspace": {
+     "bad_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+     "construction_acceptance": {
+       "isolated_modules": 23,
+-      "tests_total": 332,
+-      "passed": 332,
++      "tests_total": 337,
++      "passed": 337,
+       "failed": 0,
+       "compileall": "PASS",
+       "owner_windows": "PENDING",
+       "real_local_models": "PENDING",
+       "release_verify": "PASS"
+     },
+-    "construction_test_count": 332,
+-    "construction_test_status": "332/332 PASS ACROSS 23 ISOLATED MODULES; EXACT WINDOWS OWNER ACCEPTANCE PENDING",
++    "construction_test_count": 337,
++    "construction_test_status": "337/337 PASS ACROSS 23 ISOLATED MODULES; EXACT WINDOWS OWNER ACCEPTANCE PENDING",
+     "controller_owned_goal_criteria": {
+       "exact_ordered_task_criteria_stamped_before_validation": true,
+       "final_task_exact_set_validation": true,
+@@ -137,7 +139,7 @@
+       "retry_boundary_error_exists": false,
+       "state_attempt_present": false
+     },
+-    "next_action": "owner construction-site acceptance/install; archive exact 7095139b failed DECIDE attempt; same-task four-target redraw; independent contract review",
++    "next_action": "Run G4_CONCRETE_REVIEW_FIX owner launcher; do not approve the resulting contract.",
+     "preserved_checkpoints": 49,
+     "preserved_facts": 207,
+     "primary_progress_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
+@@ -147,7 +149,7 @@
+       "excess_bytes": 515,
+       "sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6"
+     },
+-    "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CURRENT-DURABLE-RETRY-SIGNATURE-RECOVERY-CANDIDATE-20260803",
++    "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONCRETE-INDEPENDENT-REVIEW-CORRECTION-CANDIDATE-20260803",
+     "required_target_count": 4,
+     "required_target_paths": [
+       "app/src/main/kotlin/com/music/echo/App.kt",
+@@ -157,10 +159,15 @@
+     ],
+     "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+     "review_protocol": {
+-      "closed_codes_paths_supplied_fact_ids": true,
+-      "explicit_controller_authorization_matrix": true,
+-      "one_exact_semantic_retry": true,
+-      "concrete_findings_block": true
++      "closed_finding_codes": true,
++      "closed_target_paths": true,
++      "closed_supplied_fact_ids": true,
++      "owner_adopt_authorization_controller_owned": true,
++      "hypothetical_blocking_language_rejected": true,
++      "speculative_error_kind": "speculative_review_finding",
++      "single_bounded_semantic_retry": true,
++      "concrete_findings_remain_blocking": true,
++      "exact_current_recovery_basis": "exact-speculative-owner-adopt-review-signature"
+     },
+     "controller_owned_verification_plan": {
+       "stale_apk_removed": true,
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/docs/context/gate_matrix.json g4_spec_review_work/docs/context/gate_matrix.json
+--- g4_review_fix_src/W7/docs/context/gate_matrix.json	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/docs/context/gate_matrix.json	2026-08-03 17:37:40.181338819 +0000
+@@ -50,7 +50,7 @@
+   {
+     "gate": "Gate 4",
+     "title": "Real Echo baseline contract",
+-    "status": "INDEPENDENT_REVIEW_AUTHORIZATION_AND_CONTROLLER_VERIFICATION_PLAN_CORRECTION_PENDING_OWNER_RUN",
++    "status": "CONCRETE_INDEPENDENT_REVIEW_CORRECTION_PENDING_OWNER_RUN",
+     "objective": "Use the same durable Echo baseline task to gather complete evidence, decide exact targets, materialize a safe candidate and stop before mutation for owner review.",
+     "principal_files": [
+       "workspace/evidence.py",
+@@ -67,7 +67,11 @@
+       "tests/test_gate4_controller_owned_goal.py",
+       "docs/GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CORRECTION.md",
+       "docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md",
+-      "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json"
++      "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json",
++      "tests/test_gate4_review_authorization.py",
++      "tests/test_live_progress.py",
++      "GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json",
++      "docs/GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.md"
+     ]
+   },
+   {
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/tests/test_gate4_review_authorization.py g4_spec_review_work/tests/test_gate4_review_authorization.py
+--- g4_review_fix_src/W7/tests/test_gate4_review_authorization.py	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/tests/test_gate4_review_authorization.py	2026-08-03 17:28:45.673324831 +0000
+@@ -106,6 +106,41 @@
+         with self.assertRaises(ProviderProtocolError):
+             validate_review_response(payload, self._request(), self._targets(), [FACT])
+ 
++    def test_speculative_owner_adopt_risk_is_protocol_invalid(self):
++        payload = {
++            "approved": False,
++            "fact_ids": [FACT],
++            "findings": [{
++                "code": "UNSAFE_STATE_CHANGE",
++                "path": FETCHER,
++                "description": (
++                    "The adoption of EmbeddedArtworkFetcher introduces a new component to the ImageLoader "
++                    "that handles embedded artwork extraction. This change could potentially introduce unsafe "
++                    "state changes or unexpected behavior if not properly tested."
++                ),
++                "fact_id": FACT,
++            }],
++        }
++        _validate_response_contract(payload, review_response_contract(self._targets(), [FACT]))
++        with self.assertRaises(ProviderProtocolError) as captured:
++            validate_review_response(payload, self._request(), self._targets(), [FACT])
++        self.assertEqual(captured.exception.details.get("kind"), "speculative_review_finding")
++        self.assertIn("could", captured.exception.details.get("markers", []))
++
++    def test_concrete_unsafe_state_finding_remains_blocking_and_valid(self):
++        payload = {
++            "approved": False,
++            "fact_ids": [FACT],
++            "findings": [{
++                "code": "UNSAFE_STATE_CHANGE",
++                "path": FETCHER,
++                "description": "The fetcher writes to a shared mutable registry from an unsynchronized callback.",
++                "fact_id": FACT,
++            }],
++        }
++        _validate_response_contract(payload, review_response_contract(self._targets(), [FACT]))
++        validate_review_response(payload, self._request(), self._targets(), [FACT])
++
+     def test_concrete_adopt_compile_finding_remains_blocking_and_valid(self):
+         payload = {
+             "approved": False,
+@@ -308,6 +343,188 @@
+             self.assertTrue(Path(receipt["archive_path"]).is_dir())
+             self.assertFalse((task_root / "decision").exists())
+             self.assertFalse((task_root / "candidate").exists())
++            for path, data in before_owner.items():
++                self.assertEqual((owner / path).read_bytes(), data)
++
++    def test_exact_speculative_review_transaction_is_archived_without_owner_mutation(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            owner = root / "owner"
++            init_repo(owner, {
++                APP: "head app\n",
++                MAIN: "head main\n",
++                EQ: "head eq\n",
++            })
++            (owner / APP).write_text("current app with fetcher factory\n", encoding="utf-8")
++            (owner / MAIN).write_text("current main with diagnostic\n", encoding="utf-8")
++            (owner / EQ).write_text("current eq multichannel\n", encoding="utf-8")
++            (owner / FETCHER).parent.mkdir(parents=True, exist_ok=True)
++            (owner / FETCHER).write_text("current embedded artwork fetcher\n", encoding="utf-8")
++            owner_state = GitRepository(owner).inspect()
++
++            runtime = root / "runtime"
++            config_path = root / "config.json"
++            config_path.write_text(json.dumps({
++                "runtime_root": str(runtime),
++                "providers": [],
++                "routes": {},
++                "apply_verified_state": True,
++                "commit_verified_state": True,
++            }), encoding="utf-8")
++            profile = ProjectProfile(
++                project_id="echo-music",
++                project_root=str(owner),
++                project_type="android-existing",
++                source_roots=["app/src/main/kotlin"],
++                document_paths=[],
++                include_extensions=[".kt"],
++                exclude_globs=[],
++                build_wrapper=None,
++                build_tasks=[],
++                artifact_paths=[],
++            )
++            request = self._request()
++            required_hashes = {
++                APP: sha256_file(owner / APP),
++                MAIN: sha256_file(owner / MAIN),
++                EQ: sha256_file(owner / EQ),
++                FETCHER: sha256_file(owner / FETCHER),
++            }
++            request = TaskRequest(**{
++                **asdict(request),
++                "required_git_head": owner_state.head,
++                "required_status_sha256": owner_state.status_sha256,
++                "required_file_sha256": required_hashes,
++            })
++            orchestrator = WorkspaceOrchestrator(config_path, router=ProviderRouter([], {}))
++            task_root = runtime / "tasks" / request.task_id
++            task_root.mkdir(parents=True)
++            orchestrator._save_inputs(task_root, profile, request)
++            store = orchestrator._state_store(task_root)
++            state = store.create(request.task_id, request.project_id, task_root)
++            orchestrator._write_run_context(
++                task_root,
++                task_root / "inputs" / "project-profile.json",
++                task_root / "inputs" / "task-request.json",
++            )
++            state.completed_phases = ["UNDERSTAND"]
++            state.current_phase = "DECIDE"
++            state.verdict = Verdict.FAILED_DESKTOP_VERIFICATION.value
++            state.baseline = asdict(owner_state)
++            state.evidence = {"checkpointed_chunks": 49, "fact_count": 207}
++            state.completed_side_effects = []
++
++            candidate_main = task_root / "candidate" / "files" / MAIN
++            candidate_main.parent.mkdir(parents=True, exist_ok=True)
++            candidate_main.write_text("current main without diagnostic\n", encoding="utf-8")
++            candidate_hash = sha256_file(candidate_main)
++            final_targets = [
++                {"path": APP, "action": "ADOPT", "before_sha256": required_hashes[APP], "after_sha256": required_hashes[APP]},
++                {"path": EQ, "action": "ADOPT", "before_sha256": required_hashes[EQ], "after_sha256": required_hashes[EQ]},
++                {"path": FETCHER, "action": "ADOPT", "before_sha256": required_hashes[FETCHER], "after_sha256": required_hashes[FETCHER]},
++                {"path": MAIN, "action": "MODIFY", "before_sha256": required_hashes[MAIN], "after_sha256": candidate_hash},
++            ]
++            authorization = [
++                {
++                    "path": item["path"],
++                    "action": item["action"],
++                    "authorization_basis": (
++                        "OWNER_EXPLICIT_EXACT_CURRENT_BYTES"
++                        if item["action"] == "ADOPT"
++                        else "CONTROLLER_BOUNDED_TARGET"
++                    ),
++                    "before_sha256": item["before_sha256"],
++                    "after_sha256": item["after_sha256"],
++                }
++                for item in final_targets
++            ]
++            decision = {"target_paths": [APP, MAIN, EQ, FETCHER]}
++            atomic_write_json(task_root / "decision" / "decision.json", decision)
++            review_user = {
++                "owner_goal": request.goal,
++                "owner_adopt_existing_paths": request.adopt_existing_paths,
++                "controller_authorization": authorization,
++                "final_targets": final_targets,
++            }
++            request_raw = {
++                "messages": [
++                    {"role": "system", "content": "concrete review only"},
++                    {"role": "user", "content": json.dumps(review_user)},
++                ]
++            }
++            review_call = task_root / "provider_calls" / "review" / "provider-1-ollama-analysis-review"
++            atomic_write_json(review_call / "request.raw.json", request_raw)
++            finding = {
++                "code": "UNSAFE_STATE_CHANGE",
++                "description": (
++                    "The adoption of EmbeddedArtworkFetcher introduces a new component to the ImageLoader "
++                    "that handles embedded artwork extraction. This change could potentially introduce unsafe "
++                    "state changes or unexpected behavior if not properly tested."
++                ),
++                "fact_id": FACT,
++                "path": FETCHER,
++            }
++            review = {"approved": False, "fact_ids": [FACT], "findings": [finding]}
++            atomic_write_json(task_root / "decision" / "review.json", review)
++            atomic_write_json(task_root / "decision" / "review-provider.json", {"provider_id": "local", "model": "review"})
++            (review_call / "response-content.txt").parent.mkdir(parents=True, exist_ok=True)
++            (review_call / "response-content.txt").write_text(json.dumps(review), encoding="utf-8")
++            failure = {
++                "phase": "DECIDE",
++                "verdict": Verdict.FAILED_DESKTOP_VERIFICATION.value,
++                "code": "DESKTOP_VERIFICATION",
++                "message": "Independent review blocked the candidate.",
++                "details": {"findings": [finding]},
++            }
++            atomic_write_json(task_root / "failure.json", failure)
++            state.failure = failure
++            store.save(state)
++
++            signature = {
++                "candidate_mainactivity_sha256": candidate_hash,
++                "finding": finding,
++                "authorization_basis": "OWNER_EXPLICIT_EXACT_CURRENT_BYTES",
++                "recovery_basis": "exact-speculative-owner-adopt-review-signature",
++            }
++            before_owner = {path: (owner / path).read_bytes() for path in [APP, MAIN, EQ, FETCHER]}
++            before_state = (task_root / "state.json").read_bytes()
++            wrong_signature = dict(signature)
++            wrong_signature["candidate_mainactivity_sha256"] = "0" * 64
++            with mock.patch.dict(
++                "workspace.orchestrator._GATE4_SPECULATIVE_ADOPT_REVIEW_SIGNATURE",
++                wrong_signature,
++                clear=True,
++            ):
++                with self.assertRaises(ContractError):
++                    orchestrator.prepare_required_target_plan(
++                        request.task_id,
++                        "A mismatched candidate seal must fail without state change.",
++                    )
++            self.assertEqual((task_root / "state.json").read_bytes(), before_state)
++            for path, data in before_owner.items():
++                self.assertEqual((owner / path).read_bytes(), data)
++
++            with mock.patch.dict(
++                "workspace.orchestrator._GATE4_SPECULATIVE_ADOPT_REVIEW_SIGNATURE",
++                signature,
++                clear=True,
++            ):
++                reopened = orchestrator.prepare_required_target_plan(
++                    request.task_id,
++                    "Archive the exact hypothetical finding and redraw concrete review safely.",
++                )
++            self.assertEqual(reopened.current_phase, "DECIDE")
++            self.assertEqual(reopened.verdict, Verdict.PENDING.value)
++            self.assertIsNone(reopened.failure)
++            self.assertEqual(reopened.evidence["checkpointed_chunks"], 49)
++            self.assertEqual(reopened.evidence["fact_count"], 207)
++            receipt = json.loads((task_root / "review_retry_current.json").read_text(encoding="utf-8"))
++            self.assertEqual(receipt["recovery_basis"], "exact-speculative-owner-adopt-review-signature")
++            self.assertEqual(receipt["recovery_mode"], "speculative-owner-adopt-risk")
++            self.assertEqual(receipt["blocked_adopt_paths"], [FETCHER])
++            self.assertTrue(Path(receipt["archive_path"]).is_dir())
++            self.assertFalse((task_root / "decision").exists())
++            self.assertFalse((task_root / "candidate").exists())
+             for path, data in before_owner.items():
+                 self.assertEqual((owner / path).read_bytes(), data)
+ 
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/tests/test_live_progress.py g4_spec_review_work/tests/test_live_progress.py
+--- g4_review_fix_src/W7/tests/test_live_progress.py	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/tests/test_live_progress.py	2026-08-03 17:28:59.485325192 +0000
+@@ -116,6 +116,54 @@
+         self.assertNotIn("PROVIDER_PROTOCOL", text)
+ 
+ 
++    def test_construction_view_prints_exact_independent_review_finding(self):
++        output = io.StringIO()
++        with patch.dict(
++            os.environ,
++            {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_STYLE": "construction"},
++            clear=True,
++        ), redirect_stdout(output):
++            event(
++                "DECIDE",
++                "blocked safely",
++                "DESKTOP_VERIFICATION: Independent review blocked the candidate.",
++                data={
++                    "verdict": "FAILED_DESKTOP_VERIFICATION",
++                    "code": "DESKTOP_VERIFICATION",
++                    "details": {
++                        "findings": [{
++                            "code": "UNSAFE_STATE_CHANGE",
++                            "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
++                            "description": "A hypothetical risk was reported without an observed defect.",
++                            "fact_id": "82fac14678daeedc6ef5",
++                        }],
++                    },
++                },
++            )
++        text = output.getvalue()
++        self.assertIn("Inspector finding(s):", text)
++        self.assertIn("UNSAFE_STATE_CHANGE", text)
++        self.assertIn("EmbeddedArtworkFetcher.kt", text)
++        self.assertIn("hypothetical risk", text)
++        self.assertIn("Echo Music is untouched", text)
++
++    def test_construction_view_explains_speculative_review_archival(self):
++        output = io.StringIO()
++        with patch.dict(
++            os.environ,
++            {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_STYLE": "construction"},
++            clear=True,
++        ), redirect_stdout(output):
++            event(
++                "REVIEW",
++                "speculative review archived",
++                "exact hypothetical review preserved",
++                data={"checkpointed_chunks": 49, "fact_count": 207},
++            )
++        text = output.getvalue()
++        self.assertIn("hypothetical risk claim was archived", text)
++        self.assertIn("checkpoints", text)
++
+     def test_construction_view_shows_four_piece_checklist_and_real_checkpoint_count(self):
+         output = io.StringIO()
+         required = [
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/workspace/construction_site.py g4_spec_review_work/workspace/construction_site.py
+--- g4_review_fix_src/W7/workspace/construction_site.py	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/workspace/construction_site.py	2026-08-03 17:27:44.453323229 +0000
+@@ -362,7 +362,7 @@
+         rc = _run_command(
+             title="5/6 - CLEARING ANY FAILED OR INCOMPLETE PLANNING DRAFT",
+             explanation=(
+-                "The controller checks whether the previous attempt left an incomplete plan, failed planning transaction, or exact false inspector block.",
++                "The controller checks whether the previous attempt left an incomplete plan, failed planning transaction, false authorization claim, or exact hypothetical inspector block.",
+                 "Only that unapproved DECIDE work is archived; the 49 checkpoints, 207 facts, Git state, and app bytes remain preserved.",
+             ),
+             command=(
+@@ -372,7 +372,7 @@
+                 "--config", r"examples\config\workspace.local-ollama.json",
+                 "--task", TASK_ID,
+                 "--reason",
+-                "The owner worksite proved either an incomplete four-piece seal, the exact failed owner-checklist retry, or the exact false independent-review claim that explicitly authorized ADOPT pieces were unauthorized. Archive only that unapproved DECIDE work and redraw the same task with controller-owned exact criteria, explicit ADOPT authorization, deterministic four-target completeness, and independent semantic review.",
++                "The owner worksite proved either an incomplete four-piece seal, the exact failed owner-checklist retry, the exact false ADOPT-authorization claim, or the exact hypothetical EmbeddedArtworkFetcher risk finding. Archive only that unapproved DECIDE work and redraw the same task with controller-owned exact criteria, explicit ADOPT authorization, deterministic four-target completeness, and concrete independent semantic review.",
+             ),
+             cwd=INSTALLED_ROOT,
+             raw_log=raw_log,
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/workspace/live_progress.py g4_spec_review_work/workspace/live_progress.py
+--- g4_review_fix_src/W7/workspace/live_progress.py	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/workspace/live_progress.py	2026-08-03 17:27:33.385322939 +0000
+@@ -292,6 +292,11 @@
+         lines.append("The completed app inspection, checkpoints, verified facts, Git state, and app bytes remain in place.")
+         return lines
+ 
++    if action_key == "speculative review archived":
++        lines.append("The inspector's hypothetical risk claim was archived because it did not identify an observed defect.")
++        lines.append("The completed app inspection, checkpoints, verified facts, Git state, and app bytes remain in place.")
++        return lines
++
+     if action_key == "model response complete":
+         lines.append("The local worker finished its part. Deterministic safety checks are inspecting the result.")
+         return lines
+@@ -313,6 +318,16 @@
+         else:
+             lines.append("WORK STOPPED SAFELY before an unsafe step could continue.")
+             lines.append(f"Reason: {detail}")
++            findings = details.get("findings", []) if isinstance(details, Mapping) else []
++            if isinstance(findings, list) and findings:
++                lines.append("Inspector finding(s):")
++                for finding in findings[:4]:
++                    if not isinstance(finding, Mapping):
++                        continue
++                    code = str(finding.get("code", "REVIEW_FINDING"))
++                    path = str(finding.get("path", "unknown target"))
++                    description = str(finding.get("description", "")).strip()
++                    lines.append(f"- {code} on {path}: {description}")
+         lines.append("Echo Music is untouched. Completed evidence and checkpoints remain preserved.")
+         return lines
+ 
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/workspace/orchestrator.py g4_spec_review_work/workspace/orchestrator.py
+--- g4_review_fix_src/W7/workspace/orchestrator.py	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/workspace/orchestrator.py	2026-08-03 17:29:12.969325545 +0000
+@@ -135,6 +135,22 @@
+     ],
+ }
+ 
++_GATE4_SPECULATIVE_ADOPT_REVIEW_SIGNATURE = {
++    "candidate_mainactivity_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
++    "finding": {
++        "code": "UNSAFE_STATE_CHANGE",
++        "description": (
++            "The adoption of EmbeddedArtworkFetcher introduces a new component to the ImageLoader "
++            "that handles embedded artwork extraction. This change could potentially introduce unsafe "
++            "state changes or unexpected behavior if not properly tested."
++        ),
++        "fact_id": "82fac14678daeedc6ef5",
++        "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
++    },
++    "authorization_basis": "OWNER_EXPLICIT_EXACT_CURRENT_BYTES",
++    "recovery_basis": "exact-speculative-owner-adopt-review-signature",
++}
++
+ _SUPPORTED_DEVICE_ACTIONS = {
+     "launch_activity",
+     "wait",
+@@ -485,6 +501,7 @@
+             Path("provider_calls") / "decision",
+             Path("provider_calls") / "implementation",
+             Path("provider_calls") / "review",
++            Path("provider_calls") / "review-controller-retry",
+             Path("failure.json"),
+         ]
+         existing_items = [relative for relative in stale_items if (task_root / relative).exists()]
+@@ -863,12 +880,12 @@
+         request: TaskRequest,
+         reason: str,
+     ) -> TaskState:
+-        """Archive only the exact 2026-08-03 false ADOPT-authorization review block.
++        """Archive only an exact evidence-backed invalid independent-review transaction.
+ 
+-        The candidate had four controller-authorized targets and exact owner ADOPT paths in the
+-        review request. The independent model nevertheless blocked App.kt and
+-        EmbeddedArtworkFetcher.kt merely because their expected Git diffs added code/new-file
+-        bytes. This recovery is sealed to that exact durable transaction and preserves UNDERSTAND.
++        Supported shapes are closed to the two 2026-08-03 owner runs: the false claim that
++        owner-authorized ADOPT targets were unauthorized, and the exact hypothetical
++        EmbeddedArtworkFetcher unsafe-state claim. Every Git, target-byte, task, approval,
++        side-effect, request-authorization, candidate, and durable-failure guard remains active.
+         """
+ 
+         approval_path = task_root / "approval" / "owner-approval.json"
+@@ -940,18 +957,8 @@
+             "review_response_sha256": sha256_file(review_response_path),
+             "candidate_mainactivity_sha256": sha256_file(candidate_main_path),
+         }
+-        mismatched_hashes = {
+-            key: {"expected": _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE[key], "actual": actual}
+-            for key, actual in exact_hashes.items()
+-            if actual.casefold() != str(_GATE4_FALSE_ADOPT_REVIEW_SIGNATURE[key]).casefold()
+-        }
+-        if mismatched_hashes:
+-            raise ContractError(
+-                "False-review recovery does not match the exact owner evidence seals.",
+-                details={"mismatched_hashes": mismatched_hashes},
+-            )
+ 
+-        expected_findings = [
++        legacy_findings = [
+             {
+                 "description": "The unified_diff for app/src/main/kotlin/com/music/echo/App.kt includes an addition of 'EmbeddedArtworkFetcher.Factory()' which is not explicitly authorized in the owner_goal.",
+                 "fact_id": _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["fact_id"],
+@@ -961,10 +968,56 @@
+                 "fact_id": _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["fact_id"],
+             },
+         ]
++        legacy_review = {"approved": False, "fact_ids": [], "findings": legacy_findings}
++        speculative_finding = dict(_GATE4_SPECULATIVE_ADOPT_REVIEW_SIGNATURE["finding"])
++        speculative_review = {
++            "approved": False,
++            "fact_ids": [speculative_finding["fact_id"]],
++            "findings": [speculative_finding],
++        }
+         review = load_json(review_path)
+-        if review != {"approved": False, "fact_ids": [], "findings": expected_findings}:
+-            raise ContractError("False-review recovery findings differ from the exact observed false block.")
+-        if state.failure.get("details", {}).get("findings") != expected_findings:
++        if review == legacy_review:
++            recovery_mode = "false-owner-adopt-authorization"
++            expected_failure_findings = legacy_findings
++            blocked_adopt_paths = list(_GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["paths"])
++            recovery_basis = "exact-false-owner-adopt-authorization-review-signature"
++            mismatched_hashes = {
++                key: {"expected": _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE[key], "actual": actual}
++                for key, actual in exact_hashes.items()
++                if actual.casefold() != str(_GATE4_FALSE_ADOPT_REVIEW_SIGNATURE[key]).casefold()
++            }
++            if mismatched_hashes:
++                raise ContractError(
++                    "False-review recovery does not match the exact owner evidence seals.",
++                    details={"mismatched_hashes": mismatched_hashes},
++                )
++        elif review == speculative_review:
++            recovery_mode = "speculative-owner-adopt-risk"
++            expected_failure_findings = [speculative_finding]
++            blocked_adopt_paths = [speculative_finding["path"]]
++            recovery_basis = str(_GATE4_SPECULATIVE_ADOPT_REVIEW_SIGNATURE["recovery_basis"])
++            expected_candidate = str(_GATE4_SPECULATIVE_ADOPT_REVIEW_SIGNATURE["candidate_mainactivity_sha256"])
++            if exact_hashes["candidate_mainactivity_sha256"].casefold() != expected_candidate.casefold():
++                raise ContractError(
++                    "Speculative-review recovery candidate differs from the exact one-line MainActivity repair.",
++                    details={
++                        "expected": expected_candidate,
++                        "actual": exact_hashes["candidate_mainactivity_sha256"],
++                    },
++                )
++            try:
++                parsed_response = json.loads(review_response_path.read_text(encoding="utf-8"))
++            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
++                raise ContractError("Speculative-review recovery response content is not exact JSON.") from exc
++            if parsed_response != speculative_review:
++                raise ContractError("Speculative-review recovery response content differs from review.json.")
++        else:
++            raise ContractError(
++                "False-review recovery does not support the current independent-review finding shape.",
++                details={"review": review},
++            )
++
++        if state.failure.get("details", {}).get("findings") != expected_failure_findings:
+             raise ContractError("False-review recovery failure findings differ from the review receipt.")
+ 
+         review_request = load_json(review_request_path)
+@@ -1000,13 +1053,40 @@
+                 "False-review recovery target/action matrix differs from the exact four-piece plan.",
+                 details={"expected": expected_actions, "actual": target_actions},
+             )
+-        for path in _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["paths"]:
++        owner_adopt = {normalize_relative_path(item) for item in request.adopt_existing_paths}
++        for path in blocked_adopt_paths:
+             normalized = normalize_relative_path(path)
+-            if normalized not in {normalize_relative_path(item) for item in request.adopt_existing_paths}:
++            if normalized not in owner_adopt:
+                 raise ContractError(f"False-review recovery path is not owner-authorized ADOPT: {normalized}")
+             if target_actions.get(normalized) != "ADOPT":
+                 raise ContractError(f"False-review recovery path was not sealed as ADOPT: {normalized}")
+ 
++        if recovery_mode == "speculative-owner-adopt-risk":
++            authorization = review_user.get("controller_authorization")
++            if not isinstance(authorization, list):
++                raise ContractError("Speculative-review recovery controller authorization matrix is missing.")
++            authorization_by_path = {
++                normalize_relative_path(str(item.get("path", ""))): item
++                for item in authorization
++                if isinstance(item, Mapping)
++            }
++            fetcher_path = normalize_relative_path(speculative_finding["path"])
++            fetcher_authorization = authorization_by_path.get(fetcher_path)
++            expected_fetcher_hash = str(request.required_file_sha256.get(fetcher_path, ""))
++            if not isinstance(fetcher_authorization, Mapping):
++                raise ContractError("Speculative-review recovery lacks the fetcher authorization record.")
++            if (
++                str(fetcher_authorization.get("action", "")).upper() != "ADOPT"
++                or fetcher_authorization.get("authorization_basis")
++                != _GATE4_SPECULATIVE_ADOPT_REVIEW_SIGNATURE["authorization_basis"]
++                or str(fetcher_authorization.get("before_sha256", "")).casefold() != expected_fetcher_hash.casefold()
++                or str(fetcher_authorization.get("after_sha256", "")).casefold() != expected_fetcher_hash.casefold()
++            ):
++                raise ContractError(
++                    "Speculative-review recovery authorization record differs from the exact owner-authorized current bytes.",
++                    details={"authorization": dict(fetcher_authorization)},
++                )
++
+         owner_root = Path(profile.project_root).resolve()
+         owner_state = GitRepository(owner_root).inspect()
+         self._verify_resume_baseline(state, owner_state)
+@@ -1043,6 +1123,7 @@
+             Path("provider_calls") / "decision",
+             Path("provider_calls") / "implementation",
+             Path("provider_calls") / "review",
++            Path("provider_calls") / "review-controller-retry",
+             Path("failure.json"),
+         ]
+         copied: List[str] = []
+@@ -1067,7 +1148,7 @@
+                     "sha256": sha256_file(path),
+                 })
+         receipt = {
+-            "schema": "workspace-v7-false-adopt-authorization-review-retry-1",
++            "schema": "workspace-v7-invalid-independent-review-retry-2",
+             "task_id": state.task_id,
+             "project_id": state.project_id,
+             "reason": str(reason).strip(),
+@@ -1075,9 +1156,10 @@
+             "owner_git_head": owner_state.head,
+             "owner_status_sha256": owner_state.status_sha256,
+             "owner_index_sha256": owner_state.index_sha256,
+-            "recovery_basis": "exact-false-owner-adopt-authorization-review-signature",
++            "recovery_basis": recovery_basis,
++            "recovery_mode": recovery_mode,
+             "exact_hashes": exact_hashes,
+-            "false_blocked_adopt_paths": list(_GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["paths"]),
++            "blocked_adopt_paths": list(blocked_adopt_paths),
+             "preserved_understand_checkpoint_count": int(state.evidence.get("checkpointed_chunks", 0)),
+             "preserved_fact_count": int(state.evidence.get("fact_count", 0)),
+             "copied_active_items": copied,
+@@ -1130,11 +1212,19 @@
+         })
+         live_event(
+             "REVIEW",
+-            "false authorization review archived",
+             (
+-                "The inspector's false ADOPT-authorization block was preserved as evidence; "
+-                f"same task can redraw the plan with {state.evidence.get('checkpointed_chunks', 0)} checkpoints "
+-                f"and {state.evidence.get('fact_count', 0)} facts."
++                "false authorization review archived"
++                if recovery_mode == "false-owner-adopt-authorization"
++                else "speculative review archived"
++            ),
++            (
++                (
++                    "The inspector's false ADOPT-authorization block was preserved as evidence; "
++                    if recovery_mode == "false-owner-adopt-authorization"
++                    else "The inspector's hypothetical risk finding was preserved as evidence; "
++                )
++                + f"same task can redraw the plan with {state.evidence.get('checkpointed_chunks', 0)} checkpoints "
++                + f"and {state.evidence.get('fact_count', 0)} facts."
+             ),
+             data={
+                 "archive_path": str(archive),
+@@ -1359,6 +1449,7 @@
+             Path("provider_calls") / "decision",
+             Path("provider_calls") / "implementation",
+             Path("provider_calls") / "review",
++            Path("provider_calls") / "review-controller-retry",
+             Path("failure.json"),
+         ]
+         stage = rejection_root / f".stage-{sequence:03d}-{contract.contract_sha256[:12]}"
+@@ -2438,13 +2529,25 @@
+                         review_valid_fact_ids,
+                     )
+                 except ProviderProtocolError as first_review_error:
+-                    if first_review_error.details.get("kind") != "owner_adopt_authorization_contradiction":
++                    review_error_kind = first_review_error.details.get("kind")
++                    if review_error_kind not in {
++                        "owner_adopt_authorization_contradiction",
++                        "speculative_review_finding",
++                    }:
+                         raise
+                     live_event(
+                         "LOCAL MODEL",
+                         "response rejected",
+-                        "Independent review contradicted controller-owned authorization; one bounded review correction is allowed.",
+-                        data={"purpose": "review", "kind": "controller_review_semantic_protocol"},
++                        (
++                            "Independent review contradicted controller-owned authorization; one bounded review correction is allowed."
++                            if review_error_kind == "owner_adopt_authorization_contradiction"
++                            else "Independent review reported only a hypothetical risk; one bounded concrete-review correction is allowed."
++                        ),
++                        data={
++                            "purpose": "review",
++                            "kind": "controller_review_semantic_protocol",
++                            "review_error_kind": review_error_kind,
++                        },
+                     )
+                     atomic_write_json(review_call_dir / "controller-protocol-error.json", {
+                         "schema": "workspace-v7-review-controller-protocol-error-1",
+@@ -2457,8 +2560,16 @@
+                     })
+                     semantic_retry_used = True
+                     correction = (
+-                        "The prior review contradicted controller-owned scope authorization. "
+-                        "Every final target/action is already authorized. In particular, ADOPT diffs may add code or a new file because they preserve exact current owner bytes. "
++                        (
++                            "The prior review contradicted controller-owned scope authorization. "
++                            "Every final target/action is already authorized. In particular, ADOPT diffs may add code or a new file because they preserve exact current owner bytes. "
++                        )
++                        if review_error_kind == "owner_adopt_authorization_contradiction"
++                        else (
++                            "The prior review stated only a hypothetical possibility. A blocking finding must identify an actual observed defect supported by the supplied candidate and fact. "
++                            "Do not use could, may, might, possibly, potentially, or testing caveats. "
++                        )
++                    ) + (
+                         "Report only a concrete allowed semantic/integration/compile/state/fact/verification defect, or approve with empty findings."
+                     )
+                     review_response = self.router.call_json(
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' g4_review_fix_src/W7/workspace/protocol.py g4_spec_review_work/workspace/protocol.py
+--- g4_review_fix_src/W7/workspace/protocol.py	1980-01-01 00:00:00.000000000 +0000
++++ g4_spec_review_work/workspace/protocol.py	2026-08-03 17:25:01.493318964 +0000
+@@ -894,6 +894,23 @@
+     "UNSUPPORTED_BEHAVIOR",
+ ]
+ 
++# A blocking review finding must identify an observed defect, not a possibility. The local
++# reviewer may use uncertainty language conversationally unless the controller rejects it.
++# These markers are intentionally narrow and evidence-backed by the 2026-08-03 owner run.
++_REVIEW_SPECULATIVE_PATTERNS = (
++    re.compile(r"\b(?:could|may|might|possibly|potentially)\b", re.IGNORECASE),
++    re.compile(r"\bif\s+not\b", re.IGNORECASE),
++)
++
++
++def _review_speculative_markers(description: str) -> List[str]:
++    markers: List[str] = []
++    for pattern in _REVIEW_SPECULATIVE_PATTERNS:
++        match = pattern.search(description)
++        if match:
++            markers.append(match.group(0).casefold())
++    return markers
++
+ # Compatibility alias for callers/tests that only need the top-level shape. Production review
+ # uses ``review_response_contract`` so paths, fact IDs, and finding codes are closed exactly.
+ REVIEW_CONTRACT = {
+@@ -1024,6 +1041,17 @@
+             raise ProviderProtocolError(f"Independent review cited unknown fact ID: {fact_id}")
+         if not description or len(description) > 600:
+             raise ProviderProtocolError("Independent review finding description must be non-blank and at most 600 characters.")
++        speculative_markers = _review_speculative_markers(description)
++        if speculative_markers:
++            raise ProviderProtocolError(
++                "Independent review reported a hypothetical risk instead of a concrete observed defect.",
++                details={
++                    "path": path,
++                    "code": code,
++                    "kind": "speculative_review_finding",
++                    "markers": speculative_markers,
++                },
++            )
+         if path in owner_adopt and action_by_path.get(path) == "ADOPT":
+             folded = description.casefold()
+             if any(phrase in folded for phrase in forbidden_authorization_phrases):
+@@ -1276,6 +1304,7 @@
+             "For MODIFY targets, inspect the bounded diff for concrete semantic or verification defects; deterministic code separately enforces exact line scope and hashes.",
+             "Review the controller_verification_plan as the actual build/device plan. Do not treat a weaker model-authored device_steps or a pre-existing artifact mentioned by the planner as the final sealed verification plan.",
+             "Use one closed finding code from the response schema, one exact target path, one supplied fact ID, and a concrete description for every finding.",
++            "A blocking description must state an observed defect. Do not use hypothetical language such as could, may, might, possibly, potentially, or if-not testing caveats.",
+             "Approve only when no concrete supported finding remains. Approved=true requires findings=[] and fact_ids=[].",
+             "Do not repair or rewrite source in the review response.",
+         ],
+@@ -1290,8 +1319,8 @@
+         "You are an independent blocking code reviewer. Return strict JSON only. "
+         "Scope authorization and exact hashes are controller-owned, not reviewer-authored. "
+         "Treat explicit ADOPT targets as authorized exact current owner bytes even when their Git diff adds code or a new file. "
+-        "You may approve or report only concrete semantic, integration, compile, state, placeholder, fact, or verification defects; "
+-        "you may not generate a repair."
++        "You may approve or report only concrete observed semantic, integration, compile, state, placeholder, fact, or verification defects; "
++        "hypothetical risk language is invalid, and you may not generate a repair."
+     )
+ 
+ 

@@ -124,3 +124,13 @@ Correction: accept the exact legacy missing-attempt shape only when the fixed me
 - The same decision carried a model-authored desktop check treating the pre-existing APK as build proof and only a preliminary `launch_activity` device step.
 - Correction: closed review protocol, explicit controller authorization matrix, one bounded authorization-contradiction retry, exact false-review transaction recovery, controller-owned stale-artifact/build/fresh-APK/scope/rollback checks, and the actual grouped device plan supplied to review.
 - Echo mutation, approval, build, phone action, commit, and side effects: none.
+
+## 2026-08-03 — Independent review blocked on a hypothetical risk
+
+- `G4_REVIEW_AUTHORIZATION_FIX` passed 332/332 Windows tests, real local-model acceptance, transactional installation, runtime preservation, Echo read-only preflight, and exact prior-review recovery.
+- Same-task continuity remained intact: UNDERSTAND attempt 1, 49 checkpoints, 207 facts, 4/4 targets, and 11/11 owner criteria.
+- The exact MainActivity one-line candidate remained `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`.
+- The independent reviewer returned `UNSAFE_STATE_CHANGE` on `EmbeddedArtworkFetcher.kt` but described only a possibility: the ADOPT target *could potentially* create unsafe state or unexpected behavior *if not properly tested*.
+- Root cause: review semantic validation checked closed codes/paths/facts and authorization contradictions, but did not enforce the promised requirement that a blocking finding be concrete and observed.
+- Correction: reject narrow evidence-backed hypothetical markers, type the defect as `speculative_review_finding`, allow one bounded concrete-review retry, keep concrete findings blocking, recover only the exact current transaction, and show exact findings in the owner worksite.
+- Echo mutation, approval, build, phone action, commit, and side effects: none.

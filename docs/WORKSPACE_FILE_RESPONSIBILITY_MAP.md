@@ -187,3 +187,16 @@ Every shipped file is represented. The two map files and `RELEASE_MANIFEST.json`
 | `tests/test_gate4_review_authorization.py` | Proves closed review protocol, concrete findings remain blocking, exact false-review recovery, wrong-hash fail-closed behavior, and stale APK cannot serve as build proof. | Regression certification |
 | `GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_REAL_EVIDENCE_REPLAY.json` | Machine-readable exact replay of the 2026-08-03 false review, target authorization matrix, candidate seals, and correction boundary. | Real owner evidence |
 | `docs/GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_CORRECTION.md` | Human-readable evidence, root cause, correction, retained blockers, and next owner boundary. | Gate 4 handoff |
+
+## Gate-4 concrete independent-review correction surfaces
+
+| Path | Responsibility | Gate evidence |
+|---|---|---|
+| `workspace/protocol.py` | Rejects hypothetical blocking descriptions as typed `speculative_review_finding` protocol defects while preserving concrete blockers. | Gate 4 review semantics |
+| `workspace/orchestrator.py` | Allows one bounded concrete-review retry and archives only the exact current hypothetical finding under all existing task/Git/target/candidate/authorization guards. | Gate 4 recovery and review retry |
+| `workspace/live_progress.py` | Prints exact review finding code, path, and description and explains exact hypothetical-review archival. | Owner observability |
+| `workspace/construction_site.py` | Includes the exact speculative-review recovery shape in the single owner session. | Owner acceptance |
+| `tests/test_gate4_review_authorization.py` | Replays the exact current finding, proves hypothetical rejection, concrete blocker preservation, wrong-candidate fail-closed behavior, and exact recovery. | Regression certification |
+| `tests/test_live_progress.py` | Proves exact finding visibility and speculative-review archival messaging. | Owner observability certification |
+| `GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json` | Machine-readable replay of the 2026-08-03 hypothetical `UNSAFE_STATE_CHANGE` finding and protected task state. | Real owner evidence |
+| `docs/GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION.md` | Human-readable evidence, root cause, bounded correction, recovery identity, and verification. | Gate 4 handoff |

@@ -894,6 +894,23 @@ _REVIEW_FINDING_CODES = [
     "UNSUPPORTED_BEHAVIOR",
 ]
 
+# A blocking review finding must identify an observed defect, not a possibility. The local
+# reviewer may use uncertainty language conversationally unless the controller rejects it.
+# These markers are intentionally narrow and evidence-backed by the 2026-08-03 owner run.
+_REVIEW_SPECULATIVE_PATTERNS = (
+    re.compile(r"\b(?:could|may|might|possibly|potentially)\b", re.IGNORECASE),
+    re.compile(r"\bif\s+not\b", re.IGNORECASE),
+)
+
+
+def _review_speculative_markers(description: str) -> List[str]:
+    markers: List[str] = []
+    for pattern in _REVIEW_SPECULATIVE_PATTERNS:
+        match = pattern.search(description)
+        if match:
+            markers.append(match.group(0).casefold())
+    return markers
+
 # Compatibility alias for callers/tests that only need the top-level shape. Production review
 # uses ``review_response_contract`` so paths, fact IDs, and finding codes are closed exactly.
 REVIEW_CONTRACT = {
@@ -1024,6 +1041,17 @@ def validate_review_response(
             raise ProviderProtocolError(f"Independent review cited unknown fact ID: {fact_id}")
         if not description or len(description) > 600:
             raise ProviderProtocolError("Independent review finding description must be non-blank and at most 600 characters.")
+        speculative_markers = _review_speculative_markers(description)
+        if speculative_markers:
+            raise ProviderProtocolError(
+                "Independent review reported a hypothetical risk instead of a concrete observed defect.",
+                details={
+                    "path": path,
+                    "code": code,
+                    "kind": "speculative_review_finding",
+                    "markers": speculative_markers,
+                },
+            )
         if path in owner_adopt and action_by_path.get(path) == "ADOPT":
             folded = description.casefold()
             if any(phrase in folded for phrase in forbidden_authorization_phrases):
@@ -1276,6 +1304,7 @@ def review_prompt_payload(
             "For MODIFY targets, inspect the bounded diff for concrete semantic or verification defects; deterministic code separately enforces exact line scope and hashes.",
             "Review the controller_verification_plan as the actual build/device plan. Do not treat a weaker model-authored device_steps or a pre-existing artifact mentioned by the planner as the final sealed verification plan.",
             "Use one closed finding code from the response schema, one exact target path, one supplied fact ID, and a concrete description for every finding.",
+            "A blocking description must state an observed defect. Do not use hypothetical language such as could, may, might, possibly, potentially, or if-not testing caveats.",
             "Approve only when no concrete supported finding remains. Approved=true requires findings=[] and fact_ids=[].",
             "Do not repair or rewrite source in the review response.",
         ],
@@ -1290,8 +1319,8 @@ def review_system_prompt() -> str:
         "You are an independent blocking code reviewer. Return strict JSON only. "
         "Scope authorization and exact hashes are controller-owned, not reviewer-authored. "
         "Treat explicit ADOPT targets as authorized exact current owner bytes even when their Git diff adds code or a new file. "
-        "You may approve or report only concrete semantic, integration, compile, state, placeholder, fact, or verification defects; "
-        "you may not generate a repair."
+        "You may approve or report only concrete observed semantic, integration, compile, state, placeholder, fact, or verification defects; "
+        "hypothetical risk language is invalid, and you may not generate a repair."
     )
 
 

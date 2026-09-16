@@ -1,9 +1,9 @@
 {
   "schema": "workspace-v7-offline-acceptance-report-2",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INDEPENDENT-REVIEW-AUTHORIZATION-AND-VERIFICATION-PLAN-CORRECTION-CANDIDATE-20260803",
-  "candidate": "GATE4_INDEPENDENT_REVIEW_AUTHORIZATION_AND_VERIFICATION_PLAN_CORRECTION",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONCRETE-INDEPENDENT-REVIEW-CORRECTION-CANDIDATE-20260803",
+  "candidate": "GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION",
   "compileall": "PASS",
-  "test_count": 332,
+  "test_count": 337,
   "module_count": 23,
   "module_results": [
     {
@@ -99,8 +99,8 @@
     },
     {
       "module": "test_gate4_review_authorization.py",
-      "tests": 8,
-      "passed": 8,
+      "tests": 11,
+      "passed": 11,
       "failed": 0,
       "status": "PASS"
     },
@@ -120,8 +120,8 @@
     },
     {
       "module": "test_live_progress.py",
-      "tests": 7,
-      "passed": 7,
+      "tests": 9,
+      "passed": 9,
       "failed": 0,
       "status": "PASS"
     },
@@ -170,30 +170,38 @@
   ],
   "focused_gate4_tests": {
     "module": "test_gate4_review_authorization.py",
-    "tests": 8,
-    "passed": 8,
+    "tests": 11,
+    "passed": 11,
     "failed": 0,
     "coverage": [
       "closed review response protocol",
       "explicit owner ADOPT authorization matrix",
       "authorization contradiction fails as protocol",
-      "concrete compile finding remains blocking",
+      "exact speculative owner-ADOPT risk fails as typed protocol",
+      "concrete compile and unsafe-state findings remain blocking",
       "approved review requires empty findings/fact_ids",
-      "exact false-review transaction recovery",
-      "wrong evidence hash fails without state change",
+      "exact false-authorization transaction recovery",
+      "exact speculative-review transaction recovery",
+      "wrong candidate seal fails without state change",
       "pre-existing APK cannot prove guarded build success"
     ]
   },
   "real_failure_replay": {
-    "file": "GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_REAL_EVIDENCE_REPLAY.json",
-    "source_archive_sha256": "db8f9c32adaa634164de90988b6977802263d0b2f12bb71120bfddab25e5f868",
-    "manifest_entries_verified": 553,
-    "manifest_errors": 0
+    "file": "GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json",
+    "source_session_log": "construction-site-20260803-215431.log",
+    "exact_code": "UNSAFE_STATE_CHANGE",
+    "exact_path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+    "exact_fact_id": "82fac14678daeedc6ef5",
+    "hypothetical_markers": [
+      "could",
+      "potentially",
+      "if not"
+    ]
   },
   "construction_execution": {
     "mode": "23 isolated unittest modules plus compileall",
     "status": "PASS",
-    "note": "The container aggregate command exceeded the external tool session limit after completed modules; every module was then executed independently with an explicit timeout and all 332 tests passed."
+    "note": "Every module was executed independently with explicit process boundaries; all 337 tests passed. The exact Windows owner acceptance and real local-model probes remain pending for this release."
   },
   "real_local_model_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
   "windows_owner_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",

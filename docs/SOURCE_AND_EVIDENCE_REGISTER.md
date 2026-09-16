@@ -95,3 +95,16 @@ The full path-level source index is `context/source_index.json`; Echo and Worksp
 - Review response SHA-256: `36596a69528bb410f39e2c55257146daf6fc6c850f4e4aecccdde889cef97f7e`
 - Candidate `MainActivity.kt` SHA-256: `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`
 - Classification: `VERIFIED_REPORT` and `VERIFIED_SOURCE` from the exact durable task snapshot; no Echo mutation.
+
+## 2026-08-03 speculative independent-review evidence
+
+- Technical session log: `construction-site-20260803-215431.log`
+- Prior release acceptance: 332/332 Windows tests PASS; both real local-model checks PASS.
+- Task continuity: UNDERSTAND attempt 1; 49 checkpoints; 207 facts; 4/4 required targets; 11/11 owner criteria.
+- Candidate `MainActivity.kt` SHA-256: `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`
+- Exact finding code: `UNSAFE_STATE_CHANGE`
+- Exact finding path: `app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt`
+- Exact fact ID: `82fac14678daeedc6ef5`
+- Proven hypothetical markers: `could`, `potentially`, `if not`
+- Classification: `VERIFIED_REPORT`; no contract, approval, Echo mutation, build, phone action, commit, or side effect.
+- Replay: `GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json`

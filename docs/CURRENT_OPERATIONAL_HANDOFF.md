@@ -43,3 +43,13 @@ The independent reviewer then blocked `App.kt` and `EmbeddedArtworkFetcher.kt` a
 The current correction closes review codes, paths, and supplied fact IDs; makes controller-owned ADOPT authorization explicit; permits one bounded correction only for the exact authorization contradiction; preserves concrete findings as blockers; and adds exact recovery for this evidence-sealed false-review transaction. For guarded baseline reconciliation, the controller now owns stale-artifact removal, exact Gradle execution, fresh APK identity, four-target scope/hashes, rollback, and the grouped device plan presented to the reviewer.
 
 Exact next action: run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from `G4_REVIEW_AUTHORIZATION_FIX`. Do not approve the resulting contract. Return the complete technical session log for independent contract inspection.
+
+## 2026-08-03 — Concrete independent-review correction
+
+The `G4_REVIEW_AUTHORIZATION_FIX` owner run passed 332/332 Windows tests, both real local-model checks, transactional installation, runtime preservation, Echo read-only preflight, and exact archival of the earlier false-authorization review. The same task resumed with UNDERSTAND attempt 1, 49 checkpoints, and 207 facts; produced all 4/4 required targets and 11/11 owner completion conditions; materialized the exact one-line `MainActivity.kt` candidate SHA-256 `3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`; and reached independent review without touching Echo Music.
+
+The reviewer then blocked `EmbeddedArtworkFetcher.kt` using `UNSAFE_STATE_CHANGE`, but the description stated only that the ADOPT target *could potentially* cause unsafe state or unexpected behavior *if not properly tested*. No actual defect was identified. The prior semantic validator rejected authorization contradictions but did not reject hypothetical uncertainty language.
+
+The current correction requires every blocking finding to state an observed defect; treats the exact uncertainty markers proven by the owner run as typed `speculative_review_finding` protocol failures; allows one bounded concrete-review retry; keeps concrete findings blocking; adds exact guarded recovery for the current transaction; and prints the exact finding code, path, and description in the Construction-Site View.
+
+Exact next action: run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from `G4_CONCRETE_REVIEW_FIX`. Do not approve any resulting contract. Return the complete technical session log for independent inspection.

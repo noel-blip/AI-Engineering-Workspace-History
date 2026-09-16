@@ -210,3 +210,16 @@ Implemented layers:
 - plain-language Construction View translation for exact false-review archival.
 
 Construction verification: 332/332 tests passed across 23 isolated modules; compileall passed. Exact Windows acceptance and real Ollama acceptance remain required for this release.
+
+## 2026-08-03 concrete independent-review correction
+
+Implemented layers:
+
+- deterministic rejection of hypothetical blocking descriptions using the exact uncertainty markers proven by the owner session;
+- typed `speculative_review_finding` protocol evidence;
+- one bounded semantic retry for either authorization contradiction or speculative finding;
+- preservation of concrete compile, integration, state, behavior, fact, placeholder, and verification findings as blockers;
+- exact current speculative-review transaction recovery under all existing task, phase, approval, side-effect, Git, target-byte, candidate, review-request authorization, durable-failure, and review-response guards;
+- exact reviewer finding display in the Construction-Site View.
+
+Construction verification: 337/337 tests passed across 23 isolated modules; compileall passed. Exact Windows acceptance and real Ollama acceptance remain required for this release.

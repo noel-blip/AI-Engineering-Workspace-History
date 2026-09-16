@@ -197,3 +197,16 @@ No missing gate may be replaced by a screenshot-only or model-authored PASS.
 | Legacy recovery receipt | records `exact-legacy-state-boundary-signature` and `legacy_attempt_field_missing: true` |
 | Construction View recovery blocker | prints attempt-field presence and required immutable seal |
 | Exact Windows owner acceptance for this release | PENDING |
+
+## Gate 4 concrete independent-review checks
+
+| Check | Required result |
+|---|---|
+| Exact 2026-08-03 speculative `UNSAFE_STATE_CHANGE` finding | REJECT as `speculative_review_finding` |
+| One bounded correction after speculative finding | ALLOWED |
+| Second speculative response | BLOCK with preserved evidence |
+| Concrete unsafe-state finding without uncertainty language | VALID and BLOCKING |
+| Exact speculative transaction recovery | PASS only with all task/Git/target/candidate/authorization guards |
+| Wrong candidate hash or authorization record | BLOCK with no state change |
+| Construction View on review block | prints exact code, path, and description |
+| Exact Windows owner acceptance for this release | PENDING |

@@ -135,6 +135,22 @@ _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE = {
     ],
 }
 
+_GATE4_SPECULATIVE_ADOPT_REVIEW_SIGNATURE = {
+    "candidate_mainactivity_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "finding": {
+        "code": "UNSAFE_STATE_CHANGE",
+        "description": (
+            "The adoption of EmbeddedArtworkFetcher introduces a new component to the ImageLoader "
+            "that handles embedded artwork extraction. This change could potentially introduce unsafe "
+            "state changes or unexpected behavior if not properly tested."
+        ),
+        "fact_id": "82fac14678daeedc6ef5",
+        "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+    },
+    "authorization_basis": "OWNER_EXPLICIT_EXACT_CURRENT_BYTES",
+    "recovery_basis": "exact-speculative-owner-adopt-review-signature",
+}
+
 _SUPPORTED_DEVICE_ACTIONS = {
     "launch_activity",
     "wait",
@@ -485,6 +501,7 @@ class WorkspaceOrchestrator:
             Path("provider_calls") / "decision",
             Path("provider_calls") / "implementation",
             Path("provider_calls") / "review",
+            Path("provider_calls") / "review-controller-retry",
             Path("failure.json"),
         ]
         existing_items = [relative for relative in stale_items if (task_root / relative).exists()]
@@ -863,12 +880,12 @@ class WorkspaceOrchestrator:
         request: TaskRequest,
         reason: str,
     ) -> TaskState:
-        """Archive only the exact 2026-08-03 false ADOPT-authorization review block.
+        """Archive only an exact evidence-backed invalid independent-review transaction.
 
-        The candidate had four controller-authorized targets and exact owner ADOPT paths in the
-        review request. The independent model nevertheless blocked App.kt and
-        EmbeddedArtworkFetcher.kt merely because their expected Git diffs added code/new-file
-        bytes. This recovery is sealed to that exact durable transaction and preserves UNDERSTAND.
+        Supported shapes are closed to the two 2026-08-03 owner runs: the false claim that
+        owner-authorized ADOPT targets were unauthorized, and the exact hypothetical
+        EmbeddedArtworkFetcher unsafe-state claim. Every Git, target-byte, task, approval,
+        side-effect, request-authorization, candidate, and durable-failure guard remains active.
         """
 
         approval_path = task_root / "approval" / "owner-approval.json"
@@ -940,18 +957,8 @@ class WorkspaceOrchestrator:
             "review_response_sha256": sha256_file(review_response_path),
             "candidate_mainactivity_sha256": sha256_file(candidate_main_path),
         }
-        mismatched_hashes = {
-            key: {"expected": _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE[key], "actual": actual}
-            for key, actual in exact_hashes.items()
-            if actual.casefold() != str(_GATE4_FALSE_ADOPT_REVIEW_SIGNATURE[key]).casefold()
-        }
-        if mismatched_hashes:
-            raise ContractError(
-                "False-review recovery does not match the exact owner evidence seals.",
-                details={"mismatched_hashes": mismatched_hashes},
-            )
 
-        expected_findings = [
+        legacy_findings = [
             {
                 "description": "The unified_diff for app/src/main/kotlin/com/music/echo/App.kt includes an addition of 'EmbeddedArtworkFetcher.Factory()' which is not explicitly authorized in the owner_goal.",
                 "fact_id": _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["fact_id"],
@@ -961,10 +968,56 @@ class WorkspaceOrchestrator:
                 "fact_id": _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["fact_id"],
             },
         ]
+        legacy_review = {"approved": False, "fact_ids": [], "findings": legacy_findings}
+        speculative_finding = dict(_GATE4_SPECULATIVE_ADOPT_REVIEW_SIGNATURE["finding"])
+        speculative_review = {
+            "approved": False,
+            "fact_ids": [speculative_finding["fact_id"]],
+            "findings": [speculative_finding],
+        }
         review = load_json(review_path)
-        if review != {"approved": False, "fact_ids": [], "findings": expected_findings}:
-            raise ContractError("False-review recovery findings differ from the exact observed false block.")
-        if state.failure.get("details", {}).get("findings") != expected_findings:
+        if review == legacy_review:
+            recovery_mode = "false-owner-adopt-authorization"
+            expected_failure_findings = legacy_findings
+            blocked_adopt_paths = list(_GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["paths"])
+            recovery_basis = "exact-false-owner-adopt-authorization-review-signature"
+            mismatched_hashes = {
+                key: {"expected": _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE[key], "actual": actual}
+                for key, actual in exact_hashes.items()
+                if actual.casefold() != str(_GATE4_FALSE_ADOPT_REVIEW_SIGNATURE[key]).casefold()
+            }
+            if mismatched_hashes:
+                raise ContractError(
+                    "False-review recovery does not match the exact owner evidence seals.",
+                    details={"mismatched_hashes": mismatched_hashes},
+                )
+        elif review == speculative_review:
+            recovery_mode = "speculative-owner-adopt-risk"
+            expected_failure_findings = [speculative_finding]
+            blocked_adopt_paths = [speculative_finding["path"]]
+            recovery_basis = str(_GATE4_SPECULATIVE_ADOPT_REVIEW_SIGNATURE["recovery_basis"])
+            expected_candidate = str(_GATE4_SPECULATIVE_ADOPT_REVIEW_SIGNATURE["candidate_mainactivity_sha256"])
+            if exact_hashes["candidate_mainactivity_sha256"].casefold() != expected_candidate.casefold():
+                raise ContractError(
+                    "Speculative-review recovery candidate differs from the exact one-line MainActivity repair.",
+                    details={
+                        "expected": expected_candidate,
+                        "actual": exact_hashes["candidate_mainactivity_sha256"],
+                    },
+                )
+            try:
+                parsed_response = json.loads(review_response_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                raise ContractError("Speculative-review recovery response content is not exact JSON.") from exc
+            if parsed_response != speculative_review:
+                raise ContractError("Speculative-review recovery response content differs from review.json.")
+        else:
+            raise ContractError(
+                "False-review recovery does not support the current independent-review finding shape.",
+                details={"review": review},
+            )
+
+        if state.failure.get("details", {}).get("findings") != expected_failure_findings:
             raise ContractError("False-review recovery failure findings differ from the review receipt.")
 
         review_request = load_json(review_request_path)
@@ -1000,12 +1053,39 @@ class WorkspaceOrchestrator:
                 "False-review recovery target/action matrix differs from the exact four-piece plan.",
                 details={"expected": expected_actions, "actual": target_actions},
             )
-        for path in _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["paths"]:
+        owner_adopt = {normalize_relative_path(item) for item in request.adopt_existing_paths}
+        for path in blocked_adopt_paths:
             normalized = normalize_relative_path(path)
-            if normalized not in {normalize_relative_path(item) for item in request.adopt_existing_paths}:
+            if normalized not in owner_adopt:
                 raise ContractError(f"False-review recovery path is not owner-authorized ADOPT: {normalized}")
             if target_actions.get(normalized) != "ADOPT":
                 raise ContractError(f"False-review recovery path was not sealed as ADOPT: {normalized}")
+
+        if recovery_mode == "speculative-owner-adopt-risk":
+            authorization = review_user.get("controller_authorization")
+            if not isinstance(authorization, list):
+                raise ContractError("Speculative-review recovery controller authorization matrix is missing.")
+            authorization_by_path = {
+                normalize_relative_path(str(item.get("path", ""))): item
+                for item in authorization
+                if isinstance(item, Mapping)
+            }
+            fetcher_path = normalize_relative_path(speculative_finding["path"])
+            fetcher_authorization = authorization_by_path.get(fetcher_path)
+            expected_fetcher_hash = str(request.required_file_sha256.get(fetcher_path, ""))
+            if not isinstance(fetcher_authorization, Mapping):
+                raise ContractError("Speculative-review recovery lacks the fetcher authorization record.")
+            if (
+                str(fetcher_authorization.get("action", "")).upper() != "ADOPT"
+                or fetcher_authorization.get("authorization_basis")
+                != _GATE4_SPECULATIVE_ADOPT_REVIEW_SIGNATURE["authorization_basis"]
+                or str(fetcher_authorization.get("before_sha256", "")).casefold() != expected_fetcher_hash.casefold()
+                or str(fetcher_authorization.get("after_sha256", "")).casefold() != expected_fetcher_hash.casefold()
+            ):
+                raise ContractError(
+                    "Speculative-review recovery authorization record differs from the exact owner-authorized current bytes.",
+                    details={"authorization": dict(fetcher_authorization)},
+                )
 
         owner_root = Path(profile.project_root).resolve()
         owner_state = GitRepository(owner_root).inspect()
@@ -1043,6 +1123,7 @@ class WorkspaceOrchestrator:
             Path("provider_calls") / "decision",
             Path("provider_calls") / "implementation",
             Path("provider_calls") / "review",
+            Path("provider_calls") / "review-controller-retry",
             Path("failure.json"),
         ]
         copied: List[str] = []
@@ -1067,7 +1148,7 @@ class WorkspaceOrchestrator:
                     "sha256": sha256_file(path),
                 })
         receipt = {
-            "schema": "workspace-v7-false-adopt-authorization-review-retry-1",
+            "schema": "workspace-v7-invalid-independent-review-retry-2",
             "task_id": state.task_id,
             "project_id": state.project_id,
             "reason": str(reason).strip(),
@@ -1075,9 +1156,10 @@ class WorkspaceOrchestrator:
             "owner_git_head": owner_state.head,
             "owner_status_sha256": owner_state.status_sha256,
             "owner_index_sha256": owner_state.index_sha256,
-            "recovery_basis": "exact-false-owner-adopt-authorization-review-signature",
+            "recovery_basis": recovery_basis,
+            "recovery_mode": recovery_mode,
             "exact_hashes": exact_hashes,
-            "false_blocked_adopt_paths": list(_GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["paths"]),
+            "blocked_adopt_paths": list(blocked_adopt_paths),
             "preserved_understand_checkpoint_count": int(state.evidence.get("checkpointed_chunks", 0)),
             "preserved_fact_count": int(state.evidence.get("fact_count", 0)),
             "copied_active_items": copied,
@@ -1130,11 +1212,19 @@ class WorkspaceOrchestrator:
         })
         live_event(
             "REVIEW",
-            "false authorization review archived",
             (
-                "The inspector's false ADOPT-authorization block was preserved as evidence; "
-                f"same task can redraw the plan with {state.evidence.get('checkpointed_chunks', 0)} checkpoints "
-                f"and {state.evidence.get('fact_count', 0)} facts."
+                "false authorization review archived"
+                if recovery_mode == "false-owner-adopt-authorization"
+                else "speculative review archived"
+            ),
+            (
+                (
+                    "The inspector's false ADOPT-authorization block was preserved as evidence; "
+                    if recovery_mode == "false-owner-adopt-authorization"
+                    else "The inspector's hypothetical risk finding was preserved as evidence; "
+                )
+                + f"same task can redraw the plan with {state.evidence.get('checkpointed_chunks', 0)} checkpoints "
+                + f"and {state.evidence.get('fact_count', 0)} facts."
             ),
             data={
                 "archive_path": str(archive),
@@ -1359,6 +1449,7 @@ class WorkspaceOrchestrator:
             Path("provider_calls") / "decision",
             Path("provider_calls") / "implementation",
             Path("provider_calls") / "review",
+            Path("provider_calls") / "review-controller-retry",
             Path("failure.json"),
         ]
         stage = rejection_root / f".stage-{sequence:03d}-{contract.contract_sha256[:12]}"
@@ -2438,13 +2529,25 @@ class WorkspaceOrchestrator:
                         review_valid_fact_ids,
                     )
                 except ProviderProtocolError as first_review_error:
-                    if first_review_error.details.get("kind") != "owner_adopt_authorization_contradiction":
+                    review_error_kind = first_review_error.details.get("kind")
+                    if review_error_kind not in {
+                        "owner_adopt_authorization_contradiction",
+                        "speculative_review_finding",
+                    }:
                         raise
                     live_event(
                         "LOCAL MODEL",
                         "response rejected",
-                        "Independent review contradicted controller-owned authorization; one bounded review correction is allowed.",
-                        data={"purpose": "review", "kind": "controller_review_semantic_protocol"},
+                        (
+                            "Independent review contradicted controller-owned authorization; one bounded review correction is allowed."
+                            if review_error_kind == "owner_adopt_authorization_contradiction"
+                            else "Independent review reported only a hypothetical risk; one bounded concrete-review correction is allowed."
+                        ),
+                        data={
+                            "purpose": "review",
+                            "kind": "controller_review_semantic_protocol",
+                            "review_error_kind": review_error_kind,
+                        },
                     )
                     atomic_write_json(review_call_dir / "controller-protocol-error.json", {
                         "schema": "workspace-v7-review-controller-protocol-error-1",
@@ -2457,8 +2560,16 @@ class WorkspaceOrchestrator:
                     })
                     semantic_retry_used = True
                     correction = (
-                        "The prior review contradicted controller-owned scope authorization. "
-                        "Every final target/action is already authorized. In particular, ADOPT diffs may add code or a new file because they preserve exact current owner bytes. "
+                        (
+                            "The prior review contradicted controller-owned scope authorization. "
+                            "Every final target/action is already authorized. In particular, ADOPT diffs may add code or a new file because they preserve exact current owner bytes. "
+                        )
+                        if review_error_kind == "owner_adopt_authorization_contradiction"
+                        else (
+                            "The prior review stated only a hypothetical possibility. A blocking finding must identify an actual observed defect supported by the supplied candidate and fact. "
+                            "Do not use could, may, might, possibly, potentially, or testing caveats. "
+                        )
+                    ) + (
                         "Report only a concrete allowed semantic/integration/compile/state/fact/verification defect, or approve with empty findings."
                     )
                     review_response = self.router.call_json(

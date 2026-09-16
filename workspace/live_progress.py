@@ -292,6 +292,11 @@ def _construction_message(stage: str, action: str, detail: str, data: Mapping[st
         lines.append("The completed app inspection, checkpoints, verified facts, Git state, and app bytes remain in place.")
         return lines
 
+    if action_key == "speculative review archived":
+        lines.append("The inspector's hypothetical risk claim was archived because it did not identify an observed defect.")
+        lines.append("The completed app inspection, checkpoints, verified facts, Git state, and app bytes remain in place.")
+        return lines
+
     if action_key == "model response complete":
         lines.append("The local worker finished its part. Deterministic safety checks are inspecting the result.")
         return lines
@@ -313,6 +318,16 @@ def _construction_message(stage: str, action: str, detail: str, data: Mapping[st
         else:
             lines.append("WORK STOPPED SAFELY before an unsafe step could continue.")
             lines.append(f"Reason: {detail}")
+            findings = details.get("findings", []) if isinstance(details, Mapping) else []
+            if isinstance(findings, list) and findings:
+                lines.append("Inspector finding(s):")
+                for finding in findings[:4]:
+                    if not isinstance(finding, Mapping):
+                        continue
+                    code = str(finding.get("code", "REVIEW_FINDING"))
+                    path = str(finding.get("path", "unknown target"))
+                    description = str(finding.get("description", "")).strip()
+                    lines.append(f"- {code} on {path}: {description}")
         lines.append("Echo Music is untouched. Completed evidence and checkpoints remain preserved.")
         return lines
 
