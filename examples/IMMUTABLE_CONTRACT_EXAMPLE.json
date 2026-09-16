@@ -1,0 +1,36 @@
+{
+  "contract_version": "1.0",
+  "contract_id": "EXAMPLE-NOT-EXECUTABLE",
+  "owner_approval": false,
+  "goal": "Replace this example with one evidence-proved bounded goal.",
+  "risk": "MEDIUM",
+  "expected_git_head": "REPLACE_WITH_EXACT_GIT_HEAD",
+  "evidence_files": [
+    {
+      "relative_path": "path/to/complete/supporting/source.kt",
+      "sha256": "REPLACE_WITH_EXACT_SHA256",
+      "role": "Explain why this complete file is required."
+    }
+  ],
+  "operations": [
+    {
+      "operation": "replace_file",
+      "relative_path": "path/to/approved/target.kt",
+      "new_text": "THE COMPLETE FINAL FILE TEXT GOES HERE",
+      "expected_before_sha256": "REPLACE_WITH_EXACT_SHA256",
+      "expected_after_sha256": "REPLACE_WITH_SHA256_OF_COMPLETE_FINAL_TEXT"
+    }
+  ],
+  "build": {
+    "tasks": ["assembleArm64FossDebug"],
+    "expected_artifacts": ["app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk"]
+  },
+  "desktop_verification": [
+    "List exact deterministic desktop evidence required."
+  ],
+  "device_verification": [
+    "List grouped runtime checks only when the goal requires phone evidence."
+  ],
+  "success_condition": "Define the exact GOAL_ACHIEVED condition.",
+  "semantic_review_required": true
+}

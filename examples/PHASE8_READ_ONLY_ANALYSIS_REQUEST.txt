@@ -1,0 +1,19 @@
+Echo Music Phase 8 — read-only evidence investigation only.
+
+Verified closed milestones:
+- Embedded local artwork is permanently fixed and runtime-verified. Do not investigate or modify artwork.
+- Phase 7 is closed. Do not revisit Phase 7.
+
+Current objective:
+Investigate the still-unresolved local-song technical-information experience. Determine, from complete current source and exact available evidence, what local metadata is already stored or retrievable for codec/format, bitrate, sample rate, channel count, bit depth, file size, and duration; where that information is currently displayed; and the smallest complete target scope required to improve it safely.
+
+Rules:
+- UNDERSTAND and DECIDE only.
+- Do not generate Kotlin/XML/source, patches, replacement snippets, or implementation text.
+- Do not assume a root cause or target file.
+- Select and read every required file in full, including call sites, data entities, scanner/retrieval path, UI display path, strings/resources, build/API contracts, and relevant current project documentation.
+- Every factual claim must cite one selected file and an exact excerpt.
+- Use BLOCKED_MISSING_EVIDENCE when any API contract, data flow, integration surface, runtime expectation, or success criterion is not proved.
+- READY_FOR_CONTRACT requires one bounded target set, exact build task, expected APK path, desktop checks, grouped phone checks if runtime behavior must be proved, rollback rule, and exact GOAL_ACHIEVED condition.
+- The output must be one read-only analysis ZIP. No Echo Music file may change.
+END
