@@ -263,7 +263,8 @@ class ExecutionEngine:
         if plan is None:
             raise ValueError("Cannot create an execution queue without a plan.")
 
-        goal = self._normalized_text(getattr(plan, "goal", ""))
+        raw_goal = str(getattr(plan, "goal", "") or "").strip()
+        goal = self._normalized_text(raw_goal)
         if not goal:
             raise ValueError("Implementation plan has no goal.")
 
@@ -307,10 +308,7 @@ class ExecutionEngine:
 
         for raw, description in implementation_entries:
             explicit_tasks = (
-                self.build_task_resolver.extract_explicit_tasks(
-                    description,
-                    include_generic=True,
-                )
+                self.build_task_resolver.extract_approved_tasks(description)
             )
             if explicit_tasks:
                 build_descriptions.append(description)
@@ -334,10 +332,12 @@ class ExecutionEngine:
             verification_requirements
         )
 
-        goal_tasks = self.build_task_resolver.extract_explicit_tasks(
-            goal,
-            include_generic=True,
-        )
+        # Preserve the original line boundaries while resolving the build
+        # command. The normalized goal is intentionally one line for reports,
+        # but feeding that flattened text to the wrapper parser previously
+        # allowed a later lifecycle heading (BUILD & VERIFY) to become a
+        # second Gradle task.
+        goal_tasks = self.build_task_resolver.extract_approved_tasks(raw_goal)
         if not build_tasks and goal_tasks:
             build_tasks.extend(goal_tasks)
             build_descriptions.append(
@@ -1221,6 +1221,21 @@ class ExecutionEngine:
                     gradle_tasks = resolution.tasks
                     task.payload["gradle_tasks"] = list(gradle_tasks)
                     resolution_evidence.extend(resolution.evidence)
+
+                # Canonicalize again at execution time so a stale queue or
+                # imported payload cannot widen a specific approved task with
+                # an accidental generic lifecycle token.
+                original_gradle_tasks = list(gradle_tasks)
+                gradle_tasks = self.build_task_resolver.canonicalize_task_set(
+                    gradle_tasks
+                )
+                if gradle_tasks != original_gradle_tasks:
+                    resolution_evidence.append(
+                        "Canonical Gradle task set: "
+                        + ", ".join(gradle_tasks)
+                        + " (discarded accidental generic task token(s))."
+                    )
+                    task.payload["gradle_tasks"] = list(gradle_tasks)
 
                 # Final safety check prevents prose tokens from reaching Gradle.
                 invalid = [

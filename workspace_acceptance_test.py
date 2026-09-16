@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v2.1.0 deterministic decision compiler release.
+"""Offline acceptance suite for AI Engineering Workspace v2.2.0 deterministic decision compiler release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -31,6 +31,7 @@ from core.execution_engine import (
     ExecutionQueue,
 )
 from engines.code_review_engine import CodeReviewEngine
+from engines.build_engine import BuildEngine
 from engines.investigation_engine import investigate_request
 from engines.evaluation_engine import EvaluationEngine
 from engines.implementation_engine import (
@@ -310,6 +311,60 @@ def test_build_resolution() -> None:
     assert resolver.extract_explicit_tasks(
         "Run testDebugUnitTest"
     ) == ["testDebugUnitTest"]
+
+
+def test_specific_task_supersedes_accidental_generic_build() -> None:
+    resolver = BuildTaskResolver()
+    flattened = (
+        "Build command: gradlew.bat assembleArm64FossDebug "
+        "MANDATORY SIX-PHASE LIFECYCLE UNDERSTAND DECIDE EXECUTE "
+        "BUILD VERIFY EVALUATE LEARN"
+    )
+    assert resolver.extract_approved_tasks(flattened) == [
+        "assembleArm64FossDebug"
+    ]
+    assert resolver.canonicalize_task_set(
+        ["assembleArm64FossDebug", "BUILD"]
+    ) == ["assembleArm64FossDebug"]
+
+
+def test_phase7_long_goal_schedules_only_approved_variant() -> None:
+    plan = TestPlan(
+        goal=phase7_execution_goal(),
+        target_files=["Echo-Music-main/app/src/main/kotlin/com/music/echo/MainActivity.kt"],
+        implementation_tasks=[
+            "Modify MainActivity.kt with the bounded Collector Mode transition."
+        ],
+        verification_plan=[
+            "Run grouped device verification after desktop completion."
+        ],
+    )
+    queue = ExecutionEngine().create_queue(plan)
+    build = next(
+        task for task in queue.tasks
+        if task.task_type == ExecutionTaskType.BUILD
+    )
+    assert build.payload["gradle_tasks"] == ["assembleArm64FossDebug"]
+    assert build.description == (
+        "Run approved Gradle task(s): assembleArm64FossDebug"
+    )
+
+
+def test_build_artifact_evidence_excludes_intermediates() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outer = Path(directory) / "outer"
+        outer.mkdir()
+        _, _ = create_phase7_execution_project(outer)
+        result = BuildEngine(str(outer)).run_gradle(
+            ["assembleArm64FossDebug"],
+            print_output=False,
+        )
+        assert result.success
+        paths = [artifact.relative_path for artifact in result.artifacts]
+        assert paths == [
+            "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk"
+        ], paths
+        assert not any("intermediates" in path for path in paths)
 
 
 def test_queue_normalization() -> None:
@@ -3752,12 +3807,21 @@ fun MainContent() {
 '''
     )
     (repo / "settings.gradle.kts").write_bytes(b'rootProject.name = "phase7"\n')
+    (repo / ".gitignore").write_bytes(b"**/build/\n")
     fake_gradle = repo / "fake_gradle.py"
     fake_gradle.write_bytes(
         b'''from pathlib import Path
+import sys
 import zipfile
+args = sys.argv[1:]
+if args != ['assembleArm64FossDebug']:
+    print('FAILURE: unexpected Gradle tasks: ' + repr(args))
+    raise SystemExit(17)
 artifact = Path('app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk')
 artifact.parent.mkdir(parents=True, exist_ok=True)
+intermediate = Path('app/build/intermediates/classes/debug/generated.jar')
+intermediate.parent.mkdir(parents=True, exist_ok=True)
+intermediate.write_bytes(b'intermediate')
 with zipfile.ZipFile(artifact, 'w', zipfile.ZIP_DEFLATED) as archive:
     archive.writestr('AndroidManifest.xml', b'manifest')
     archive.writestr('classes.dex', b'dex')
@@ -3795,6 +3859,9 @@ Investigate and fix the Collector Mode live-disable navigation defect so disabli
 
 Build command:
 gradlew.bat assembleArm64FossDebug
+
+MANDATORY SIX-PHASE LIFECYCLE
+UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
 
 Complete all desktop work before grouped device verification.
 '''
@@ -3849,6 +3916,66 @@ def test_phase7_implementation_compiles_without_model() -> None:
         assert source.is_file()
 
 
+def test_stale_execution_queue_discards_accidental_generic_build() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outer = Path(directory) / "outer"
+        outer.mkdir()
+        target, _ = create_phase7_execution_project(outer)
+        plan = TestPlan(
+            goal=phase7_execution_goal(),
+            target_files=[target],
+            implementation_tasks=[
+                (
+                    "In MainActivity.kt, add a previousCollectorMode state adjacent "
+                    "to rememberPreference(CollectorModeKey) so initial composition "
+                    "is not treated as a live mode change."
+                ),
+                (
+                    "Update LaunchedEffect(collectorMode, currentRoute): preserve "
+                    "the existing collectorMode=true redirect to Screens.Library.route; "
+                    "add a previousCollectorMode && !collectorMode branch that calls "
+                    "navController.navigate(Screens.Home.route) with "
+                    "popUpTo(navController.graph.startDestinationId) and "
+                    "launchSingleTop=true, then set previousCollectorMode=collectorMode."
+                ),
+            ],
+            verification_plan=[
+                "Run gradlew.bat assembleArm64FossDebug.",
+                "Verify APK integrity and repository diff scope.",
+                "Run grouped device verification after desktop completion.",
+            ],
+        )
+        engine = ExecutionEngine(
+            implementation_engine=ImplementationEngine(
+                NeverCallClient(), FakeRouter()
+            ),
+            code_review_engine=CodeReviewEngine(
+                NeverCallClient(), FakeRouter()
+            ),
+            verification_engine=VerificationEngine(),
+        )
+        queue = engine.create_queue(plan)
+        build_task = next(
+            task for task in queue.tasks
+            if task.task_type == ExecutionTaskType.BUILD
+        )
+        # Reproduce the exact v2.1.0 persisted queue defect. The execution-time
+        # guard must narrow it before Gradle sees the command.
+        build_task.payload["gradle_tasks"] = [
+            "assembleArm64FossDebug", "BUILD"
+        ]
+        status = engine.run_desktop_tasks(str(outer), queue)
+        assert status == "WAITING_FOR_DEVICE_VERIFICATION"
+        assert build_task.payload["gradle_tasks"] == [
+            "assembleArm64FossDebug"
+        ]
+        assert any(
+            "discarded accidental generic task" in evidence
+            for evidence in build_task.evidence
+        )
+        assert not queue.rollback_performed
+
+
 def test_phase7_full_desktop_execution_uses_no_model() -> None:
     with tempfile.TemporaryDirectory() as directory:
         outer = Path(directory) / "outer"
@@ -3892,6 +4019,13 @@ def test_phase7_full_desktop_execution_uses_no_model() -> None:
             verification_engine=VerificationEngine(),
         )
         queue = engine.create_queue(plan)
+        build_task = next(
+            task for task in queue.tasks
+            if task.task_type == ExecutionTaskType.BUILD
+        )
+        assert build_task.payload["gradle_tasks"] == [
+            "assembleArm64FossDebug"
+        ]
         status = engine.run_desktop_tasks(str(outer), queue)
         assert status == "WAITING_FOR_DEVICE_VERIFICATION", engine.generate_report(queue)
         text = source.read_text(encoding="utf-8")
@@ -3912,6 +4046,9 @@ def test_phase7_full_desktop_execution_uses_no_model() -> None:
 def main() -> int:
     tests = [
         test_build_resolution,
+        test_specific_task_supersedes_accidental_generic_build,
+        test_phase7_long_goal_schedules_only_approved_variant,
+        test_build_artifact_evidence_excludes_intermediates,
         test_queue_normalization,
         test_timber_contract_guard,
         test_false_no_change_is_overridden,
@@ -3973,13 +4110,14 @@ def main() -> int:
         test_phase7_orchestrator_reaches_approval_without_model,
         test_v165_stage_b_package_is_replaced_by_compiler_without_model,
         test_phase7_implementation_compiles_without_model,
+        test_stale_execution_queue_discards_accidental_generic_build,
         test_phase7_full_desktop_execution_uses_no_model,
         test_stage_b_factset_fingerprint_rejects_stale_package,
     ]
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v2.1.0 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v2.2.0 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

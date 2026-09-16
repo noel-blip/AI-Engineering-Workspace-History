@@ -1,69 +1,64 @@
 # AI Engineering Workspace Project State
 
-**Version:** v2.1.0 Deterministic Execution Compiler Release  
+**Version:** v2.2.0 Exact Gradle Task Isolation Release  
 **Date:** July 18, 2026  
-**Status:** Offline end-to-end acceptance verified; ready to run Echo Music Phase 7 DECIDE and desktop EXECUTE without decision, implementation, or code-review model calls.
+**Status:** Offline end-to-end acceptance verified; ready to resume Echo Music Phase 7 through deterministic DECIDE, deterministic source execution, exact one-task Gradle build, desktop verification, and grouped device gating.
 
 ## Current capability
 
-The Workspace implements the six-phase lifecycle:
+The Workspace implements:
 
 UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
 
-It preserves evidence, rollback state, model telemetry, build logs, device evidence, project documentation, and Git closure artifacts.
+It preserves source evidence, approval gates, Git checkpoints, rollback state, build logs, APK integrity evidence, device evidence, project documentation, and scoped Git closure.
 
+## v2.2.0 build correction
 
-## v2.1.0 execution correction
+The v2.1.0 run successfully completed deterministic DECIDE, deterministic T003/T004 source edits, and deterministic semantic code review. The build queue then executed two tasks:
 
-The first approved v2.0.0 desktop run proved the deterministic DECIDE package, Git checkpoint, and execution queue were correct, but T003 still delegated the exact source edit to `qwen2.5-coder:14b`. That implementation request exceeded its 300-second idle timeout before producing a patch. No Echo Music source file changed.
+`assembleArm64FossDebug, BUILD`
 
-v2.1.0 extends the same compiler architecture into EXECUTE for this proven transition class. It reads the exact current `rememberPreference(CollectorModeKey)` declaration and the complete one-sided `LaunchedEffect(collectorMode, currentRoute)` block, then compiles the two approved source transformations directly. A deterministic semantic reviewer validates the exact final transition contract before the normal Gradle build and repository verification proceed.
+The approved owner command contained only `gradlew.bat assembleArm64FossDebug`. The second task came from a Workspace parser defect: the owner goal was flattened into one line before Gradle-wrapper parsing, so the later lifecycle heading `BUILD & VERIFY` was consumed as part of the command tail. Gradle therefore ran the requested APK build plus the broad project `build` lifecycle, generated many unrelated variants/intermediates, failed after 28m59s, and correctly rolled the source patch back.
 
-For this Phase 7 path:
+v2.2.0 fixes the orchestration defect rather than changing Echo Music:
 
-- T003 and T004 make zero implementation-model calls.
-- Code review makes zero model calls when the exact compiled transition is present.
-- Existing source anchors must match exactly; otherwise execution blocks rather than guessing.
-- A full temporary nested Git/Gradle project completed checkpoint → T003 → T004 → deterministic review → build → APK integrity → repository-scope verification and stopped at grouped device verification.
-- The phone remains disconnected until the desktop queue reaches the device gate.
+- preserves the raw multi-line goal for build-command resolution;
+- prefers specific variant tasks over generic lifecycle tasks;
+- accepts a generic task only when it is the sole task in an explicit wrapper command;
+- canonicalizes the task set again immediately before Gradle execution;
+- repairs compatible stale queues containing `assembleArm64FossDebug, BUILD`;
+- records distributable build outputs instead of hundreds of intermediary jars.
 
-## v2.0.0 architecture correction
+## Deterministic Phase 7 path
 
-The real Phase 7 run proved that Stage A had become deterministic and correct, while Stage B still depended on local models to synthesize fields that the deterministic quality gate demanded with exactness. That contradiction produced long synthesis/repair runs and repeated rejection for assumptions, unknowns, and vague tasks.
+For the verified Collector Mode transition class:
 
-v2.0.0 introduces a deterministic decision compiler for the Collector Mode live-navigation state-transition class. It reads exact current source blocks for `CollectorModeKey`, `onCollectorModeChange`, `rememberPreference`, `navigationItems`, `defaultOpenTab`, and `LaunchedEffect(collectorMode, currentRoute)`. From those verified blocks it compiles the root cause, bounded target, concrete implementation tasks, risks, rollback, desktop verification, grouped device verification, and exact `GOAL_ACHIEVED` contract.
+- Stage A is source-grounded and checkpoint-compatible;
+- Stage B compiles from exact source evidence without a decision or repair model;
+- T003 and T004 compile exact source changes without an implementation model;
+- semantic code review is deterministic;
+- Gradle receives exactly `assembleArm64FossDebug`;
+- desktop verification checks source scope, build log, APK SHA-256, archive integrity, manifest/dex, and unintended repository changes;
+- the phone is requested only after all desktop work passes.
 
-For this Phase 7 path:
-
-- Stage A remains deterministic and checkpoint-compatible.
-- Stage B does not call Qwen or any repair model.
-- A valid compiled decision is checkpointed and resumes directly.
-- If the disabled transition already exists, the compiler emits a verification-only package instead of inventing another edit.
-- Exact compiler citations are preserved and revalidated against Stage-A facts.
-- The plan targets only `MainActivity.kt` when the one-sided transition is proven.
-
-General engineering tasks continue to use the existing model-assisted path with deterministic evidence, quality, review, execution, verification, evaluation, learning, rollback, and Git safeguards.
-
-## Safety boundary
-
-- Echo Music source is not modified during UNDERSTAND or DECIDE.
-- LOW-confidence or speculative change plans cannot reach approval.
-- Required evidence must have an exact goal-relevant source anchor.
-- Phase 7 DECIDE cannot start a decision-synthesis or decision-repair model call when the exact transition pattern is present.
-- The compiled plan requires one bounded source target, explicit risks, desktop verification, one grouped phone block, and rollback.
-- Phone access begins only after all desktop work is ready.
+General engineering tasks retain the model-assisted path with the same evidence, approval, rollback, verification, evaluation, learning, and Git safeguards.
 
 ## Verified acceptance
 
-- 64/64 offline tests passed.
-- Fresh-source defect path compiled to HIGH-confidence `AWAITING_APPROVAL` with zero model calls.
-- Already-fixed path compiled to verification-only with zero model calls.
-- Completed compiled package resumed from checkpoint with zero model calls.
-- Full Orchestrator UNDERSTAND → DECIDE → Review reached `AWAITING_APPROVAL` on the first attempt with a client that fails if any model is called.
+- **68/68 offline tests passed.**
+- The real long Phase 7 lifecycle prompt scheduled exactly one Gradle task.
+- A strict fake Gradle wrapper failed on any unexpected extra task; the full cycle passed.
+- A stale queue containing `assembleArm64FossDebug, BUILD` was narrowed at execution time and passed without rollback.
+- Intermediate jars were excluded from final artifact evidence.
+- Full deterministic desktop execution reached `WAITING_FOR_DEVICE_VERIFICATION` without any decision, implementation, or code-review model call.
 
 ## Next action
 
-Install v2.1.0 and rerun the same Phase 7 prompt. DECIDE, T003, T004, and semantic code review should complete without local-model calls; keep the phone disconnected until the grouped device gate.
+Install v2.2.0, rerun the same Phase 7 prompt, approve the plan and desktop gate, and verify that the build line is exactly:
+
+`Running Gradle task(s): assembleArm64FossDebug`
+
+Keep the phone disconnected until the grouped device gate.
 
 ## Historical v1.6.5 correction
 

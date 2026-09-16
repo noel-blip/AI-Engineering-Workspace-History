@@ -67,3 +67,12 @@ Workspace documentation and target-project documentation remain separate.
 ## Completion Contract
 
 `GOAL_ACHIEVED` requires all requested source, build, artifact, runtime, regression, documentation, and Git evidence. Missing phone evidence cannot be replaced by static reasoning.
+
+## Exact Gradle task contract
+
+- Resolve build commands from the original multi-line owner goal, never from a whitespace-flattened report string.
+- Prefer specific variant tasks such as `assembleArm64FossDebug` over generic lifecycle tokens such as `build`.
+- Never promote lifecycle headings or prose (`BUILD & VERIFY`) into Gradle tasks.
+- Canonicalize the task set immediately before execution so compatible stale queues cannot widen an approved variant build.
+- Record distributable outputs from `build/outputs` or `build/libs`; exclude `build/intermediates` from artifact evidence.
+- On any build failure, preserve the complete log and roll approved source changes back exactly.

@@ -247,15 +247,26 @@ class BuildEngine:
             ]
 
             # Build outputs are the useful search area. Avoid scanning source
-            # trees after descending into a module.
+            # trees after descending into a module. Also prune Gradle
+            # intermediates: they are implementation details, not distributable
+            # artifacts, and recording hundreds of generated jars obscures the
+            # approved APK/AAB/AAR evidence.
             relative_parts = current.relative_to(build_root).parts
+            lower_parts = tuple(part.lower() for part in relative_parts)
             if (
                 relative_parts
-                and "build" not in relative_parts
+                and "build" not in lower_parts
                 and len(relative_parts) > 3
             ):
                 directories[:] = []
                 continue
+
+            if "build" in lower_parts:
+                build_index = lower_parts.index("build")
+                after_build = lower_parts[build_index + 1:]
+                if after_build and after_build[0] not in {"outputs", "libs"}:
+                    directories[:] = []
+                    continue
 
             for filename in filenames:
                 path = current / filename

@@ -170,6 +170,48 @@ class BuildTaskResolver:
             if task.lstrip(":").lower() not in cls.GENERIC_TASKS
         ]
 
+    @classmethod
+    def canonicalize_task_set(cls, tasks: Sequence[str]) -> List[str]:
+        """Return a safe minimal task set.
+
+        A specific variant task such as ``assembleArm64FossDebug`` always
+        supersedes a generic lifecycle/prose token such as ``BUILD``. This
+        prevents flattened multi-line goals from accidentally widening one
+        approved variant build into the entire Gradle ``build`` lifecycle.
+        """
+
+        safe: List[str] = []
+        for value in tasks:
+            task = cls._safe_task(str(value))
+            if task:
+                safe.append(task)
+        safe = cls._unique(safe)
+
+        specific = [
+            task for task in safe
+            if task.lstrip(":").lower() not in cls.GENERIC_TASKS
+        ]
+        return specific or safe
+
+    @classmethod
+    def extract_approved_tasks(cls, text: str) -> List[str]:
+        """Resolve build tasks with a specific-task-first safety policy.
+
+        Generic tasks are accepted only when they are the sole tasks in a
+        literal Gradle wrapper command. Bare prose such as ``BUILD & VERIFY``
+        is never promoted to a Gradle task.
+        """
+
+        specific = cls.extract_explicit_tasks(text, include_generic=False)
+        if specific:
+            return cls.canonicalize_task_set(specific)
+
+        wrapper_tasks = cls._tasks_from_wrapper_commands(text)
+        if wrapper_tasks:
+            return cls.canonicalize_task_set(wrapper_tasks)
+
+        return []
+
     def _document_paths(
         self,
         project_root: Path,

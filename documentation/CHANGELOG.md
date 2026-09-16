@@ -1,15 +1,16 @@
 # Changelog
 
-## v2.1.0 — Deterministic Execution Compiler — July 18, 2026
+## v2.2.0 — Exact Gradle Task Isolation — July 18, 2026
 
-- Removed local-model ownership from the approved Echo Music Phase 7 source-edit path.
-- Compiles T003 and T004 directly from the exact current `MainActivity.kt` anchors.
-- Adds `previousCollectorMode` and the guarded true-to-false Home transition without an implementation-model call.
-- Refuses deterministic execution if the existing enabled redirect or source anchors differ from the approved contract.
-- Added deterministic semantic code review for the exact transition; code-review models are not called on this path.
-- Preserves Git checkpointing, exact source hashes, build, APK integrity, repository-scope verification, grouped device gating, rollback, Evaluation, Learning, and Git closure.
-- Added direct implementation-compiler and full desktop execution regressions using clients that fail if any implementation or code-review model is called.
-- Consolidated suite: **64/64 offline tests passed**.
+- Fixed the real Phase 7 build failure in which the multi-line owner goal was normalized into one line before build-task resolution.
+- Prevented the later lifecycle heading `BUILD & VERIFY` from being misread as a second Gradle task after `assembleArm64FossDebug`.
+- Build resolution now preserves original line boundaries and applies a specific-task-first policy.
+- If a specific variant task and a generic task coexist, the generic task is discarded before Gradle execution.
+- Added an execution-time guard that repairs compatible stale queues containing `assembleArm64FossDebug, BUILD`.
+- Build artifact evidence now records distributable files under `build/outputs` or `build/libs`; Gradle intermediary jars are excluded.
+- Added regressions using the real long Phase 7 lifecycle shape and a strict fake wrapper that fails if any task except `assembleArm64FossDebug` reaches Gradle.
+- Added a full stale-queue reproduction proving source edit, deterministic review, exact one-task build, APK verification, and device-gate stop without rollback.
+- Consolidated suite: **68/68 offline tests passed**.
 
 ## v2.0.0 — Deterministic Decision Compiler — July 18, 2026
 
