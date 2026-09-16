@@ -6,6 +6,16 @@ CONTRACT_PROTOCOL_VERSION = "7"
 STATE_PROTOCOL_VERSION = "7"
 EVIDENCE_PROTOCOL_VERSION = "7"
 
+ECHO_AUTONOMOUS_BASELINE_DEVICE_CRITERION = (
+    "Grouped device verification proves embedded local artwork across list/album/player and restart persistence, "
+    "multichannel EAC3/EAC3-JOC playback without the prior equalizer format rejection, Collector Mode and "
+    "Online Home switching without crash, and no fatal exception or ANR. Missing exact test media, navigation, "
+    "or expected observations blocks rather than guesses."
+)
+SUPPORTED_ECHO_AUTONOMOUS_DEVICE_CRITERIA = frozenset({
+    ECHO_AUTONOMOUS_BASELINE_DEVICE_CRITERION,
+})
+
 DEFAULT_WALL_TIMEOUT_SECONDS = 1200
 DEFAULT_IDLE_TIMEOUT_SECONDS = 400
 DEFAULT_FIRST_BYTE_TIMEOUT_SECONDS = 900
@@ -21,6 +31,7 @@ DEFAULT_DECISION_FACT_MAX_ITEMS = 24
 DEFAULT_DECISION_REQUEST_MAX_BYTES = 14 * 1024
 DEFAULT_IMPLEMENTATION_NUM_CTX = 8192
 DEFAULT_IMPLEMENTATION_NUM_PREDICT = 768
+DEFAULT_VISUAL_NUM_PREDICT = 384
 DEFAULT_IMPLEMENTATION_REQUEST_MAX_BYTES = 24 * 1024
 DEFAULT_SELECTION_MAX_ITEMS = 6
 DEFAULT_GUARDED_SELECTION_MAX_ITEMS = 2

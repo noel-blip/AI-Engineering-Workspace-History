@@ -30,15 +30,16 @@ VISUAL_OBSERVATION_CONTRACT: Dict[str, Any] = {
         "uncertainties": "array",
         "confidence": "integer",
     },
+    "string_max_lengths": {"summary": 120},
     "array_items": {
-        "visible_text": {"type": "string", "min_length": 1, "max_length": 256},
-        "visible_elements": {"type": "string", "min_length": 1, "max_length": 256},
-        "uncertainties": {"type": "string", "min_length": 1, "max_length": 256},
+        "visible_text": {"type": "string", "min_length": 1, "max_length": 64},
+        "visible_elements": {"type": "string", "min_length": 1, "max_length": 72},
+        "uncertainties": {"type": "string", "min_length": 1, "max_length": 72},
     },
     "array_max_items": {
-        "visible_text": 64,
-        "visible_elements": 64,
-        "uncertainties": 32,
+        "visible_text": 4,
+        "visible_elements": 4,
+        "uncertainties": 2,
     },
 }
 
@@ -50,13 +51,18 @@ def validate_visual_payload(payload: Mapping[str, Any]) -> Dict[str, Any]:
             "Visual observation contains missing or unsupported root keys.",
             details={"expected": sorted(required), "actual": sorted(payload)},
         )
-    if not isinstance(payload.get("summary"), str) or not payload["summary"].strip():
-        raise ProviderProtocolError("Visual observation summary must be non-blank text.")
-    for key, maximum in (("visible_text", 64), ("visible_elements", 64), ("uncertainties", 32)):
+    if not isinstance(payload.get("summary"), str) or not payload["summary"].strip() or len(payload["summary"]) > 120:
+        raise ProviderProtocolError("Visual observation summary must be non-blank text no longer than 120 characters.")
+    limits = {
+        "visible_text": (4, 64),
+        "visible_elements": (4, 72),
+        "uncertainties": (2, 72),
+    }
+    for key, (maximum_items, maximum_length) in limits.items():
         value = payload.get(key)
-        if not isinstance(value, list) or len(value) > maximum:
+        if not isinstance(value, list) or len(value) > maximum_items:
             raise ProviderProtocolError(f"Visual observation {key} must be a bounded array.")
-        if any(not isinstance(item, str) or not item.strip() or len(item) > 256 for item in value):
+        if any(not isinstance(item, str) or not item.strip() or len(item) > maximum_length for item in value):
             raise ProviderProtocolError(f"Visual observation {key} contains invalid text items.")
     confidence = payload.get("confidence")
     if not isinstance(confidence, int) or isinstance(confidence, bool) or not 0 <= confidence <= 100:
@@ -98,11 +104,12 @@ def build_visual_observation(
         purpose="visual",
         system_prompt=(
             "Inspect the attached screenshot pixels. Describe only what is visually supported. "
-            "Do not infer audio state, hidden application state, database state, source-code correctness, or user intent. "
-            "Put unreadable or ambiguous details in uncertainties."
+            "Be extremely concise: summary <=120 characters, at most four short visible_text items, "
+            "at most four short visible_elements items, and at most two short uncertainties. "
+            "Do not infer audio state, hidden application state, database state, source-code correctness, or user intent."
         ),
         user_payload={
-            "instruction": "Return a bounded visual observation of the attached screenshot.",
+            "instruction": "Return a compact visual observation only; do not exhaustively transcribe the screen.",
             "screenshot_sha256": screenshot_sha256,
             "dimensions": {"width": width, "height": height},
             "deterministic_context": dict(deterministic_context),
@@ -356,6 +363,7 @@ def run_native_vision_device_probe(
     serial = selection.serial
     transport = RealADBTransport(resolved_adb, serial, log_dir=output_root / "adb")
 
+    print("PHONE READ-ONLY ADB CAPTURE START: leave the phone untouched for a few seconds; no taps will be performed.")
     screenshot = transport.run_bytes(["exec-out", "screencap", "-p"], timeout=60)
     width, height = _validate_png(screenshot)
     screenshot_sha = sha256_bytes(screenshot)
@@ -376,6 +384,7 @@ def run_native_vision_device_probe(
         raise VerificationError("Could not read deterministic UIAutomator evidence.", device=True)
     ui_path = output_root / "ui-hierarchy.xml"
     atomic_write_bytes(ui_path, xml_result.stdout.encode("utf-8"))
+    print("PHONE READ-ONLY ADB CAPTURE COMPLETE: screenshot, window, and UI hierarchy saved. You may use the phone again while the model analyzes the saved screenshot.")
 
     provider = _visual_provider(config_path)
     observation = build_visual_observation(
@@ -403,6 +412,9 @@ def run_native_vision_device_probe(
         "ui_hierarchy_path": str(ui_path),
         "visual_observation_path": str((output_root / "model-call" / "visual-observation.json")),
         "visual_model": observation["actual_model"],
+        "phone_accessed_via_adb": True,
+        "adb_access_mode": "READ_ONLY_CAPTURE",
+        "visible_screen_change_expected": False,
         "deterministic_ground_truth": False,
         "semantic_evidence": True,
     }

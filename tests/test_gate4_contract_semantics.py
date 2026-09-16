@@ -25,7 +25,7 @@ from workspace.models import (
     SealedContract,
     TaskRequest,
 )
-from workspace.orchestrator import WorkspaceOrchestrator
+from workspace.orchestrator import WorkspaceOrchestrator, _SUPPORTED_DEVICE_ACTIONS
 from workspace.protocol import (
     bounded_implementation_target,
     decision_response_contract,
@@ -194,9 +194,14 @@ class Gate4ContractSemanticTests(unittest.TestCase):
             _validate_response_contract(bad, contract)
 
     def test_controller_device_plan_carries_exact_owner_criterion(self):
+        # The autonomous Echo action is controller-owned. It must never enter
+        # the model-authored decision action enum or alter the sealed decision
+        # request packet.
+        self.assertNotIn("echo_autonomous_verification", _SUPPORTED_DEVICE_ACTIONS)
+
         request = TaskRequest(
             task_id="task",
-            project_id="project",
+            project_id="echo-music",
             goal="goal",
             requested_roles=["source"],
             forbidden_scope=[],
@@ -204,7 +209,7 @@ class Gate4ContractSemanticTests(unittest.TestCase):
             require_device=True,
         )
         profile = ProjectProfile(
-            project_id="project",
+            project_id="echo-music",
             project_root=".",
             project_type="android-existing",
             source_roots=["app"],
@@ -218,9 +223,10 @@ class Gate4ContractSemanticTests(unittest.TestCase):
             profile,
             [{"action": "launch_activity", "args": {}, "required": True}],
         )
-        self.assertEqual([step.action for step in steps], ["launch_activity", "manual_observation"])
+        self.assertEqual([step.action for step in steps], ["launch_activity", "echo_autonomous_verification"])
         self.assertEqual(steps[0].args["component"], "pkg/.MainActivity")
-        self.assertIn(_DEVICE_CRITERION, steps[1].args["prompt"])
+        self.assertEqual(steps[1].args["criteria"], [_DEVICE_CRITERION])
+        self.assertEqual(steps[1].args["component"], "pkg/.MainActivity")
 
     def test_contract_rejects_device_criterion_without_manual_observation(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -237,7 +243,7 @@ class Gate4ContractSemanticTests(unittest.TestCase):
                 protocol_version="7",
                 contract_id="contract",
                 task_id="task",
-                project_id="project",
+                project_id="echo-music",
                 project_root=str(root),
                 baseline_head="c" * 40,
                 baseline_branch="master",
@@ -259,7 +265,7 @@ class Gate4ContractSemanticTests(unittest.TestCase):
                 goal_achieved_condition=[_DEVICE_CRITERION],
             )
             seal_contract(contract)
-            with self.assertRaisesRegex(ContractError, "manual observation"):
+            with self.assertRaisesRegex(ContractError, "autonomous verification steps"):
                 validate_contract(contract)
 
 
@@ -278,7 +284,7 @@ class Gate4ContractSemanticTests(unittest.TestCase):
                 protocol_version="7",
                 contract_id="contract",
                 task_id="task",
-                project_id="project",
+                project_id="echo-music",
                 project_root=str(root),
                 baseline_head="c" * 40,
                 baseline_branch="master",
@@ -303,7 +309,7 @@ class Gate4ContractSemanticTests(unittest.TestCase):
             path = root / "sealed-contract.json"
             atomic_write_json(path, contract)
 
-            with self.assertRaisesRegex(ContractError, "manual observation"):
+            with self.assertRaisesRegex(ContractError, "autonomous verification steps"):
                 load_contract(path)
             loaded = load_contract_for_rejection(path)
             self.assertEqual(loaded.contract_sha256, contract.contract_sha256)

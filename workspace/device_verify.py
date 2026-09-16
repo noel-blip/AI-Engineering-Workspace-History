@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 import zlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Callable, Dict, List, Mapping, Optional, Protocol, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, List, Mapping, Optional, Protocol, Sequence, Tuple, Union
 
 from .errors import VerificationError
 from .io_utils import atomic_write_bytes, atomic_write_json, sha256_bytes, sha256_file, utc_now
@@ -166,6 +166,10 @@ class CapturedDeviceState:
     serial: str
     stay_on_while_plugged_in: str
     screen_off_timeout: str
+    screen_brightness: str
+    screen_brightness_mode: str
+    accelerometer_rotation: str
+    user_rotation: str
     locked: bool
 
 
@@ -182,6 +186,9 @@ class DeviceVerificationResult:
     device_identity_verified: bool = False
     installed_artifact_sha256: Optional[str] = None
     artifact_stable: bool = True
+    autonomous_verification: bool = False
+    autonomous_criteria: List[str] = field(default_factory=list)
+    product_evidence_path: Optional[str] = None
 
 
 def find_adb(android_sdk: Optional[str] = None) -> Path:
@@ -356,6 +363,9 @@ class DeviceVerifier:
         interactive: bool = False,
         input_fn: Callable[[str], str] = input,
         print_fn: Callable[[str], None] = print,
+        reconnect_timeout_seconds: float = 300,
+        sleep_fn: Callable[[float], None] = time.sleep,
+        echo_navigation_planner: Optional[Any] = None,
     ):
         self.adb = transport
         self.serial = serial
@@ -363,15 +373,79 @@ class DeviceVerifier:
         self.interactive = interactive
         self.input_fn = input_fn
         self.print_fn = print_fn
+        self.reconnect_timeout_seconds = max(0.0, float(reconnect_timeout_seconds))
+        self.sleep_fn = sleep_fn
+        self.echo_navigation_planner = echo_navigation_planner
+        self._heartbeat_index = 0
+        self._heartbeat_paths: List[str] = []
+
+    @staticmethod
+    def _disconnect_text(text: str) -> bool:
+        folded = str(text).casefold()
+        markers = (
+            "device not found",
+            "device offline",
+            "device unauthorized",
+            "no devices/emulators found",
+            "closed",
+            "transport error",
+        )
+        return any(marker in folded for marker in markers)
+
+    @classmethod
+    def _transport_disconnected(cls, result: ADBResult) -> bool:
+        return cls._disconnect_text(result.stdout + "\n" + result.stderr)
+
+    def _wait_for_reconnect(self) -> bool:
+        if self.reconnect_timeout_seconds <= 0:
+            return False
+        deadline = time.monotonic() + self.reconnect_timeout_seconds
+        while time.monotonic() < deadline:
+            state = self.adb.run(["get-state"], timeout=15)
+            serial = self.adb.run(["get-serialno"], timeout=15) if state.success else None
+            if (
+                state.success
+                and state.stdout.strip().casefold() == "device"
+                and serial is not None
+                and serial.success
+                and serial.stdout.strip() == self.serial
+            ):
+                return True
+            self.sleep_fn(min(5.0, max(0.0, deadline - time.monotonic())))
+        return False
 
     def _run_required(self, args: Sequence[str], label: str, timeout: float = 60) -> ADBResult:
         result = self.adb.run(args, timeout=timeout)
+        if not result.success and self._transport_disconnected(result):
+            if self._wait_for_reconnect():
+                result = self.adb.run(args, timeout=timeout)
         if not result.success:
             raise VerificationError(
                 f"{label} failed: {(result.stderr or result.stdout).strip() or f'return code {result.returncode}'}",
                 device=True,
             )
         return result
+
+    def _run_bytes_required(
+        self,
+        args: Sequence[str],
+        label: str,
+        timeout: float = 60,
+    ) -> bytes:
+        try:
+            return self.adb.run_bytes(args, timeout=timeout)
+        except Exception as first:
+            if self._disconnect_text(str(first)) and self._wait_for_reconnect():
+                try:
+                    return self.adb.run_bytes(args, timeout=timeout)
+                except Exception as second:
+                    raise VerificationError(
+                        f"{label} failed after exact-device reconnect: {second}",
+                        device=True,
+                    ) from second
+            if isinstance(first, VerificationError):
+                raise
+            raise VerificationError(f"{label} failed: {first}", device=True) from first
 
     def verify_identity(self) -> None:
         state = self._run_required(["get-state"], "Verify adb device state").stdout.strip().casefold()
@@ -399,9 +473,50 @@ class DeviceVerifier:
     def capture_state(self) -> CapturedDeviceState:
         stay = self._get_setting("global", "stay_on_while_plugged_in", "Capture stay-awake")
         timeout = self._get_setting("system", "screen_off_timeout", "Capture screen timeout")
+        brightness = self._get_setting("system", "screen_brightness", "Capture screen brightness")
+        brightness_mode = self._get_setting("system", "screen_brightness_mode", "Capture brightness mode")
+        rotation = self._get_setting("system", "accelerometer_rotation", "Capture auto-rotation")
+        user_rotation = self._get_setting("system", "user_rotation", "Capture user rotation")
         policy = self._run_required(["shell", "dumpsys", "window", "policy"], "Capture lock state").stdout
         locked = bool(re.search(r"(?:isStatusBarKeyguard|mShowingLockscreen|showing|mDreamingLockscreen)=?\s*(?:true|1)", policy, re.I))
-        return CapturedDeviceState(self.serial, stay, timeout, locked)
+        return CapturedDeviceState(
+            self.serial,
+            stay,
+            timeout,
+            brightness,
+            brightness_mode,
+            rotation,
+            user_rotation,
+            locked,
+        )
+
+    def _ensure_awake(self, label: str) -> None:
+        power = self._run_required(
+            ["shell", "dumpsys", "power"],
+            f"Inspect display power at {label}",
+        ).stdout
+        awake = bool(
+            re.search(r"mWakefulness=Awake", power, re.I)
+            or re.search(r"Display Power:\s*state=ON", power, re.I)
+            or re.search(r"mHoldingDisplaySuspendBlocker=true", power, re.I)
+        )
+        if not awake:
+            self._run_required(["shell", "input", "keyevent", "KEYCODE_WAKEUP"], f"Wake screen at {label}")
+            power = self._run_required(
+                ["shell", "dumpsys", "power"],
+                f"Reinspect display power at {label}",
+            ).stdout
+            awake = bool(
+                re.search(r"mWakefulness=Awake", power, re.I)
+                or re.search(r"Display Power:\s*state=ON", power, re.I)
+                or re.search(r"mHoldingDisplaySuspendBlocker=true", power, re.I)
+            )
+        if not awake:
+            raise VerificationError(f"Device display could not be kept awake at {label}.", device=True)
+        self._heartbeat_index += 1
+        path = self.log_dir / f"power-heartbeat-{self._heartbeat_index:03d}.txt"
+        atomic_write_bytes(path, power.encode("utf-8"))
+        self._heartbeat_paths.append(str(path))
 
     def prepare(self, state: CapturedDeviceState) -> None:
         if state.locked:
@@ -410,15 +525,21 @@ class DeviceVerifier:
                 device=True,
             )
         self._set_and_verify_setting("global", "stay_on_while_plugged_in", "3", "Enable USB stay-awake")
-        self._set_and_verify_setting("system", "screen_off_timeout", "1800000", "Extend screen timeout")
+        self._set_and_verify_setting("system", "screen_off_timeout", "86400000", "Extend screen timeout")
         self._run_required(["shell", "input", "keyevent", "KEYCODE_WAKEUP"], "Wake screen")
+        self._ensure_awake("session-start")
 
     def restore(self, state: CapturedDeviceState) -> None:
         errors: List[str] = []
-        for namespace, key, value, label in (
+        values = (
             ("global", "stay_on_while_plugged_in", state.stay_on_while_plugged_in, "Restore stay-awake"),
             ("system", "screen_off_timeout", state.screen_off_timeout, "Restore screen timeout"),
-        ):
+            ("system", "screen_brightness", state.screen_brightness, "Restore screen brightness"),
+            ("system", "screen_brightness_mode", state.screen_brightness_mode, "Restore brightness mode"),
+            ("system", "accelerometer_rotation", state.accelerometer_rotation, "Restore auto-rotation"),
+            ("system", "user_rotation", state.user_rotation, "Restore user rotation"),
+        )
+        for namespace, key, value, label in values:
             try:
                 self._run_required(_setting_restore_args(namespace, key, value), label)
                 observed = self._get_setting(namespace, key, f"Verify {label.casefold()}")
@@ -482,7 +603,7 @@ class DeviceVerifier:
             seconds = float(args.get("seconds", 1))
             if seconds < 0 or seconds > 600:
                 raise VerificationError(f"Invalid wait duration: {seconds}", device=True)
-            time.sleep(seconds)
+            self.sleep_fn(seconds)
             check["note"] = "Wait completed"
         elif action == "press_back":
             self._run_required(["shell", "input", "keyevent", "KEYCODE_BACK"], "Press Back")
@@ -534,13 +655,75 @@ class DeviceVerifier:
             check["evidence_sha256"] = sha256_file(path)
             check["note"] = f"Media session contains {expected}"
         elif action == "screenshot":
-            data = self.adb.run_bytes(["exec-out", "screencap", "-p"], timeout=60)
+            data = self._run_bytes_required(
+                ["exec-out", "screencap", "-p"],
+                "Capture screenshot",
+                timeout=60,
+            )
             width, height = _validate_png(data)
             path = self.log_dir / f"screenshot-{index:03d}.png"
             atomic_write_bytes(path, data)
             check["evidence_paths"] = [str(path)]
             check["evidence_sha256"] = sha256_file(path)
             check["note"] = f"{path} ({width}x{height})"
+        elif action == "echo_autonomous_verification":
+            from .echo_device_verify import EchoAutonomousVerifier
+
+            criteria = [str(item) for item in args.get("criteria", []) if str(item).strip()]
+            component = str(args.get("component", "")).strip()
+            if not criteria:
+                raise VerificationError(
+                    "Echo autonomous verification requires exact owner criteria.",
+                    device=True,
+                )
+            if not component:
+                raise VerificationError(
+                    "Echo autonomous verification requires an exact launcher component.",
+                    device=True,
+                )
+            verifier = EchoAutonomousVerifier(
+                self.adb,
+                serial=self.serial,
+                package_name=package_name,
+                launcher_component=component,
+                log_dir=self.log_dir / f"echo-autonomous-{index:03d}",
+                heartbeat=self._ensure_awake,
+                sleep_fn=self.sleep_fn,
+                run_required=self._run_required,
+                run_bytes_required=self._run_bytes_required,
+                navigation_planner=self.echo_navigation_planner,
+            )
+            result = verifier.verify(criteria)
+            result_path = self.log_dir / f"echo-autonomous-{index:03d}" / "echo" / "AUTONOMOUS_ECHO_VERIFICATION.json"
+            check["evidence_paths"] = sorted(set(result.evidence_paths + [str(result_path)]))
+            check["criteria"] = criteria
+            check["autonomous"] = True
+            check["note"] = (
+                f"Autonomous Echo verification checked {result.observed_song_count}/"
+                f"{result.local_song_count} local songs and {result.eac3_song_count} EAC3/JOC candidates."
+            )
+            check["result"] = {
+                "success": result.success,
+                "local_song_count": result.local_song_count,
+                "observed_song_count": result.observed_song_count,
+                "eac3_song_count": result.eac3_song_count,
+                "collector_mode_restored": result.collector_mode_restored,
+                "source_probe_restored": result.source_probe_restored,
+                "source_inventoried_count": result.source_inventoried_count,
+                "outcome_classification": result.outcome_classification,
+                "source_or_applicability_blockers": result.source_or_applicability_blockers,
+                "verifier_or_evidence_blockers": result.verifier_or_evidence_blockers,
+                "app_defect_candidates": result.app_defect_candidates,
+                "verifier_owned_state_restored": result.verifier_owned_state_restored,
+            }
+            if not result.success:
+                raise VerificationError(
+                    "Autonomous Echo verification did not certify "
+                    f"({result.outcome_classification}): "
+                    + "; ".join(result.failures),
+                    device=True,
+                    details={"failures": result.failures},
+                )
         elif action == "manual_observation":
             if not self.interactive:
                 raise VerificationError(
@@ -571,17 +754,15 @@ class DeviceVerifier:
             raise VerificationError(f"Unsupported device action: {action}", device=True)
         return check
 
-    def _fatal_markers(self, logcat: str, package_name: str) -> List[str]:
-        relevant: List[str] = []
-        package_lower = package_name.casefold()
-        lines = logcat.splitlines()
-        for index, line in enumerate(lines):
-            window = "\n".join(lines[max(0, index - 12): min(len(lines), index + 16)])
-            if package_lower not in window.casefold():
-                continue
-            if any(pattern.search(line) for pattern in self.FATAL_PATTERNS):
-                relevant.append(line.strip())
-        return relevant
+    def _fatal_markers(
+        self,
+        logcat: str,
+        package_name: str,
+        pids: Sequence[str] = (),
+    ) -> List[str]:
+        from .echo_device_verify import target_fatal_markers
+
+        return target_fatal_markers(logcat, package_name, pids)
 
     @staticmethod
     def _verify_package_dump(package_dump: str, package_name: str, contract: SealedContract) -> None:
@@ -638,7 +819,11 @@ class DeviceVerifier:
             if match:
                 installed_sha = match.group(1).lower()
         if installed_sha is None:
-            data = self.adb.run_bytes(["exec-out", "cat", base_path], timeout=240)
+            data = self._run_bytes_required(
+                ["exec-out", "cat", base_path],
+                "Read installed APK bytes",
+                timeout=240,
+            )
             installed_sha = sha256_bytes(data)
         if installed_sha != expected_sha256:
             raise VerificationError(
@@ -648,15 +833,6 @@ class DeviceVerifier:
         return base_path, installed_sha
 
     def _capture_runtime_health(self, label: str, package_name: str, evidence_paths: List[str]) -> None:
-        logcat = self._run_required(["logcat", "-d", "-v", "threadtime"], "Capture Logcat", timeout=90).stdout
-        log_path = self.log_dir / f"logcat-{label}.txt"
-        atomic_write_bytes(log_path, logcat.encode("utf-8"))
-        evidence_paths.append(str(log_path))
-        fatal = self._fatal_markers(logcat, package_name)
-        if fatal:
-            raise VerificationError(
-                "Machine failure override: " + fatal[0], device=True, details={"fatal_markers": fatal}
-            )
         pid_result = self.adb.run(["shell", "pidof", package_name], timeout=60)
         pid = pid_result.stdout.strip() if pid_result.success else ""
         if not pid or not all(part.isdigit() for part in pid.split()):
@@ -664,6 +840,15 @@ class DeviceVerifier:
             suffix = f" ({detail})" if detail else ""
             raise VerificationError(
                 f"Target process is not alive after {label}: {package_name}{suffix}", device=True
+            )
+        logcat = self._run_required(["logcat", "-d", "-v", "threadtime"], "Capture Logcat", timeout=90).stdout
+        log_path = self.log_dir / f"logcat-{label}.txt"
+        atomic_write_bytes(log_path, logcat.encode("utf-8"))
+        evidence_paths.append(str(log_path))
+        fatal = self._fatal_markers(logcat, package_name, pid.split())
+        if fatal:
+            raise VerificationError(
+                "Machine failure override: " + fatal[0], device=True, details={"fatal_markers": fatal}
             )
 
     @staticmethod
@@ -696,6 +881,9 @@ class DeviceVerifier:
         evidence_paths: List[str] = []
         installed_sha: Optional[str] = None
         artifact_stable = True
+        autonomous_verification = False
+        autonomous_criteria: List[str] = []
+        product_evidence_path: Optional[str] = None
         try:
             self.verify_identity()
             identity_verified = True
@@ -739,6 +927,7 @@ class DeviceVerifier:
             self._capture_runtime_health("after-launch", package_name, evidence_paths)
 
             for index, step in enumerate(contract.device_steps, start=1):
+                self._ensure_awake(f"before-step-{index:03d}")
                 if step.action == "launch_activity":
                     checks.append({
                         "index": index,
@@ -747,10 +936,20 @@ class DeviceVerifier:
                         "note": "Activity launched and process health verified",
                         "evidence_paths": [],
                     })
+                    self._ensure_awake(f"after-step-{index:03d}")
                     continue
                 check = self._run_step(step, index, package_name)
                 checks.append(check)
                 evidence_paths.extend(str(path) for path in check.get("evidence_paths", []))
+                if step.action == "echo_autonomous_verification":
+                    autonomous_verification = bool(check.get("autonomous"))
+                    autonomous_criteria = [str(item) for item in check.get("criteria", [])]
+                    paths = [str(item) for item in check.get("evidence_paths", [])]
+                    product_evidence_path = next(
+                        (item for item in paths if item.endswith("AUTONOMOUS_ECHO_VERIFICATION.json")),
+                        paths[0] if paths else None,
+                    )
+                self._ensure_awake(f"after-step-{index:03d}")
                 self._capture_runtime_health(f"step-{index:03d}", package_name, evidence_paths)
         except Exception as exc:
             failures.append(str(exc))
@@ -771,6 +970,7 @@ class DeviceVerifier:
                 artifact_stable = False
                 failures.append(f"Desktop-verified APK could not be re-verified after device testing: {exc}")
 
+        evidence_paths.extend(self._heartbeat_paths)
         success = (
             identity_verified
             and restored
@@ -791,6 +991,9 @@ class DeviceVerifier:
             device_identity_verified=identity_verified,
             installed_artifact_sha256=installed_sha,
             artifact_stable=artifact_stable,
+            autonomous_verification=autonomous_verification,
+            autonomous_criteria=autonomous_criteria,
+            product_evidence_path=product_evidence_path,
         )
         atomic_write_json(self.log_dir / "device-verification.json", {
             "created_utc": utc_now(),

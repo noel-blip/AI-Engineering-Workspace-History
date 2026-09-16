@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
 from .constants import CONTRACT_PROTOCOL_VERSION
+from .constants import SUPPORTED_ECHO_AUTONOMOUS_DEVICE_CRITERIA
 from .errors import ContractError, ScopeViolation
 from .io_utils import (
     atomic_write_bytes,
@@ -31,6 +32,22 @@ from .models import (
 )
 
 _ALLOWED_ACTIONS = {"CREATE", "MODIFY", "DELETE", "ADOPT"}
+
+
+# Exact historical compatibility only. This contract was sealed before autonomous
+# screenshot/UI/log verification existed. It remains loadable for audit and evidence
+# continuity, but no new contract can use manual observation to satisfy owner runtime
+# criteria.
+_LEGACY_MANUAL_DEVICE_CONTRACTS = {
+    (
+        "echo-baseline-reconciliation-20260801-production-facts",
+        "6086e18da2ba6fb0e6aaa0d75b0cdd53e3c498d28486bb5f3af7b0c5ff6906c0",
+    ),
+}
+
+
+def _is_legacy_manual_device_contract(contract: SealedContract) -> bool:
+    return (contract.task_id, contract.contract_sha256) in _LEGACY_MANUAL_DEVICE_CONTRACTS
 
 
 def _newline_bytes(data: bytes) -> bytes:
@@ -346,21 +363,46 @@ def validate_contract(contract: SealedContract) -> None:
         raise ContractError("Device verification is required but no device steps are defined.")
     if contract.require_device:
         owner_device_criteria = _sealed_device_criteria(contract.goal_achieved_condition)
-        if owner_device_criteria:
-            manual_prompts = [
-                str(step.args.get("prompt", ""))
+        if owner_device_criteria and not _is_legacy_manual_device_contract(contract):
+            autonomous_steps = [
+                step
                 for step in contract.device_steps
-                if step.action == "manual_observation"
+                if step.action == "echo_autonomous_verification"
             ]
+            if contract.project_id != "echo-music":
+                raise ContractError(
+                    "Owner-sealed runtime criteria require a registered autonomous project verifier; "
+                    f"none is registered for {contract.project_id!r}."
+                )
+            unsupported_criteria = [
+                criterion
+                for criterion in owner_device_criteria
+                if criterion not in SUPPORTED_ECHO_AUTONOMOUS_DEVICE_CRITERIA
+            ]
+            if unsupported_criteria:
+                raise ContractError(
+                    "Echo owner runtime criteria are not supported by the registered autonomous verifier: "
+                    + "; ".join(unsupported_criteria)
+                )
+            represented = {
+                str(item)
+                for step in autonomous_steps
+                for item in step.args.get("criteria", [])
+                if str(item).strip()
+            }
             missing_criteria = [
                 criterion
                 for criterion in owner_device_criteria
-                if not any(criterion in prompt for prompt in manual_prompts)
+                if criterion not in represented
             ]
             if missing_criteria:
                 raise ContractError(
-                    "Owner-sealed device criteria are not represented by exact manual observation steps: "
+                    "Owner-sealed device criteria are not represented by exact autonomous verification steps: "
                     + "; ".join(missing_criteria)
+                )
+            if any(step.action == "manual_observation" for step in contract.device_steps):
+                raise ContractError(
+                    "Manual observation cannot satisfy an autonomous Echo runtime contract."
                 )
     if contract.build_tasks and not contract.build_wrapper:
         raise ContractError("Build tasks exist without an exact build wrapper.")

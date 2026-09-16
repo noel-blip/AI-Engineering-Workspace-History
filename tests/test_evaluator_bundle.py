@@ -1,19 +1,21 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 import tempfile
 import unittest
 import warnings
 import zipfile
 from pathlib import Path
 
-from workspace.contracts import approval_phrase, save_contract, write_approval
+from workspace.contracts import approval_phrase, save_contract, seal_contract, write_approval
 from workspace.evaluator import evaluate_task
 from workspace.evidence_bundle import create_evidence_bundle, verify_evidence_bundle
 from workspace.errors import EvidenceError
-from workspace.models import TaskState
+from workspace.models import DeviceStep, TaskState
 
 from helpers import make_contract
+from workspace.constants import ECHO_AUTONOMOUS_BASELINE_DEVICE_CRITERION
 
 
 class EvidenceBundleTests(unittest.TestCase):
@@ -99,6 +101,89 @@ class EvaluatorTests(unittest.TestCase):
             result = evaluate_task(root, state, require_owner_closure=True, require_commit=True)
             self.assertTrue(result.success)
             self.assertEqual(result.verdict, "GOAL_ACHIEVED")
+
+
+    def test_autonomous_product_gate_requires_existing_evidence_receipt(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            criterion = ECHO_AUTONOMOUS_BASELINE_DEVICE_CRITERION
+            base = make_contract(
+                root,
+                require_device=True,
+                device_steps=[DeviceStep(
+                    "echo_autonomous_verification",
+                    {
+                        "criteria": [criterion],
+                        "component": "iad1tya.echo.music.debug/iad1tya.echo.music.MainActivityAlias",
+                    },
+                )],
+            )
+            contract = seal_contract(replace(
+                base,
+                task_id="echo-autonomous-evaluator-test",
+                project_id="echo-music",
+                goal_achieved_condition=[criterion],
+                contract_sha256="",
+            ))
+            contract_path = root / "contract.json"
+            save_contract(contract_path, contract)
+            approval = root / "approval.json"
+            write_approval(approval, contract, approval_phrase(contract))
+            evidence_path = root / "device" / "echo" / "AUTONOMOUS_ECHO_VERIFICATION.json"
+            state = TaskState(
+                protocol_version="7",
+                task_id=contract.task_id,
+                project_id=contract.project_id,
+                current_phase="LEARN",
+                verdict="PENDING",
+                task_root=str(root),
+                contract_path=str(contract_path),
+                approval_path=str(approval),
+                execution={
+                    "scope_verified": True,
+                    "changed_paths": ["app.txt"],
+                    "owner_closure_applied": True,
+                    "owner_commit": "abc",
+                    "owner_root": str(root),
+                },
+                build={"success": True},
+                device={
+                    "success": True,
+                    "settings_restored": True,
+                    "autonomous_verification": True,
+                    "autonomous_criteria": [criterion],
+                    "product_evidence_path": str(evidence_path),
+                },
+            )
+
+            missing = evaluate_task(
+                root,
+                state,
+                require_owner_closure=True,
+                require_commit=True,
+            )
+            self.assertFalse(missing.success)
+            self.assertIn(
+                "autonomous product verification",
+                " ".join(missing.failures).casefold(),
+            )
+
+            evidence_path.parent.mkdir(parents=True, exist_ok=True)
+            evidence_path.write_text('{"success":true}\n', encoding="utf-8")
+            present = evaluate_task(
+                root,
+                state,
+                require_owner_closure=True,
+                require_commit=True,
+            )
+            self.assertTrue(present.success, present.failures)
+            gate = next(
+                item
+                for item in present.gates
+                if item.name == "AUTONOMOUS_PRODUCT_VERIFICATION"
+            )
+            self.assertTrue(gate.passed)
+            self.assertEqual(gate.evidence, str(evidence_path))
 
     def test_missing_build_blocks_goal(self):
         with tempfile.TemporaryDirectory() as temp:

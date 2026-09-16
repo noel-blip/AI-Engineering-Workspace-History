@@ -93,7 +93,7 @@ class NativeVisionProviderTests(unittest.TestCase):
             user_message = request["messages"][1]
             self.assertEqual(user_message["images"], [base64.b64encode(image).decode("ascii")])
             self.assertEqual(request["options"]["num_ctx"], 8192)
-            self.assertEqual(request["options"]["num_predict"], 768)
+            self.assertEqual(request["options"]["num_predict"], 384)
         finally:
             server.shutdown()
             server.server_close()
@@ -163,6 +163,35 @@ class VisualEvidenceModuleTests(unittest.TestCase):
             invalid = dict(valid, confidence=bad)
             with self.assertRaises(Exception):
                 validate_visual_payload(invalid)
+
+
+    def test_visual_observation_contract_is_small_enough_for_bounded_device_probe(self):
+        from workspace.visual_evidence import VISUAL_OBSERVATION_CONTRACT
+
+        self.assertEqual(VISUAL_OBSERVATION_CONTRACT["string_max_lengths"]["summary"], 120)
+        self.assertEqual(VISUAL_OBSERVATION_CONTRACT["array_max_items"], {
+            "visible_text": 4,
+            "visible_elements": 4,
+            "uncertainties": 2,
+        })
+        self.assertEqual(VISUAL_OBSERVATION_CONTRACT["array_items"]["visible_text"]["max_length"], 64)
+        self.assertEqual(VISUAL_OBSERVATION_CONTRACT["array_items"]["visible_elements"]["max_length"], 72)
+        self.assertEqual(VISUAL_OBSERVATION_CONTRACT["array_items"]["uncertainties"]["max_length"], 72)
+
+    def test_compact_contract_root_string_maximum_is_enforced_in_schema_and_validation(self):
+        from workspace.providers import _response_contract_json_schema, _validate_response_contract
+
+        contract = {
+            "required": ["summary"],
+            "allowed": ["summary"],
+            "types": {"summary": "string"},
+            "string_max_lengths": {"summary": 5},
+        }
+        schema = _response_contract_json_schema(contract)
+        self.assertEqual(schema["properties"]["summary"]["maxLength"], 5)
+        _validate_response_contract({"summary": "12345"}, contract)
+        with self.assertRaises(Exception):
+            _validate_response_contract({"summary": "123456"}, contract)
 
     def test_rendered_spatial_challenge_png_is_valid_and_contains_no_answer_text(self):
         import struct

@@ -55,20 +55,23 @@ def base_fixture(root: Path, steps: list[DeviceStep], *, logcat: str = "", locke
 
     add(["get-state"], "device\n")
     add(["get-serialno"], "serial\n")
-    responses[("shell", "settings", "get", "global", "stay_on_while_plugged_in")] = [
-        response(["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "0\n"),
-        response(["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "3\n"),
-        response(["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "0\n"),
-    ]
-    responses[("shell", "settings", "get", "system", "screen_off_timeout")] = [
-        response(["shell", "settings", "get", "system", "screen_off_timeout"], "60000\n"),
-        response(["shell", "settings", "get", "system", "screen_off_timeout"], "1800000\n"),
-        response(["shell", "settings", "get", "system", "screen_off_timeout"], "60000\n"),
-    ]
+    setting_values = {
+        ("global", "stay_on_while_plugged_in"): ("0", "3", "0"),
+        ("system", "screen_off_timeout"): ("60000", "86400000", "60000"),
+        ("system", "screen_brightness"): ("128", "128"),
+        ("system", "screen_brightness_mode"): ("1", "1"),
+        ("system", "accelerometer_rotation"): ("1", "1"),
+        ("system", "user_rotation"): ("0", "0"),
+    }
+    for (namespace, key), values in setting_values.items():
+        command = ["shell", "settings", "get", namespace, key]
+        responses[tuple(command)] = [response(command, value + "\n") for value in values]
+
     add(["shell", "dumpsys", "window", "policy"], f"showing={'true' if locked else 'false'}\n")
     add(["shell", "settings", "put", "global", "stay_on_while_plugged_in", "3"])
-    add(["shell", "settings", "put", "system", "screen_off_timeout", "1800000"])
+    add(["shell", "settings", "put", "system", "screen_off_timeout", "86400000"])
     add(["shell", "input", "keyevent", "KEYCODE_WAKEUP"])
+    add(["shell", "dumpsys", "power"], "mWakefulness=Awake\n")
     add(["logcat", "-c"])
     add(["install", "-r", "-g", str(apk)], "Success\n")
     add(["shell", "dumpsys", "package", "pkg"], "Package [pkg]\n")
@@ -79,6 +82,10 @@ def base_fixture(root: Path, steps: list[DeviceStep], *, logcat: str = "", locke
     add(["shell", "pidof", "pkg"], "1234\n")
     add(["shell", "settings", "put", "global", "stay_on_while_plugged_in", "0"])
     add(["shell", "settings", "put", "system", "screen_off_timeout", "60000"])
+    add(["shell", "settings", "put", "system", "screen_brightness", "128"])
+    add(["shell", "settings", "put", "system", "screen_brightness_mode", "1"])
+    add(["shell", "settings", "put", "system", "accelerometer_rotation", "1"])
+    add(["shell", "settings", "put", "system", "user_rotation", "0"])
     return apk, contract, responses, {}
 
 
@@ -130,6 +137,7 @@ class DeviceDiscoveryTests(unittest.TestCase):
             with patch("workspace.device_verify.shutil.which", return_value=None), patch.dict(os.environ, {"LOCALAPPDATA": str(local_app_data)}, clear=True):
                 self.assertEqual(find_adb(), adb.resolve())
 
+
     def test_find_adb_missing_blocks(self):
         with tempfile.TemporaryDirectory() as temp, patch("workspace.device_verify.shutil.which", return_value=None), patch.dict(os.environ, {}, clear=True):
             with self.assertRaisesRegex(Exception, "ADB was not found"):
@@ -141,6 +149,54 @@ class DeviceFaultTests(unittest.TestCase):
         transport = FakeADBTransport(responses, byte_responses)
         result = DeviceVerifier(transport, "serial", root / "logs", **kwargs).verify(apk, contract)
         return result, transport
+
+
+    def test_required_command_reconnects_exact_device_once_then_retries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            command = ("shell", "echo", "ok")
+            responses = {
+                command: [
+                    response(command, "", "error: device offline", 1),
+                    response(command, "ok\n"),
+                ],
+                ("get-state",): response(["get-state"], "device\n"),
+                ("get-serialno",): response(["get-serialno"], "serial\n"),
+            }
+            transport = FakeADBTransport(responses)
+            verifier = DeviceVerifier(
+                transport,
+                "serial",
+                root / "logs",
+                reconnect_timeout_seconds=1,
+                sleep_fn=lambda _seconds: None,
+            )
+            result = verifier._run_required(list(command), "Reconnect fixture")
+            self.assertTrue(result.success)
+            self.assertEqual(result.stdout.strip(), "ok")
+            self.assertEqual(transport.calls, [
+                command,
+                ("get-state",),
+                ("get-serialno",),
+                command,
+            ])
+
+    def test_power_heartbeat_receipts_are_in_device_evidence_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            apk, contract, responses, binary = base_fixture(
+                root,
+                [DeviceStep("wait", {"seconds": 0})],
+            )
+            result, _ = self.verify(root, apk, contract, responses, binary)
+            self.assertTrue(result.success, result.failures)
+            heartbeats = [
+                Path(path)
+                for path in result.evidence_paths
+                if Path(path).name.startswith("power-heartbeat-")
+            ]
+            self.assertGreaterEqual(len(heartbeats), 3)
+            self.assertTrue(all(path.is_file() for path in heartbeats))
 
     def test_wrong_transport_serial_blocks_before_settings(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -182,7 +238,7 @@ class DeviceFaultTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             apk, contract, responses, binary = base_fixture(root, [DeviceStep("wait", {"seconds": 0})])
-            responses[("shell", "settings", "put", "system", "screen_off_timeout", "1800000")] = response([], "", "denied", 1)
+            responses[("shell", "settings", "put", "system", "screen_off_timeout", "86400000")] = response([], "", "denied", 1)
             responses[("shell", "settings", "get", "system", "screen_off_timeout")] = [
                 response([], "60000\n"), response([], "60000\n")
             ]

@@ -102,20 +102,22 @@ class DeviceVerifierTests(unittest.TestCase):
             responses[tuple(args)] = response(args, stdout, stderr, code)
         add(["get-state"], "device\n")
         add(["get-serialno"], "serial\n")
-        responses[("shell", "settings", "get", "global", "stay_on_while_plugged_in")] = [
-            response(["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "0\n"),
-            response(["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "3\n"),
-            response(["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "0\n"),
-        ]
-        responses[("shell", "settings", "get", "system", "screen_off_timeout")] = [
-            response(["shell", "settings", "get", "system", "screen_off_timeout"], "60000\n"),
-            response(["shell", "settings", "get", "system", "screen_off_timeout"], "1800000\n"),
-            response(["shell", "settings", "get", "system", "screen_off_timeout"], "60000\n"),
-        ]
+        setting_values = {
+            ("global", "stay_on_while_plugged_in"): ("0", "3", "0"),
+            ("system", "screen_off_timeout"): ("60000", "86400000", "60000"),
+            ("system", "screen_brightness"): ("128", "128"),
+            ("system", "screen_brightness_mode"): ("1", "1"),
+            ("system", "accelerometer_rotation"): ("1", "1"),
+            ("system", "user_rotation"): ("0", "0"),
+        }
+        for (namespace, key), values in setting_values.items():
+            command = ["shell", "settings", "get", namespace, key]
+            responses[tuple(command)] = [response(command, value + "\n") for value in values]
         add(["shell", "dumpsys", "window", "policy"], "showing=false\n")
         add(["shell", "settings", "put", "global", "stay_on_while_plugged_in", "3"])
-        add(["shell", "settings", "put", "system", "screen_off_timeout", "1800000"])
+        add(["shell", "settings", "put", "system", "screen_off_timeout", "86400000"])
         add(["shell", "input", "keyevent", "KEYCODE_WAKEUP"])
+        add(["shell", "dumpsys", "power"], "mWakefulness=Awake\n")
         add(["logcat", "-c"])
         add(["install", "-r", "-g", str(apk)], "Success\n")
         add(["shell", "dumpsys", "package", "pkg"], "Package [pkg]\n")
@@ -126,6 +128,10 @@ class DeviceVerifierTests(unittest.TestCase):
         add(["shell", "pidof", "pkg"], "1234\n")
         add(["shell", "settings", "put", "global", "stay_on_while_plugged_in", "0"])
         add(["shell", "settings", "put", "system", "screen_off_timeout", "60000"])
+        add(["shell", "settings", "put", "system", "screen_brightness", "128"])
+        add(["shell", "settings", "put", "system", "screen_brightness_mode", "1"])
+        add(["shell", "settings", "put", "system", "accelerometer_rotation", "1"])
+        add(["shell", "settings", "put", "system", "user_rotation", "0"])
         return apk, contract, responses
 
     def test_success_restores_exact_settings(self):

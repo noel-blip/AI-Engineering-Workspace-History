@@ -80,6 +80,29 @@ def evaluate_task(
     elif require_device:
         _gate(gates, "DEVICE_STATE_RESTORED", True, str(root / "device"))
 
+    autonomous_required = bool(
+        contract
+        and any(step.action == "echo_autonomous_verification" for step in contract.device_steps)
+    )
+    if autonomous_required:
+        product_path = str(state.device.get("product_evidence_path") or "")
+        autonomous_ok = bool(
+            state.device.get("autonomous_verification")
+            and product_path
+            and Path(product_path).is_file()
+        )
+        _gate(
+            gates,
+            "AUTONOMOUS_PRODUCT_VERIFICATION",
+            autonomous_ok,
+            product_path or str(root / "device"),
+            str(state.device.get("autonomous_criteria", [])),
+        )
+        if not autonomous_ok:
+            failures.append(
+                "Required autonomous product verification evidence is missing or incomplete."
+            )
+
     closure_ok = bool(state.execution.get("owner_closure_applied")) if require_owner_closure else True
     _gate(gates, "OWNER_REPOSITORY_CLOSURE", closure_ok, str(state.execution.get("owner_root", "")))
     if not closure_ok:

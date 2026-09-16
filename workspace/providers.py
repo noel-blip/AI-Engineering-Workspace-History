@@ -23,6 +23,7 @@ from .constants import (
     DEFAULT_DECISION_REQUEST_MAX_BYTES,
     DEFAULT_IMPLEMENTATION_NUM_CTX,
     DEFAULT_IMPLEMENTATION_NUM_PREDICT,
+    DEFAULT_VISUAL_NUM_PREDICT,
     DEFAULT_IMPLEMENTATION_REQUEST_MAX_BYTES,
     DEFAULT_FACT_NUM_PREDICT,
 )
@@ -479,6 +480,18 @@ def _response_contract_json_schema(contract: Mapping[str, Any]) -> Dict[str, Any
             raise ProviderProtocolError(f"Response contract string enum for {key} must be non-empty and unique.")
         properties[key]["enum"] = values
 
+    for key, value in dict(contract.get("string_min_lengths", {})).items():
+        if properties.get(key, {}).get("type") != "string" or int(value) < 0:
+            raise ProviderProtocolError(f"Response contract has invalid minLength for {key}.")
+        properties[key]["minLength"] = int(value)
+    for key, value in dict(contract.get("string_max_lengths", {})).items():
+        if properties.get(key, {}).get("type") != "string" or int(value) < 0:
+            raise ProviderProtocolError(f"Response contract has invalid maxLength for {key}.")
+        properties[key]["maxLength"] = int(value)
+        minimum = properties[key].get("minLength")
+        if minimum is not None and int(value) < int(minimum):
+            raise ProviderProtocolError(f"Response contract string range for {key} is invalid.")
+
     array_items = dict(contract.get("array_items", {}))
     for key, raw_spec in array_items.items():
         if properties.get(key, {}).get("type") != "array":
@@ -593,6 +606,13 @@ def _validate_response_contract(payload: Mapping[str, Any], contract: Mapping[st
     for key, raw_values in dict(contract.get("string_enums", {})).items():
         if key in payload and payload[key] not in [str(item) for item in raw_values]:
             raise ProviderProtocolError(f"Provider key {key!r} is not one exact allowed value: {payload[key]!r}.")
+
+    for key, minimum in dict(contract.get("string_min_lengths", {})).items():
+        if key in payload and isinstance(payload[key], str) and len(payload[key]) < int(minimum):
+            raise ProviderProtocolError(f"Provider key {key!r} is shorter than the allowed minimum length.")
+    for key, maximum in dict(contract.get("string_max_lengths", {})).items():
+        if key in payload and isinstance(payload[key], str) and len(payload[key]) > int(maximum):
+            raise ProviderProtocolError(f"Provider key {key!r} exceeds the allowed maximum length.")
 
     for key, raw_spec in dict(contract.get("array_items", {})).items():
         if key not in payload or not isinstance(payload[key], list):
@@ -898,7 +918,7 @@ class OllamaProvider:
             if purpose == "visual":
                 # Keep visual requests bounded and deterministic just like implementation output.
                 options["num_ctx"] = DEFAULT_IMPLEMENTATION_NUM_CTX
-                options["num_predict"] = DEFAULT_IMPLEMENTATION_NUM_PREDICT
+                options["num_predict"] = DEFAULT_VISUAL_NUM_PREDICT
             user_message: Dict[str, Any] = {
                 "role": "user",
                 "content": json.dumps(user_payload, ensure_ascii=False),

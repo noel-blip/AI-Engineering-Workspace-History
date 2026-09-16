@@ -19,6 +19,7 @@ from .build_verify import BuildVerifier
 from .configuration import build_provider_router, load_project_profile, load_task_request, load_workspace_config
 from .constants import CONTRACT_PROTOCOL_VERSION, WORKSPACE_PROTOCOL_VERSION
 from .constants import (
+    SUPPORTED_ECHO_AUTONOMOUS_DEVICE_CRITERIA,
     DEFAULT_FACT_CHUNK_BYTES,
     DEFAULT_FACT_CHUNK_RECORDS,
     DEFAULT_GUARDED_SELECTION_MAX_ITEMS,
@@ -195,6 +196,13 @@ _GATE4_REPEATED_SPECULATIVE_REVIEW_PROTOCOL_SIGNATURE = {
     "recovery_basis": "exact-repeated-speculative-review-protocol-signature",
 }
 
+# Actions that a model-authored decision may request.
+#
+# ``echo_autonomous_verification`` is deliberately absent: it is a
+# controller-stamped, project-specific obligation created only after the
+# model response has been validated. Exposing it in the model response schema
+# needlessly changes the sealed decision request and allows a model to author
+# an internal verifier action.
 _SUPPORTED_DEVICE_ACTIONS = {
     "launch_activity",
     "wait",
@@ -2577,11 +2585,12 @@ class WorkspaceOrchestrator:
         profile: ProjectProfile,
         decision_steps: Sequence[Mapping[str, Any]],
     ) -> List[DeviceStep]:
-        """Derive device obligations from exact owner criteria when they exist.
+        """Stamp controller-owned device obligations without delegating proof to the owner.
 
-        A model may propose navigation helpers, but it cannot downgrade or paraphrase an
-        owner-sealed grouped device criterion. Exact owner criteria become durable manual
-        observations, while launch and machine health checks remain controller-owned.
+        Exact Echo runtime criteria are handled by the registered deterministic Echo
+        verifier. Coding/text models receive the verifier's structured findings; they are
+        never asked to infer raw pixels, and an owner-typed PASS cannot substitute for
+        evidence. Projects without a registered autonomous verifier fail closed.
         """
 
         steps: List[DeviceStep] = []
@@ -2594,18 +2603,35 @@ class WorkspaceOrchestrator:
 
         owner_device_criteria = cls._owner_device_criteria(request)
         if owner_device_criteria:
-            for criterion in owner_device_criteria:
-                steps.append(DeviceStep(
-                    "manual_observation",
-                    {
-                        "prompt": (
-                            criterion
-                            + "\nPerform the complete grouped sequence on the exact installed APK. "
-                              "Type PASS only after every stated observation is completed; otherwise type FAIL."
-                        )
-                    },
-                    True,
-                ))
+            if request.project_id != "echo-music":
+                raise ProviderProtocolError(
+                    "Owner-sealed runtime criteria require a registered autonomous project verifier; "
+                    f"none is registered for {request.project_id!r}."
+                )
+            unsupported_criteria = [
+                criterion
+                for criterion in owner_device_criteria
+                if criterion not in SUPPORTED_ECHO_AUTONOMOUS_DEVICE_CRITERIA
+            ]
+            if unsupported_criteria:
+                raise ProviderProtocolError(
+                    "Echo owner runtime criteria are not supported by the registered autonomous verifier: "
+                    + "; ".join(unsupported_criteria)
+                )
+            if not profile.launcher_activity:
+                raise ProviderProtocolError(
+                    "Echo autonomous verification requires an exact configured launcher activity."
+                )
+            steps.append(DeviceStep(
+                "echo_autonomous_verification",
+                {
+                    "project_id": request.project_id,
+                    "component": profile.launcher_activity,
+                    "criteria": list(owner_device_criteria),
+                    "verification_mode": "deterministic-ui-image-log-media",
+                },
+                True,
+            ))
             return steps
 
         for item in decision_steps:
@@ -3402,11 +3428,20 @@ class WorkspaceOrchestrator:
             serial = selection.serial
             artifact_path = Path(result.artifacts[0].absolute_path)
             transport = RealADBTransport(adb_path, serial, self.runner, task_root / "device")
+            navigation_planner = None
+            if any(
+                step.action == "echo_autonomous_verification"
+                for step in contract.device_steps
+            ):
+                from .echo_device_verify import LocalModelEchoNavigationPlanner
+
+                navigation_planner = LocalModelEchoNavigationPlanner(self.router)
             device_result = DeviceVerifier(
                 transport,
                 serial,
                 task_root / "device",
                 interactive=self.interactive_device,
+                echo_navigation_planner=navigation_planner,
             ).verify(artifact_path, contract)
             state.device = asdict(device_result)
             store.save(state)
