@@ -28,3 +28,12 @@
 - Manual visual PASS cannot override a captured package fatal marker.
 - Historical device evidence cannot satisfy a fresh immutable contract.
 - Only deterministic evaluation plus successful target-only Git closure can emit `GOAL_ACHIEVED`.
+
+## Source-selection interpretation rules
+
+- A healthy tiny structured request does not prove a repository-scale prompt is healthy.
+- A model timeout is not an Echo Music defect unless the source-selection and protocol paths have already been proved healthy.
+- The complete inventory is evidence; it is not automatically a safe model prompt.
+- Duplicate locale resources must not crowd a non-localization investigation.
+- Candidate reduction must retain complete implementation-flow coverage and fail closed when its hard limits are exceeded.
+- Exact prompt bytes and candidate counts are required failure evidence for every source-selection attempt.

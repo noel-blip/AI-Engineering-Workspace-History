@@ -8,7 +8,7 @@ import sys
 from typing import Any, Dict, Iterable
 
 
-RELEASE_VERSION = "6.0.2"
+RELEASE_VERSION = "6.1.0"
 MANIFEST_NAME = "release_manifest.json"
 IGNORED_TOP_LEVEL = {"config.json", "workspace_logs", "runtime"}
 IGNORED_NAMES = {"__pycache__", ".pytest_cache", ".mypy_cache"}

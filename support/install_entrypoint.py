@@ -1,4 +1,4 @@
-"""Safe Windows installer entry point for AI Engineering Workspace v6.0.2.
+"""Safe Windows installer entry point for AI Engineering Workspace v6.1.0.
 
 The batch launcher passes no directory arguments. This avoids Windows command-line
 parsing ambiguity when a quoted candidate path ends in a backslash.
@@ -19,7 +19,7 @@ if str(WORKSPACE_ROOT) not in sys.path:
 from support.transactional_installer import transactional_install
 
 
-RELEASE_VERSION = "6.0.2"
+RELEASE_VERSION = "6.1.0"
 DEFAULT_WORKSPACE_RELATIVE = Path("Documents") / "Evidence Collection on Agent"
 
 

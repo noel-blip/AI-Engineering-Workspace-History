@@ -1,5 +1,26 @@
 # Changelog
 
+## v6.1.0 — Bounded evidence discovery
+
+### Grounded production failure
+
+- v6.0.2 installed successfully on the user's Windows laptop and passed 29 tests before and after installation.
+- The first real Phase 8 read-only analysis produced two 400-second idle timeouts during source selection.
+- The preserved run contained 1,463 inventory entries and a reconstructed 242,863-byte model prompt.
+- The old ranking allowed 45 localized strings variants to crowd the front and placed `ShowMediaInfo.kt` at rank 1,153.
+- The exact installed Workspace structured protocol passed a tiny request in 8.8 seconds, so the service, model, and protocol are not generally broken.
+
+### Corrected
+
+- Preserved the complete eligible inventory as evidence while separating it from the model-visible candidate index.
+- Added deterministic path, filename, bounded-content, project-document, base-resource, build-contract, negative-scope, and reference-neighbor candidate signals.
+- Suppressed duplicate localized strings resources unless localization is explicitly requested.
+- Limited model-visible candidates to 180 and exact prompt size to 96 KiB.
+- Added fail-closed refusal for oversized candidate prompts and oversized eligible inventories.
+- Added per-attempt prompt-size, candidate-count, client-metadata, response, and validation logging.
+- Added four generic regression scenarios, expanding offline acceptance from 29 to 33 tests.
+- Added an exact reconstructed Phase 8 inventory-shape replay proving all known relevant files remain in the bounded candidate set.
+
 ## v6.0.2 — Windows byte-identity correction
 
 ### Grounded Windows evidence

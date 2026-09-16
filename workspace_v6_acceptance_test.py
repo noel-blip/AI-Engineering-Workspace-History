@@ -265,8 +265,8 @@ class WorkspaceV6Acceptance(unittest.TestCase):
         return repo
 
     def test_01_release_identity_and_clean_production_graph(self) -> None:
-        self.assertIn('WORKSPACE_RELEASE = "6.0.2"', (WORKSPACE_ROOT / "main.py").read_text(encoding="utf-8"))
-        self.assertIn('RELEASE_VERSION = "6.0.2"', (WORKSPACE_ROOT / "support/transactional_installer.py").read_text(encoding="utf-8"))
+        self.assertIn('WORKSPACE_RELEASE = "6.1.0"', (WORKSPACE_ROOT / "main.py").read_text(encoding="utf-8"))
+        self.assertIn('RELEASE_VERSION = "6.1.0"', (WORKSPACE_ROOT / "support/transactional_installer.py").read_text(encoding="utf-8"))
         forbidden = [
             "machine_preflight.py", "workspace_acceptance_test.py", "workspace_organizer.py",
             "RUN_PHASE7_SECOND_RUNTIME_CRASH.cmd", "core/execution_engine.py", "core/orchestrator.py",
@@ -1100,6 +1100,245 @@ class WorkspaceV6Acceptance(unittest.TestCase):
             status = self._engine(FixedReview(True)).run_desktop_tasks(str(repo), prepared.queue)
         self.assertEqual(status, "COMPLETED")
         self.assertEqual((repo / "target.txt").read_bytes(), b"final approved content\n")
+
+
+    def test_30_bounded_candidate_discovery_preserves_complete_android_flow(self) -> None:
+        project = self.root / "candidate-android"
+        request = (WORKSPACE_ROOT / "examples/PHASE8_READ_ONLY_ANALYSIS_REQUEST.txt").read_text(encoding="utf-8")
+
+        relevant = {
+            "app/src/main/kotlin/com/music/echo/ui/utils/ShowMediaInfo.kt": (
+                "package demo\nclass ShowMediaInfo { val bitrate = 1; val sampleRate = 2; "
+                "val channelCount = 2; val bitDepth = 16; val fileSize = 3; val duration = 4 }\n"
+            ),
+            "app/src/main/kotlin/com/music/echo/ui/menu/SongMenu.kt": (
+                "package demo\nfun songMenu() = ShowMediaInfo()\n"
+            ),
+            "app/src/main/kotlin/com/music/echo/localmedia/LocalSongScanner.kt": (
+                "package demo\nclass LocalSongScanner { val codec = \"flac\"; val bitrate = 1; "
+                "val sampleRate = 2; val channelCount = 2; val bitDepth = 24; "
+                "val fileSize = 3; val duration = 4 }\n"
+            ),
+            "app/src/main/kotlin/com/music/echo/db/entities/SongEntity.kt": (
+                "package demo\ndata class SongEntity(val duration: Long, val localPath: String)\n"
+            ),
+            "app/src/main/kotlin/com/music/echo/db/entities/FormatEntity.kt": (
+                "package demo\ndata class FormatEntity(val format: String, val bitrate: Int, val sampleRate: Int)\n"
+            ),
+            "app/src/main/res/values/strings.xml": (
+                "<resources><string name=\"media_info\">Technical information</string></resources>\n"
+            ),
+            "app/build.gradle.kts": "plugins { id(\"com.android.application\") }\n",
+            "PROJECT_STATE.md": "# Project State\nLocal metadata technical-information work remains unresolved.\n",
+            "KNOWLEDGE_BASE.md": "# Knowledge Base\nLocal songs use scanner and entities.\n",
+            "INVESTIGATION_LOG.md": "# Investigation Log\nNo Phase 8 conclusion yet.\n",
+            "CHANGELOG.md": "# Changelog\nPhase 7 closed.\n",
+            "VISION.md": "# Vision\nPremium offline music player.\n",
+            "WORKSPACE_SPECIFICATION.md": "# Workspace Specification\nEvidence first.\n",
+        }
+        for relative, text in relevant.items():
+            write_text_exact(project / relative, text)
+
+        for index in range(1000):
+            write_text_exact(
+                project / f"app/src/main/kotlin/com/music/echo/noise/Noise{index:04d}.kt",
+                f"package noise\nclass Noise{index:04d}\n",
+            )
+        for locale in range(80):
+            write_text_exact(
+                project / f"app/src/main/res/values-x{locale:02d}/strings.xml",
+                "<resources><string name=\"unrelated\">Noise</string></resources>\n",
+            )
+
+        inventory = analysis_runner._project_inventory(project)
+        candidates = analysis_runner._build_selection_candidates(inventory, request)
+        prompt = analysis_runner._selection_prompt(request, candidates, [])
+        keys = {candidate.item.key for candidate in candidates}
+
+        expected = {"project/" + relative for relative in relevant}
+        self.assertTrue(expected.issubset(keys), sorted(expected - keys))
+        self.assertLessEqual(len(candidates), analysis_runner.MAX_SELECTION_CANDIDATES)
+        self.assertLessEqual(
+            len(prompt.encode("utf-8")),
+            analysis_runner.MAX_SELECTION_PROMPT_BYTES,
+        )
+        localized = [
+            key for key in keys
+            if "/res/values-" in key and key.endswith("/strings.xml")
+        ]
+        self.assertEqual(localized, [])
+
+    def test_31_analysis_sends_bounded_candidates_not_full_inventory(self) -> None:
+        project = self.root / "bounded-analysis"
+        source = project / "src/TechnicalInfo.kt"
+        write_text_exact(
+            source,
+            "package demo\nclass TechnicalInfo { val bitrate = 1; val sampleRate = 2 }\n",
+        )
+        for index in range(500):
+            write_text_exact(
+                project / f"src/noise/Noise{index:04d}.kt",
+                f"package noise\nclass Noise{index:04d}\n",
+            )
+
+        client = QueueClient([
+            {
+                "summary": "Select the technical-information implementation.",
+                "selected_files": [{
+                    "key": "project/src/TechnicalInfo.kt",
+                    "reason": "Contains the requested bitrate and sample-rate data.",
+                }],
+                "missing_evidence": [],
+            },
+            {
+                "status": "BLOCKED_MISSING_EVIDENCE",
+                "summary": "The selected file does not prove its UI call site.",
+                "evidence_claims": [],
+                "target_operations": [],
+                "missing_evidence": ["UI call-site evidence is missing."],
+                "risks": [],
+                "build": {"tasks": [], "expected_artifacts": []},
+                "desktop_verification": [],
+                "device_verification": [],
+                "success_condition": "",
+            },
+        ])
+        old_logs, old_root = analysis_runner.LOGS_ROOT, analysis_runner.WORKSPACE_ROOT
+        analysis_runner.LOGS_ROOT = self.root / "bounded-analysis-logs"
+        analysis_runner.WORKSPACE_ROOT = self.root / "bounded-workspace"
+        try:
+            result = analysis_runner.run_analysis(
+                project_path=str(project),
+                request="Investigate bitrate and sample rate technical information.",
+                client=client,
+                model_router=FakeRouter(),
+            )
+        finally:
+            analysis_runner.LOGS_ROOT, analysis_runner.WORKSPACE_ROOT = old_logs, old_root
+
+        first_prompt = client.prompts[0]
+        self.assertIn("project/src/TechnicalInfo.kt", first_prompt)
+        self.assertNotIn("project/src/noise/Noise0499.kt", first_prompt)
+        self.assertLessEqual(
+            len(first_prompt.encode("utf-8")),
+            analysis_runner.MAX_SELECTION_PROMPT_BYTES,
+        )
+        with zipfile.ZipFile(Path(result["zip_path"])) as archive:
+            full_inventory = json.loads(archive.read("01-inventory.json").decode("utf-8"))
+            candidate_index = json.loads(archive.read("01-candidate-index.json").decode("utf-8"))
+        self.assertGreater(len(full_inventory["files"]), candidate_index["candidate_count"])
+        self.assertLessEqual(
+            candidate_index["candidate_count"],
+            analysis_runner.MAX_SELECTION_CANDIDATES,
+        )
+
+    def test_32_oversized_candidate_prompt_fails_before_model_call(self) -> None:
+        candidates: List[analysis_runner.SelectionCandidate] = []
+        for index in range(analysis_runner.MAX_SELECTION_CANDIDATES):
+            path = self.root / f"very-long-{index}.kt"
+            write_text_exact(path, "class X\n")
+            item = analysis_runner.InventoryFile(
+                key="project/" + ("x" * 700) + f"-{index}.kt",
+                absolute_path=path,
+                source_kind="project",
+                relative_path=("x" * 700) + f"-{index}.kt",
+                size_bytes=path.stat().st_size,
+                modified_utc=datetime.now(timezone.utc).isoformat(),
+            )
+            candidates.append(
+                analysis_runner.SelectionCandidate(
+                    item=item,
+                    score=1,
+                    matched_terms=("technical",),
+                    signals=("content:technical:1",),
+                )
+            )
+        with self.assertRaisesRegex(analysis_runner.AnalysisError, "fail-closed limit"):
+            analysis_runner._selection_prompt("Investigate technical information.", candidates, [])
+
+
+    def test_33_exact_v602_phase8_inventory_regression_is_bounded_and_complete(self) -> None:
+        fixture = json.loads(
+            (WORKSPACE_ROOT / "examples/PHASE8_V602_FAILED_INVENTORY_REGRESSION.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(fixture["source_release"], "6.0.2")
+        self.assertEqual(fixture["entry_count"], 1463)
+        self.assertEqual(len(fixture["files"]), 1463)
+
+        request = (WORKSPACE_ROOT / "examples/PHASE8_READ_ONLY_ANALYSIS_REQUEST.txt").read_text(encoding="utf-8")
+        source_text = {
+            "app/src/main/kotlin/com/music/echo/ui/utils/ShowMediaInfo.kt": (
+                "class ShowMediaInfo { val bitrate = 1; val sampleRate = 2; "
+                "val channelCount = 2; val bitDepth = 24; val fileSize = 3; val duration = 4 }\n"
+            ),
+            "app/src/main/kotlin/com/music/echo/ui/menu/SongMenu.kt": "fun menu() = ShowMediaInfo()\n",
+            "app/src/main/kotlin/com/music/echo/localmedia/LocalSongScanner.kt": (
+                "class LocalSongScanner { val codec = \"flac\"; val bitrate = 1; "
+                "val sampleRate = 2; val channelCount = 2; val bitDepth = 24; "
+                "val fileSize = 3; val duration = 4 }\n"
+            ),
+            "app/src/main/kotlin/com/music/echo/db/entities/SongEntity.kt": (
+                "data class SongEntity(val duration: Long, val localPath: String)\n"
+            ),
+            "app/src/main/kotlin/com/music/echo/db/entities/FormatEntity.kt": (
+                "data class FormatEntity(val format: String, val bitrate: Int, val sampleRate: Int)\n"
+            ),
+            "app/src/main/res/values/strings.xml": (
+                "<resources><string name=\"media_info\">Technical information</string></resources>\n"
+            ),
+            "app/build.gradle.kts": "plugins { id(\"com.android.application\") }\n",
+            "PROJECT_STATE.md": "Local technical metadata remains unresolved.\n",
+            "KNOWLEDGE_BASE.md": "Scanner, entities, and UI evidence are required.\n",
+            "INVESTIGATION_LOG.md": "No Phase 8 conclusion.\n",
+            "CHANGELOG.md": "Phase 7 closed.\n",
+            "VISION.md": "Premium offline player.\n",
+            "WORKSPACE_SPECIFICATION.md": "Evidence first.\n",
+        }
+
+        root = self.root / "exact-v602-regression"
+        items: List[analysis_runner.InventoryFile] = []
+        for entry in fixture["files"]:
+            relative = entry["relative_path"]
+            source_kind = entry["source_kind"]
+            path = root / source_kind / relative
+            text = source_text.get(relative, "package irrelevant\nclass Placeholder\n")
+            write_text_exact(path, text)
+            items.append(
+                analysis_runner.InventoryFile(
+                    key=entry["key"],
+                    absolute_path=path,
+                    source_kind=source_kind,
+                    relative_path=relative,
+                    size_bytes=path.stat().st_size,
+                    modified_utc=datetime.now(timezone.utc).isoformat(),
+                )
+            )
+
+        candidates = analysis_runner._build_selection_candidates(items, request)
+        prompt = analysis_runner._selection_prompt(request, candidates, [])
+        keys = [candidate.item.key for candidate in candidates]
+        required = [
+            "project/app/src/main/kotlin/com/music/echo/localmedia/LocalSongScanner.kt",
+            "project/app/src/main/kotlin/com/music/echo/ui/menu/SongMenu.kt",
+            "project/app/build.gradle.kts",
+            "project/app/src/main/kotlin/com/music/echo/ui/utils/ShowMediaInfo.kt",
+            "project/app/src/main/kotlin/com/music/echo/db/entities/SongEntity.kt",
+            "project/app/src/main/kotlin/com/music/echo/db/entities/FormatEntity.kt",
+            "project/app/src/main/res/values/strings.xml",
+            "project/PROJECT_STATE.md",
+            "project/KNOWLEDGE_BASE.md",
+            "project/INVESTIGATION_LOG.md",
+            "project/CHANGELOG.md",
+            "project/VISION.md",
+            "project/WORKSPACE_SPECIFICATION.md",
+        ]
+        for key in required:
+            self.assertIn(key, keys)
+        self.assertEqual(len(candidates), analysis_runner.MAX_SELECTION_CANDIDATES)
+        self.assertLessEqual(len(prompt.encode("utf-8")), analysis_runner.MAX_SELECTION_PROMPT_BYTES)
+        self.assertFalse(
+            any("/res/values-" in key and key.endswith("/strings.xml") for key in keys)
+        )
 
 
 if __name__ == "__main__":

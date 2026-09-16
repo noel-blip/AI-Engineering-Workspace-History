@@ -1,44 +1,59 @@
-# Project State — AI Engineering Workspace v6.0.2
+# Project State — AI Engineering Workspace v6.1.0
 
-## Current status
+## Current verified state
 
-**v6.0.1 installation was safely blocked during candidate prevalidation on the user's Windows laptop. The active Workspace was not swapped. The exact failure exposed two Windows newline defects: acceptance fixtures hashed normalized text instead of real bytes, and read-only analysis packaging rewrote CRLF source as CRCRLF. v6.0.2 is the consolidated correction and is not yet installed.**
+- AI Engineering Workspace v6.0.2 is installed at the active Windows path.
+- The v6.0.2 installer passed candidate validation, installed-copy validation, 29 offline acceptance tests, and release-manifest verification on the user's laptop.
+- The first real Phase 8 read-only analysis failed safely during model-based source selection. Echo Music source was not modified.
+- A direct tiny structured-output diagnostic using the active Workspace client passed in 8.8 seconds with thinking disabled.
 
-## Evidence baseline
+## Exact failure evidence
 
-- The v6.0.1 Windows launcher correction worked: Python resolved both candidate and active paths and entered candidate validation.
-- Candidate compilation passed.
-- The 27-test suite stopped with 9 errors and 1 failure.
-- Nine errors shared one exact fingerprint pair: expected LF bytes `516AD7...` but found CRLF bytes `88C9F0...`.
-- The remaining failure compared original `\r\n` bytes with packaged `\r\r\n` bytes.
-- The installer failed before the active-directory swap stage, so the old active Workspace remained in place.
+The failed Phase 8 analysis package contains:
 
-## Closed design decisions
+- 1,463 eligible inventory entries;
+- a 242,863-byte source-selection prompt;
+- two empty model responses;
+- two identical 400-second idle timeouts.
 
-- Natural-language requests are read-only.
-- Qwen cannot generate, patch, or automatically repair project source.
-- Execution requires one separately reviewed, owner-approved immutable JSON contract.
-- Source and evidence identity are byte-based, not line-ending-normalized.
-- Read-only evidence packages must preserve selected source byte-for-byte on Windows, Linux, and macOS.
-- One contract creates one ordered engineering cycle with no repair cycle or scope widening.
-- Any failed gate blocks installation or rolls back execution.
+The same installed model and exact Workspace structured protocol successfully returned `{"status":"MODEL_OK"}` for a tiny request. Therefore, the model, Ollama service, and structured protocol are not generally broken. The unresolved defect is confined to the large source-selection input path.
 
-## v6.0.2 correction
+The exact inventory also proves the old ranking was not reliable:
 
-1. Acceptance fixtures are written as exact UTF-8 bytes.
-2. Contract preflight hashes the actual bytes read from target files.
-3. Read-only analysis packages selected source with byte writes and verifies the copied SHA-256.
-4. Explicit CRLF regression scenarios run even on non-Windows hosts.
-5. The Windows launcher is unchanged from the exact v6.0.1 launcher that successfully reached prevalidation on the user's laptop.
+- 45 localized `values-* / strings.xml` files crowded the beginning of the index;
+- `ShowMediaInfo.kt`, a directly relevant Phase 8 UI file, appeared at position 1,153;
+- the Workspace sent the full 1,463-entry index to a model request configured for a 32,768-token context.
 
-## Open production evidence
+## v6.1.0 consolidated correction
 
-1. Transactional installation of the exact v6.0.2 package on the user's Windows machine.
-2. Candidate and installed-copy compilation, 29-test acceptance, and manifest verification.
-3. Live direct Ollama structured-output behavior.
-4. Exact Phase 8 read-only analysis against the current Echo Music repository.
-5. Owner/architect review before any immutable execution contract.
+v6.1.0 replaces the full-index model prompt with a deterministic candidate-discovery stage:
+
+1. Preserve the complete eligible inventory as evidence.
+2. Scan paths and bounded file content using request terms, camel-case splitting, canonical project-document signals, base-resource signals, build-contract signals, and source-reference neighbors.
+3. Suppress duplicate localized `strings.xml` variants unless localization is explicitly requested.
+4. Penalize evidence that the owner explicitly declared closed or out of scope.
+5. Send at most 180 bounded candidate entries to the model.
+6. Fail before any model call if the candidate prompt exceeds 96 KiB.
+7. Record full inventory count, candidate count, prompt bytes, client metadata, response, and validation errors for every attempt.
+8. Never silently truncate an eligible inventory larger than the global safety limit.
+
+## Closed guarantees retained from v6.0.2
+
+- Natural-language work is read-only.
+- No model can generate, patch, or repair Echo Music source.
+- Immutable execution requires a separately reviewed owner-approved contract.
+- A failed gate blocks or rolls back the transaction.
+- Phone work cannot begin before desktop gates pass.
+- Selected source is preserved byte-for-byte.
+- The Windows no-argument installer path remains unchanged.
+
+## Evidence still required
+
+1. Transactional installation of the exact v6.1.0 package on the user's Windows laptop.
+2. Candidate and installed-copy validation of all 33 acceptance tests and release manifest.
+3. One real Phase 8 read-only analysis using the new bounded candidate path.
+4. Review of the resulting analysis ZIP before any immutable Echo Music execution contract.
 
 ## Next milestone
 
-Install v6.0.2 transactionally. Do not run Phase 8 unless the installer reports `INSTALLATION SUCCESSFUL` and the active installed copy passes all post-install gates.
+Install v6.1.0 transactionally. After the installer reports `INSTALLATION SUCCESSFUL`, run only `RUN_PHASE8_READ_ONLY_ANALYSIS.cmd` and preserve the resulting output or failure evidence.

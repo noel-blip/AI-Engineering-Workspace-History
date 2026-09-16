@@ -1,4 +1,4 @@
-# Workspace Specification — v6.0.2
+# Workspace Specification — v6.1.0
 
 ## Objective
 
@@ -8,11 +8,24 @@ Produce evidence-grounded software changes without allowing incomplete-context l
 
 ### UNDERSTAND
 
-1. Inventory eligible project source, documentation, reports, and recent Workspace evidence.
-2. Rank the inventory against the owner request.
-3. Ask the investigation model to select the smallest complete set of exact inventory keys.
-4. Reject unknown, duplicate, oversized, binary, non-UTF-8, or partial evidence.
-5. Read and hash every selected file in full.
+1. Inventory eligible project source, documentation, textual reports, and bounded recent Workspace evidence.
+2. Preserve the complete eligible inventory in the analysis package.
+3. Refuse to continue if the eligible inventory exceeds the global fail-closed safety limit; never silently truncate it.
+4. Build one deterministic candidate index using:
+   - lexical matches from paths and filenames;
+   - camel-case and separator-aware request terms;
+   - bounded UTF-8 content matches;
+   - canonical project-documentation signals;
+   - base strings-resource and build-contract signals;
+   - source-reference neighbor promotion;
+   - explicit negative-scope penalties;
+   - localized-resource suppression unless localization is explicitly requested.
+5. Limit the model-visible candidate index to 180 entries.
+6. Refuse the model call if the exact selection prompt exceeds 96 KiB.
+7. Ask the investigation model to select the smallest complete set of exact candidate keys.
+8. Reject unknown, duplicate, oversized, binary, non-UTF-8, or partial evidence.
+9. Read and hash every selected file in full.
+10. Record full inventory count, candidate count, exact prompt bytes, model metadata, response, and validation errors for each attempt.
 
 ### DECIDE
 
@@ -37,7 +50,7 @@ The Workspace does not redesign the solution. It confirms that the exact owner-a
 
 ### EXECUTE
 
-1. Re-read/hash every target or prove an approved create target remains absent.
+1. Re-read and hash every target or prove an approved create target remains absent.
 2. Create one Git checkpoint containing the existing dirty snapshot.
 3. Apply each complete final file exactly once.
 4. Run one complete-context semantic review.
@@ -74,6 +87,8 @@ Commit only contract target paths. A failed Git closure unstages targets and rol
 - No second engineering cycle.
 - No target widening after owner approval.
 - No unsupported runtime claim.
+- No model call containing an unbounded repository index.
+- No silent evidence-inventory truncation.
 - No phone request before desktop gates pass.
 - No automatic or historical-evidence device pass.
 - No ADB access from a non-interactive device run.

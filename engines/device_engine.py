@@ -16,7 +16,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 from support.workspace_paths import LOGS_ROOT
 
 
-DEVICE_PROTOCOL_VERSION = "6.0.2"
+DEVICE_PROTOCOL_VERSION = "6.1.0"
 
 
 @dataclass

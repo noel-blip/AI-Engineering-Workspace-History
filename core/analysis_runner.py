@@ -15,10 +15,13 @@ from support.workspace_paths import LOGS_ROOT, WORKSPACE_ROOT
 
 
 ANALYSIS_SCHEMA_VERSION = "1.0"
-MAX_INVENTORY_FILES = 1800
+MAX_INVENTORY_FILES = 10000
+MAX_SELECTION_CANDIDATES = 180
+MAX_SELECTION_PROMPT_BYTES = 96 * 1024
 MAX_SELECTED_FILES = 24
 MAX_SELECTED_BYTES = 64 * 1024
 MAX_FILE_BYTES = 512 * 1024
+MAX_CONTENT_SCAN_BYTES = 256 * 1024
 ALLOWED_SUFFIXES = {
     ".kt", ".java", ".xml", ".kts", ".gradle", ".properties",
     ".json", ".md", ".txt", ".log", ".py", ".toml", ".yaml", ".yml",
@@ -45,6 +48,14 @@ class InventoryFile:
     relative_path: str
     size_bytes: int
     modified_utc: str
+
+
+@dataclass(frozen=True)
+class SelectionCandidate:
+    item: InventoryFile
+    score: int
+    matched_terms: tuple[str, ...]
+    signals: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -194,59 +205,300 @@ def _workspace_evidence_inventory() -> List[InventoryFile]:
     return items
 
 
+def _split_lexical_tokens(text: str) -> set[str]:
+    expanded = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", text)
+    expanded = re.sub(r"[^A-Za-z0-9]+", " ", expanded)
+    return {
+        token.casefold()
+        for token in expanded.split()
+        if len(token) >= 3
+    }
+
+
 def _request_terms(request: str) -> set[str]:
     stop = {
         "the", "and", "for", "with", "from", "this", "that", "into", "must",
         "should", "only", "phase", "workspace", "echo", "music", "project",
         "file", "files", "evidence", "verify", "verification", "exact",
+        "current", "complete", "required", "owner", "approved", "read", "select",
+        "every", "where", "what", "when", "safe", "safely", "smallest",
+        "not", "one", "set", "use", "may", "rules", "rule", "task",
+        "source", "implementation", "generate", "including", "requires",
+        "objective", "determine", "still", "already", "available", "change",
     }
     return {
         token
-        for token in re.findall(r"[A-Za-z0-9_]{3,}", request.casefold())
+        for token in _split_lexical_tokens(request)
         if token not in stop
     }
 
 
-def _rank_inventory(items: Sequence[InventoryFile], request: str) -> List[InventoryFile]:
-    terms = _request_terms(request)
-    explicit_paths = {
-        value.replace("\\", "/").casefold()
-        for value in re.findall(
-            r"[A-Za-z0-9_.-]+(?:[\\/][A-Za-z0-9_ .()@+-]+)+\.(?:kt|java|xml|kts|gradle|json|md|txt|log|py)",
-            request,
-            flags=re.IGNORECASE,
+def _negative_request_terms(request: str) -> set[str]:
+    negative: set[str] = set()
+    for line in request.splitlines():
+        lowered = line.casefold()
+        if any(
+            marker in lowered
+            for marker in (
+                "do not investigate", "do not revisit", "closed milestone",
+                "is closed", "permanently fixed",
+            )
+        ):
+            negative.update(_request_terms(line))
+    return negative
+
+
+def _localization_explicitly_requested(request: str) -> bool:
+    terms = _split_lexical_tokens(request)
+    return bool(
+        terms.intersection(
+            {
+                "localization", "localisation", "translation", "translations",
+                "locale", "locales", "language", "languages", "multilingual",
+            }
+        )
+    )
+
+
+def _is_localized_strings_resource(item: InventoryFile) -> bool:
+    path = item.relative_path.replace("\\", "/").casefold()
+    return bool(re.search(r"(?:^|/)res/values-[^/]+/strings\.xml$", path))
+
+
+def _is_base_strings_resource(item: InventoryFile) -> bool:
+    path = item.relative_path.replace("\\", "/").casefold()
+    return path.endswith("/res/values/strings.xml") or path == "res/values/strings.xml"
+
+
+def _read_search_text(item: InventoryFile) -> str:
+    try:
+        data = item.absolute_path.read_bytes()[:MAX_CONTENT_SCAN_BYTES]
+    except OSError:
+        return ""
+    if b"\x00" in data:
+        return ""
+    return data.decode("utf-8", errors="ignore")
+
+
+def _candidate_score(
+    item: InventoryFile,
+    request_terms: set[str],
+    negative_terms: set[str],
+    *,
+    localization_requested: bool,
+) -> tuple[int, tuple[str, ...], tuple[str, ...], str]:
+    key = item.key.casefold()
+    basename = item.absolute_path.name.casefold()
+    stem_tokens = _split_lexical_tokens(item.absolute_path.stem)
+    path_tokens = _split_lexical_tokens(item.relative_path)
+    content = _read_search_text(item)
+    content_folded = content.casefold()
+    content_tokens = _split_lexical_tokens(content[:MAX_CONTENT_SCAN_BYTES])
+
+    matched: set[str] = set()
+    signals: list[str] = []
+    score = 0
+
+    if _is_localized_strings_resource(item) and not localization_requested:
+        return (-100000, (), ("localized-resource-suppressed",), content)
+
+    for term in request_terms:
+        if term in stem_tokens:
+            score += 90
+            matched.add(term)
+            signals.append(f"filename:{term}")
+        elif term in basename:
+            score += 45
+            matched.add(term)
+            signals.append(f"filename-fragment:{term}")
+        elif term in path_tokens:
+            score += 22
+            matched.add(term)
+            signals.append(f"path:{term}")
+
+        if term in content_tokens:
+            occurrences = min(content_folded.count(term), 12)
+            score += 10 + occurrences * 3
+            matched.add(term)
+            signals.append(f"content:{term}:{occurrences}")
+
+    negative_hits = {
+        term
+        for term in negative_terms
+        if term in path_tokens or term in stem_tokens
+    }
+    if negative_hits:
+        score -= 80 * len(negative_hits)
+        signals.append("negative-request:" + ",".join(sorted(negative_hits)))
+
+    relative = item.relative_path.casefold()
+    if relative.endswith(("project_state.md", "knowledge_base.md", "investigation_log.md", "changelog.md", "vision.md", "workspace_specification.md")):
+        score += 35
+        signals.append("project-documentation")
+    if _is_base_strings_resource(item):
+        score += 40
+        signals.append("base-strings-resource")
+    if relative.endswith(("build.gradle.kts", "build.gradle", "gradle.properties", "settings.gradle.kts", "settings.gradle")):
+        score += 20
+        signals.append("build-contract")
+    if item.source_kind == "workspace_evidence":
+        score += 4
+        signals.append("workspace-evidence")
+    if "/build/reports/" in ("/" + relative):
+        score -= 18
+        signals.append("historical-report-penalty")
+
+    # Files with no lexical relationship should not crowd the bounded model index.
+    if not matched and not any(
+        signal in signals
+        for signal in ("project-documentation", "base-strings-resource", "build-contract")
+    ):
+        score -= 30
+
+    return score, tuple(sorted(matched)), tuple(dict.fromkeys(signals)), content
+
+
+def _build_selection_candidates(
+    items: Sequence[InventoryFile],
+    request: str,
+) -> List[SelectionCandidate]:
+    request_terms = _request_terms(request)
+    negative_terms = _negative_request_terms(request)
+    localization_requested = _localization_explicitly_requested(request)
+
+    scored: list[tuple[InventoryFile, int, tuple[str, ...], tuple[str, ...], str]] = []
+    for item in items:
+        score, matched, signals, content = _candidate_score(
+            item,
+            request_terms,
+            negative_terms,
+            localization_requested=localization_requested,
+        )
+        if score <= -100000:
+            continue
+        scored.append((item, score, matched, signals, content))
+
+    scored.sort(
+        key=lambda row: (
+            -row[1],
+            0 if row[0].source_kind == "project" else 1,
+            row[0].relative_path.casefold(),
+        )
+    )
+
+    # Reference-neighbor expansion: a highly relevant implementation file often
+    # has a call site whose own filename does not contain the owner's words.
+    # Search for exact filename stems from the strongest source candidates and
+    # promote files that reference those symbols.
+    anchor_stems: list[str] = []
+    for item, score, _matched, _signals, _content in scored[:48]:
+        if score <= 0:
+            continue
+        if item.absolute_path.suffix.casefold() not in {".kt", ".java", ".py"}:
+            continue
+        stem = item.absolute_path.stem
+        if len(stem) >= 4 and stem.casefold() not in {value.casefold() for value in anchor_stems}:
+            anchor_stems.append(stem)
+        if len(anchor_stems) >= 24:
+            break
+
+    promoted: list[tuple[InventoryFile, int, tuple[str, ...], tuple[str, ...], str]] = []
+    for item, score, matched, signals, content in scored:
+        references = [stem for stem in anchor_stems if stem.casefold() in content.casefold() and stem.casefold() != item.absolute_path.stem.casefold()]
+        if references:
+            score += min(60, 18 * len(references))
+            signals = tuple([*signals, "references:" + ",".join(references[:4])])
+        promoted.append((item, score, matched, signals, content))
+
+    promoted.sort(
+        key=lambda row: (
+            -row[1],
+            0 if row[0].source_kind == "project" else 1,
+            row[0].relative_path.casefold(),
+        )
+    )
+
+    # Preserve all canonical project documents while keeping one deterministic,
+    # bounded candidate index for the local model.
+    mandatory_keys = {
+        row[0].key
+        for row in promoted
+        if row[0].relative_path.casefold().endswith(
+            ("project_state.md", "knowledge_base.md", "investigation_log.md", "changelog.md", "vision.md", "workspace_specification.md")
         )
     }
+    chosen: list[tuple[InventoryFile, int, tuple[str, ...], tuple[str, ...], str]] = []
+    chosen_keys: set[str] = set()
 
-    def score(item: InventoryFile) -> tuple[int, float, str]:
-        key = item.key.casefold()
-        basename = item.absolute_path.name.casefold()
-        value = 0
-        if any(path in key or key.endswith(path) for path in explicit_paths):
-            value += 1000
-        for term in terms:
-            if term == basename.rsplit(".", 1)[0]:
-                value += 80
-            elif term in basename:
-                value += 25
-            elif term in key:
-                value += 8
-        if item.relative_path.casefold().endswith(
-            ("project_state.md", "knowledge_base.md", "investigation_log.md", "changelog.md")
-        ):
-            value += 12
-        if item.source_kind == "workspace_evidence":
-            value += 3
-        try:
-            modified = item.absolute_path.stat().st_mtime
-        except OSError:
-            modified = 0.0
-        return (-value, -modified, key)
+    for row in promoted:
+        if row[0].key in mandatory_keys and row[0].key not in chosen_keys:
+            chosen.append(row)
+            chosen_keys.add(row[0].key)
 
-    ranked = sorted(items, key=score)
-    # Preserve broad recall if the repository is small; otherwise keep the most
-    # relevant bounded index so the local model can reason over it reliably.
-    return ranked[:MAX_INVENTORY_FILES]
+    for row in promoted:
+        if len(chosen) >= MAX_SELECTION_CANDIDATES:
+            break
+        if row[0].key in chosen_keys:
+            continue
+        chosen.append(row)
+        chosen_keys.add(row[0].key)
+
+    chosen.sort(
+        key=lambda row: (
+            -row[1],
+            0 if row[0].source_kind == "project" else 1,
+            row[0].relative_path.casefold(),
+        )
+    )
+    return [
+        SelectionCandidate(
+            item=item,
+            score=score,
+            matched_terms=matched,
+            signals=signals,
+        )
+        for item, score, matched, signals, _content in chosen[:MAX_SELECTION_CANDIDATES]
+    ]
+
+
+def _selection_prompt(
+    request: str,
+    candidates: Sequence[SelectionCandidate],
+    feedback: Sequence[str],
+) -> str:
+    index = [
+        {
+            "key": candidate.item.key,
+            "bytes": candidate.item.size_bytes,
+            "score": candidate.score,
+            "matched_terms": list(candidate.matched_terms),
+            "signals": list(candidate.signals),
+        }
+        for candidate in candidates
+    ]
+    prompt = (
+        "You are the UNDERSTAND source-selection gate in a read-only engineering "
+        "workspace. Select the smallest complete set of files required to investigate "
+        "the owner's request. Choose only exact keys from the supplied bounded candidate "
+        "index. The complete repository inventory was retained separately as evidence; "
+        "this candidate index was deterministically reduced using path, content, canonical "
+        "resource, documentation, and reference-neighbor signals. Prefer complete "
+        "implementation flow coverage: entry/call site, data model, storage, API/framework "
+        "contract, UI surface, build configuration, and exact runtime evidence when relevant. "
+        "Do not guess a root cause and do not propose code. The combined selected size must "
+        f"remain at or below {MAX_SELECTED_BYTES} bytes. Return JSON only.\n\n"
+        f"OWNER REQUEST\n{request}\n\nBOUNDED CANDIDATE INDEX\n"
+        + json.dumps(index, ensure_ascii=False, indent=2)
+        + "\n\nPREVIOUS VALIDATION FEEDBACK\n"
+        + json.dumps(list(feedback), ensure_ascii=False, indent=2)
+    )
+    prompt_bytes = len(prompt.encode("utf-8"))
+    if prompt_bytes > MAX_SELECTION_PROMPT_BYTES:
+        raise AnalysisError(
+            "Bounded source-selection prompt exceeds the fail-closed limit: "
+            f"{prompt_bytes} bytes > {MAX_SELECTION_PROMPT_BYTES} bytes."
+        )
+    return prompt
 
 
 def _selection_schema() -> Dict[str, Any]:
@@ -355,31 +607,6 @@ def _extract_json_object(raw: str) -> Dict[str, Any]:
         if isinstance(value, dict):
             return value
     raise AnalysisError("Model response contained no JSON object.")
-
-
-def _selection_prompt(request: str, inventory: Sequence[InventoryFile], feedback: Sequence[str]) -> str:
-    index = [
-        {
-            "key": item.key,
-            "bytes": item.size_bytes,
-            "modified_utc": item.modified_utc,
-        }
-        for item in inventory
-    ]
-    return (
-        "You are the UNDERSTAND source-selection gate in a read-only engineering "
-        "workspace. Select the smallest complete set of files required to investigate "
-        "the owner's request. Choose only exact keys from the supplied inventory. "
-        "Prefer complete implementation flow coverage: entry/call site, data model, "
-        "storage, API/framework contract, UI surface, build configuration, and exact "
-        "runtime evidence when relevant. Do not guess a root cause and do not propose "
-        "code. The combined selected size must remain at or below "
-        f"{MAX_SELECTED_BYTES} bytes. Return JSON only.\n\nOWNER REQUEST\n{request}\n\n"
-        "AVAILABLE FILE INDEX\n"
-        + json.dumps(index, ensure_ascii=False, indent=2)
-        + "\n\nPREVIOUS VALIDATION FEEDBACK\n"
-        + json.dumps(list(feedback), ensure_ascii=False, indent=2)
-    )
 
 
 def _validate_selection(
@@ -625,7 +852,22 @@ def run_analysis(
     # Inventory is captured before the current run directory exists, preventing
     # the analysis package from selecting its own request/output as evidence.
     all_inventory = [*_project_inventory(project_root), *_workspace_evidence_inventory()]
-    ranked = _rank_inventory(all_inventory, request)
+    full_inventory = sorted(
+        all_inventory,
+        key=lambda item: (
+            0 if item.source_kind == "project" else 1,
+            item.relative_path.casefold(),
+        ),
+    )
+    if len(full_inventory) > MAX_INVENTORY_FILES:
+        raise AnalysisError(
+            "Eligible evidence inventory exceeds the fail-closed limit: "
+            f"{len(full_inventory)} files > {MAX_INVENTORY_FILES} files. "
+            "The Workspace will not silently truncate evidence."
+        )
+    candidates = _build_selection_candidates(full_inventory, request)
+    if not candidates:
+        raise AnalysisError("Deterministic source candidate discovery produced no files.")
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f-UTC")
     request_id = _safe_id(request.splitlines()[0])
@@ -633,7 +875,6 @@ def run_analysis(
     package_dir = run_dir / "package"
     package_dir.mkdir(parents=True, exist_ok=False)
     (package_dir / "REQUEST.txt").write_text(request + "\n", encoding="utf-8")
-    inventory_by_key = {item.key: item for item in ranked}
     inventory_payload = [
         {
             "key": item.key,
@@ -642,16 +883,40 @@ def run_analysis(
             "size_bytes": item.size_bytes,
             "modified_utc": item.modified_utc,
         }
-        for item in ranked
+        for item in full_inventory
     ]
     _write_json(package_dir / "01-inventory.json", {"files": inventory_payload})
+    candidate_payload = [
+        {
+            "key": candidate.item.key,
+            "source_kind": candidate.item.source_kind,
+            "relative_path": candidate.item.relative_path,
+            "size_bytes": candidate.item.size_bytes,
+            "score": candidate.score,
+            "matched_terms": list(candidate.matched_terms),
+            "signals": list(candidate.signals),
+        }
+        for candidate in candidates
+    ]
+    _write_json(
+        package_dir / "01-candidate-index.json",
+        {
+            "full_inventory_count": len(full_inventory),
+            "candidate_count": len(candidates),
+            "candidate_limit": MAX_SELECTION_CANDIDATES,
+            "prompt_byte_limit": MAX_SELECTION_PROMPT_BYTES,
+            "files": candidate_payload,
+        },
+    )
+    inventory_by_key = {candidate.item.key: candidate.item for candidate in candidates}
 
     selection_model = model_router.resolve("investigation", prompt=request)
     feedback: List[str] = []
     selection: Dict[str, Any] = {}
     selected_items: List[InventoryFile] = []
     for attempt in range(1, 3):
-        prompt = _selection_prompt(request, ranked, feedback)
+        prompt = _selection_prompt(request, candidates, feedback)
+        prompt_bytes = len(prompt.encode("utf-8"))
         try:
             raw = client.structured_chat(
                 [{"role": "user", "content": prompt}],
@@ -671,6 +936,10 @@ def run_analysis(
             run_dir / f"selection-attempt-{attempt}.json",
             {
                 "model": selection_model,
+                "full_inventory_count": len(full_inventory),
+                "candidate_count": len(candidates),
+                "prompt_bytes": prompt_bytes,
+                "client_metadata": getattr(client, "last_structured_response_metadata", {}),
                 "response": selection,
                 "validation_errors": errors,
             },

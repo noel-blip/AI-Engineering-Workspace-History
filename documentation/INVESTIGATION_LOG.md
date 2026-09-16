@@ -33,3 +33,28 @@
 - Exact Phase 8 read-only analysis ZIP.
 - Owner-reviewed immutable contract only if justified by that evidence.
 - Real Echo Music Gradle, APK, and grouped device evidence.
+
+## 2026-07-30 — v6.0.2 production source-selection failure
+
+- v6.0.2 installed successfully on Windows with candidate and installed-copy validation.
+- The first real Phase 8 read-only run failed safely before source selection completed.
+- Both model attempts returned no content and reached the 400-second idle timeout.
+- The preserved analysis package contained 1,463 inventory entries.
+- The exact source-selection prompt reconstructed from the active v6.0.2 code and preserved evidence measured 242,863 UTF-8 bytes.
+- The old path ranking placed 45 localized strings variants before normal source files and placed `ShowMediaInfo.kt` at rank 1,153.
+- A tiny request through the exact installed Workspace structured client passed in 8.8 seconds with thinking disabled.
+- Conclusion: the defect is isolated to the repository-scale source-selection input path. The evidence does not prove that prompt size alone caused the timeout.
+
+## 2026-07-30 — v6.1.0 consolidated source-discovery correction
+
+- Replaced the full-index model prompt with deterministic bounded candidate discovery.
+- Preserved full inventory evidence separately.
+- Added path/content/reference/resource/document/build signals, locale-duplicate suppression, negative-scope penalties, prompt-size refusal, and complete attempt telemetry.
+- Replayed the 1,463-entry failure shape offline with exact available Phase 8 source files; all known required flow files remained in the candidate set and the model prompt stayed below the hard limit.
+- Expanded offline acceptance to 33 scenarios.
+
+## Production evidence pending
+
+- Windows transactional installation of v6.1.0.
+- Real Phase 8 read-only analysis through the bounded candidate path.
+- Owner/architect review of the resulting analysis package.

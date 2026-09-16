@@ -1,69 +1,66 @@
-# AI Engineering Workspace v6.0.2 — Read This First
+# AI Engineering Workspace v6.1.0 — Read This First
 
-## What this release is
+## What changed
 
-v6 is a **clean consolidated replacement**, not another overlay patch.
+v6.1.0 is a **complete consolidated replacement** for v6.0.2. It is not an overlay patch.
 
-It separates engineering into two lanes:
+The real v6.0.2 Phase 8 analysis proved that the model-selection path was still sending an unreliable repository index:
 
-1. **Read-only analysis lane** — local Qwen models may select complete evidence and produce a grounded, bounded decision. This lane cannot write project source, build the app, use ADB, repair code, or commit anything. Its output is one evidence ZIP for owner/architect review.
-2. **Immutable execution lane** — execution accepts only a separately prepared, owner-approved JSON contract. The contract already contains the complete final text of every approved target, exact before/after SHA-256 values, complete supporting-source hashes, exact Gradle tasks, expected artifacts, verification rules, rollback rules, and the exact `GOAL_ACHIEVED` condition. Qwen may approve or block the complete package during code review, but it cannot generate or repair source.
+- 1,463 entries;
+- 242,863 prompt bytes;
+- 45 localized `strings.xml` duplicates near the front;
+- a directly relevant UI file at rank 1,153;
+- two 400-second idle timeouts.
 
-The old failure pattern was:
+A separate diagnostic proved the same installed model and exact Workspace structured protocol can answer a tiny request correctly. Therefore, v6.1.0 changes the source-selection input path instead of changing Echo Music or blaming the model without evidence.
 
-> partial context → model guesses implementation → one symptom is patched → another adjacent failure appears
+## Plain-language design
 
-The v6 pattern is:
+The Workspace still has two strict lanes:
 
-> complete evidence → explicit owner decision → one sealed change → complete-context review → exact build → deterministic verification → one grouped phone block only when required → target-only commit or full rollback
+1. **Read-only analysis** — investigates and creates one evidence ZIP. It cannot edit Echo Music, build, use ADB, repair code, or commit Git changes.
+2. **Immutable execution** — applies only a separately reviewed sealed contract containing exact final file contents, hashes, build tasks, artifacts, checks, rollback, and `GOAL_ACHIEVED` rules.
 
-## Plain-language terminology
+## New bounded source-selection path
 
-- **Manifest:** the release inventory. It lists every managed file, size, and checksum so mixed-version files cannot hide inside an installation.
-- **Checksum / SHA-256:** a file fingerprint. Different content produces a different fingerprint.
-- **Immutable contract:** a sealed blueprint containing the exact approved final files. The Workspace is not allowed to improvise.
-- **Transaction:** all approved work succeeds, or the Workspace restores the pre-run targets and generated artifacts.
-- **Acceptance test:** an offline rehearsal in temporary Git repositories. It proves a specific Workspace mechanism; it does not prove Echo Music runtime behavior.
-- **Production replay:** the exact real Windows path, current Echo repository state, installed Ollama models, actual Gradle command, produced APK, and grouped phone evidence when required.
+1. Keep the complete eligible repository inventory as evidence.
+2. Search paths and bounded file contents deterministically.
+3. Promote canonical project documents, base resources, build contracts, and files that reference relevant implementation symbols.
+4. Exclude duplicate localized `strings.xml` variants unless localization is explicitly requested.
+5. Keep at most 180 model-visible candidates.
+6. Refuse to call the model if the exact prompt exceeds 96 KiB.
+7. Record prompt size, candidate count, model metadata, response, and errors for every attempt.
 
-## Install without touching the active Agent early
+The model no longer receives the raw full repository index.
 
-**v6.0.2 correction:** the no-argument Windows launcher from v6.0.1 is retained because the user's exact run proved it reaches candidate validation. v6.0.2 fixes the newly observed Windows byte-identity failures: CRLF target hashes are computed from real bytes, and selected source is packaged byte-for-byte without CRCRLF corruption.
+## Install
 
-1. Extract the release ZIP anywhere **outside** the active `Agent` folder.
-2. Open the extracted `Agent` folder and double-click `INSTALL_WORKSPACE_V6.cmd`.
-3. The installer compiles and tests the candidate before moving the active folder.
-4. Existing `config.json`, `runtime/state`, and `workspace_logs` are preserved.
-5. The installed copy is compiled, tested, and manifest-verified again.
-6. A failed post-install check restores the previous `Agent` directory automatically.
+1. Extract the release ZIP outside the active `Agent` folder.
+2. Open the extracted `Agent` folder.
+3. Double-click `INSTALL_WORKSPACE_V6.cmd`.
+4. Candidate compilation, 33 acceptance tests, and manifest verification run before the active folder is replaced.
+5. Existing `config.json`, `runtime/state`, and `workspace_logs` are preserved.
+6. The installed copy is compiled, tested, and verified again.
+7. Any failed post-install gate restores the previous active Workspace.
 
-The active path remains:
+Active path:
 
 ```text
 C:\Users\91939\Documents\Evidence Collection on Agent\Agent
 ```
 
-## Start the Workspace
+## Next production step
 
-```bat
-cd /d "C:\Users\91939\Documents\Evidence Collection on Agent\Agent"
-python main.py
-```
-
-Natural-language input starts only the read-only lane.
-
-## Exact next production milestone
-
-After transactional installation and validation, run the Phase 8 request through the **read-only analysis lane only**:
+After the installer reports `INSTALLATION SUCCESSFUL`, run only:
 
 ```text
 RUN_PHASE8_READ_ONLY_ANALYSIS.cmd
 ```
 
-Upload the resulting `ANALYSIS-PACKAGE-....zip` for owner/architect review. Do not execute an Echo Music source change until that package proves the complete target/evidence boundary and a separate immutable contract has been reviewed.
+Do not run an immutable execution contract. Upload the resulting analysis ZIP or preserve the complete failure output.
 
-## What is proved now, and what is not
+## Evidence boundary
 
-**Proved offline by 29 acceptance tests:** clean release topology, immutable contract rejection rules, exact create/replace transactions, complete-context review, real wall-clock build timeout, source/artifact rollback, deterministic verification, scope drift detection, target-only Git closure for modified and newly created files, preservation of unrelated staged work, read-only analysis packaging, direct stateless Ollama protocol handling, device deferral, non-interactive device rejection before ADB, interactive owner observations, crash override, phone-setting restoration, path anchoring, and transactional installer rollback.
+**Proved offline:** compilation, 33 acceptance scenarios, bounded candidate discovery, exact prior failure-shape replay, prompt hard limit, full-inventory preservation, no full-index model call, immutable execution safety, rollback, device gating, Git closure, Windows launcher contract, CRLF byte identity, release manifest, fresh-ZIP validation, and transactional installer rehearsal.
 
-**Not yet proved:** successful v6.0.2 installation on the user's Windows machine, live responses from the installed Qwen/Ollama stack, exact Phase 8 evidence selection, the real Echo Music Gradle build, the produced APK, or phone runtime. Those require the controlled production replay above.
+**Not yet proved:** successful v6.1.0 installation on the user's Windows laptop or a successful real Phase 8 analysis using the local Qwen model. Those require the next controlled production run.

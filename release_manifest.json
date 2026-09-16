@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
-  "release_version": "6.0.2",
-  "generated_utc": "2026-07-29T20:12:05.455931+00:00",
+  "release_version": "6.1.0",
+  "generated_utc": "2026-07-30T09:13:23.524176+00:00",
   "policy": "Every managed file is exact. Missing, modified, unexpected, or forbidden legacy files block installation.",
   "files": [
     {
@@ -11,8 +11,8 @@
     },
     {
       "relative_path": "README-FIRST.md",
-      "size_bytes": 4789,
-      "sha256": "47611FF6D02379222AF4FA2E341F8EABD5116787E72F443D55BE4E62BA50F5F8"
+      "size_bytes": 3237,
+      "sha256": "4D724FA7E45B0C83DA40581D7ECEB247A23E5D7EBD56A84352A6D97FD6BBD6FC"
     },
     {
       "relative_path": "RUN_PHASE8_READ_ONLY_ANALYSIS.cmd",
@@ -41,13 +41,13 @@
     },
     {
       "relative_path": "core/analysis_runner.py",
-      "size_bytes": 31000,
-      "sha256": "302567161BC5E16E9B30E1624F9CEB119965BDCA6197590827A8C7CF1EE82F03"
+      "size_bytes": 40880,
+      "sha256": "4CA561413D6FDCA47827AF1F99EA7A089CCDDDCB4DD7CD256040A35F0EB5B541"
     },
     {
       "relative_path": "core/contract_runner.py",
       "size_bytes": 19163,
-      "sha256": "93439397E094AB52C9CC8FECA6E5297BBC361DD4065FE5748A2E6512FAFDE458"
+      "sha256": "F476A3743379E7CDB12E4E2497C959FB5C3A744951B56BD25171471C142E4600"
     },
     {
       "relative_path": "core/immutable_execution.py",
@@ -56,8 +56,8 @@
     },
     {
       "relative_path": "documentation/CHANGELOG.md",
-      "size_bytes": 4179,
-      "sha256": "766581E3AA69D6E215AD3358AC50588D3E899FE321326D07F7046D527E1DEBA5"
+      "size_bytes": 5734,
+      "sha256": "C1970F969447007D2A1EB040B137F00EA22D3BB1287362F5C4B5195D6BD02BF7"
     },
     {
       "relative_path": "documentation/EVIDENCE_AUDIT_v5.0.0.md",
@@ -66,18 +66,18 @@
     },
     {
       "relative_path": "documentation/INVESTIGATION_LOG.md",
-      "size_bytes": 2580,
-      "sha256": "1B01BA6A975A2716B28009B55F04C1CBE7857FA37BD170738C1C070ECAB517E2"
+      "size_bytes": 4350,
+      "sha256": "3906658F8B34BA80A31BF9AD211D65F4BC4948452E03564DA876BEDAEB831BFB"
     },
     {
       "relative_path": "documentation/KNOWLEDGE_BASE.md",
-      "size_bytes": 1879,
-      "sha256": "73CD94A5B7A651CB8999B832F026E6D382DCBA0F12D08846C1F6BB15F905DEF1"
+      "size_bytes": 2530,
+      "sha256": "98A648348CBC0E6F0B29BF34EAAA29F491B136E7CD29807F529F6301095E47F1"
     },
     {
       "relative_path": "documentation/PROJECT_STATE.md",
-      "size_bytes": 2618,
-      "sha256": "228DFD3E6538BABECC0AABEB1955E6056334BB23C6206BAE725ED87F799BB8AD"
+      "size_bytes": 3367,
+      "sha256": "8B63BD30A6F3DD22EDF499032BAA0DBC6406DE5184C0AF32C57B4F55AE36E532"
     },
     {
       "relative_path": "documentation/RELEASE_ACCEPTANCE_v6.0.2.md",
@@ -85,9 +85,19 @@
       "sha256": "7094F44945D7FD0BAE338F7A577222BE5461C2F8C287C968956B5B4A849C531A"
     },
     {
+      "relative_path": "documentation/RELEASE_ACCEPTANCE_v6.1.0.md",
+      "size_bytes": 1225,
+      "sha256": "2E5E74634CC2C33FBDB4BC66491F182C775E017D898ACE702869B4BF9E1DED73"
+    },
+    {
       "relative_path": "documentation/RELEASE_EVIDENCE_v6.0.2.md",
       "size_bytes": 1930,
       "sha256": "011AF0D7A88B3D332890F05800E187C7FD5C1FC1B874AD5746B852FFC5D7B6EF"
+    },
+    {
+      "relative_path": "documentation/RELEASE_EVIDENCE_v6.1.0.md",
+      "size_bytes": 2752,
+      "sha256": "65509EAD1DD9596A243460967512F4199C54D341CF84DC3DE594910D38740403"
     },
     {
       "relative_path": "documentation/STRICT_RELEASE_POLICY.md",
@@ -101,8 +111,8 @@
     },
     {
       "relative_path": "documentation/WORKSPACE_SPECIFICATION.md",
-      "size_bytes": 3957,
-      "sha256": "3CA16CFABCA7C158DCBD8965C67D71F65773C5C09FEB1F93A70E10D84A84BA44"
+      "size_bytes": 4933,
+      "sha256": "1445C799EFE421A7F5DCBEAA0061E55D95EB1834768D21B75795E41B9D59C540"
     },
     {
       "relative_path": "engines/__init__.py",
@@ -127,7 +137,7 @@
     {
       "relative_path": "engines/device_engine.py",
       "size_bytes": 29031,
-      "sha256": "F7C60DA81132F77A0E81E256A805B5A012378DF60877361A103F0397B4B771CE"
+      "sha256": "85802871F7ABED936FEA813DD3BB134B75C0522D611BFE20B9FD811CE084EFA3"
     },
     {
       "relative_path": "engines/verification_engine.py",
@@ -143,6 +153,11 @@
       "relative_path": "examples/PHASE8_READ_ONLY_ANALYSIS_REQUEST.txt",
       "size_bytes": 1568,
       "sha256": "9B8B57886DDA279E3656056B8CD7879192FF803A2DC400A6327CA37183C8607A"
+    },
+    {
+      "relative_path": "examples/PHASE8_V602_FAILED_INVENTORY_REGRESSION.json",
+      "size_bytes": 313298,
+      "sha256": "B787C82A5783B3AC9CC37E77CDF609F9290785B03A83A9B1A382071D2D5C11CD"
     },
     {
       "relative_path": "integrations/__init__.py",
@@ -162,7 +177,7 @@
     {
       "relative_path": "main.py",
       "size_bytes": 9665,
-      "sha256": "D990508B9756DC7E60B8D7AB2E6529562F031F16757CBB0893DA3D7C7E0BE0F4"
+      "sha256": "C13DAEBD6A6D56FC2B7D8ACD19D0B71D30F6BE72124B50528ECF5E317D2350D5"
     },
     {
       "relative_path": "models.json",
@@ -197,7 +212,7 @@
     {
       "relative_path": "support/install_entrypoint.py",
       "size_bytes": 2536,
-      "sha256": "3BFC9CFB6AFF8A0D08124EEE8520E44E81F8AD74EE0785986B9FADB033DDBCA5"
+      "sha256": "B9BA50BE230600C75B0E1D14001E6A6698EAD865877FE9D2D1921B9E4D57A6EC"
     },
     {
       "relative_path": "support/project_boundary.py",
@@ -207,7 +222,7 @@
     {
       "relative_path": "support/transactional_installer.py",
       "size_bytes": 7695,
-      "sha256": "6BCE6502177322C608000739CFFB1230C239312D4E6A60032411E07AA8236515"
+      "sha256": "BEC6CC18F25C875BA04B464CC0AE4956C6EE95E027728DAD5FB4F9AE61BFEFD3"
     },
     {
       "relative_path": "support/workspace_paths.py",
@@ -217,12 +232,12 @@
     {
       "relative_path": "verify_release.py",
       "size_bytes": 6450,
-      "sha256": "8A200E256A75F21B9DC41B37D17905D3DD920FA9771DEC4B7A3E275DF3597453"
+      "sha256": "1B3F25A6C3C3288B14A4F1027067A4DA410DA9F522399597C233A699EB46078B"
     },
     {
       "relative_path": "workspace_v6_acceptance_test.py",
-      "size_bytes": 53081,
-      "sha256": "FA5C57714CFCC895E4EAC1CC52A16B90EE2B3BAE94D19D4C4905AD3E90FAD324"
+      "size_bytes": 65300,
+      "sha256": "E8EFAC7C71EBBDD8087ACB1204E88F9804A4C2BDA54A1BFF534A02E80B945BFA"
     }
   ]
 }
