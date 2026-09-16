@@ -1,5 +1,5 @@
 {
-  "schema": "workspace-v7-gate4-guarded-expansion-correction-input-evidence-digest-1",
+  "schema": "workspace-v7-gate4-fact-response-protocol-correction-input-evidence-digest-1",
   "source_archive": {
     "name": "AI_ENGINEERING_WORKSPACE_V7_LOCAL_ONLY_SCHEMA_GUARDED_BASELINE_CANDIDATE.zip",
     "sha256": "b676af3a7abc2b906330d2272bf3d9b91428a79e313f7d1dc3d13c833538bcb7"
@@ -36,9 +36,9 @@
     "qwen3.5:9b-q4_K_M"
   ],
   "construction_environment_accessed_live_owner_paths": false,
-  "architecture": "LOCAL_OLLAMA_ONLY_GATE3_ACCEPTED_PLUS_GATE4_GUARDED_EXPANSION_CORRECTION",
+  "architecture": "LOCAL_OLLAMA_ONLY_GATE3_ACCEPTED_PLUS_GATE4_FACT_RESPONSE_PROTOCOL_CORRECTION",
   "unverified_owner_gates": [
-    "Windows staged-install acceptance for this guarded-expansion correction",
+    "Windows staged-install acceptance for this fact-response correction",
     "transactional replacement installation",
     "installed Echo read-only preflight",
     "corrected real Echo baseline run reaching sealed owner approval",
@@ -137,5 +137,37 @@
     "final_selected_bytes": 1591411,
     "file_boundary_pass": true,
     "byte_boundary_pass": true
+  },
+  "gate4_fourth_run": {
+    "task_bundle_name": "GATE4_FACT_RESPONSE_PROTOCOL_EVIDENCE.zip",
+    "task_bundle_sha256": "255250f471e8fc7fca85a7bb3ad08724ddbdc2025182b5299cac906e1f965a48",
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+    "selected_files": 63,
+    "selected_bytes": 1591411,
+    "relative_path": "CHANGELOG.md",
+    "file_key": "06572a96a58dc510",
+    "chunk_records": "1-416",
+    "request_bytes": 37511,
+    "request_sha256": "b20d0fa8826a71cbf6d8d5bdf38b0a43fed6e0d3fc15bee59152ade40466f053",
+    "request_options": {
+      "temperature": 0
+    },
+    "prompt_eval_count": 2050,
+    "response_raw_sha256": "53618729cc13ad91aa7707e3f39af97833ad2215f3faca92b5cf05ba06ad7835",
+    "response_item_type": "string",
+    "checkpointed_chunks": 0,
+    "fact_count": 0,
+    "contract_created": false,
+    "echo_modified": false,
+    "classification": "UNCONSTRAINED_FACT_ARRAY_ITEMS_PLUS_DEFAULT_2K_CONTEXT"
+  },
+  "gate4_fact_protocol_replay": {
+    "replay_file": "GATE4_FACT_RESPONSE_PROTOCOL_REAL_EVIDENCE_REPLAY.json",
+    "old_real_response_rejected": true,
+    "rejection": "Provider value facts[0] must be object.",
+    "facts_num_ctx": 8192,
+    "dynamic_record_minimum": 1,
+    "dynamic_record_maximum": 416
   }
 }

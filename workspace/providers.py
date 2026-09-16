@@ -261,6 +261,108 @@ def _parse_json_content(content: str) -> Dict[str, Any]:
     return payload
 
 
+def _contract_value_json_schema(raw_spec: Mapping[str, Any], *, path: str) -> Dict[str, Any]:
+    """Translate one nested compact-contract value into a strict JSON-schema fragment."""
+
+    spec = dict(raw_spec)
+    json_types = {
+        "string": "string",
+        "array": "array",
+        "object": "object",
+        "boolean": "boolean",
+        "integer": "integer",
+    }
+    type_name = str(spec.get("type", ""))
+    if type_name not in json_types:
+        raise ProviderProtocolError(f"Response contract has unsupported type for {path}: {type_name}")
+    schema: Dict[str, Any] = {"type": json_types[type_name]}
+    if "enum" in spec:
+        values = list(spec["enum"])
+        if not values or len({json.dumps(item, sort_keys=True) for item in values}) != len(values):
+            raise ProviderProtocolError(f"Response contract enum for {path} must be non-empty and unique.")
+        schema["enum"] = values
+    if type_name == "integer":
+        if "minimum" in spec:
+            schema["minimum"] = int(spec["minimum"])
+        if "maximum" in spec:
+            schema["maximum"] = int(spec["maximum"])
+        if "minimum" in schema and "maximum" in schema and schema["maximum"] < schema["minimum"]:
+            raise ProviderProtocolError(f"Response contract integer range for {path} is invalid.")
+    if type_name == "string":
+        if "min_length" in spec:
+            minimum = int(spec["min_length"])
+            if minimum < 0:
+                raise ProviderProtocolError(f"Response contract min_length for {path} is invalid.")
+            schema["minLength"] = minimum
+        if "max_length" in spec:
+            maximum = int(spec["max_length"])
+            if maximum < 0:
+                raise ProviderProtocolError(f"Response contract max_length for {path} is invalid.")
+            schema["maxLength"] = maximum
+    if type_name == "object":
+        required = [str(item) for item in spec.get("required", [])]
+        allowed_value = spec.get("allowed")
+        allowed = [str(item) for item in allowed_value] if allowed_value is not None else None
+        raw_properties = dict(spec.get("properties", {}))
+        keys = set(required) | set(raw_properties)
+        if allowed is not None:
+            keys.update(allowed)
+        properties: Dict[str, Any] = {}
+        for key in sorted(keys):
+            raw_child = raw_properties.get(key)
+            properties[key] = (
+                _contract_value_json_schema(dict(raw_child), path=f"{path}.{key}")
+                if isinstance(raw_child, Mapping)
+                else {}
+            )
+        schema["properties"] = properties
+        schema["required"] = required
+        if allowed is not None:
+            schema["additionalProperties"] = False
+    return schema
+
+
+def _validate_contract_value(value: Any, raw_spec: Mapping[str, Any], *, path: str) -> None:
+    """Apply the same nested contract checks locally after provider JSON parsing."""
+
+    spec = dict(raw_spec)
+    type_name = str(spec.get("type", ""))
+    type_map = {"string": str, "array": list, "object": dict, "boolean": bool, "integer": int}
+    expected_type = type_map.get(type_name)
+    if expected_type is None:
+        raise ProviderProtocolError(f"Response contract has unsupported type for {path}: {type_name}")
+    if not isinstance(value, expected_type) or (type_name == "integer" and isinstance(value, bool)):
+        raise ProviderProtocolError(f"Provider value {path} must be {type_name}.")
+    if "enum" in spec and value not in list(spec["enum"]):
+        raise ProviderProtocolError(f"Provider value {path} is not one exact allowed value: {value!r}.")
+    if type_name == "integer":
+        if "minimum" in spec and value < int(spec["minimum"]):
+            raise ProviderProtocolError(f"Provider value {path} is below the allowed minimum.")
+        if "maximum" in spec and value > int(spec["maximum"]):
+            raise ProviderProtocolError(f"Provider value {path} exceeds the allowed maximum.")
+    if type_name == "string":
+        if "min_length" in spec and len(value) < int(spec["min_length"]):
+            raise ProviderProtocolError(f"Provider value {path} is shorter than the allowed minimum.")
+        if "max_length" in spec and len(value) > int(spec["max_length"]):
+            raise ProviderProtocolError(f"Provider value {path} exceeds the allowed maximum length.")
+    if type_name == "object":
+        required = [str(item) for item in spec.get("required", [])]
+        missing = [key for key in required if key not in value]
+        if missing:
+            raise ProviderProtocolError(f"Provider value {path} omitted required keys: {missing}")
+        allowed_value = spec.get("allowed")
+        if allowed_value is not None:
+            allowed = {str(item) for item in allowed_value}
+            unexpected = sorted(set(value).difference(allowed))
+            if unexpected:
+                raise ProviderProtocolError(f"Provider value {path} contains unsupported keys: {unexpected}")
+        for key, child_spec in dict(spec.get("properties", {})).items():
+            if key in value:
+                if not isinstance(child_spec, Mapping):
+                    raise ProviderProtocolError(f"Response contract property specification is invalid for {path}.{key}.")
+                _validate_contract_value(value[key], child_spec, path=f"{path}.{key}")
+
+
 def _response_contract_json_schema(contract: Mapping[str, Any]) -> Dict[str, Any]:
     """Translate the Workspace's compact response contract into an Ollama JSON schema."""
 
@@ -287,17 +389,9 @@ def _response_contract_json_schema(contract: Mapping[str, Any]) -> Dict[str, Any
     for key, raw_spec in array_items.items():
         if properties.get(key, {}).get("type") != "array":
             raise ProviderProtocolError(f"Response contract array_items references non-array key: {key}")
-        spec = dict(raw_spec)
-        item_type = str(spec.get("type", ""))
-        if item_type not in json_types:
-            raise ProviderProtocolError(f"Response contract has unsupported array item type for {key}: {item_type}")
-        item_schema: Dict[str, Any] = {"type": json_types[item_type]}
-        if "enum" in spec:
-            values = list(spec["enum"])
-            if not values or len(set(values)) != len(values):
-                raise ProviderProtocolError(f"Response contract enum for {key} must be non-empty and unique.")
-            item_schema["enum"] = values
-        properties[key]["items"] = item_schema
+        if not isinstance(raw_spec, Mapping):
+            raise ProviderProtocolError(f"Response contract array item specification is invalid for {key}.")
+        properties[key]["items"] = _contract_value_json_schema(raw_spec, path=f"{key}[]")
 
     for key, value in dict(contract.get("array_min_items", {})).items():
         if properties.get(key, {}).get("type") != "array" or int(value) < 0:
@@ -336,17 +430,10 @@ def _validate_response_contract(payload: Mapping[str, Any], contract: Mapping[st
     for key, raw_spec in dict(contract.get("array_items", {})).items():
         if key not in payload or not isinstance(payload[key], list):
             continue
-        spec = dict(raw_spec)
-        item_type = str(spec.get("type", ""))
-        expected_type = type_map.get(item_type)
-        allowed_values = set(spec.get("enum", [])) if "enum" in spec else None
+        if not isinstance(raw_spec, Mapping):
+            raise ProviderProtocolError(f"Response contract array item specification is invalid for {key}.")
         for index, item in enumerate(payload[key]):
-            if expected_type is not None and not isinstance(item, expected_type):
-                raise ProviderProtocolError(f"Provider key {key!r} item {index} must be {item_type}.")
-            if allowed_values is not None and item not in allowed_values:
-                raise ProviderProtocolError(
-                    f"Provider key {key!r} item {index} is not one exact allowed value: {item!r}."
-                )
+            _validate_contract_value(item, raw_spec, path=f"{key}[{index}]")
     for key, minimum in dict(contract.get("array_min_items", {})).items():
         if key in payload and isinstance(payload[key], list) and len(payload[key]) < int(minimum):
             raise ProviderProtocolError(f"Provider key {key!r} must contain at least {int(minimum)} items.")
@@ -507,8 +594,9 @@ class OllamaProvider:
                     "Return the required root keys directly and nothing else."
                 )
             options: Dict[str, Any] = {"temperature": 0}
-            if purpose == "selection":
-                # Keep the compact candidate prompt fully visible on local Ollama defaults.
+            if purpose in {"selection", "facts"}:
+                # Selection and numbered fact prompts must remain fully visible instead of
+                # silently falling back to Ollama's approximately 2K-token default context.
                 options["num_ctx"] = 8192
             request_payload = {
                 "model": model,

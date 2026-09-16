@@ -82,3 +82,8 @@ Fresh-extract this candidate and run `RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd`. Aft
 ## Gate 4 guarded-expansion owner rerun
 
 Install this candidate with the transactional installer, run the installed Echo read-only preflight, then rerun `RUN_ECHO_BASELINE_RECONCILIATION.cmd`. Generic local-model acceptance does not need to be repeated because model routing, transport, schema handling, and model IDs are unchanged; the real reconciliation is the relevant selector integration test. Stop at `READY_FOR_OWNER_APPROVAL`.
+
+## Gate 4 fact-protocol owner rerun
+
+Install this candidate transactionally, run the installed Echo read-only preflight, then rerun `RUN_ECHO_BASELINE_RECONCILIATION.cmd`. The correction changes the facts schema and facts context only; generic qwen3.5 implementation acceptance does not need repetition for this diagnostic install. Stop at `READY_FOR_OWNER_APPROVAL`; do not approve until the sealed contract is reviewed.
+

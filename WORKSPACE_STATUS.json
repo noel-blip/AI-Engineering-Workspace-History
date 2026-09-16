@@ -1,26 +1,27 @@
 {
   "schema": "workspace-v7-status-2",
   "workspace_protocol": "7",
-  "release_status": "GATE4_GUARDED_EVIDENCE_EXPANSION_CORRECTION_CANDIDATE",
+  "release_status": "GATE4_FACT_RESPONSE_PROTOCOL_CORRECTION_CANDIDATE",
   "goal_achieved_for_release": false,
-  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_221_TESTS",
-  "offline_test_count": 221,
-  "owner_windows_acceptance": "PRIOR_EXACT_KEY_RELEASE_OWNER_ACCEPTANCE_PASS; GUARDED_EXPANSION_CORRECTION_PENDING_INSTALL_AND_REAL_RERUN",
+  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_225_TESTS",
+  "offline_test_count": 225,
+  "owner_windows_acceptance": "PRIOR_GUARDED_EXPANSION_INSTALL_221_TESTS_PASS_AND_ECHO_PREFLIGHT_PASS; FACT_PROTOCOL_CORRECTION_PENDING_INSTALL_AND_REAL_RERUN",
   "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
   "configured_models": {
     "analysis_decision_review": "qwen2.5-coder:14b",
     "implementation": "qwen3.5:9b-q4_K_M"
   },
   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
-  "gate4": "GUARDED_EVIDENCE_EXPANSION_CORRECTION_CANDIDATE",
+  "gate4": "FACT_RESPONSE_PROTOCOL_CORRECTION_CANDIDATE",
   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
   "next_gate": "Install transactionally, run Echo read-only preflight, rerun baseline reconciliation, and stop at sealed owner approval.",
-  "reason": "The real exact-key selection passed, but two-hop symbol expansion from all 24 selected files produced 317 files. Guarded tasks now expand one direct hop only from their four exact owner paths; the preserved real-evidence replay produces 63 files and 1,591,411 bytes.",
+  "reason": "The real baseline reached 63 selected files, but the first facts payload contained a prose string because fact array items were unconstrained and the request used default ~2K context. Fact items are now closed per chunk and facts calls use num_ctx 8192.",
   "construction_compileall": "PASS",
-  "gate4_root_cause": "UNBOUNDED_TWO_HOP_SYMBOL_EXPANSION_FROM_ALL_MODEL_SELECTED_FILES_IGNORED_EXPLICIT_OWNER_SCOPE_ROOTS",
+  "gate4_root_cause": "UNCONSTRAINED_FACT_ARRAY_ITEM_SCHEMA_PLUS_DEFAULT_LOCAL_CONTEXT_ALLOWED_PROSE_FACT_PAYLOAD",
   "gate4_echo_mutation": false,
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-GUARDED-EVIDENCE-EXPANSION-CORRECTION-CANDIDATE-20260801",
-  "construction_test_duration_seconds": 38.657,
-  "construction_test_output_sha256": "d44b9465fe2f12b165762021e9fc9a9c253002059fb7623fba047c8a43aa3f00",
-  "real_evidence_replay_sha256": "644a33b62af934271da55f79b0b891df595b5cf2231f51308490bc4c51a8089f"
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-FACT-RESPONSE-PROTOCOL-CORRECTION-CANDIDATE-20260801",
+  "real_evidence_bundle_sha256": "255250f471e8fc7fca85a7bb3ad08724ddbdc2025182b5299cac906e1f965a48",
+  "real_response_replay": "PASS_REJECTED_OLD_STRING_ITEM",
+  "construction_test_duration_seconds": 49.26,
+  "construction_output_sha256": "4ae32b27c5869ac386661ea62109b27958a1c3595f1c84592ec95adc998d03c9"
 }

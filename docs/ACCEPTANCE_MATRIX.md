@@ -67,3 +67,14 @@ No missing gate may be replaced by a screenshot-only or model-authored PASS.
 - General tasks retain two-hop expansion: required.
 - Real-evidence replay remains within 80 files and 16 MiB: required.
 - Real baseline run reaches sealed owner approval without Echo mutation: owner gate.
+
+## Gate 4 fact-response protocol correction
+
+- Facts array items are closed objects with exact required fields: required.
+- Per-chunk record minimum/maximum are present in the Ollama schema: required.
+- Exact observed prose-string facts item is rejected before evidence validation: required.
+- Empty claims, extra fields, and out-of-range records fail closed: required.
+- Facts calls use explicit 8,192-token context: required.
+- Bounded same-model repair retry remains functional: required.
+- Real baseline run reaches sealed owner approval without Echo mutation: owner gate.
+

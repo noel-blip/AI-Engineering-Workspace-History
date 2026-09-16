@@ -1,23 +1,23 @@
-# AI Engineering Workspace V7 — Gate 4 Guarded Evidence-Expansion Correction Candidate
+# AI Engineering Workspace V7 — Gate 4 Fact-Response Protocol Correction Candidate
 
 Evidence-first, local-only engineering controller for Echo Music and other Git-backed Android projects.
 
 ## Certification position
 
-Gate 3 remains owner-accepted and closed. The prior Gate 4 exact-key release passed 218/218 owner Windows tests, both real local Ollama probes, transactional installation, installed-copy verification, Echo Music read-only preflight, and `OWNER_ACCEPTANCE: PASS`.
+Gate 3 remains owner-accepted and closed. The guarded evidence-expansion release installed transactionally, passed 221/221 installed-copy tests, and passed the installed Echo Music read-only preflight. The real baseline reconciliation then progressed past exact-key selection and the 80-file evidence boundary, producing 63 complete files / 1,591,411 bytes.
 
-The next real baseline-reconciliation run passed exact-key selection but failed closed in `UNDERSTAND`: deterministic two-hop symbol expansion from all 24 selected files produced 317 files, exceeding the configured 80-file boundary. The byte boundary was not exceeded. No contract, approval, phase completion, build, commit, device action, or Echo mutation occurred.
+The run failed closed on its first fact-extraction call for `CHANGELOG.md`. The local model returned a JSON `facts` array containing one prose string. The provider accepted that payload because the array item schema was unconstrained; the downstream evidence validator rejected it before any fact checkpoint, contract, approval, build, commit, or Echo mutation.
 
 This candidate applies one bounded correction:
 
-- guarded/ADOPT tasks use only their exact owner paths as symbol-expansion roots;
-- guarded expansion is one direct hop and is not recursive;
-- model-selected files and controller-required documents remain complete evidence but cannot expand unrelated subsystem graphs;
-- general tasks without explicit owner paths retain existing two-hop exploration;
-- existing 80-file and 16 MiB limits remain unchanged and fail closed;
-- three regressions raise the complete suite to 221 tests.
+- every fact item is a closed object with exactly `start_record`, `end_record`, and `claim`;
+- record numbers are dynamically bounded to the exact current chunk;
+- empty claims and extra fields are rejected at the provider boundary;
+- facts calls explicitly request an 8,192-token local context instead of the observed default ~2K context;
+- one bounded same-model repair retry remains available;
+- four regressions raise the complete suite to 225 tests.
 
-A replay against the preserved real Echo inventory and exact model response reduces the observed evidence set from 317 files to 63 files and 1,591,411 bytes.
+The preserved real response is rejected by the corrected local contract with `Provider value facts[0] must be object.`
 
 ## Architecture
 
@@ -53,6 +53,8 @@ The reconciliation must stop at `READY_FOR_OWNER_APPROVAL`. Do not approve, buil
 ## Non-negotiable boundaries
 
 - No Echo mutation before a sealed contract and exact owner approval.
-- No limit increase or source truncation to bypass evidence failures.
+- No schema loosening, limit increase, or source truncation to bypass evidence failures.
 - No cloud provider, API key, router service, or external repository access.
 - No runtime claim without preserved evidence.
+
+Construction certification: `python -m compileall -q workspace tests` passed, and all 225 discovered tests passed exactly once across three isolated non-overlapping batches. Owner Windows installation and the real baseline rerun remain pending.

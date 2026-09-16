@@ -12,6 +12,7 @@ from workspace.evidence import EvidenceCollector
 from workspace.models import ProjectProfile, TaskRequest
 from workspace.protocol import (
     SELECT_CONTRACT,
+    fact_response_contract,
     selection_prompt_payload,
     selection_response_contract,
     selection_system_prompt,
@@ -90,6 +91,119 @@ class ProviderTests(unittest.TestCase):
                 provider.call_json(
                     purpose="facts", system_prompt="x", user_payload={}, response_contract=FACT_CONTRACT, call_dir=Path(temp)
                 )
+
+    def test_fact_contract_rejects_real_plain_text_array_item(self):
+        real_response = {
+            "facts": [
+                "The crash in Collector Mode was fixed by replacing the eager Screens.MainScreens list."
+            ]
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            provider = DeterministicFakeProvider({"facts": real_response})
+            with self.assertRaisesRegex(ProviderProtocolError, r"facts\[0\] must be object"):
+                provider.call_json(
+                    purpose="facts",
+                    system_prompt="strict",
+                    user_payload={},
+                    response_contract=fact_response_contract(1, 416),
+                    call_dir=Path(temp),
+                )
+
+    def test_fact_contract_closes_fields_and_record_boundary(self):
+        contract = fact_response_contract(10, 20)
+        valid = {"facts": [{"start_record": 10, "end_record": 20, "claim": "bounded claim"}]}
+        with tempfile.TemporaryDirectory() as temp:
+            result = DeterministicFakeProvider({"facts": valid}).call_json(
+                purpose="facts",
+                system_prompt="strict",
+                user_payload={},
+                response_contract=contract,
+                call_dir=Path(temp),
+            )
+            self.assertEqual(result.payload, valid)
+        invalid_payloads = [
+            {"facts": [{"start_record": 9, "end_record": 10, "claim": "too early"}]},
+            {"facts": [{"start_record": 10, "end_record": 21, "claim": "too late"}]},
+            {"facts": [{"start_record": 10, "end_record": 10, "claim": ""}]},
+            {"facts": [{"start_record": 10, "end_record": 10, "claim": "x", "excerpt": "forbidden"}]},
+        ]
+        for payload in invalid_payloads:
+            with self.subTest(payload=payload), tempfile.TemporaryDirectory() as temp:
+                provider = DeterministicFakeProvider({"facts": payload})
+                with self.assertRaises(ProviderProtocolError):
+                    provider.call_json(
+                        purpose="facts",
+                        system_prompt="strict",
+                        user_payload={},
+                        response_contract=contract,
+                        call_dir=Path(temp),
+                    )
+
+    def test_ollama_fact_schema_closes_items_and_uses_explicit_context(self):
+        _OllamaFixtureHandler.response_model = "fixture-model"
+        _OllamaFixtureHandler.response_payload = {
+            "facts": [{"start_record": 4, "end_record": 5, "claim": "exact bounded fact"}]
+        }
+        _OllamaFixtureHandler.response_payloads = []
+        _OllamaFixtureHandler.requests = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local", f"http://127.0.0.1:{server.server_port}", {"facts": "fixture-model"}
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                provider.call_json(
+                    purpose="facts",
+                    system_prompt="strict",
+                    user_payload={"records": [{"record": 4, "text": "a"}, {"record": 5, "text": "b"}]},
+                    response_contract=fact_response_contract(4, 5),
+                    call_dir=Path(temp),
+                )
+            request = _OllamaFixtureHandler.last_request
+            self.assertEqual(request["options"]["num_ctx"], 8192)
+            item_schema = request["format"]["properties"]["facts"]["items"]
+            self.assertEqual(item_schema["type"], "object")
+            self.assertFalse(item_schema["additionalProperties"])
+            self.assertEqual(item_schema["required"], ["start_record", "end_record", "claim"])
+            self.assertEqual(item_schema["properties"]["start_record"]["minimum"], 4)
+            self.assertEqual(item_schema["properties"]["start_record"]["maximum"], 5)
+            self.assertEqual(item_schema["properties"]["claim"]["minLength"], 1)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_ollama_fact_protocol_retry_repairs_real_plain_text_shape(self):
+        _OllamaFixtureHandler.response_model = "fixture-model"
+        _OllamaFixtureHandler.response_payloads = [
+            {"facts": ["plain prose instead of a fact object"]},
+            {"facts": [{"start_record": 1, "end_record": 1, "claim": "repaired"}]},
+        ]
+        _OllamaFixtureHandler.requests = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local", f"http://127.0.0.1:{server.server_port}", {"facts": "fixture-model"}
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                result = provider.call_json(
+                    purpose="facts",
+                    system_prompt="strict",
+                    user_payload={"records": [{"record": 1, "text": "x"}]},
+                    response_contract=fact_response_contract(1, 1),
+                    call_dir=root,
+                )
+                self.assertEqual(result.payload["facts"][0]["claim"], "repaired")
+                self.assertEqual(len(_OllamaFixtureHandler.requests), 2)
+                self.assertTrue((root / "protocol-error.json").is_file())
+                self.assertTrue((root / "retry-2" / "response-envelope.raw.ndjson").is_file())
+        finally:
+            server.shutdown()
+            server.server_close()
 
     def test_ollama_provider_round_trip_and_preserves_local_payload(self):
         _OllamaFixtureHandler.response_model = "fixture-model"

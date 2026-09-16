@@ -36,11 +36,37 @@ def selection_response_contract(candidate_keys: Sequence[str]) -> Dict[str, Any]
     }
 
 
-FACT_CONTRACT = {
-    "required": ["facts"],
-    "allowed": ["facts"],
-    "types": {"facts": "array"},
-}
+def fact_response_contract(first_record: int = 1, last_record: int | None = None) -> Dict[str, Any]:
+    """Return a closed fact contract tied to the exact numbered source-record boundary."""
+
+    first = int(first_record)
+    if first < 1:
+        first = 1
+    if last_record is not None and int(last_record) < first:
+        raise ProviderProtocolError("Fact response record boundary is invalid.")
+    integer_bounds: Dict[str, Any] = {"type": "integer", "minimum": first}
+    if last_record is not None:
+        integer_bounds["maximum"] = int(last_record)
+    return {
+        "required": ["facts"],
+        "allowed": ["facts"],
+        "types": {"facts": "array"},
+        "array_items": {
+            "facts": {
+                "type": "object",
+                "required": ["start_record", "end_record", "claim"],
+                "allowed": ["start_record", "end_record", "claim"],
+                "properties": {
+                    "start_record": dict(integer_bounds),
+                    "end_record": dict(integer_bounds),
+                    "claim": {"type": "string", "min_length": 1},
+                },
+            }
+        },
+    }
+
+
+FACT_CONTRACT = fact_response_contract()
 DECISION_CONTRACT = {
     "required": [
         "status",

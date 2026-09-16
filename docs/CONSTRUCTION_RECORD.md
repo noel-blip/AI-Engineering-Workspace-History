@@ -71,3 +71,9 @@ The second real Gate 4 run exposed a shortened evidence key after a 526,897-byte
 ## Gate 4 guarded evidence-expansion correction
 
 The third real Gate 4 attempt proved that exact-key selection succeeded but deterministic two-hop expansion from all 24 selected files pulled 317 files into the evidence set. The correction uses the four explicit owner-guarded/ADOPT paths as one-hop graph roots for guarded tasks while preserving general-task behavior. Three new regressions raise the complete suite to 221 tests. The preserved real inventory replay falls from 317 files to 63 without changing limits or truncating files. Echo Music was not accessed or modified during construction.
+
+## Gate 4 fact-response protocol correction
+
+The fourth real Gate 4 attempt proved that guarded evidence selection now succeeds at 63 files, but the first facts response was accepted as an array of prose strings because `FACT_CONTRACT` constrained only the root array. The same request used the default ~2K context. The correction closes each fact item over exact fields and per-chunk ranges, applies the same nested checks locally, and requests 8,192 context tokens for facts. Four new regressions raise the complete suite to 225 tests. Echo Music was not accessed or modified during construction.
+
+Construction acceptance for the fact-response correction: compileall PASS and 225/225 discovered tests PASS across three isolated non-overlapping batches. No Echo Music repository or device access occurred.

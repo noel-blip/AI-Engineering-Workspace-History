@@ -67,7 +67,7 @@ from .process_runner import ProcessRunner
 from .providers import ProviderRouter
 from .protocol import (
     DECISION_CONTRACT,
-    FACT_CONTRACT,
+    fact_response_contract,
     IMPLEMENTATION_CONTRACT,
     REVIEW_CONTRACT,
     SELECT_CONTRACT,
@@ -593,7 +593,7 @@ class WorkspaceOrchestrator:
                         purpose="facts",
                         system_prompt=fact_system_prompt(),
                         user_payload=fact_prompt_payload(request, chunk),
-                        response_contract=FACT_CONTRACT,
+                        response_contract=fact_response_contract(chunk.first_record, chunk.last_record),
                         call_dir=task_root / "provider_calls" / "facts" / item.key / f"chunk-{chunk.chunk_index:04d}",
                     )
                     provider_facts = response.payload.get("facts", [])

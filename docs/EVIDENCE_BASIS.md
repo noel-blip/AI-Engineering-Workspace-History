@@ -54,3 +54,8 @@ The preserved real task bundle proves the failed value `09f40cc4e`, the exact `E
 ## Gate 4 guarded-expansion evidence
 
 The preserved `GATE4_317_FILE_EXPANSION_EVIDENCE.zip` bundle has SHA-256 `288C651CDBE3939C25DFF5821D33918B0F74ECDE12C6A97D69FA9343B93CE713`. It proves 24 valid model-selected keys expanded to 317 files through two symbol hops, exceeding the 80-file boundary while remaining below the byte boundary. A deterministic replay of the corrected guarded-root rule produces 63 files and 1,591,411 bytes from the same inventory and response.
+
+## Gate 4 fact-response evidence
+
+The preserved `GATE4_FACT_RESPONSE_PROTOCOL_EVIDENCE.zip` bundle has SHA-256 `255250F471E8FC7FCA85A7BB3AD08724DDBDC2025182B5299CAC906E1F965A48`. It proves the corrected 63-file evidence boundary was reached, then the first `CHANGELOG.md` facts request used no explicit `num_ctx`, evaluated 2,050 prompt tokens, and returned one prose string inside `facts`. The provider marked the response PASS because the array items were unconstrained; the evidence validator rejected it before any checkpoint or side effect.
+
