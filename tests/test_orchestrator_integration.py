@@ -79,6 +79,10 @@ class FixtureProvider:
                 )
                 if match is not None:
                     fact_ids.append(match)
+            goal_spec = dict(response_contract.get("array_items", {})).get(
+                "goal_achieved_condition", {}
+            )
+            exact_owner_goals = list(goal_spec.get("enum", []))
             payload = {
                 "status": "READY_FOR_IMPLEMENTATION",
                 "target_paths": target_paths,
@@ -87,10 +91,11 @@ class FixtureProvider:
                 "desktop_checks": ["exact build and archive verification"],
                 "device_steps": [],
                 "documentation_targets": [],
-                "goal_achieved_condition": [
-                    user_payload["success"][0]
-                    if user_payload.get("success")
-                    else "artifact exists and owner target-only commit closes"
+                # Production keeps owner success criteria once in the closed schema.
+                # The fixture mirrors that exact contract instead of depending on a
+                # duplicated user-payload copy.
+                "goal_achieved_condition": exact_owner_goals or [
+                    "artifact exists and owner target-only commit closes"
                 ],
                 "fact_ids": fact_ids,
                 "blockers": [],

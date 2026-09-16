@@ -139,6 +139,9 @@ Use the same durable Echo baseline task to gather complete evidence, decide exac
 ### Exit/current evidence
 The prior contract reached READY_FOR_OWNER_APPROVAL but was rejected because target-002 removed line 463. This release adds exact diagnostic-line semantics, exact owner criteria, complete controller device obligations and exact contract rejection/resume.
 
+### Owner-visible construction-site requirement
+The main owner window must describe concrete project work rather than internal test suites or model telemetry. It shows what is being inspected, protected, copied, edited, reviewed, built, installed and verified; what remains untouched; and why any stop is safe. Individual test names, raw JSON, model stream counters and source dumps remain in the technical log. The view is observational only and can never alter a verdict.
+
 ### Gate-4 failure chronology retained
 
 1. Selector authored false missing evidence instead of controller-owned completeness.
@@ -154,6 +157,9 @@ The prior contract reached READY_FOR_OWNER_APPROVAL but was rejected because tar
 11. Implementation accepted `file_path` and transformed missing `path` into blank.
 12. Implementation prompts exactly exhausted 8,192 context tokens.
 13. The bounded line-edit contract still allowed a 462–463 destructive range; independent owner review caught it before approval.
+14. Exact contract rejection succeeded, but the post-rejection run reused the stale truncated DECIDE transaction; recovery now quarantines the entire failed planning transaction while preserving UNDERSTAND.
+15. The fresh real DECIDE packet was 14,851 bytes against a 14,336-byte boundary because eleven owner success criteria were duplicated in both the user message and closed response schema. The correction preserves them once in the schema, replays the exact packet at 12,981 bytes, and does not raise the boundary.
+16. The owner-facing window exposed test and engine telemetry rather than visible project work. Gate 4 now requires a plain-language construction-site view showing inspection, protection, planning, safe-copy assembly, independent review, sealing and safe-stop reasons while full technical evidence remains separate.
 
 ## Gate 5 — Real baseline execution and clean closure
 **Status:** `NOT_STARTED`

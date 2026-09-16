@@ -61,6 +61,61 @@ class LiveProgressTests(unittest.TestCase):
         self.assertNotIn("hidden reasoning", text)
         self.assertIn("bounded line edit", text)
 
+    def test_construction_view_hides_model_telemetry_and_shows_physical_work(self):
+        output = io.StringIO()
+        with patch.dict(
+            os.environ,
+            {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_STYLE": "construction"},
+            clear=True,
+        ), patch("workspace.live_progress._LAST_CONSTRUCTION_STAGE", ""), redirect_stdout(output):
+            event(
+                "DECIDE",
+                "bounded evidence loaded",
+                "reusing 49 checkpoints and 207 facts",
+                data={"checkpointed_chunks": 49, "all_fact_count": 207},
+            )
+            model_stream(
+                purpose="decision",
+                model="qwen2.5-coder:14b",
+                elapsed_seconds=65.0,
+                response_bytes=4096,
+                event_count=120,
+            )
+        text = output.getvalue()
+        self.assertIn("DRAWING THE SMALLEST REPAIR PLAN", text)
+        self.assertIn("49 saved checkpoints and 207 verified facts", text)
+        self.assertIn("local worker is still active", text)
+        self.assertNotIn("qwen2.5", text)
+        self.assertNotIn("KiB", text)
+        self.assertNotIn("streamed events", text)
+
+    def test_construction_view_explains_real_capacity_stop_in_plain_language(self):
+        output = io.StringIO()
+        with patch.dict(
+            os.environ,
+            {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_STYLE": "construction"},
+            clear=True,
+        ), redirect_stdout(output):
+            event(
+                "DECIDE",
+                "blocked safely",
+                "PROVIDER_PROTOCOL: Provider request exceeds the configured byte boundary.",
+                data={
+                    "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+                    "code": "PROVIDER_PROTOCOL",
+                    "details": {
+                        "kind": "request_too_large",
+                        "request_bytes": 14851,
+                        "max_request_bytes": 14336,
+                    },
+                },
+            )
+        text = output.getvalue()
+        self.assertIn("515 bytes larger", text)
+        self.assertIn("Echo Music is untouched", text)
+        self.assertNotIn("PROVIDER_PROTOCOL", text)
+
+
 
 if __name__ == "__main__":
     unittest.main()

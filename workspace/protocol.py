@@ -889,7 +889,13 @@ def decision_prompt_payload(
         "goal": request.goal,
         "owner_adopt_existing_paths": request.adopt_existing_paths,
         "forbidden_scope": request.forbidden_scope,
-        "success": request.success_criteria,
+        # Exact owner success criteria are already sealed once in the top-level response
+        # schema. Repeating the same long strings here wastes local-model context and
+        # caused the real 14,851-byte Gate-4 request to cross the 14-KiB boundary. The
+        # model still receives every exact criterion through the closed schema enum,
+        # while this compact count tells it that all enum values are required.
+        "owner_success_criteria_in_schema": True,
+        "owner_success_criteria_count": len(request.success_criteria),
         "require_device": request.require_device,
         "allow_project_documentation": request.allow_project_documentation,
         "controller_verified_baseline": True,
@@ -908,6 +914,7 @@ def decision_prompt_payload(
             "Choose the smallest safe target set and never widen scope.",
             "Every owner_adopt_existing_paths item must be targeted and preserved byte-for-byte.",
             "Do not claim build, device, or runtime success beyond supplied facts.",
+            "Copy every exact owner success criterion from the supplied response schema exactly once; do not paraphrase it.",
         ],
     }
 

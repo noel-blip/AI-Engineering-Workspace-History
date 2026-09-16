@@ -290,14 +290,18 @@ class ReleaseVerifierTests(unittest.TestCase):
     def test_single_session_launcher_gates_install_before_baseline_resume(self):
         release_root = Path(__file__).resolve().parents[1]
         launcher = (release_root / "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd").read_text(encoding="ascii")
-        self.assertIn("RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd", launcher)
-        self.assertIn("if errorlevel 1", launcher)
-        self.assertIn("BASELINE RECONCILIATION WAS NOT STARTED", launcher)
-        self.assertIn("RUN_ECHO_BASELINE_RECONCILIATION.cmd", launcher)
-        self.assertLess(
-            launcher.index("RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd"),
-            launcher.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"),
-        )
+        session = (release_root / "workspace" / "construction_site.py").read_text(encoding="utf-8")
+        self.assertIn("workspace.construction_site", launcher)
+        self.assertIn("RUN_OFFLINE_ACCEPTANCE.cmd", session)
+        self.assertIn("RUN_LOCAL_MODEL_ACCEPTANCE.cmd", session)
+        self.assertIn("INSTALL_WORKSPACE_V7.ps1", session)
+        self.assertIn("RUN_ECHO_PREFLIGHT.cmd", session)
+        self.assertIn("reject-contract", session)
+        self.assertIn("RUN_ECHO_BASELINE_RECONCILIATION.cmd", session)
+        self.assertLess(session.index("RUN_OFFLINE_ACCEPTANCE.cmd"), session.index("RUN_LOCAL_MODEL_ACCEPTANCE.cmd"))
+        self.assertLess(session.index("RUN_LOCAL_MODEL_ACCEPTANCE.cmd"), session.index("INSTALL_WORKSPACE_V7.ps1"))
+        self.assertLess(session.index("INSTALL_WORKSPACE_V7.ps1"), session.index("RUN_ECHO_PREFLIGHT.cmd"))
+        self.assertLess(session.index("reject-contract"), session.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
         self.assertIn("pause", launcher.casefold())
 
     def test_baseline_orchestrator_reports_fact_progress(self):
@@ -313,10 +317,11 @@ class ReleaseVerifierTests(unittest.TestCase):
         release_root = Path(__file__).resolve().parents[1]
         launcher = (release_root / "RUN_ECHO_BASELINE_RECONCILIATION.cmd").read_text(encoding="ascii")
         self.assertIn('set "WORKSPACE_LIVE_VIEW=1"', launcher)
+        self.assertIn('set "WORKSPACE_LIVE_STYLE=construction"', launcher)
         self.assertIn("WORKSPACE_LIVE_LOG", launcher)
-        self.assertIn("LIVE WORKBENCH", launcher)
-        self.assertIn("Hidden reasoning is never shown", launcher)
-        self.assertIn("Echo Music remains untouched until exact owner approval", launcher)
+        self.assertIn("REPAIR WORKSITE", launcher)
+        self.assertIn("plain language", launcher)
+        self.assertIn("original app stays locked until exact owner approval", launcher)
 
     def test_live_progress_module_is_shipped_and_provider_stream_is_instrumented(self):
         release_root = Path(__file__).resolve().parents[1]
@@ -456,18 +461,18 @@ class ReleaseVerifierTests(unittest.TestCase):
         missing = [item for item in required if not (release_root / item).is_file()]
         self.assertEqual(missing, [])
         current = json.loads((release_root / "docs/context/current_state.json").read_text())
-        self.assertEqual(current["workspace"]["gates"]["4"], "POST_REJECTION_DECIDE_RECOVERY_PENDING_OWNER_RUN")
+        self.assertEqual(current["workspace"]["gates"]["4"], "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_PENDING_OWNER_RUN")
         echo_map = json.loads((release_root / "docs/echo-draft/context/file_map.json").read_text())
         self.assertGreaterEqual(len(echo_map), 1200)
 
     def test_single_session_launcher_rejects_exact_unsafe_contract_before_resume(self):
         release_root = Path(__file__).resolve().parents[1]
-        launcher = (release_root / "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd").read_text(encoding="ascii")
+        session = (release_root / "workspace" / "construction_site.py").read_text(encoding="utf-8")
         unsafe_hash = "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662"
-        self.assertIn("reject-contract", launcher)
-        self.assertIn(unsafe_hash, launcher)
-        self.assertIn("EXACT CONTRACT REJECTION OR RECOVERY FAILED", launcher)
-        self.assertLess(launcher.index("reject-contract"), launcher.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
+        self.assertIn("reject-contract", session)
+        self.assertIn(unsafe_hash, session)
+        self.assertIn("CLEARING THE FAILED PLANNING DRAFT", session)
+        self.assertLess(session.index("reject-contract"), session.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
 
 
     def test_release_unexpected_file_blocks(self):

@@ -157,3 +157,11 @@ The correction deterministically materializes owner-authorized ADOPT targets, pr
   - launcher activation and provider stream instrumentation.
 - Echo Music source: not modified.
 - Owner Windows acceptance and both real Ollama probes remain required before installation.
+
+## Gate 4 decision-packet compaction and construction-site view
+
+The real owner run of the post-rejection recovery candidate passed 298/298 Windows tests, both real local-model probes, transactional installation, runtime preservation, and Echo read-only preflight. It quarantined the stale rejected DECIDE transaction and preserved UNDERSTAND attempt 1, 49 checkpoints, and 207 facts. Fresh DECIDE then blocked before transport because the exact owner success criteria were serialized in both the user payload and the closed response schema: 14,851 bytes against a 14,336-byte boundary, SHA-256 `6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6`.
+
+The correction removes only the duplicate user-payload strings. The exact criteria remain once in the schema, independently validated after response. Exact replay produces 12,981 bytes, SHA-256 `0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287`, leaving 1,355 bytes without widening the boundary.
+
+The owner launcher is also replaced by one construction-site session that filters raw technical output into concrete project actions while preserving complete logs. Echo Music was not accessed or modified during construction.

@@ -102,8 +102,18 @@ RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
 The launcher starts reconciliation only after owner acceptance and installation succeed. A valid cross-install resume prints `RUNTIME_PRESERVATION: PASS`. For the current Gate 4 task, any new `[UNDERSTAND] model facts started:` line after installation indicates checkpoint preservation failed and the run must be stopped.
 
 
-## Live Workbench
+## Construction-site owner view
 
-The Echo baseline launcher enables `WORKSPACE_LIVE_VIEW=1` and writes a timestamped JSONL log
-under `runtime/live/`. It displays phase, model-stream, target, checkpoint, review, contract and
-safety events without exposing hidden reasoning or raw source content.
+Run the single guarded launcher:
+
+```bat
+RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
+```
+
+The main window deliberately hides individual test names, model identities, token/event counters, raw JSON and source dumps. It presents the physical engineering job in plain language: rehearsing safety rails, waking local workers, staging a fresh toolbox, inspecting Echo Music read-only, quarantining the failed draft, reusing the completed inspection, drawing the smallest plan, assembling a safe copy, performing an independent comparison and sealing the plan.
+
+Full technical output is retained at `acceptance-logs/construction-site-<timestamp>.log`. Truthful structured events are retained under `runtime/live/`. The display never invents percentages, never exposes hidden reasoning and cannot change the engineering verdict.
+
+## Current Gate 4 decision-packet correction
+
+The prior owner run safely blocked before Ollama because the exact owner success criteria appeared twice in the request, producing 14,851 bytes against the unchanged 14,336-byte safety envelope. This release keeps those criteria once in the closed schema and reproduces the exact packet at 12,981 bytes. Run only the one-session construction-site launcher above. Stop at `READY_FOR_OWNER_APPROVAL`; do not approve until the new contract and candidate are independently inspected.

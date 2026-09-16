@@ -1,5 +1,5 @@
 {
-  "architecture": "LOCAL_OLLAMA_ONLY_WITH_BOUNDED_FACT_AND_DECISION_INPUT_OUTPUT_VISIBLE_PROGRESS_SEMANTIC_REPAIR_DURABLE_RUNTIME_AND_GROUPED_MODEL_ACCEPTANCE",
+  "architecture": "LOCAL_OLLAMA_ONLY_WITH_BOUNDED_FACT_DECISION_AND_IMPLEMENTATION_PACKETS_DETERMINISTIC_SAFETY_PLAIN_LANGUAGE_CONSTRUCTION_SITE_VIEW_DURABLE_RUNTIME_AND_GROUPED_MODEL_ACCEPTANCE",
   "configured_local_models": [
     "qwen2.5-coder:14b",
     "qwen3.5:9b-q4_K_M"
@@ -471,5 +471,47 @@
     "sha256": "ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd",
     "result": "292 tests and all acceptance gates passed; exact rejection passed; stale DECIDE reuse blocked safely"
   },
-  "correction": "post-rejection stale DECIDE transaction recovery plus Live Workbench"
+  "correction": "post-rejection stale DECIDE transaction recovery plus Live Workbench",
+  "gate4_decision_packet_overflow_owner_run": {
+    "name": "Pasted text(86).txt",
+    "sha256": "0a269132b377b96fa829218241b8f98333def7083b2ad68507deb642973e8f70",
+    "owner_release_manifest_sha256": "3d5b3e30f679ce1a3bb4c7f0cb23ebf7145819bb96108712d8539159771244b2",
+    "offline_tests": "298/298 PASS",
+    "local_model_acceptance": "PASS",
+    "installation": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_readonly_preflight": "PASS",
+    "same_task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "understand_attempts": 1,
+    "checkpointed_chunks": 49,
+    "fact_count": 207,
+    "phase": "DECIDE",
+    "request_bytes": 14851,
+    "request_max_bytes": 14336,
+    "excess_bytes": 515,
+    "request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
+    "provider_transport_started": false,
+    "contract_created": false,
+    "echo_modified": false,
+    "classification": "EXACT_OWNER_SUCCESS_CRITERIA_DUPLICATED_IN_USER_PAYLOAD_AND_CLOSED_SCHEMA"
+  },
+  "gate4_decision_packet_compaction_replay": {
+    "replay_file": "GATE4_DECISION_DUPLICATED_SUCCESS_REAL_EVIDENCE_REPLAY.json",
+    "failed_request_bytes": 14851,
+    "failed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
+    "corrected_request_bytes": 12981,
+    "corrected_request_sha256": "0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287",
+    "remaining_margin_bytes": 1355,
+    "boundary_raised": false,
+    "owner_criteria_preserved_once_in_closed_schema": true,
+    "validation_still_requires_exact_owner_set": true
+  },
+  "owner_primary_progress_requirement": {
+    "style": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
+    "shows": "physical project actions, protected state, before/after intent, safe stops, remaining work",
+    "hides_from_primary_view": "raw test names, engine internals, token/event counters, source dumps, hidden reasoning",
+    "technical_evidence_preserved_separately": true,
+    "raw_session_log": "acceptance-logs/construction-site-<timestamp>.log",
+    "structured_live_log": "runtime/live/baseline-live-<timestamp>.jsonl"
+  }
 }

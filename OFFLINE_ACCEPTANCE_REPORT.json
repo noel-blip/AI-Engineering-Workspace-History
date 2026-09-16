@@ -1,43 +1,50 @@
 {
   "schema": "workspace-v7-offline-acceptance-report-1",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-POST-REJECTION-DECIDE-RECOVERY-AND-LIVE-WORKBENCH-CANDIDATE-20260802",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PACKET-COMPACTION-AND-CONSTRUCTION-SITE-VIEW-CANDIDATE-20260802",
   "compileall": "PASS",
-  "test_count": 298,
-  "module_count": 19,
+  "test_count": 304,
+  "module_count": 20,
   "module_results": [
     {
       "module": "test_adopt_existing.py",
       "tests": 8,
       "returncode": 0,
-      "duration_seconds": 0.086,
+      "duration_seconds": 0.051,
       "timed_out": false
     },
     {
       "module": "test_build_apk_faults.py",
       "tests": 21,
       "returncode": 0,
-      "duration_seconds": 6.776,
+      "duration_seconds": 6.559,
       "timed_out": false
     },
     {
       "module": "test_build_device.py",
       "tests": 14,
       "returncode": 0,
-      "duration_seconds": 3.304,
+      "duration_seconds": 2.747,
       "timed_out": false
     },
     {
       "module": "test_configuration_release_init.py",
       "tests": 39,
       "returncode": 0,
-      "duration_seconds": 0.114,
+      "duration_seconds": 0.104,
+      "timed_out": false
+    },
+    {
+      "module": "test_construction_site.py",
+      "tests": 3,
+      "returncode": 0,
+      "duration_seconds": 0.0,
       "timed_out": false
     },
     {
       "module": "test_device_faults.py",
       "tests": 38,
       "returncode": 0,
-      "duration_seconds": 0.131,
+      "duration_seconds": 0.143,
       "timed_out": false
     },
     {
@@ -51,91 +58,91 @@
       "module": "test_file_evidence_boundaries.py",
       "tests": 19,
       "returncode": 0,
-      "duration_seconds": 0.043,
+      "duration_seconds": 0.042,
       "timed_out": false
     },
     {
       "module": "test_gate4_contract_semantics.py",
       "tests": 15,
       "returncode": 0,
-      "duration_seconds": 0.823,
+      "duration_seconds": 0.91,
       "timed_out": false
     },
     {
       "module": "test_gate4_implementation_capacity.py",
       "tests": 10,
       "returncode": 0,
-      "duration_seconds": 1.029,
+      "duration_seconds": 1.028,
       "timed_out": false
     },
     {
       "module": "test_gate4_implementation_protocol.py",
       "tests": 15,
       "returncode": 0,
-      "duration_seconds": 1.044,
+      "duration_seconds": 1.396,
       "timed_out": false
     },
     {
       "module": "test_git_contract_resume_faults.py",
       "tests": 13,
       "returncode": 0,
-      "duration_seconds": 12.948,
+      "duration_seconds": 10.623,
       "timed_out": false
     },
     {
       "module": "test_io_contracts.py",
       "tests": 11,
       "returncode": 0,
-      "duration_seconds": 0.016,
+      "duration_seconds": 0.009,
       "timed_out": false
     },
     {
       "module": "test_live_progress.py",
-      "tests": 3,
+      "tests": 5,
       "returncode": 0,
-      "duration_seconds": 0.002,
+      "duration_seconds": 0.004,
       "timed_out": false
     },
     {
       "module": "test_local_acceptance.py",
       "tests": 3,
       "returncode": 0,
-      "duration_seconds": 1.629,
+      "duration_seconds": 1.606,
       "timed_out": false
     },
     {
       "module": "test_orchestrator_integration.py",
       "tests": 8,
       "returncode": 0,
-      "duration_seconds": 2.805,
+      "duration_seconds": 2.882,
       "timed_out": false
     },
     {
       "module": "test_process_repository.py",
       "tests": 11,
       "returncode": 0,
-      "duration_seconds": 3.088,
+      "duration_seconds": 3.107,
       "timed_out": false
     },
     {
       "module": "test_provider_process_faults.py",
       "tests": 16,
       "returncode": 0,
-      "duration_seconds": 9.982,
+      "duration_seconds": 9.226,
       "timed_out": false
     },
     {
       "module": "test_providers_evidence.py",
-      "tests": 45,
+      "tests": 46,
       "returncode": 0,
-      "duration_seconds": 6.748,
+      "duration_seconds": 6.742,
       "timed_out": false
     },
     {
       "module": "test_self_test_runner.py",
       "tests": 3,
       "returncode": 0,
-      "duration_seconds": 2.528,
+      "duration_seconds": 2.55,
       "timed_out": false
     }
   ],
@@ -143,7 +150,16 @@
     "test_gate4_contract_semantics.py": 15,
     "test_gate4_implementation_capacity.py": 10,
     "test_gate4_implementation_protocol.py": 15,
-    "test_live_progress.py": 3
+    "test_live_progress.py": 5,
+    "test_construction_site.py": 3,
+    "test_providers_evidence.py": 46
+  },
+  "real_failure_replay": {
+    "failed_request_bytes": 14851,
+    "failed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
+    "corrected_request_bytes": 12981,
+    "corrected_request_sha256": "0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287",
+    "remaining_margin_bytes": 1355
   },
   "status": "PASS",
   "construction_execution": "Every test module executed in a fresh Python process to avoid cross-module process-tree interference in the Linux construction environment.",

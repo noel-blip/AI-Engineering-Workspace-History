@@ -1,31 +1,76 @@
-# Live Workbench View
+# Construction-Site Workbench View
 
-The Live Workbench is an owner-facing observability layer for long Workspace operations.
+The owner-facing view exists to make the engineering job watchable without requiring coding knowledge.
 
-## What it shows
+## Primary question answered
 
-- six-phase lifecycle transitions;
-- task and attempt identity;
-- evidence/checkpoint/fact counts;
-- local model, route purpose, request bytes, streamed event count, response bytes, and elapsed time;
-- exact target paths and controller action mode;
-- candidate, review, contract, build, device, evaluation, rollback, and owner-gate milestones;
-- typed blockers and durable log location.
+The main window answers: **What is physically happening to Echo Music and the Workspace right now?**
 
-## What it never shows
+It shows concrete actions such as:
 
-- hidden reasoning or chain-of-thought;
-- raw source code unless a separate evidence artifact is intentionally opened;
-- unvalidated provider prose;
-- secrets or credentials;
+- inspecting the existing app;
+- reusing completed evidence;
+- locking the original repository;
+- selecting the smallest repair;
+- keeping verified files byte-for-byte;
+- preparing one tiny edit in a safe copy;
+- comparing before and after with a second inspector;
+- sealing the plan;
+- removing an old APK before a future build;
+- compiling and packaging a fresh APK;
+- installing it on the exact phone;
+- checking artwork, Dolby playback, Collector Mode, Online Home, crashes, and ANRs;
+- restoring settings or rolling back when a gate fails;
+- packing final evidence.
+
+## Main-screen rules
+
+The main screen prioritizes:
+
+- what object is being handled;
+- what is being protected;
+- what changed;
+- what did not change;
+- why the Workspace paused;
+- what remains before the next safety gate.
+
+It does not foreground:
+
+- Python test names;
+- raw counters such as `9 tests passed`;
+- engine/provider identifiers;
+- schemas, tokens, event counts, or byte telemetry;
+- source dumps;
+- stack traces;
+- hidden model reasoning;
 - fabricated percentages or guessed completion times.
+
+## Two-layer evidence model
+
+### Layer 1 — Construction-site console
+
+Plain-language stages and periodic truthful heartbeats. No fake progress percentage is used when the remaining duration is unknown.
+
+### Layer 2 — Technical evidence
+
+Complete raw output remains available for exact diagnosis:
+
+- `acceptance-logs/construction-site-<timestamp>.log`
+- individual acceptance logs;
+- provider requests/responses;
+- task state and receipts;
+- `runtime/live/*.jsonl`.
+
+The technical layer remains authoritative. The visual layer is observational and cannot turn a failure into a pass.
 
 ## Activation
 
-`RUN_ECHO_BASELINE_RECONCILIATION.cmd` sets `WORKSPACE_LIVE_VIEW=1` and a timestamped
-`WORKSPACE_LIVE_LOG` path. Console events are concise. The same structured events are appended
-to JSONL in `runtime/live/`.
+`RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` launches `workspace.construction_site`.
 
-Progress output is non-authoritative: failure to write the optional live log does not alter the
-engineering verdict. Durable state, receipts, hashes, contracts, and evidence bundles remain the
-authoritative record.
+`RUN_ECHO_BASELINE_RECONCILIATION.cmd` sets:
+
+- `WORKSPACE_LIVE_VIEW=1`
+- `WORKSPACE_LIVE_STYLE=construction`
+- a timestamped `WORKSPACE_LIVE_LOG`.
+
+The same lower-level event system can still use its concise technical format when construction style is not enabled.

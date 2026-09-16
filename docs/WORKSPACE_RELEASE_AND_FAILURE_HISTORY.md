@@ -50,3 +50,21 @@ The owner did not approve. Echo was not modified. This release adds exact contra
 - Echo mutation: none.
 - Correction: full DECIDE transaction archival/removal, exact prior-rejection recovery, and
   truthful Live Workbench observability.
+
+## 2026-08-02 — Decision packet duplication and owner-view correction
+
+- Real result before correction: owner acceptance/install/recovery passed; fresh DECIDE blocked before model transport at 14,851 bytes versus 14,336.
+- Exact cause: all 11 owner success strings appeared in both user payload and response schema.
+- Correction: retain exact strings once in schema; user payload carries count and exact-copy rule.
+- Corrected replay: 12,981 bytes; 1,355-byte margin; boundary unchanged.
+- Owner-experience correction: one plain-language construction-site session now describes the physical work while complete technical output remains logged.
+- Echo mutation: none.
+- Same-task preservation: required.
+
+## Gate 4 decision-packet compaction and construction-site owner view
+
+- Owner run passed 298 tests, both local models, transactional installation, runtime preservation and read-only preflight, then safely blocked before provider transport at 14,851 bytes versus 14,336.
+- Exact evidence SHA-256: `0a269132b377b96fa829218241b8f98333def7083b2ad68507deb642973e8f70`.
+- Removed only the duplicate user-payload copy of exact owner success criteria; schema copy and exact-set validation remain mandatory.
+- Added the construction-site primary view and separate complete technical evidence logs.
+- Construction verification: 304/304 tests PASS.

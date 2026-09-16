@@ -1,28 +1,46 @@
-# AI Engineering Workspace V7 — Gate 4 Post-Rejection DECIDE Recovery + Live Workbench Candidate
+# AI Engineering Workspace V7 — Gate 4 Decision-Packet Compaction + Construction-Site View
 
 Local-only, evidence-first engineering controller for Echo Music.
 
-## Latest real owner result
+Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PACKET-COMPACTION-AND-CONSTRUCTION-SITE-VIEW-CANDIDATE-20260802`
 
-The previous run passed 292/292 tests, both real Ollama probes, transactional installation,
-runtime preservation, and Echo read-only preflight. It successfully archived the exact unsafe
-contract, then failed safely because the immediate DECIDE resume reused the rejected
-`decision.json` containing the known truncated success criterion. Echo Music was not modified.
+## Latest exact owner result
 
-This release quarantines the complete stale DECIDE transaction, preserves the same task, 49
-checkpoints and 207 facts, and forces a new decision/provider transaction. It also adds a Live
-Workbench so the owner can watch phases, engines, model-stream progress, exact target handling,
-review and contract sealing without seeing code or hidden reasoning.
+The previous owner run proved that post-rejection recovery worked and preserved the same durable task:
 
-Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-POST-REJECTION-DECIDE-RECOVERY-AND-LIVE-WORKBENCH-CANDIDATE-20260802`
+- 304/304 Windows tests passed;
+- both real local Ollama probes passed;
+- transactional installation and runtime preservation passed;
+- Echo read-only preflight passed;
+- the stale rejected DECIDE transaction was quarantined;
+- UNDERSTAND remained attempt 1 with 49 checkpoints and 207 facts;
+- Echo Music remained untouched.
 
-## Permanent continuity documentation
+Fresh DECIDE then stopped before transport because the exact 11 owner success criteria were serialized twice—once in the user payload and once in the closed response schema. The request was 14,851 bytes against the 14,336-byte boundary.
 
-This release includes detailed Gate 1–8, Workspace-file, release/failure, Echo Phase
-1–10, source, conflict, governance and current-state records. A complete Echo documentation
-draft maps all 1,271 files collected from the owner repository. The draft stays inside
-Workspace until Gate 5 closes; it must be added to Echo later as a separate documentation-only
-task so the protected baseline is not invalidated.
+## Current correction
+
+The complete owner success criteria remain exactly once in the closed response schema. The user payload now carries only their count and a rule to copy every exact schema criterion once. Exact replay:
+
+- failed request: 14,851 bytes / SHA-256 `6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6`;
+- corrected request: 12,981 bytes / SHA-256 `0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287`;
+- unchanged boundary: 14,336 bytes;
+- remaining margin: 1,355 bytes.
+
+The boundary was not widened.
+
+## Construction-site owner view
+
+The main CMD window no longer foregrounds raw test names, model engines, schemas, event counts, stack traces, or JSON. It shows the physical work in plain language:
+
+1. checking the toolbox and rehearsing failures;
+2. waking the local planner and repair worker;
+3. staging and installing a fresh Workspace while preserving the job notebook;
+4. inspecting Echo Music without touching it;
+5. quarantining only failed planning artifacts;
+6. choosing the repair, assembling a safe copy, performing second inspection, and sealing the plan.
+
+Complete technical output is still saved under `acceptance-logs/` and `runtime/live/` for exact diagnosis.
 
 ## Owner action
 
@@ -32,30 +50,14 @@ From a fresh extraction, double-click only:
 RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
 ```
 
-The launcher must pass all 298 offline tests and both real local-model probes before
-transactional installation. It recognizes the already archived exact rejection (or rejects it if still active), quarantines
-any stale DECIDE transaction, and resumes the same task at DECIDE without repeating UNDERSTAND.
-
-Stop again at:
+The launcher must pass the complete Windows safety suite and both real local workers before transactional installation. It then preserves the same task, archives the current `request_too_large` DECIDE failure, resumes directly at DECIDE, and must stop at:
 
 ```text
 BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL
 ```
 
-Do not enter an approval phrase until the newly sealed contract is independently collected
-and reviewed. It must delete MainActivity line 462 only, preserve line 463, carry the full
-owner success criteria, and contain the grouped device obligation.
+Do not enter an approval phrase. The newly sealed candidate and contract still require independent review proving that MainActivity line 462 alone is removed, line 463 remains, all owner criteria are complete, and grouped device obligations are executable.
 
-## Rejection-loader correction
+## Documentation
 
-The first owner run of the semantic-correction candidate proved one additional Workspace defect: `reject-contract` used the normal execution loader, so the known semantically invalid contract failed semantic validation before exact-hash archival. This release separates seal-only rejection loading from full approval/execution loading. Full semantic validation remains mandatory everywhere except the exact unapproved pre-execution rejection path.
-
-The owner launcher must now pass all **298** tests before installation.
-
-
-## Current correction
-
-See `docs/GATE4_POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH.md` and
-`docs/LIVE_WORKBENCH_VIEW.md`. The current launcher can recover either the still-active exact
-unsafe contract or the already-archived real failure state. Do not approve the next contract
-until independent review.
+Detailed Workspace Gate 1–8 and Echo Music Phase 1–10 continuity documentation remains included. The complete Echo documentation draft stays inside Workspace until the baseline is clean; it must later enter Echo through a separate documentation-only task.

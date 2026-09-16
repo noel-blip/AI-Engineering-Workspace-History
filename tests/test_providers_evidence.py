@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import threading
@@ -36,6 +37,7 @@ from workspace.protocol import (
     selection_response_contract,
     selection_system_prompt,
 )
+from workspace.orchestrator import _SUPPORTED_DEVICE_ACTIONS
 from workspace.providers import (
     DeterministicFakeProvider,
     OllamaProvider,
@@ -697,6 +699,88 @@ class ProviderTests(unittest.TestCase):
             self.assertEqual(boundary["max_request_bytes"], DEFAULT_DECISION_REQUEST_MAX_BYTES)
             self.assertGreater(boundary["request_bytes"], DEFAULT_DECISION_REQUEST_MAX_BYTES)
 
+    def test_real_post_rejection_packet_keeps_owner_success_once_and_fits_boundary(self):
+        replay_path = Path(__file__).resolve().parents[1] / "GATE4_DECISION_DUPLICATED_SUCCESS_REAL_EVIDENCE_REPLAY.json"
+        replay = json.loads(replay_path.read_text(encoding="utf-8"))
+        task = TaskRequest(**replay["replay"]["task_request"])
+        profile = ProjectProfile(**replay["replay"]["project_profile"])
+        manifest = replay["replay"]["manifest"]
+        facts = [Fact(**item) for item in replay["replay"]["decision_facts"]]
+        document_paths = {item.replace("\\", "/") for item in profile.document_paths}
+        build_wrapper = profile.build_wrapper.replace("\\", "/") if profile.build_wrapper else None
+        selected_paths = [item["relative_path"].replace("\\", "/") for item in manifest["selected"]]
+        allowed_targets = [
+            item for item in selected_paths
+            if item != build_wrapper and (item not in document_paths or task.allow_project_documentation)
+        ]
+        contract = decision_response_contract(
+            [fact.fact_id for fact in facts],
+            allowed_targets,
+            sorted(document_paths),
+            sorted(_SUPPORTED_DEVICE_ACTIONS),
+            task.success_criteria,
+        )
+        schema = _response_contract_json_schema(contract)
+        system_prompt = (
+            decision_system_prompt().rstrip()
+            + "\n\nReturn exactly one JSON object matching the supplied response schema. "
+              "Do not add prose, markdown, code fences, or wrapper objects."
+        )
+        compact_user = decision_prompt_payload(task, profile, manifest, facts)
+        self.assertNotIn("success", compact_user)
+        self.assertTrue(compact_user["owner_success_criteria_in_schema"])
+        self.assertEqual(compact_user["owner_success_criteria_count"], len(task.success_criteria))
+
+        def request_bytes(user_payload):
+            return canonical_json_bytes({
+                "model": replay["replay"]["model"],
+                "think": False,
+                "stream": True,
+                "format": schema,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
+                ],
+                "options": {
+                    "temperature": 0,
+                    "num_ctx": DEFAULT_DECISION_NUM_CTX,
+                    "num_predict": DEFAULT_DECISION_NUM_PREDICT,
+                },
+            })
+
+        old_rules = [
+            item for item in compact_user["rules"]
+            if not item.startswith("Copy every exact owner success criterion")
+        ]
+        # Preserve the exact historical insertion order because the user message is a
+        # JSON string inside the canonical outer request. This reproduces the real hash.
+        duplicated_user = {
+            "goal": compact_user["goal"],
+            "owner_adopt_existing_paths": compact_user["owner_adopt_existing_paths"],
+            "forbidden_scope": compact_user["forbidden_scope"],
+            "success": task.success_criteria,
+            "require_device": compact_user["require_device"],
+            "allow_project_documentation": compact_user["allow_project_documentation"],
+            "controller_verified_baseline": compact_user["controller_verified_baseline"],
+            "build": compact_user["build"],
+            "missing_roles": compact_user["missing_roles"],
+            "facts": compact_user["facts"],
+            "rules": old_rules,
+        }
+        old_bytes = request_bytes(duplicated_user)
+        new_bytes = request_bytes(compact_user)
+        self.assertEqual(len(old_bytes), replay["input_evidence"]["observed_request_bytes"])
+        self.assertEqual(hashlib.sha256(old_bytes).hexdigest(), replay["input_evidence"]["observed_request_sha256"])
+        self.assertEqual(len(new_bytes), replay["correction"]["corrected_request_bytes"])
+        self.assertEqual(hashlib.sha256(new_bytes).hexdigest(), replay["correction"]["corrected_request_sha256"])
+        self.assertLessEqual(len(new_bytes), DEFAULT_DECISION_REQUEST_MAX_BYTES)
+        self.assertEqual(
+            DEFAULT_DECISION_REQUEST_MAX_BYTES - len(new_bytes),
+            replay["correction"]["remaining_margin_bytes"],
+        )
+        goal_schema = schema["properties"]["goal_achieved_condition"]["items"]
+        self.assertEqual(goal_schema["enum"], task.success_criteria)
+
     def test_real_gate4_decision_workload_is_capacity_safe_without_losing_controller_required_evidence(self):
         replay_path = Path(__file__).resolve().parents[1] / "GATE4_DECISION_EMPTY_BLOCKERS_REAL_EVIDENCE_REPLAY.json"
         replay = json.loads(replay_path.read_text(encoding="utf-8"))
@@ -729,7 +813,8 @@ class ProviderTests(unittest.TestCase):
                 "goal",
                 "owner_adopt_existing_paths",
                 "forbidden_scope",
-                "success",
+                "owner_success_criteria_in_schema",
+                "owner_success_criteria_count",
                 "require_device",
                 "allow_project_documentation",
                 "controller_verified_baseline",

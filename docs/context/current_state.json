@@ -6,7 +6,7 @@
       "1": "CLOSED",
       "2": "CLOSED",
       "3": "CLOSED",
-      "4": "POST_REJECTION_DECIDE_RECOVERY_PENDING_OWNER_RUN",
+      "4": "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_PENDING_OWNER_RUN",
       "5": "NOT_STARTED",
       "6": "NOT_STARTED",
       "7": "NOT_STARTED",
@@ -16,7 +16,22 @@
     "preserved_checkpoints": 49,
     "preserved_facts": 207,
     "bad_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
-    "next_action": "owner acceptance/install; exact prior-rejection recovery; stale DECIDE quarantine; same-task fresh DECIDE; independent contract review"
+    "next_action": "owner construction-site acceptance/install; quarantine request-too-large DECIDE transaction; same-task compact fresh DECIDE; independent contract review",
+    "real_failed_decision_request": {
+      "bytes": 14851,
+      "boundary_bytes": 14336,
+      "excess_bytes": 515,
+      "sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6"
+    },
+    "corrected_decision_projection": {
+      "bytes": 12981,
+      "boundary_bytes": 14336,
+      "margin_bytes": 1355,
+      "sha256": "0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287"
+    },
+    "construction_test_count": 304,
+    "construction_test_status": "PASS",
+    "primary_progress_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE"
   },
   "echo": {
     "phase7": "CLOSED_GOAL_ACHIEVED_MILESTONE",
@@ -40,8 +55,8 @@
     "start Phase 8",
     "copy Echo draft docs before baseline closure"
   ],
-  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-POST-REJECTION-DECIDE-RECOVERY-AND-LIVE-WORKBENCH-CANDIDATE-20260802",
-  "gate4_status": "POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH_PENDING_OWNER_RUN",
-  "latest_blocker": "Unsafe contract was archived, but the immediate resume reused stale rejected decision.json and correctly blocked its truncated owner criterion.",
-  "next_authorized_action": "Run the corrected owner launcher and watch Live Workbench; do not approve any contract."
+  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PACKET-COMPACTION-AND-CONSTRUCTION-SITE-VIEW-CANDIDATE-20260802",
+  "gate4_status": "DECISION_PACKET_COMPACTION_CORRECTED_PENDING_OWNER_RUN",
+  "latest_blocker": "The last real run safely blocked at DECIDE because its planning packet was 14,851 bytes versus 14,336. Construction removes only the duplicate success-criteria payload copy; exact replay is 12,981 bytes.",
+  "next_authorized_action": "Run RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd from this release and watch the plain-language construction-site view. Do not approve the resulting contract."
 }

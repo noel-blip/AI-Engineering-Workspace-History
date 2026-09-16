@@ -50,7 +50,7 @@
   {
     "gate": "Gate 4",
     "title": "Real Echo baseline contract",
-    "status": "REOPENED_AT_DECIDE_FOR_CORRECTION",
+    "status": "REOPENED_AT_DECIDE_CORRECTION_BUILT_PENDING_OWNER_RUN",
     "objective": "Use the same durable Echo baseline task to gather complete evidence, decide exact targets, materialize a safe candidate and stop before mutation for owner review.",
     "principal_files": [
       "workspace/evidence.py",
@@ -59,7 +59,9 @@
       "workspace/orchestrator.py",
       "workspace/contracts.py",
       "RUN_ECHO_BASELINE_RECONCILIATION.cmd",
-      "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd"
+      "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd",
+      "workspace/construction_site.py",
+      "workspace/live_progress.py"
     ]
   },
   {
