@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import fnmatch
 import json
+import os
 import re
 import shutil
+import tempfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
 
-from .constants import DEFAULT_CHUNK_BYTES, EVIDENCE_PROTOCOL_VERSION
+from .constants import DEFAULT_CHUNK_BYTES, EVIDENCE_PROTOCOL_VERSION, EVIDENCE_ROLE_NAMES
 from .errors import EvidenceError, ProviderProtocolError
 from .io_utils import (
     atomic_write_json,
@@ -34,6 +36,9 @@ _SOURCE_ROLE_NAMES = {
     "documentation": ("project_state", "changelog", "knowledge_base", "investigation_log", "vision", "specification"),
     "runtime": ("logcat", "report", "runtime", "crash", "anr"),
 }
+
+if set(_SOURCE_ROLE_NAMES).union({"source"}) != set(EVIDENCE_ROLE_NAMES):
+    raise RuntimeError("Evidence role taxonomy is inconsistent.")
 
 
 @dataclass(frozen=True)
@@ -73,6 +78,52 @@ class SourceChunk:
 def _matches_exclude(path: str, patterns: Sequence[str]) -> bool:
     normalized = path.replace("\\", "/")
     return any(fnmatch.fnmatch(normalized, pattern) or fnmatch.fnmatch(Path(normalized).name, pattern) for pattern in patterns)
+
+
+def _is_link_like(path: Path) -> bool:
+    is_junction = getattr(os.path, "isjunction", None)
+    return path.is_symlink() or bool(is_junction and is_junction(path))
+
+
+def _read_supported_source(path: Path, relative: str) -> tuple[bytes, str, str]:
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        raise EvidenceError(
+            f"Evidence source could not be read: {relative}",
+            details={"path": relative, "error_type": type(exc).__name__, "error": str(exc)},
+        ) from exc
+    try:
+        text, encoding = decode_text(data)
+    except UnicodeDecodeError as exc:
+        raise EvidenceError(
+            f"Unsupported or invalid source text: {relative}",
+            details={"path": relative, "size_bytes": len(data), "reason": str(exc)},
+        ) from exc
+    return data, text, encoding
+
+
+def _split_utf8_bounded(text: str, max_bytes: int) -> List[str]:
+    if max_bytes < 1:
+        raise EvidenceError("Evidence chunk size must be at least one byte.")
+    if len(text.encode("utf-8")) <= max_bytes:
+        return [text]
+    segments: List[str] = []
+    current: List[str] = []
+    current_bytes = 0
+    for character in text:
+        encoded_size = len(character.encode("utf-8"))
+        if encoded_size > max_bytes:
+            raise EvidenceError("A single Unicode code point exceeds the configured evidence chunk size.")
+        if current and current_bytes + encoded_size > max_bytes:
+            segments.append("".join(current))
+            current = []
+            current_bytes = 0
+        current.append(character)
+        current_bytes += encoded_size
+    if current:
+        segments.append("".join(current))
+    return segments
 
 
 def _role_for(path: str) -> str:
@@ -147,25 +198,40 @@ class EvidenceCollector:
             if parent not in roots:
                 roots.append(parent or ".")
 
+        seen_casefold: Dict[str, str] = {}
         for root_rel in roots:
             root_rel = "." if root_rel in ("", ".") else normalize_relative_path(root_rel)
             root = self.project_root if root_rel == "." else safe_join(self.project_root, root_rel)
             if not root.exists():
                 continue
+            if _is_link_like(root):
+                raise EvidenceError(
+                    f"Configured evidence root is a symlink or junction: {root_rel}",
+                    details={"root": root_rel},
+                )
             candidates = [root] if root.is_file() else root.rglob("*")
             for path in candidates:
-                if not path.is_file() or path.is_symlink():
-                    continue
                 relative = path.relative_to(self.project_root).as_posix()
                 if _matches_exclude(relative, self.profile.exclude_globs):
                     continue
+                if _is_link_like(path):
+                    raise EvidenceError(
+                        f"Evidence source contains a symlink or junction: {relative}",
+                        details={"path": relative},
+                    )
+                if not path.is_file():
+                    continue
                 if extensions and path.suffix.casefold() not in extensions and path.name.casefold() not in extensions:
                     continue
-                data = path.read_bytes()
-                try:
-                    text, encoding = decode_text(data)
-                except UnicodeDecodeError:
-                    continue
+                collision_key = relative.casefold()
+                previous = seen_casefold.get(collision_key)
+                if previous is not None and previous != relative:
+                    raise EvidenceError(
+                        "Evidence source contains case-colliding paths.",
+                        details={"first": previous, "second": relative},
+                    )
+                seen_casefold[collision_key] = relative
+                data, text, encoding = _read_supported_source(path, relative)
                 role = _role_for(relative)
                 score, reasons = _score(relative, text, terms, role, self.request)
                 names, references = _symbols(relative, text)
@@ -328,37 +394,72 @@ class EvidenceCollector:
         return manifest
 
     def _copy_selected(self, manifest: EvidenceManifest) -> None:
-        if self.selected_copy_root.exists():
-            shutil.rmtree(self.selected_copy_root)
-        self.selected_copy_root.mkdir(parents=True, exist_ok=True)
-        for item in manifest.selected:
-            source = safe_join(self.project_root, item.relative_path)
-            if sha256_file(source) != item.sha256:
-                raise EvidenceError(f"Selected source changed during acquisition: {item.relative_path}")
-            destination = safe_join(self.selected_copy_root, item.relative_path)
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, destination)
-            if sha256_file(destination) != item.sha256:
-                raise EvidenceError(f"Selected source copy hash mismatch: {item.relative_path}")
+        self.evidence_root.mkdir(parents=True, exist_ok=True)
+        stage = Path(tempfile.mkdtemp(prefix=".selected_source.stage-", dir=str(self.evidence_root)))
+        try:
+            for item in manifest.selected:
+                source = safe_join(self.project_root, item.relative_path)
+                if _is_link_like(source) or not source.is_file():
+                    raise EvidenceError(f"Selected source is missing or link-like: {item.relative_path}")
+                try:
+                    source_hash = sha256_file(source)
+                except OSError as exc:
+                    raise EvidenceError(
+                        f"Selected source could not be read: {item.relative_path}",
+                        details={"path": item.relative_path, "error_type": type(exc).__name__, "error": str(exc)},
+                    ) from exc
+                if source_hash != item.sha256:
+                    raise EvidenceError(f"Selected source changed during acquisition: {item.relative_path}")
+                destination = safe_join(stage, item.relative_path)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, destination, follow_symlinks=False)
+                if _is_link_like(source) or sha256_file(source) != item.sha256:
+                    raise EvidenceError(f"Selected source changed during acquisition: {item.relative_path}")
+                if sha256_file(destination) != item.sha256:
+                    raise EvidenceError(f"Selected source copy hash mismatch: {item.relative_path}")
+            previous = self.evidence_root / ".selected_source.previous"
+            if previous.exists():
+                shutil.rmtree(previous)
+            if self.selected_copy_root.exists():
+                os.replace(self.selected_copy_root, previous)
+            try:
+                os.replace(stage, self.selected_copy_root)
+            except Exception:
+                if previous.exists() and not self.selected_copy_root.exists():
+                    os.replace(previous, self.selected_copy_root)
+                raise
+            if previous.exists():
+                shutil.rmtree(previous)
+        except Exception:
+            if stage.exists():
+                shutil.rmtree(stage, ignore_errors=True)
+            raise
 
     def chunks_for(self, item: EvidenceFile, chunk_bytes: int = DEFAULT_CHUNK_BYTES) -> List[SourceChunk]:
         source = safe_join(self.selected_copy_root, item.relative_path)
         data = source.read_bytes()
         if sha256_bytes(data) != item.sha256:
             raise EvidenceError(f"Selected source snapshot drifted: {item.relative_path}")
-        text, _ = decode_text(data)
+        try:
+            text, _ = decode_text(data)
+        except UnicodeDecodeError as exc:
+            raise EvidenceError(f"Selected source snapshot is no longer supported text: {item.relative_path}") from exc
+        if chunk_bytes < 1:
+            raise EvidenceError("Evidence chunk size must be at least one byte.")
         lines = text.splitlines(keepends=True)
         if text and not lines:
             lines = [text]
-        records = [
-            SourceRecord(
-                record_number=index,
-                line_number=index,
-                text=line,
-                exact_sha256=sha256_bytes(line.encode("utf-8")),
-            )
-            for index, line in enumerate(lines, start=1)
-        ]
+        records: List[SourceRecord] = []
+        record_number = 1
+        for line_number, line in enumerate(lines, start=1):
+            for segment in _split_utf8_bounded(line, chunk_bytes):
+                records.append(SourceRecord(
+                    record_number=record_number,
+                    line_number=line_number,
+                    text=segment,
+                    exact_sha256=sha256_bytes(segment.encode("utf-8")),
+                ))
+                record_number += 1
         chunks: List[SourceChunk] = []
         current: List[SourceRecord] = []
         current_bytes = 0

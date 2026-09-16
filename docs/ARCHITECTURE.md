@@ -6,35 +6,36 @@
 
 ### UNDERSTAND
 
-1. Inspect exact owner Git HEAD, branch, index hash, complete status bytes, staged, dirty, and untracked paths.
-2. Enforce optional task-level `required_git_head`, `required_status_sha256`, and `required_file_sha256` guards before any model call.
+1. Inspect exact owner Git branch, HEAD, canonical index state, complete status bytes, staged, dirty, and untracked paths.
+2. Enforce optional task-level Git/status/file-hash guards before any model call.
 3. Inventory only configured source roots and explicit documents.
-4. Select complete evidence files, enforce file/byte limits without truncation, and extract facts from exact numbered records.
-5. Persist selection and fact checkpoints for resumable execution.
+4. Decode only supported text, block unsafe links/collisions/drift, enforce exact file/byte limits without truncation, and transactionally preserve selected evidence.
+5. Persist sealed selection and fact checkpoints for resumable execution.
 
 ### DECIDE
 
 1. Require a decision supported by validated fact IDs.
 2. Enforce forbidden scope, exact target acquisition, documentation permission, device-step schema, and all owner-authorized `adopt_existing_paths`.
-3. For each adopted path, require implementation action `ADOPT`; reject rewriting, content fields, clean files, missing files, or unapproved ADOPT actions.
-4. For ordinary targets, materialize exact candidate bytes outside the owner repository.
-5. Independently review normal candidate diffs and, for ADOPT targets, the exact Git HEAD-to-current-owner diff.
-6. Seal immutable targets, actions, before/after hashes, checks, rollback policy, and `GOAL_ACHIEVED` conditions; stop for exact approval.
+3. Materialize exact ordinary candidate bytes outside the owner repository; ADOPT targets are never rewritten.
+4. Independently review ordinary candidate diffs and exact Git HEAD-to-owner ADOPT diffs.
+5. Seal immutable targets, actions, before/after hashes, build/APK/device checks, rollback policy, evidence expectations, and `GOAL_ACHIEVED` conditions; stop for exact approval.
 
 ### EXECUTE
 
-1. Recheck owner HEAD, complete status hash, and index hash.
+1. Revalidate the complete input/integrity/Git chain.
 2. Copy the exact owner working tree into a disposable Git repository.
-3. Apply only normal sealed candidate bytes. ADOPT targets are verified in place and are never rewritten.
-4. Require the sandbox diff to equal all non-ADOPT targets and independently verify every ADOPT path hash.
+3. Apply only sealed ordinary candidate bytes; verify ADOPT bytes in place.
+4. Require sandbox scope and hashes to equal the contract.
 
 ### BUILD & VERIFY
 
-1. Run validated Gradle wrapper/task argv with wall and idle timeouts.
-2. Verify expected artifacts, ZIP integrity, APK metadata, package/version contract, and hashes.
-3. Recheck source scope and exact normal/adopted target hashes after build.
-4. When required, install the exact verified APK and execute sealed ADB/UIAutomator/manual-observation steps.
-5. Crash, ANR, process death, package mismatch, missing evidence, or failed restoration overrides any PASS.
+1. Fingerprint and remove expected pre-existing artifacts.
+2. Run the validated Gradle wrapper/task argv with idle and wall timeouts.
+3. Require the current successful build to recreate exact expected artifacts.
+4. Verify APK path, extension, archive safety, manifest, package/version identity, metadata tools, hashes, and artifact stability.
+5. Recheck source scope and exact target hashes after build.
+6. When required, select the exact authorized phone, write/read back temporary settings, install the verified APK, byte-match installed `base.apk`, execute sealed ADB/UI/manual steps, enforce runtime-health/crash overrides, and restore/read back original settings.
+7. Persist complete desktop and device receipts on pass or failure.
 
 ### EVALUATE
 
@@ -42,12 +43,25 @@ A deterministic gate table must pass. Model prose is not evaluation evidence.
 
 ### LEARN
 
-Verified target bytes are closed transactionally. A temporary Git index builds a target-only commit from the original owner HEAD. Normal targets use verified sandbox bytes; ADOPT targets use the exact already-present owner bytes after sandbox/build/device verification. Unrelated staged, unstaged, deleted, renamed, and untracked owner state remains outside the commit. Interruption recovery recognizes only the exact sealed direct-child commit.
+1. Revalidate the complete integrity and Git chain.
+2. Create a durable rollback journal before the first owner write.
+3. Build a target-only commit with a temporary Git index from the original owner HEAD.
+4. Preserve unrelated staged, unstaged, deleted, renamed, and untracked owner state.
+5. Restore exact owner state after any injected write/index/commit/ref/receipt failure.
+6. Verify final evaluation, learning, closure receipt, final state, evidence bundle, and bundle receipt before issuing `GOAL_ACHIEVED`.
 
 ## Local model plane
 
-The only production model adapter is direct local Ollama. Routes are purpose-specific and use exact model IDs. Implementation and independent review must use different model IDs. Unavailability or malformed structured output creates a durable blocker.
+The only production model adapter is direct loopback Ollama. Routes are purpose-specific and use exact model IDs. Implementation and independent review must use different model IDs. Requests and responses are size-bounded and schema-constrained; connection, idle, wall, HTTP, truncation, wrong-model, and protocol failures create durable evidence and fail closed.
 
 ## Trust boundary
 
-The local model can propose. Deterministic controller code alone can read allowed paths, seal/adopt exact bytes, create candidates, run commands, interpret build/APK/ADB evidence, close verified targets, and issue `GOAL_ACHIEVED`.
+The local model can propose. Deterministic controller code alone can read allowed paths, seal/adopt exact bytes, create candidates, run commands, interpret build/APK/ADB evidence, restore state, close verified targets, and issue `GOAL_ACHIEVED`.
+
+## Gate 3 streamed local-model transport
+
+Ollama `/api/chat` requests are schema-constrained and streamed as NDJSON. The transport preserves independent connection, inactivity, and wall deadlines. Any response bytes—including thinking-only events—count as progress; the inactivity deadline therefore detects a genuine lack of transport progress rather than long healthy generation. The parser preserves the raw stream, requires exact model identity on every event, concatenates only `message.content`, and accepts only a terminal `done=true` event.
+
+## Evidence-selection authority boundary
+
+The selector may choose only exact inventory keys. It cannot declare evidence missing. Structural missing-role and path coverage are controller-owned deterministic checks; evidence sufficiency is evaluated later from validated fact IDs.

@@ -1,6 +1,6 @@
 """Release and protocol constants."""
 
-RELEASE_ID = "V7-LOCAL-ONLY-CONSOLIDATED-CANDIDATE-20260731"
+RELEASE_ID = "V7-GATE4-EVIDENCE-SELECTION-PROTOCOL-CORRECTION-CANDIDATE-20260801"
 WORKSPACE_PROTOCOL_VERSION = "7"
 CONTRACT_PROTOCOL_VERSION = "7"
 STATE_PROTOCOL_VERSION = "7"
@@ -13,6 +13,17 @@ DEFAULT_PROMPT_BYTES = 96 * 1024
 DEFAULT_MAX_SELECTED_FILES = 80
 DEFAULT_MAX_SELECTED_BYTES = 16 * 1024 * 1024
 DEFAULT_MAX_FACTS = 800
+
+EVIDENCE_ROLE_NAMES = frozenset({
+    "scanner",
+    "data",
+    "ui",
+    "resource",
+    "build",
+    "documentation",
+    "runtime",
+    "source",
+})
 
 READ_ONLY_DIRS = ("00_REFERENCE",)
 RUNTIME_DIR_NAMES = ("runtime", "workspace_logs", ".workspace")

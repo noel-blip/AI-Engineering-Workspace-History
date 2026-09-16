@@ -98,6 +98,22 @@ class ConfigurationTests(unittest.TestCase):
             with self.assertRaises(ContractError):
                 load_task_request(path)
 
+
+    def test_unknown_requested_evidence_role_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "request.json"
+            path.write_text(json.dumps({
+                "task_id":"t", "project_id":"p", "goal":"g",
+                "requested_roles":["audio"], "forbidden_scope":[], "success_criteria":["done"],
+            }))
+            with self.assertRaises(ContractError):
+                load_task_request(path)
+
+    def test_shipped_echo_baseline_request_uses_only_supported_roles(self):
+        release_root = Path(__file__).resolve().parents[1]
+        request = load_task_request(release_root / "examples/requests/echo-baseline-reconciliation.json")
+        self.assertEqual(request.requested_roles, ["scanner", "source", "ui", "build", "documentation"])
+
     def test_unknown_provider_route_is_rejected(self):
         config = self._valid_config()
         config["routes"]["facts"] = ["missing"]

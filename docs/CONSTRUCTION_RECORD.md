@@ -1,27 +1,66 @@
 # Construction record
 
-This consolidated candidate preserves the guarded ADOPT baseline architecture and fixes the real local-model protocol defect exposed on the owner laptop.
+## Scope
 
-## Evidence that exposed the defect
+This release consolidates the complete Gate 2 reliability campaign on top of the owner-accepted local-only schema-guarded baseline. It is one candidate, not a chain of owner-installed WP patches.
 
-The guarded candidate passed 98/98 offline tests, then the real `qwen3.5:9b-q4_K_M` implementation probe failed because the returned JSON object omitted the required root key `changes`. The failure package preserved the request and envelope hash, but not the raw Ollama envelope or response content. Therefore the exact malformed response could not be reconstructed safely.
+## Baseline evidence
 
-## What was previously wrong or missing
+The baseline release passed on the owner Windows laptop with:
 
-- The Ollama adapter used `format: "json"`, which guaranteed only a JSON object and did not enforce the Workspace contract's required root keys.
-- The contract schema was not sent through Ollama's JSON-Schema structured-output interface.
-- Protocol failures preserved only response byte count and SHA-256, leaving the actual malformed response unavailable for review.
-- There was no bounded same-model protocol-repair attempt.
+- 100/100 offline tests;
+- real structured-protocol probes for `qwen2.5-coder:14b` and `qwen3.5:9b-q4_K_M`;
+- transactional installation;
+- installed Echo Music read-only preflight;
+- `OWNER_ACCEPTANCE: PASS`.
 
-## Bounded Workspace changes
+The installed baseline and Echo Music were frozen while WP-1 through WP-5 were implemented in an isolated construction tree.
 
-- Translate every compact Workspace response contract into an Ollama JSON Schema.
-- Send that schema in the API `format` field and repeat it in the system prompt.
-- Permit exactly one same-model repair retry after parse/contract failure; no provider substitution and no continuation after a second failure.
-- Preserve the exact raw response envelope, extracted response content, per-attempt protocol error, hashes, and attempt summary for success or failure.
-- Preserve exact actual-model identity checks and all existing fail-closed validation after structured generation.
-- Retain guarded ADOPT, exact Git/status/file-hash preconditions, local-only routing, model separation, six phases, sealed approval, deterministic builds/devices, rollback, evidence archives, and transactional installation.
+## Work-package sequence
 
-## Construction boundary
+- WP-1: file and evidence boundaries.
+- WP-2: provider and subprocess failures.
+- WP-3: Git integrity, contract tampering, exact rollback, interruption, and resume.
+- WP-4: build and APK production/identity verification.
+- WP-5: ADB discovery, phone state, exact installed APK, runtime health, evidence, and restoration.
 
-The construction environment did not access the owner's live Windows Workspace, Ollama runtime, Echo Music checkout, Android SDK, ADB server, or phone. The new real-model acceptance and installation remain unclaimed until returned owner evidence passes.
+Each work package first documented the baseline defect, added deterministic regression/fault tests, and then modified the smallest relevant controller modules. No work-package candidate was installed on the owner machine.
+
+## Cumulative result
+
+- Python compilation: PASS.
+- 204/204 core reliability tests: PASS.
+- 3/3 isolated acceptance-runner regression tests: PASS.
+- Corrected packaged suite: 208/208 PASS in construction.
+- Failures: 0.
+- Errors: 0.
+- Existing regressions: 0.
+- Installed owner Workspace modified during construction: No.
+- Echo Music modified during construction: No.
+
+## Consolidation defect found before packaging
+
+The original one-process `unittest discover` command could stall during a complete cumulative run even though the same 204 tests passed in non-overlapping batches. This made the owner acceptance command itself insufficiently reliable. The release runner was changed to execute each test module in a fresh bounded subprocess, aggregate counts and failures, terminate a timed-out module tree, and emit one final result. Three direct regression tests cover the runner.
+
+## Gate 3 owner failure and correction
+
+The first owner-Windows run rejected the release during offline self-test before Ollama validation or installation. The failure set was consolidated into one correction:
+
+- exact-LF rollback fixtures no longer pass through Windows newline translation;
+- literal argv verification no longer depends on the child console code page;
+- connect timeouts and idle timeouts are typed by transport phase;
+- Windows isolated test modules use kill-on-close Job Object containment.
+
+The detailed evidence and proof boundary are in `GATE3_OWNER_WINDOWS_FAILURE_CORRECTION.md`.
+
+## Release boundary
+
+This package claims construction-environment certification only. Windows owner acceptance, real Ollama probes, transactional replacement installation, installed Echo preflight, and the real Echo lifecycle remain explicit gates.
+
+## Gate 3 streaming correction construction
+
+The correction was bounded to `workspace/providers.py`, provider tests, release evidence/status, and directly affected documentation. It does not change Echo Music, model routing, contracts, build/APK verification, device verification, Git closure, or installer semantics. Final compile/test hashes are recorded in `OFFLINE_ACCEPTANCE_REPORT.json`, `WORKSPACE_STATUS.json`, and `RELEASE_MANIFEST.json`.
+
+## Gate 4 selection-boundary correction
+
+The first real baseline reconciliation exposed a false `MISSING_EVIDENCE` verdict composed of candidate score reasons. The correction removes model authority over missing-evidence verdicts, validates the closed role taxonomy before provider calls, corrects the shipped baseline request, and adds exact regression coverage. Echo Music was not accessed during construction.

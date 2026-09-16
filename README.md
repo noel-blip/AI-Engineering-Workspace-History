@@ -1,63 +1,55 @@
-# AI Engineering Workspace V7 — Local-Only Schema-Guarded Baseline Candidate
+# AI Engineering Workspace V7 — Gate 4 Evidence-Selection Protocol Correction Candidate
 
-Evidence-first engineering controller for Echo Music and other Git-backed Android projects.
+Evidence-first, local-only engineering controller for Echo Music and other Git-backed Android projects.
+
+## Certification position
+
+Gate 3 is owner-accepted and closed: 209/209 Windows tests, both real local Ollama structured-protocol probes, transactional installation, installed-copy certification, Echo Music read-only preflight, and `OWNER_ACCEPTANCE: PASS` all succeeded.
+
+The first guarded Echo baseline-reconciliation run then failed closed in `UNDERSTAND`. The selector copied candidate relevance signals such as `content:all` and `path:music` into a free-form `missing_evidence` array. The shipped baseline request also used semantic topics (`artwork`, `audio`, `navigation`, `diagnostic`) where the controller expected its closed evidence-role taxonomy. No contract was created and Echo Music was not modified.
+
+This candidate consolidates the complete Gate 4 selection-boundary correction:
+
+- evidence selection returns only exact candidate keys and a reasoning summary;
+- missing-evidence decisions are deterministic controller responsibilities;
+- task requests reject unsupported or duplicate evidence roles before any model call;
+- the Echo baseline request uses only supported evidence roles: `scanner`, `source`, `ui`, `build`, and `documentation`;
+- regression tests reject the exact observed `content:*` / `path:*` false-missing pattern.
 
 ## Architecture
 
-This release is local-only. All model work goes directly to the owner's Ollama server at `127.0.0.1:11434`.
+All model work goes directly to local Ollama at `127.0.0.1:11434`.
 
-- `qwen2.5-coder:14b` — evidence selection, fact extraction, bounded decision, independent review.
+- `qwen2.5-coder:14b` — evidence selection, fact extraction, decision, independent review.
 - `qwen3.5:9b-q4_K_M` — candidate implementation.
 
-Implementation and review must use different model IDs. Models never receive Git, Gradle, APK, ADB, shell, or repository-mutation authority.
-
-## Engineering lifecycle
+Lifecycle:
 
 ```text
 UNDERSTAND → DECIDE → owner approval → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
 ```
 
-## Guarded baseline reconciliation
+## Owner acceptance
 
-A guarded task may declare `adopt_existing_paths`. For those exact dirty or untracked files, the implementation model must return `ADOPT`; the controller seals the current owner bytes without rewriting them, verifies those bytes through sandbox/build/device flow, independently reviews the Git HEAD-to-working-tree diff, and includes them in the final target-only commit.
-
-Task-level guards can require an exact Git HEAD, complete status SHA-256, and per-file SHA-256 values before any model call. A mismatch blocks without touching the project.
-
-## Structured local-model protocol
-
-Every Ollama request now sends the Workspace response contract as an actual JSON Schema in the API `format` field and repeats that schema in the system prompt. A single same-model repair retry is allowed only after a schema/protocol failure. Both attempts are preserved byte-for-byte with response content, hashes, and an attempt summary. Failure remains fail-closed after the retry.
-
-## Start here
-
-From a fresh extraction on Windows:
+From a fresh extraction, with Ollama already running:
 
 ```bat
 RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd
 ```
 
-This runs release verification, the full offline suite, real role-specific protocol checks against both Ollama models, transactional installation, and installed Echo Music read-only preflight.
-
-After installation, the current Echo baseline task starts with:
+After `OWNER_ACCEPTANCE: PASS`, run:
 
 ```bat
 RUN_ECHO_BASELINE_RECONCILIATION.cmd
 ```
 
-It stops at the sealed owner-approval gate before any Echo Music mutation. `RUN_PHASE8_CONTRACT.cmd` remains dynamically blocked while the Echo working tree is dirty.
+The reconciliation must stop at `READY_FOR_OWNER_APPROVAL`. Do not approve, build, install an APK, or start Phase 8 until the sealed contract is reviewed.
 
-## Non-negotiable behavior
+## Non-negotiable boundaries
 
-- No source mutation before a sealed contract and exact owner approval.
+- No Echo mutation before a sealed contract and exact owner approval.
+- No model-authored missing-evidence verdicts.
+- No unsupported evidence roles.
 - No silent evidence truncation or invented facts.
-- No model-authored commands or direct mutation authority.
-- No owner-repository closure until sandbox build and required device gates pass.
-- No model-authored `GOAL_ACHIEVED`.
-- No reuse of the implementation model as the independent reviewer.
-- No modification of frozen V6.3 during installation.
-- No protocol failure without raw local evidence preservation.
-
-## Owner paths
-
-- Echo Music: `C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main`
-- Frozen V6.3: `C:\Users\91939\Documents\Evidence Collection on Agent\Agent`
-- V7 installation: `C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7`
+- No model shell, Git, Gradle, APK, ADB, or repository-mutation authority.
+- No `GOAL_ACHIEVED` until every desktop, device, scope, rollback, commit, and evidence gate passes.

@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
-import sys
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Dict
@@ -18,6 +16,7 @@ from .local_acceptance import validate_local_models
 from .orchestrator import WorkspaceOrchestrator
 from .project_init import initialize_from_template
 from .release_verify import verify_release
+from .self_test import run_isolated_suite
 
 EXIT_OK = 0
 EXIT_READY_FOR_APPROVAL = 10
@@ -91,6 +90,7 @@ def build_parser() -> argparse.ArgumentParser:
     tests = sub.add_parser("self-test", help="Run the offline acceptance suite")
     tests.add_argument("--start-dir", default=str(Path(__file__).resolve().parents[1] / "tests"))
     tests.add_argument("--pattern", default="test_*.py")
+    tests.add_argument("--module-timeout", type=float, default=300.0)
     return parser
 
 
@@ -141,8 +141,12 @@ def main(argv: list[str] | None = None) -> int:
             return EXIT_OK
         if args.command == "self-test":
             root = Path(__file__).resolve().parents[1]
-            command = [sys.executable, "-m", "unittest", "discover", "-s", args.start_dir, "-p", args.pattern, "-v"]
-            return subprocess.call(command, cwd=str(root))
+            return run_isolated_suite(
+                root=root,
+                start_dir=args.start_dir,
+                pattern=args.pattern,
+                module_timeout_seconds=args.module_timeout,
+            )
         parser.error("Unknown command")
         return EXIT_USAGE
     except WorkspaceError as exc:

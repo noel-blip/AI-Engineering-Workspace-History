@@ -203,8 +203,11 @@ def load_contract(path: Path | str) -> SealedContract:
         project_id=data["project_id"],
         project_root=data["project_root"],
         baseline_head=data["baseline_head"],
+        baseline_branch=data["baseline_branch"],
         baseline_status_sha256=data["baseline_status_sha256"],
+        baseline_index_sha256=data.get("baseline_index_sha256"),
         evidence_manifest_sha256=data["evidence_manifest_sha256"],
+        facts_sha256=data["facts_sha256"],
         decision_sha256=data["decision_sha256"],
         targets=targets,
         approved_paths=list(data.get("approved_paths", [])),
@@ -235,6 +238,25 @@ def validate_contract(contract: SealedContract) -> None:
         )
     if not contract.targets:
         raise ContractError("Contract has no target operations.")
+    if not contract.baseline_head or not contract.baseline_branch:
+        raise ContractError("Contract baseline Git identity is incomplete.")
+    if len(contract.baseline_head) not in (40, 64) or any(
+        ch not in "0123456789abcdefABCDEF" for ch in contract.baseline_head
+    ):
+        raise ContractError("Contract baseline_head is not one supported Git object ID.")
+    for label, value in (
+        ("baseline_status_sha256", contract.baseline_status_sha256),
+        ("evidence_manifest_sha256", contract.evidence_manifest_sha256),
+        ("facts_sha256", contract.facts_sha256),
+        ("decision_sha256", contract.decision_sha256),
+    ):
+        if len(str(value)) != 64 or any(ch not in "0123456789abcdefABCDEF" for ch in str(value)):
+            raise ContractError(f"Contract {label} is not one SHA-256 value.")
+    if contract.baseline_index_sha256 is not None and (
+        len(contract.baseline_index_sha256) != 64
+        or any(ch not in "0123456789abcdefABCDEF" for ch in contract.baseline_index_sha256)
+    ):
+        raise ContractError("Contract baseline_index_sha256 is invalid.")
     if not contract.approved_paths:
         raise ContractError("Contract has no approved paths.")
     approved = [normalize_relative_path(path) for path in contract.approved_paths]
@@ -291,20 +313,47 @@ def write_approval(path: Path | str, contract: SealedContract, typed_phrase: str
     expected = approval_phrase(contract)
     if typed_phrase.strip() != expected:
         raise ContractError("Owner approval phrase does not match the sealed contract.")
-    atomic_write_json(
-        path,
-        {
-            "contract_id": contract.contract_id,
-            "contract_sha256": contract.contract_sha256,
-            "approved_utc": utc_now(),
-            "typed_phrase_sha256": sha256_bytes(typed_phrase.encode("utf-8")),
-        },
-    )
+    record = {
+        "schema": "workspace-v7-owner-approval-1",
+        "contract_id": contract.contract_id,
+        "contract_sha256": contract.contract_sha256,
+        "approved_utc": utc_now(),
+        "typed_phrase_sha256": sha256_bytes(typed_phrase.encode("utf-8")),
+        "approval_sha256": "",
+    }
+    record["approval_sha256"] = sha256_bytes(canonical_json_bytes(record))
+    atomic_write_json(path, record)
 
 
 def verify_approval(path: Path | str, contract: SealedContract) -> None:
     if not Path(path).is_file():
         raise ContractError("Owner approval record is missing.")
     data = load_json(path)
+    if not isinstance(data, dict):
+        raise ContractError("Owner approval record is not one JSON object.")
+    expected_keys = {
+        "schema",
+        "contract_id",
+        "contract_sha256",
+        "approved_utc",
+        "typed_phrase_sha256",
+        "approval_sha256",
+    }
+    if set(data) != expected_keys:
+        raise ContractError(
+            "Owner approval record schema mismatch.",
+            details={"missing": sorted(expected_keys.difference(data)), "unexpected": sorted(set(data).difference(expected_keys))},
+        )
+    claimed = str(data.get("approval_sha256", ""))
+    unsigned = dict(data)
+    unsigned["approval_sha256"] = ""
+    calculated = sha256_bytes(canonical_json_bytes(unsigned))
+    if not claimed or claimed != calculated:
+        raise ContractError("Owner approval integrity hash mismatch.")
+    if data.get("schema") != "workspace-v7-owner-approval-1":
+        raise ContractError("Unsupported owner approval schema.")
     if data.get("contract_id") != contract.contract_id or data.get("contract_sha256") != contract.contract_sha256:
         raise ContractError("Owner approval does not match the current sealed contract.")
+    expected_phrase_hash = sha256_bytes(approval_phrase(contract).encode("utf-8"))
+    if data.get("typed_phrase_sha256") != expected_phrase_hash:
+        raise ContractError("Owner approval phrase hash does not match the sealed contract.")

@@ -1,45 +1,49 @@
 # Evidence basis
 
-## Package source
+## Frozen source release
 
-This consolidated candidate was built from the guarded baseline-adoption release:
+- `AI_ENGINEERING_WORKSPACE_V7_LOCAL_ONLY_SCHEMA_GUARDED_BASELINE_CANDIDATE.zip`
+- SHA-256: `B676AF3A7ABC2B906330D2272BF3D9B91428A79E313F7D1DC3D13C833538BCB7`
 
-- `AI_ENGINEERING_WORKSPACE_V7_LOCAL_ONLY_GUARDED_BASELINE_ADOPTION_CANDIDATE.zip`
-- SHA-256: `9AE0535DAF6DE1819A78F41BA0D459674D831E0ABAFE00BC68DF5432C8E5CAF2`
+## Owner baseline acceptance evidence
 
-The owner-laptop run for that release recorded 98/98 offline tests and then blocked during the real implementation-model protocol probe. No replacement installation occurred and Echo Music was not targeted.
+The owner output evidence has SHA-256:
 
-## Real failure evidence
+`3AB5F43CED1C9061BA5F3202D35DEABF9B7BD4BC202C20BB50E582DC2235F586`
 
-- `V7_LOCAL_MODEL_FAILURE_EVIDENCE.zip`
-- SHA-256: `298CF50159EA7393E10EDE460895F455931C2DD8D2145ADE558B559C7A559F3A`
+It proves the frozen baseline completed 100/100 Windows offline tests, both real local-model schema probes, transactional installation, installed release verification, Echo Music read-only preflight, and `OWNER_ACCEPTANCE: PASS`.
 
-The evidence proves:
+## Gate 2 planning evidence
 
-- the `qwen2.5-coder:14b` decision-shaped probe passed;
-- the `qwen3.5:9b-q4_K_M` request asked for a root `changes` array;
-- the implementation response envelope was 1450 bytes with SHA-256 `9cadb72de5cdf0ed0b5d9612266b6ad40fd2b2660ba4249d89dfecdcd51c5a7b`;
-- deterministic validation blocked because the response omitted the required root key `changes`;
-- the predecessor did not preserve the raw envelope or response content, so the exact malformed object is not recoverable from the evidence package.
+- Requirements traceability freeze SHA-256: `C0F00F67ABC3AEA7008ED0E32D994D46150E3F65F17059D5F1175FA0992FB559`
+- Gate 2 gap register SHA-256: `52ED6C1DE1445CE6A8E30FC541A3F883B1844878AB6F4319597D6010EE4DB557`
 
-## Echo baseline evidence
+## Work-package reports
 
-- Exact dirty diff/content capture SHA-256: `EF1AA39522275794748746598828B87203EA094DFB742AA6DF4AC8C8FC6E0FF1`.
-- Exact Git HEAD/status/four-file hash checkpoint SHA-256: `20219EBF04B9972FA4308704A1503AB44C71C0675F4E11C138C0E52F9DB796D2`.
+- WP-1 report SHA-256: `F44B7126CDFA695DD0F5CEC57A845A158CB108A88837F083BE0B12A991CC7653`
+- WP-2 report SHA-256: `93844AC2927B3CFBA3ED48A9BC284DAFDD1084420AFEE9E6FEABEB16886C5683`
+- WP-3 report SHA-256: `BE82F1071F780C74126EA7E1108DFCC5A6C976705C8584637495E99D3F4B2B6E`
+- WP-4 report SHA-256: `859D8D9AD487E473178E23B8613E3580035D1282A9180BF06441B89DA4AD1A0E`
+- WP-5 report SHA-256: `C4DF0781B83EF317503664AAD6D9F7EA5F89193D9213BC5210915913AEA7151E`
 
-The checkpoint proves:
+The reports record defects found, bounded changes, focused fault matrices, cumulative test evidence, and remaining owner/real-device boundaries.
 
-- Git HEAD `3ff05fc21552aec3d044fc2ef84c75a1588fb70d`;
-- modified `App.kt`, `MainActivity.kt`, and `CustomEqualizerAudioProcessor.kt`;
-- untracked `EmbeddedArtworkFetcher.kt`;
-- exact SHA-256 and size for all four files.
+## Echo baseline evidence retained
 
-The diff capture proves that three files contain the existing artwork/Dolby implementation state and that `MainActivity.kt` contains the Collector/Online navigation changes plus one temporary high-refresh diagnostic.
+- Git HEAD: `3ff05fc21552aec3d044fc2ef84c75a1588fb70d`
+- Exact dirty diff/content capture SHA-256: `EF1AA39522275794748746598828B87203EA094DFB742AA6DF4AC8C8FC6E0FF1`
+- Exact Git/status/four-file hash checkpoint SHA-256: `20219EBF04B9972FA4308704A1503AB44C71C0675F4E11C138C0E52F9DB796D2`
 
-## Confirmed Workspace defects resolved here
-
-The guarded predecessor used JSON mode rather than an actual JSON Schema and preserved only a hash/byte-count envelope record on protocol failure. This candidate adds schema-constrained generation, one bounded same-model repair retry, and complete local raw-response evidence while retaining deterministic validation.
+The construction campaign did not access or modify the live Echo Music checkout.
 
 ## Construction boundary
 
-This environment did not execute the owner's Windows process tree, live Ollama models, live Echo checkout, Android SDK, ADB server, or phone. Those remain explicit owner-machine gates.
+This environment did not execute the owner's Windows process tree, live Ollama models, live Echo checkout, Android SDK, ADB server, or phone. Those remain explicit owner-machine and real Echo gates.
+
+## Gate 3 streaming evidence
+
+The owner Windows run proved 208/208 offline tests before a non-streaming qwen3.5 request timed out at 400.063 seconds. The exact request was replayed with streaming and completed with HTTP 200 after 690.643 seconds, producing 1,894 NDJSON events and a terminal `done=true` schema-valid payload. The correction is therefore grounded in direct owner-runtime evidence rather than an inferred timeout increase.
+
+## Gate 4 owner evidence
+
+The owner console showed exact Git/status guards passing, `current_phase=UNDERSTAND`, no contract or approval path, and a false missing-evidence list derived from candidate relevance signals. This is sufficient to classify the defect at the selector/controller boundary; no Echo root-cause inference is involved.

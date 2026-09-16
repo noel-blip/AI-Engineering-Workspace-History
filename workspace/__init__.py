@@ -1,6 +1,3 @@
-"""AI Engineering Workspace V7 candidate package."""
+"""AI Engineering Workspace V7 Gate 4 evidence-selection protocol correction candidate."""
 
-from .constants import RELEASE_ID, WORKSPACE_PROTOCOL_VERSION
-from .models import Phase, Verdict
-
-__all__ = ["RELEASE_ID", "WORKSPACE_PROTOCOL_VERSION", "Phase", "Verdict"]
+__all__ = []

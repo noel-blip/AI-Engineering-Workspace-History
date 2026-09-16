@@ -189,14 +189,19 @@ class ProcessRunner:
                     handle.flush()
 
             if timed_out:
-                # Drain anything already queued after termination.
+                # Drain output produced immediately before/during termination.
+                # Do not stop on the first temporarily empty queue: reader threads
+                # may still be flushing pipe buffers after the process tree exits.
                 deadline = time.monotonic() + 2
-                while time.monotonic() < deadline:
+                while time.monotonic() < deadline and len(closed_streams) < 2:
                     try:
-                        stream_name, line = events.get_nowait()
+                        stream_name, line = events.get(timeout=0.05)
                     except queue.Empty:
-                        break
+                        if all(not thread.is_alive() for thread in threads):
+                            break
+                        continue
                     if line is None:
+                        closed_streams.add(stream_name)
                         continue
                     (stdout_parts if stream_name == "stdout" else stderr_parts).append(line)
                     if handle:

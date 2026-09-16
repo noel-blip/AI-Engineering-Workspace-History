@@ -11,6 +11,7 @@ from workspace.errors import ContractError, VerificationError
 from workspace.models import ArtifactSpec, DeviceStep
 
 from helpers import make_apk, make_contract, make_zip, write_python_build_wrapper
+from workspace.io_utils import sha256_file
 
 
 def response(args, stdout="", stderr="", returncode=0):
@@ -96,8 +97,18 @@ class DeviceVerifierTests(unittest.TestCase):
         responses = {}
         def add(args, stdout="", stderr="", code=0):
             responses[tuple(args)] = response(args, stdout, stderr, code)
-        add(["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "0\n")
-        add(["shell", "settings", "get", "system", "screen_off_timeout"], "60000\n")
+        add(["get-state"], "device\n")
+        add(["get-serialno"], "serial\n")
+        responses[("shell", "settings", "get", "global", "stay_on_while_plugged_in")] = [
+            response(["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "0\n"),
+            response(["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "3\n"),
+            response(["shell", "settings", "get", "global", "stay_on_while_plugged_in"], "0\n"),
+        ]
+        responses[("shell", "settings", "get", "system", "screen_off_timeout")] = [
+            response(["shell", "settings", "get", "system", "screen_off_timeout"], "60000\n"),
+            response(["shell", "settings", "get", "system", "screen_off_timeout"], "1800000\n"),
+            response(["shell", "settings", "get", "system", "screen_off_timeout"], "60000\n"),
+        ]
         add(["shell", "dumpsys", "window", "policy"], "showing=false\n")
         add(["shell", "settings", "put", "global", "stay_on_while_plugged_in", "3"])
         add(["shell", "settings", "put", "system", "screen_off_timeout", "1800000"])
@@ -105,6 +116,8 @@ class DeviceVerifierTests(unittest.TestCase):
         add(["logcat", "-c"])
         add(["install", "-r", "-g", str(apk)], "Success\n")
         add(["shell", "dumpsys", "package", "pkg"], "Package [pkg]\n")
+        add(["shell", "pm", "path", "pkg"], "package:/data/app/pkg/base.apk\n")
+        add(["shell", "sha256sum", "/data/app/pkg/base.apk"], sha256_file(apk) + "  /data/app/pkg/base.apk\n")
         add(["shell", "monkey", "-p", "pkg", "-c", "android.intent.category.LAUNCHER", "1"], "Events injected: 1\n")
         add(["logcat", "-d", "-v", "threadtime"], logcat)
         add(["shell", "pidof", "pkg"], "1234\n")

@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, Mapping, Optional, Sequence, Type, TypeVar
 
+from .constants import EVIDENCE_ROLE_NAMES
 from .errors import ContractError, ProviderUnavailable
 from .io_utils import load_json, normalize_relative_path
 from .models import ProjectProfile, TaskRequest
@@ -23,6 +24,10 @@ _PROVIDER_KEYS = {
     "base_url",
     "models",
     "timeout_seconds",
+    "connect_timeout_seconds",
+    "idle_timeout_seconds",
+    "max_request_bytes",
+    "max_response_bytes",
     "high_risk_allowed",
     "allow_sensitive_payload",
 }
@@ -70,6 +75,17 @@ def load_task_request(path: Path | str) -> TaskRequest:
         raise ContractError("Task request requires task_id, project_id, and goal.")
     if request.max_selected_files < 1 or request.max_selected_bytes < 1:
         raise ContractError("Evidence boundaries must be positive.")
+    normalized_roles = [str(role).strip().casefold() for role in request.requested_roles]
+    if any(not role for role in normalized_roles):
+        raise ContractError("requested_roles contains an empty evidence role.")
+    if len(set(normalized_roles)) != len(normalized_roles):
+        raise ContractError("requested_roles contains duplicates.")
+    unknown_roles = sorted(set(normalized_roles).difference(EVIDENCE_ROLE_NAMES))
+    if unknown_roles:
+        raise ContractError(
+            f"requested_roles contains unsupported evidence roles: {unknown_roles}; "
+            f"allowed={sorted(EVIDENCE_ROLE_NAMES)}"
+        )
     normalized_adopt = [normalize_relative_path(value) for value in request.adopt_existing_paths]
     if len(set(normalized_adopt)) != len(normalized_adopt):
         raise ContractError("adopt_existing_paths contains duplicates.")
@@ -153,18 +169,34 @@ def build_provider_router(config: Mapping[str, Any], runner: Optional[ProcessRun
             "base_url": base_url,
             "models": dict(models),
             "timeout_seconds": float(raw.get("timeout_seconds", 1200)),
+            "connect_timeout_seconds": float(raw.get("connect_timeout_seconds", 30)),
+            "idle_timeout_seconds": float(raw.get("idle_timeout_seconds", 400)),
+            "max_request_bytes": int(raw.get("max_request_bytes", 32 * 1024 * 1024)),
+            "max_response_bytes": int(raw.get("max_response_bytes", 16 * 1024 * 1024)),
             "high_risk_allowed": high_risk_allowed,
             "allow_sensitive_payload": allow_sensitive_payload,
         }
+        if any(provider_record[key] <= 0 for key in (
+            "timeout_seconds", "connect_timeout_seconds", "idle_timeout_seconds",
+            "max_request_bytes", "max_response_bytes",
+        )):
+            raise ContractError(f"Local provider timeouts and byte boundaries must be positive: {provider_id}")
         provider_records[provider_id] = provider_record
-        providers.append(OllamaProvider(
-            provider_id=provider_id,
-            base_url=base_url,
-            models=models,
-            timeout_seconds=provider_record["timeout_seconds"],
-            high_risk_allowed=high_risk_allowed,
-            allow_sensitive_payload=allow_sensitive_payload,
-        ))
+        try:
+            providers.append(OllamaProvider(
+                provider_id=provider_id,
+                base_url=base_url,
+                models=models,
+                timeout_seconds=provider_record["timeout_seconds"],
+                connect_timeout_seconds=provider_record["connect_timeout_seconds"],
+                idle_timeout_seconds=provider_record["idle_timeout_seconds"],
+                max_request_bytes=provider_record["max_request_bytes"],
+                max_response_bytes=provider_record["max_response_bytes"],
+                high_risk_allowed=high_risk_allowed,
+                allow_sensitive_payload=allow_sensitive_payload,
+            ))
+        except ValueError as exc:
+            raise ContractError(f"Invalid local provider configuration {provider_id}: {exc}") from exc
 
     routes_raw = config.get("routes") or {}
     routes: Dict[str, Sequence[str]] = {}

@@ -1,19 +1,28 @@
 # Operations
 
-## Owner acceptance and installation
+## Gate 2 owner acceptance and installation
 
 1. Start Ollama and confirm both models are installed:
    - `qwen2.5-coder:14b`
    - `qwen3.5:9b-q4_K_M`
-2. From a fresh extracted release folder, run:
+2. Use a **fresh extraction** of this release.
+3. Run exactly:
 
 ```bat
 RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd
 ```
 
-The launcher runs offline acceptance, role-specific real local-model protocol acceptance, transactional installation, and installed Echo Music read-only preflight. It exits on the first failed gate.
+The launcher runs, in order:
 
-## Individual gates
+1. sealed release verification;
+2. the complete offline reliability suite;
+3. real role-specific structured protocol checks against both Ollama models;
+4. transactional replacement installation with backup of the previous V7;
+5. installed Echo Music read-only preflight.
+
+It exits on the first failed gate. A failure does not authorize baseline reconciliation.
+
+## Individual diagnostic gates
 
 ```bat
 RUN_OFFLINE_ACCEPTANCE.cmd
@@ -22,9 +31,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\INSTALL_WORKSPACE_
 RUN_ECHO_PREFLIGHT.cmd
 ```
 
+Use individual gates only for diagnosis after a failed owner command. Do not substitute them for the complete owner acceptance sequence.
+
 ## Echo baseline reconciliation
 
-Run:
+Only after `OWNER_ACCEPTANCE: PASS`, run:
 
 ```bat
 RUN_ECHO_BASELINE_RECONCILIATION.cmd
@@ -32,11 +43,11 @@ RUN_ECHO_BASELINE_RECONCILIATION.cmd
 
 The shipped request fails closed unless the exact recorded Git HEAD, complete status SHA-256, and four source-file SHA-256 values match. It authorizes exact-byte `ADOPT` only for the three existing artwork/Dolby files and permits a real modification only for removing the temporary diagnostic from `MainActivity.kt`. The first run performs UNDERSTAND and DECIDE and stops for exact owner approval.
 
-Do not approve from the summary alone. Inspect the sealed target list, actions, hashes, candidate diff, desktop checks, device steps, documentation targets, risks, and exact `GOAL_ACHIEVED` condition.
+Do not approve from the summary alone. Inspect the sealed target list, actions, hashes, candidate diff, desktop checks, device steps, documentation targets, risks, rollback, and exact `GOAL_ACHIEVED` condition.
 
 ## Phase 8 gate
 
-`RUN_PHASE8_CONTRACT.cmd` reads the Echo Git working tree. It exits with code 20 while any tracked or untracked path is dirty. When the baseline is clean, it starts the shipped Phase 8 request. Do not bypass the clean-tree guard.
+`RUN_PHASE8_CONTRACT.cmd` reads the Echo Git working tree. It exits with code 20 while any tracked or untracked path is dirty. When the verified baseline is clean, it starts the shipped Phase 8 request. Do not bypass the clean-tree guard.
 
 ## Approve and resume
 
@@ -46,13 +57,21 @@ python main.py approve-task --config examples\config\workspace.local-ollama.json
 python main.py resume-task --config examples\config\workspace.local-ollama.json --task <task-id> --interactive-device
 ```
 
-When device evidence is required and the phone is unavailable, resume the same task after connecting and unlocking the authorized phone. Do not create a replacement task.
+When device evidence is required and the phone is unavailable, resume the **same durable task** after connecting and unlocking the authorized phone. Do not create a replacement task.
 
 ## Exit codes
 
-- `0`: success or `GOAL_ACHIEVED`
+- `0`: acceptance success or `GOAL_ACHIEVED`
 - `10`: ready for owner approval
 - `11`: waiting for device verification
 - `20`: evidence/model/contract blocker or resumable interruption
 - `30`: deterministic failure
 - `40`: usage error
+
+## Slow local-model operation
+
+The owner acceptance command may spend more than eleven minutes on `qwen3.5:9b-q4_K_M` on CPU. Do not restart Ollama or interrupt the command while streamed events continue. The Workspace retains a 30-second connection deadline, 400-second no-progress deadline, and 1,200-second total deadline. A failure receipt identifies provider, model, purpose, timeout type, elapsed duration, and partial stream evidence.
+
+## Gate 4 retry rule
+
+Install this candidate transactionally, then rerun `RUN_ECHO_BASELINE_RECONCILIATION.cmd`. A correct first pass stops at owner approval. Do not approve or proceed to Phase 8 until the contract is independently reviewed.

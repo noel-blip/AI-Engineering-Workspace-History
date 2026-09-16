@@ -10,9 +10,9 @@ from .models import Fact, LineEdit, ProposedChange, ProjectProfile, TaskRequest
 
 
 SELECT_CONTRACT = {
-    "required": ["selected_keys", "missing_evidence", "reasoning_summary"],
-    "allowed": ["selected_keys", "missing_evidence", "reasoning_summary"],
-    "types": {"selected_keys": "array", "missing_evidence": "array", "reasoning_summary": "string"},
+    "required": ["selected_keys", "reasoning_summary"],
+    "allowed": ["selected_keys", "reasoning_summary"],
+    "types": {"selected_keys": "array", "reasoning_summary": "string"},
 }
 FACT_CONTRACT = {
     "required": ["facts"],
@@ -83,7 +83,7 @@ def selection_prompt_payload(request: TaskRequest, candidates: Sequence[Any]) ->
             "Select exact candidate keys only.",
             "Select every integration surface needed to answer the owner goal.",
             "Do not select forbidden-scope files.",
-            "Report unknown required evidence instead of guessing.",
+            "Do not decide whether evidence is missing; the controller performs deterministic role and path coverage checks after selection.",
         ],
         "candidates": [
             {
@@ -105,7 +105,7 @@ def selection_system_prompt() -> str:
     return (
         "You are the evidence-selection component of a software engineering controller. "
         "Return one strict JSON object matching the supplied contract. Do not propose code, root causes, "
-        "or targets. Select complete evidence files only. Unknown facts must be listed as missing evidence."
+        "or targets. Select complete evidence files only. Missing-evidence decisions are controller-owned, not model-authored."
     )
 
 

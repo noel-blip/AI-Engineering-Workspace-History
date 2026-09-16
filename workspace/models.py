@@ -169,8 +169,11 @@ class SealedContract:
     project_id: str
     project_root: str
     baseline_head: str
+    baseline_branch: str
     baseline_status_sha256: str
+    baseline_index_sha256: Optional[str]
     evidence_manifest_sha256: str
+    facts_sha256: str
     decision_sha256: str
     targets: List[ContractTarget]
     approved_paths: List[str]
@@ -209,6 +212,7 @@ class TaskState:
     evaluation: Dict[str, Any] = field(default_factory=dict)
     failure: Optional[Dict[str, Any]] = None
     updated_utc: str = ""
+    state_sha256: str = ""
 
 
 def to_plain(value: Any) -> Any:

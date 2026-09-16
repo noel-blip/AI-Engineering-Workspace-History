@@ -33,7 +33,6 @@ class FixtureProvider:
         if purpose == "selection":
             payload = {
                 "selected_keys": [item["key"] for item in user_payload["candidates"]],
-                "missing_evidence": [],
                 "reasoning_summary": "fixture",
             }
         elif purpose == "facts":

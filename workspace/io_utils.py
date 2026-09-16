@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import stat
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -17,7 +18,7 @@ from .models import to_plain
 _SECRET_KEY_RE = re.compile(r"(?i)(api[_-]?key|token|password|secret|authorization|cookie|credential)")
 _SECRET_VALUE_RE = re.compile(r"(?i)(bearer\s+[a-z0-9._\-]+|sk-[a-z0-9_\-]{12,}|AIza[a-z0-9_\-]{20,}|gh[pousr]_[a-z0-9_]{20,})")
 _SECRET_ASSIGNMENT_RE = re.compile(
-    r"(?im)(?P<prefix>(?:api[_-]?key|token|password|secret|authorization|client[_-]?secret|signing[_-]?key)\s*[:=]\s*[\"'])(?P<value>[^\"'\r\n]{6,})(?P<suffix>[\"'])"
+    r"(?im)(?P<prefix>[\"']?(?:api[_-]?key|token|password|secret|authorization|cookie|credential|client[_-]?secret|signing[_-]?key)[\"']?\s*[:=]\s*[\"'])(?P<value>[^\"'\r\n]{6,})(?P<suffix>[\"'])"
 )
 
 
@@ -53,14 +54,27 @@ def sha256_file(path: os.PathLike[str] | str) -> str:
 def atomic_write_bytes(path: os.PathLike[str] | str, data: bytes) -> None:
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
+    existing_mode = None
+    if destination.exists() and not destination.is_symlink():
+        existing_mode = stat.S_IMODE(destination.stat().st_mode)
     fd, temp_name = tempfile.mkstemp(prefix=f".{destination.name}.", dir=str(destination.parent))
     try:
+        if existing_mode is not None:
+            try:
+                os.fchmod(fd, existing_mode)
+            except (AttributeError, OSError):
+                pass
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temp_name, destination)
-    except Exception:
+        if existing_mode is not None:
+            try:
+                destination.chmod(existing_mode)
+            except OSError:
+                pass
+    except BaseException:
         try:
             os.unlink(temp_name)
         except FileNotFoundError:
@@ -135,26 +149,55 @@ def ensure_no_symlink_escape(root: os.PathLike[str] | str, path: os.PathLike[str
                 raise ScopeViolation(f"Symlink escapes root: {current} -> {target}") from exc
 
 
+def _binary_control_ratio(data: bytes) -> float:
+    if not data:
+        return 0.0
+    sample = data[:8192]
+    controls = sum(1 for byte in sample if byte < 32 and byte not in (8, 9, 10, 12, 13))
+    return controls / max(1, len(sample))
+
+
+def decode_text(data: bytes) -> tuple[str, str]:
+    """Decode only explicitly supported Unicode text.
+
+    Arbitrary single-byte fallbacks are intentionally forbidden because they can
+    turn binary or corrupt UTF-8 input into plausible-looking source text.
+    UTF-16 is accepted only when a BOM makes byte order explicit.
+    """
+    if data.startswith(b"\xef\xbb\xbf"):
+        return data.decode("utf-8-sig"), "utf-8-sig"
+    if data.startswith(b"\xff\xfe"):
+        return data.decode("utf-16-le")[1:], "utf-16-le-bom"
+    if data.startswith(b"\xfe\xff"):
+        return data.decode("utf-16-be")[1:], "utf-16-be-bom"
+    if b"\x00" in data or _binary_control_ratio(data) > 0.02:
+        raise UnicodeDecodeError("workspace", data, 0, min(1, len(data)), "binary content is not supported as source text")
+    try:
+        return data.decode("utf-8"), "utf-8"
+    except UnicodeDecodeError as exc:
+        raise UnicodeDecodeError("workspace", data, exc.start, exc.end, "unsupported or invalid UTF-8 text") from exc
+
+
 def detect_newline(data: bytes) -> str:
-    crlf = data.count(b"\r\n")
-    lf = data.count(b"\n") - crlf
-    cr = data.count(b"\r") - crlf
-    if crlf >= lf and crlf >= cr and crlf > 0:
+    try:
+        text, _ = decode_text(data)
+        crlf = text.count("\r\n")
+        lf = text.count("\n") - crlf
+        cr = text.count("\r") - crlf
+    except UnicodeDecodeError:
+        crlf = data.count(b"\r\n")
+        lf = data.count(b"\n") - crlf
+        cr = data.count(b"\r") - crlf
+    present = sum(1 for count in (crlf, lf, cr) if count > 0)
+    if present > 1:
+        return "MIXED"
+    if crlf > 0:
         return "CRLF"
-    if lf >= cr and lf > 0:
+    if lf > 0:
         return "LF"
     if cr > 0:
         return "CR"
     return "NONE"
-
-
-def decode_text(data: bytes) -> tuple[str, str]:
-    for encoding in ("utf-8-sig", "utf-8", "utf-16", "cp1252"):
-        try:
-            return data.decode(encoding), encoding
-        except UnicodeDecodeError:
-            continue
-    raise UnicodeDecodeError("workspace", data, 0, min(1, len(data)), "unsupported text encoding")
 
 
 def redact(value: Any) -> Any:

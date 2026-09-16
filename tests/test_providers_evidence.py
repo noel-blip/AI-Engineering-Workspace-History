@@ -10,6 +10,7 @@ from pathlib import Path
 from workspace.errors import EvidenceError, ProviderProtocolError, ProviderQuota, ProviderUnavailable
 from workspace.evidence import EvidenceCollector
 from workspace.models import ProjectProfile, TaskRequest
+from workspace.protocol import SELECT_CONTRACT, selection_prompt_payload, selection_system_prompt
 from workspace.providers import DeterministicFakeProvider, OllamaProvider, ProviderRouter
 from workspace.protocol import FACT_CONTRACT
 
@@ -27,15 +28,35 @@ class _OllamaFixtureHandler(BaseHTTPRequestHandler):
         type(self).requests.append(type(self).last_request)
         payload = type(self).response_payloads.pop(0) if type(self).response_payloads else type(self).response_payload
         content = json.dumps(payload)
-        body = json.dumps({
-            "model": type(self).response_model,
-            "done": True,
-            "message": {"role": "assistant", "content": content},
-            "prompt_eval_count": 1,
-            "eval_count": 1,
-        }).encode("utf-8")
+        if type(self).last_request.get("stream"):
+            split = max(1, len(content) // 2)
+            events = [
+                {
+                    "model": type(self).response_model,
+                    "done": False,
+                    "message": {"role": "assistant", "content": content[:split], "thinking": "fixture-progress"},
+                },
+                {
+                    "model": type(self).response_model,
+                    "done": True,
+                    "message": {"role": "assistant", "content": content[split:]},
+                    "prompt_eval_count": 1,
+                    "eval_count": 1,
+                },
+            ]
+            body = b"".join((json.dumps(event) + "\n").encode("utf-8") for event in events)
+            content_type = "application/x-ndjson"
+        else:
+            body = json.dumps({
+                "model": type(self).response_model,
+                "done": True,
+                "message": {"role": "assistant", "content": content},
+                "prompt_eval_count": 1,
+                "eval_count": 1,
+            }).encode("utf-8")
+            content_type = "application/json"
         self.send_response(200)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -93,11 +114,16 @@ class ProviderTests(unittest.TestCase):
                 self.assertFalse(schema["additionalProperties"])
                 self.assertEqual(schema["properties"]["facts"]["type"], "array")
                 self.assertIn("exact JSON schema", _OllamaFixtureHandler.last_request["messages"][0]["content"])
-                self.assertFalse(_OllamaFixtureHandler.last_request["stream"])
-                self.assertTrue((root / "response-envelope.raw.json").is_file())
+                self.assertTrue(_OllamaFixtureHandler.last_request["stream"])
+                self.assertTrue((root / "response-envelope.raw.ndjson").is_file())
                 self.assertTrue((root / "response-content.txt").is_file())
                 summary = json.loads((root / "attempt-summary.json").read_text())
                 self.assertEqual(summary["status"], "PASS")
+                envelope = json.loads((root / "response-envelope.json").read_text())
+                self.assertTrue(envelope["stream"])
+                self.assertEqual(envelope["requested_model"], "fixture-model")
+                self.assertEqual(envelope["purpose"], "facts")
+                self.assertEqual(envelope["event_count"], 2)
         finally:
             server.shutdown()
             server.server_close()
@@ -126,7 +152,7 @@ class ProviderTests(unittest.TestCase):
                 self.assertEqual(result.payload, {"facts": []})
                 self.assertEqual(len(_OllamaFixtureHandler.requests), 2)
                 self.assertTrue((root / "protocol-error.json").is_file())
-                self.assertTrue((root / "retry-2" / "response-envelope.raw.json").is_file())
+                self.assertTrue((root / "retry-2" / "response-envelope.raw.ndjson").is_file())
                 summary = json.loads((root / "attempt-summary.json").read_text())
                 self.assertEqual([item["status"] for item in summary["attempts"]], [
                     "BLOCKED_PROVIDER_PROTOCOL", "PASS"
@@ -157,9 +183,9 @@ class ProviderTests(unittest.TestCase):
                         response_contract=FACT_CONTRACT, call_dir=root,
                     )
                 self.assertEqual(len(caught.exception.details["attempts"]), 2)
-                self.assertTrue((root / "response-envelope.raw.json").is_file())
+                self.assertTrue((root / "response-envelope.raw.ndjson").is_file())
                 self.assertTrue((root / "response-content.txt").is_file())
-                self.assertTrue((root / "retry-2" / "response-envelope.raw.json").is_file())
+                self.assertTrue((root / "retry-2" / "response-envelope.raw.ndjson").is_file())
                 self.assertTrue((root / "retry-2" / "response-content.txt").is_file())
                 summary = json.loads((root / "attempt-summary.json").read_text())
                 self.assertEqual(summary["status"], "BLOCKED_PROVIDER_PROTOCOL")
@@ -220,6 +246,33 @@ class ProviderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, self.assertRaises(ProviderQuota):
             router.call_json(purpose="facts", system_prompt="x", user_payload={}, response_contract=FACT_CONTRACT, call_dir=Path(temp))
 
+
+
+
+class SelectionProtocolTests(unittest.TestCase):
+    def test_selector_cannot_author_free_form_missing_evidence(self):
+        self.assertEqual(SELECT_CONTRACT["required"], ["selected_keys", "reasoning_summary"])
+        self.assertNotIn("missing_evidence", SELECT_CONTRACT["allowed"])
+        self.assertNotIn("missing_evidence", SELECT_CONTRACT["types"])
+        self.assertIn("controller-owned", selection_system_prompt())
+
+    def test_score_reasons_copied_as_missing_evidence_are_rejected(self):
+        provider = DeterministicFakeProvider({
+            "selection": {
+                "selected_keys": ["abc"],
+                "reasoning_summary": "fixture",
+                "missing_evidence": ["content:all", "path:music"],
+            }
+        })
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(ProviderProtocolError):
+                provider.call_json(
+                    purpose="selection",
+                    system_prompt=selection_system_prompt(),
+                    user_payload={"candidates": []},
+                    response_contract=SELECT_CONTRACT,
+                    call_dir=Path(temp),
+                )
 
 class EvidenceTests(unittest.TestCase):
     def _profile_request(self, root: Path, **request_overrides):
