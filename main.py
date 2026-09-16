@@ -520,7 +520,7 @@ def run_legacy_chat(
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
-        description="AI Engineering Workspace v1.6.5 Six-Phase Lifecycle"
+        description="AI Engineering Workspace v2.0.0 Six-Phase Lifecycle"
     )
     parser.add_argument(
         "--legacy-chat",
@@ -534,7 +534,7 @@ def main() -> None:
     args = parse_arguments()
 
     print("=" * 52)
-    print("AI Engineering Workspace v1.6.5 — Consolidated Six-Phase Lifecycle")
+    print("AI Engineering Workspace v2.0.0 — Deterministic Decision Compiler")
     print("=" * 52)
 
     config = load_config()

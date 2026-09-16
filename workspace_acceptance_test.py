@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v1.6.5 consolidated release.
+"""Offline acceptance suite for AI Engineering Workspace v2.0.0 deterministic decision compiler release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -3337,6 +3337,379 @@ def test_phase7_fresh_stage_a_uses_deterministic_source_without_model() -> None:
         finally:
             os.chdir(previous)
 
+
+def _phase7_compiler_fixture(root: Path, *, already_fixed: bool = False):
+    main_path = (
+        root / "app" / "src" / "main" / "kotlin" / "com" / "music"
+        / "echo" / "MainActivity.kt"
+    )
+    settings_path = (
+        root / "app" / "src" / "main" / "kotlin" / "com" / "music"
+        / "echo" / "ui" / "screens" / "settings" / "ContentSettings.kt"
+    )
+    keys_path = (
+        root / "app" / "src" / "main" / "kotlin" / "com" / "music"
+        / "echo" / "constants" / "PreferenceKeys.kt"
+    )
+    library_path = (
+        root / "app" / "src" / "main" / "kotlin" / "com" / "music"
+        / "echo" / "ui" / "screens" / "library" / "LibraryScreen.kt"
+    )
+    for path in (main_path, settings_path, keys_path, library_path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+    transition_lines = [
+        "                LaunchedEffect(collectorMode, currentRoute) {",
+        "                    if (collectorMode && (currentRoute == Screens.Home.route || currentRoute == Screens.ListenTogether.route)) {",
+        "                        navController.navigate(Screens.Library.route) {",
+        "                            popUpTo(Screens.Home.route) { inclusive = true }",
+        "                        }",
+        "                    }",
+    ]
+    if already_fixed:
+        transition_lines.extend(
+            [
+                "                    else if (previousCollectorMode && !collectorMode) {",
+                "                        navController.navigate(Screens.Home.route) {",
+                "                            popUpTo(navController.graph.startDestinationId) { inclusive = true }",
+                "                            launchSingleTop = true",
+                "                        }",
+                "                    }",
+                "                    previousCollectorMode = collectorMode",
+            ]
+        )
+    transition_lines.append("                }")
+
+    main_lines = [
+        "class MainActivity {",
+        "    @Composable fun App() {",
+        "        val navController = rememberNavController()",
+        "        val navBackStackEntry by navController.currentBackStackEntryAsState()",
+        "        val (listenTogetherInTopBar) = rememberPreference(ListenTogetherInTopBarKey, defaultValue = true)",
+        "        val (collectorMode) = rememberPreference(CollectorModeKey, defaultValue = false)",
+    ]
+    if already_fixed:
+        main_lines.append(
+            "        var previousCollectorMode by remember { mutableStateOf(collectorMode) }"
+        )
+    main_lines.extend(
+        [
+            "        val navigationItems = remember(listenTogetherInTopBar, collectorMode) {",
+            "            if (collectorMode) listOf(Screens.Library, Screens.Search) else Screens.MainScreens",
+            "        }",
+            "        val defaultOpenTab = remember(collectorMode) {",
+            "            if (collectorMode) NavigationTab.LIBRARY else NavigationTab.HOME",
+            "        }",
+            "        val currentRoute by remember {",
+            "            derivedStateOf { navBackStackEntry?.destination?.route }",
+            "        }",
+        ]
+    )
+    main_lines.extend(transition_lines)
+    main_lines.extend(
+        [
+            "        NavHost(",
+            "            navController = navController,",
+            "            startDestination = when (defaultOpenTab) {",
+            "                NavigationTab.HOME -> Screens.Home.route",
+            "                NavigationTab.LIBRARY -> Screens.Library.route",
+            "            },",
+            "        ) { navigationBuilder(navController) }",
+            "    }",
+            "}",
+        ]
+    )
+
+    settings_lines = [
+        "@Composable fun ContentSettings(navController: NavController) {",
+        "    val (collectorMode, onCollectorModeChange) = rememberPreference(key = CollectorModeKey, defaultValue = false)",
+        "    Switch(",
+        "        checked = collectorMode,",
+        "        onCheckedChange = { enabled -> onCollectorModeChange(enabled) },",
+        "    )",
+        "}",
+    ]
+    key_lines = [
+        'val CollectorModeKey = booleanPreferencesKey("collectorMode")',
+    ]
+    library_lines = [
+        "@Composable fun LibraryScreen() {",
+        "    val (collectorMode) = rememberPreference(CollectorModeKey, false)",
+        "    val defaultFilter = if (collectorMode) LibraryFilter.ALBUMS else LibraryFilter.SONGS",
+        "}",
+    ]
+
+    main_path.write_text("\n".join(main_lines) + "\n", encoding="utf-8")
+    settings_path.write_text("\n".join(settings_lines) + "\n", encoding="utf-8")
+    keys_path.write_text("\n".join(key_lines) + "\n", encoding="utf-8")
+    library_path.write_text("\n".join(library_lines) + "\n", encoding="utf-8")
+
+    records = [
+        EvidenceRecord(
+            evidence_id="E1",
+            name="MainActivity.kt",
+            path=str(main_path.relative_to(root)),
+            lines=main_lines,
+            total_lines=len(main_lines),
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=200,
+            coverage_tags=[
+                "preference_observation_path",
+                "navigation_graph",
+                "live_destination_transition",
+                "online_home_reachability",
+            ],
+        ),
+        EvidenceRecord(
+            evidence_id="E2",
+            name="ContentSettings.kt",
+            path=str(settings_path.relative_to(root)),
+            lines=settings_lines,
+            total_lines=len(settings_lines),
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=180,
+            coverage_tags=["preference_write_path"],
+        ),
+        EvidenceRecord(
+            evidence_id="E3",
+            name="PreferenceKeys.kt",
+            path=str(keys_path.relative_to(root)),
+            lines=key_lines,
+            total_lines=len(key_lines),
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=160,
+            coverage_tags=["preference_declaration"],
+        ),
+        EvidenceRecord(
+            evidence_id="E4",
+            name="LibraryScreen.kt",
+            path=str(library_path.relative_to(root)),
+            lines=library_lines,
+            total_lines=len(library_lines),
+            required_for_decision=False,
+            source_line_start=1,
+            relevance_score=100,
+            coverage_tags=["preference_observation_path", "navigation_graph"],
+        ),
+    ]
+    return records
+
+
+def test_phase7_stage_b_compiles_without_any_model() -> None:
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        records = _phase7_compiler_fixture(root)
+        os.chdir(root)
+        try:
+            collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            collaboration._prepared_project_path = str(root)
+            package = collaboration.request_decision_package(
+                "", {"summary": "exact Phase-7 fixture"}, goal, records
+            )
+            assert package["decision_guard"]["action"] == (
+                "DETERMINISTIC_PHASE7_TRANSITION_COMPILER"
+            )
+            assert package["analysis"]["confidence"] == "HIGH"
+            assert package["analysis"]["assumptions"] == []
+            assert package["analysis"]["unknowns"] == []
+            assert package["plan"]["target_files"] == [records[0].path]
+            assert package["plan"]["target_evidence_ids"] == ["E1"]
+            assert any(
+                "LaunchedEffect(collectorMode, currentRoute)" in task
+                and "previousCollectorMode" in task
+                and "Screens.Home.route" in task
+                for task in package["plan"]["implementation_tasks"]
+            )
+            assert collaboration.validate_decision_package(
+                package, records, goal
+            ) == []
+            checkpoint = collaboration._load_decision_checkpoint(goal, records)
+            assert checkpoint["decision_compiler"] == "phase7-transition-v2.0.0"
+            assert checkpoint["stage_b_completed"] is True
+        finally:
+            os.chdir(previous)
+
+
+def test_phase7_compiled_decision_resumes_without_model() -> None:
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        records = _phase7_compiler_fixture(root)
+        os.chdir(root)
+        try:
+            first = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            first._prepared_project_path = str(root)
+            initial = first.request_decision_package(
+                "", {"summary": "first"}, goal, records
+            )
+            second_records = _phase7_compiler_fixture(root)
+            second = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            second._prepared_project_path = str(root)
+            resumed = second.request_decision_package(
+                "", {"summary": "second"}, goal, second_records
+            )
+            assert resumed["decision_guard"] == initial["decision_guard"]
+            assert resumed["plan"]["implementation_tasks"] == (
+                initial["plan"]["implementation_tasks"]
+            )
+        finally:
+            os.chdir(previous)
+
+
+def test_phase7_already_fixed_compiles_verification_only_without_model() -> None:
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        records = _phase7_compiler_fixture(root, already_fixed=True)
+        os.chdir(root)
+        try:
+            collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            collaboration._prepared_project_path = str(root)
+            package = collaboration.request_decision_package(
+                "", {"summary": "already fixed"}, goal, records
+            )
+            assert package["plan"]["change_required"] is False
+            assert package["plan"]["verification_only"] is True
+            assert package["plan"]["implementation_tasks"] == []
+            assert package["decision_guard"]["source_state"] == (
+                "ALREADY_HAS_DISABLE_TRANSITION"
+            )
+            assert collaboration.validate_decision_package(
+                package, records, goal
+            ) == []
+        finally:
+            os.chdir(previous)
+
+
+def test_phase7_orchestrator_reaches_approval_without_model() -> None:
+    from engines.engineering_analysis import EngineeringAnalysisEngine
+
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        _phase7_compiler_fixture(root)
+        os.chdir(root)
+        try:
+            orchestrator = Orchestrator(max_decision_attempts=2)
+            orchestrator.configure(goal=goal)
+            collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            result = orchestrator.run_foundation_cycle(
+                project_path=str(root),
+                project_context="",
+                investigation_runner=investigate_request,
+                collaboration=collaboration,
+                analysis_engine=EngineeringAnalysisEngine(),
+                planning_engine=PlanningEngine(),
+                review_engine=ReviewEngine(),
+            )
+            assert result.outcome == "AWAITING_APPROVAL", result.validation_errors
+            assert result.attempts == 1
+            assert result.package is not None
+            assert result.package["decision_guard"]["action"] == (
+                "DETERMINISTIC_PHASE7_TRANSITION_COMPILER"
+            )
+            assert orchestrator.outcome == "AWAITING_APPROVAL"
+        finally:
+            os.chdir(previous)
+
+
+
+def test_v165_stage_b_package_is_replaced_by_compiler_without_model() -> None:
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        records = _phase7_compiler_fixture(root)
+        os.chdir(root)
+        try:
+            collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            collaboration._prepared_project_path = str(root)
+            batches = collaboration._pack_stage_a_batches(goal, records)
+            completed = {}
+            all_facts = []
+            all_unknowns = []
+            for index, batch in enumerate(batches, start=1):
+                payload = collaboration._deterministic_stage_a_payload(
+                    goal, batch
+                )
+                facts, unknowns, errors = collaboration._validate_fact_payload(
+                    payload, batch, goal=goal
+                )
+                assert errors == [], errors
+                completed[collaboration._batch_fingerprint(batch)] = {
+                    "batch_number": index,
+                    "record_ids": [record.evidence_id for record in batch],
+                    "facts": facts,
+                    "unknowns": unknowns,
+                }
+                all_facts.extend(facts)
+                all_unknowns.extend(unknowns)
+
+            old_factset = collaboration._factset_fingerprint(
+                all_facts, all_unknowns
+            )
+            old_package = {
+                "analysis": {
+                    "evidence_summary": "Old model-generated package.",
+                    "evidence_references": [],
+                    "root_cause": ["Potential stale state or blocking logic."],
+                    "risks": [],
+                    "tradeoffs": [],
+                    "implementation_strategy": ["Re-evaluate destinations."],
+                    "assumptions": ["The active route may remain stale."],
+                    "unknowns": ["Exact operation is unknown."],
+                    "confidence": "LOW",
+                },
+                "plan": {
+                    "change_required": True,
+                    "verification_only": False,
+                    "decision_reason": "Old speculative result.",
+                    "summary": "Fix navigation.",
+                    "target_evidence_ids": ["E1"],
+                    "implementation_tasks": ["Remove any blocking logic."],
+                    "verification_plan": ["Build."],
+                    "rollback_plan": ["Revert."],
+                    "risks": [],
+                    "expected_outcome": "Home works.",
+                    "estimated_impact": "LOW",
+                },
+            }
+            checkpoint = {
+                "completed_batches": completed,
+                "stage_a_factset_sha256": old_factset,
+                "stage_b_completed": True,
+                "stage_b_package": old_package,
+                "stage_b_factset_sha256": old_factset,
+            }
+            collaboration._save_decision_checkpoint(goal, records, checkpoint)
+
+            package = collaboration.request_decision_package(
+                "", {"summary": "migrate v1.6.5"}, goal, records
+            )
+            assert package["decision_guard"]["action"] == (
+                "DETERMINISTIC_PHASE7_TRANSITION_COMPILER"
+            )
+            assert package["analysis"]["confidence"] == "HIGH"
+            assert package["analysis"]["assumptions"] == []
+            assert package["analysis"]["unknowns"] == []
+            assert "Potential stale state" not in json.dumps(package)
+            updated = collaboration._load_decision_checkpoint(goal, records)
+            assert updated["decision_compiler"] == "phase7-transition-v2.0.0"
+            assert updated["stage_b_package"]["decision_guard"]["action"] == (
+                "DETERMINISTIC_PHASE7_TRANSITION_COMPILER"
+            )
+        finally:
+            os.chdir(previous)
+
+
 def main() -> int:
     tests = [
         test_build_resolution,
@@ -3395,12 +3768,17 @@ def main() -> int:
         test_phase7_unrecoverable_checkpoint_blocks_before_model_retry,
         test_miscentered_required_preference_window_uses_full_source_anchor,
         test_phase7_fresh_stage_a_uses_deterministic_source_without_model,
+        test_phase7_stage_b_compiles_without_any_model,
+        test_phase7_compiled_decision_resumes_without_model,
+        test_phase7_already_fixed_compiles_verification_only_without_model,
+        test_phase7_orchestrator_reaches_approval_without_model,
+        test_v165_stage_b_package_is_replaced_by_compiler_without_model,
         test_stage_b_factset_fingerprint_rejects_stale_package,
     ]
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v1.6.5 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v2.0.0 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

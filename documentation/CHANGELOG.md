@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.0.0 — Deterministic Decision Compiler — July 18, 2026
+
+- Removed local-model ownership from the real Phase 7 Stage-B path.
+- Added exact source-block parsing for `CollectorModeKey`, `onCollectorModeChange`, `rememberPreference`, `navigationItems`, `defaultOpenTab`, and `LaunchedEffect(collectorMode, currentRoute)`.
+- Compiles a HIGH-confidence root cause and one-file bounded plan when the live-disable transition is missing.
+- Compiles a verification-only plan when both enabled and disabled transitions already exist.
+- Preserves exact compiler citations instead of replacing them with weaker generic Stage-A facts.
+- Binds the compiled package to the current Stage-A fact-set SHA-256 and resumes it without a model call.
+- Preserves compatible configuration, logs, telemetry, runtime state, and v1.5.6-keyed DECIDE checkpoints.
+- Added five direct regressions: zero-model Stage B, checkpoint resume, already-fixed verification-only, full Orchestrator first-attempt approval, and migration from the rejected v1.6.5 Stage-B package.
+- Consolidated suite: **62/62 offline tests passed**.
+
 ## v1.6.5 — Exact Full-File Evidence Anchors — July 18, 2026
 
 - Added supplemental exact source ranges verified directly from the current project file.

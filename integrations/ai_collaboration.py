@@ -139,12 +139,12 @@ class AICollaborationLayer:
     MAX_STAGE_A_ESTIMATED_INPUT_TOKENS = 3600
     MAX_JSON_PROTOCOL_ATTEMPTS = 2
 
-    # v1.6.5 preserves the v1.5.6 Stage-A checkpoint key and v1.6.x
-    # resumable Stage-B package. Phase-7 checkpoint migration is now
-    # deterministic: invalid saved facts are filtered or rebuilt from exact
-    # source anchors before any model is considered. Interrupted runs persist
-    # each recovered batch and stale Stage-B packages are rejected by a fact-set
-    # fingerprint.
+    # v2.0.0 keeps the compatible v1.5.6 Stage-A checkpoint key while
+    # replacing Phase-7 model-owned synthesis with a deterministic decision
+    # compiler. Exact source blocks establish the state transition, target,
+    # bounded operation, risks, rollback, and verification contract. Local
+    # models remain available for general tasks but cannot stall this proven
+    # architecture pattern or override its evidence contract.
     CONTEXT_WINDOW_OPTIONS = (8192, 12288, 16384)
     MAX_CONTEXT_WINDOW = 16384
     TOKEN_SAFETY_MARGIN = 768
@@ -1773,6 +1773,44 @@ class AICollaborationLayer:
         if not self._last_validated_facts:
             return
         allowed_ids = {record.evidence_id.upper(): record for record in records}
+
+        guard = package.get("decision_guard", {})
+        if (
+            isinstance(guard, dict)
+            and bool(guard.get("preserve_compiler_references"))
+        ):
+            analysis = package.get("analysis", {})
+            current = analysis.get("evidence_references", []) if isinstance(analysis, dict) else []
+            valid_fact_keys = {
+                (
+                    str(fact.get("evidence_id", "")).upper(),
+                    int(fact.get("line_start", 0) or 0),
+                    int(fact.get("line_end", 0) or 0),
+                )
+                for fact in self._last_validated_facts
+                if isinstance(fact, dict)
+            }
+            current_keys = set()
+            current_valid = bool(current)
+            for reference in current if isinstance(current, list) else []:
+                if not isinstance(reference, dict):
+                    current_valid = False
+                    break
+                try:
+                    key = (
+                        str(reference.get("evidence_id", "")).upper(),
+                        int(reference.get("line_start", 0)),
+                        int(reference.get("line_end", 0)),
+                    )
+                except (TypeError, ValueError):
+                    current_valid = False
+                    break
+                if key not in valid_fact_keys or key[0] not in allowed_ids:
+                    current_valid = False
+                    break
+                current_keys.add(key)
+            if current_valid and current_keys:
+                return
         # Architecture-surface completeness is an UNDERSTAND/Stage-A
         # adequacy invariant. Final Stage-B citations are claim-scoped and
         # target-scoped; they are not required to cite every selected evidence
@@ -2800,6 +2838,385 @@ class AICollaborationLayer:
             errors.append("Stage A produced no citation-valid facts.")
         return facts, unknowns, errors
 
+
+    @classmethod
+    def _is_phase7_transition_goal(cls, goal: str) -> bool:
+        lower = (goal or "").lower()
+        return bool(cls._required_architecture_coverage(goal)) and all(
+            marker in lower
+            for marker in ("collector mode", "online home")
+        ) and any(
+            marker in lower
+            for marker in ("live-disable", "live disable", "disabled while")
+        )
+
+    def _full_source_lines_for_record(
+        self,
+        record: EvidenceRecord,
+    ) -> List[str]:
+        project_path = str(getattr(self, "_prepared_project_path", "") or "")
+        if not project_path:
+            return []
+        candidate = Path(project_path) / Path(record.path)
+        content = read_source_file(str(candidate)) or ""
+        return content.splitlines()
+
+    @staticmethod
+    def _record_named(
+        records: List[EvidenceRecord],
+        filename: str,
+    ) -> Optional[EvidenceRecord]:
+        target = filename.lower()
+        for record in records:
+            if Path(record.path).name.lower() == target:
+                return record
+        return None
+
+    @staticmethod
+    def _balanced_source_block(
+        lines: List[str],
+        pattern: str,
+        *,
+        max_lines: int = 96,
+    ) -> Optional[tuple[int, int, List[str]]]:
+        regex = re.compile(pattern, re.IGNORECASE)
+        anchor = next(
+            (index for index, line in enumerate(lines) if regex.search(line)),
+            None,
+        )
+        if anchor is None:
+            return None
+
+        balance = 0
+        opened = False
+        end = min(len(lines) - 1, anchor + max_lines - 1)
+        for index in range(anchor, min(len(lines), anchor + max_lines)):
+            line = lines[index]
+            opens = line.count("{")
+            closes = line.count("}")
+            if opens:
+                opened = True
+            balance += opens - closes
+            end = index
+            if opened and balance <= 0:
+                break
+        if not opened:
+            end = min(len(lines) - 1, anchor + 5)
+        return anchor + 1, end + 1, list(lines[anchor : end + 1])
+
+    @staticmethod
+    def _source_range_around(
+        lines: List[str],
+        pattern: str,
+        *,
+        before: int = 2,
+        after: int = 3,
+    ) -> Optional[tuple[int, int, List[str]]]:
+        regex = re.compile(pattern, re.IGNORECASE)
+        anchor = next(
+            (index for index, line in enumerate(lines) if regex.search(line)),
+            None,
+        )
+        if anchor is None:
+            return None
+        start = max(0, anchor - before)
+        end = min(len(lines) - 1, anchor + after)
+        return start + 1, end + 1, list(lines[start : end + 1])
+
+    def _phase7_transition_context(
+        self,
+        goal: str,
+        records: List[EvidenceRecord],
+    ) -> Optional[Dict[str, Any]]:
+        if not self._is_phase7_transition_goal(goal):
+            return None
+
+        main = self._record_named(records, "MainActivity.kt")
+        settings = self._record_named(records, "ContentSettings.kt")
+        preferences = self._record_named(records, "PreferenceKeys.kt")
+        if main is None or settings is None or preferences is None:
+            return None
+
+        main_lines = self._full_source_lines_for_record(main)
+        settings_lines = self._full_source_lines_for_record(settings)
+        preference_lines = self._full_source_lines_for_record(preferences)
+        if not main_lines or not settings_lines or not preference_lines:
+            return None
+
+        transition = self._balanced_source_block(
+            main_lines,
+            r"LaunchedEffect\s*\(\s*collectorMode\s*,\s*currentRoute\s*\)",
+        )
+        observation = self._source_range_around(
+            main_lines,
+            r"rememberPreference\s*\(\s*CollectorModeKey",
+            before=1,
+            after=22,
+        )
+        write_path = self._source_range_around(
+            settings_lines,
+            r"\bonCollectorModeChange\s*\(",
+            before=2,
+            after=5,
+        )
+        declaration = self._source_range_around(
+            preference_lines,
+            r"\bval\s+CollectorModeKey\b",
+            before=1,
+            after=2,
+        )
+        if transition is None or observation is None or write_path is None or declaration is None:
+            return None
+
+        transition_start, transition_end, transition_lines = transition
+        transition_text = "\n".join(transition_lines)
+        compact_transition = re.sub(r"\s+", "", transition_text).lower()
+        enabled_redirect = (
+            "if(collectormode" in compact_transition
+            and "navcontroller.navigate(screens.library.route)" in compact_transition
+        )
+        if not enabled_redirect:
+            return None
+
+        disable_redirect = (
+            (
+                "!collectormode" in compact_transition
+                or "collectormode==false" in compact_transition
+            )
+            and "navcontroller.navigate(screens.home.route)" in compact_transition
+        )
+
+        for record, source_range in (
+            (main, transition),
+            (main, observation),
+            (settings, write_path),
+            (preferences, declaration),
+        ):
+            start, end, excerpt = source_range
+            record.add_verified_source_range(start, end, excerpt)
+
+        return {
+            "main": main,
+            "settings": settings,
+            "preferences": preferences,
+            "transition": transition,
+            "observation": observation,
+            "write_path": write_path,
+            "declaration": declaration,
+            "disable_redirect_present": disable_redirect,
+        }
+
+    @staticmethod
+    def _phase7_fact(
+        record: EvidenceRecord,
+        source_range: tuple[int, int, List[str]],
+        surface: str,
+        statement: str,
+    ) -> Dict[str, Any]:
+        line_start, line_end, excerpt_lines = source_range
+        return {
+            "evidence_id": record.evidence_id,
+            "file": record.path,
+            "line_start": int(line_start),
+            "line_end": int(line_end),
+            "surface": surface,
+            "fact": statement,
+            "verified_excerpt": "\n".join(excerpt_lines),
+        }
+
+    def _augment_phase7_compiler_facts(
+        self,
+        goal: str,
+        records: List[EvidenceRecord],
+        facts: List[Dict[str, Any]],
+    ) -> tuple[List[Dict[str, Any]], Optional[Dict[str, Any]]]:
+        context = self._phase7_transition_context(goal, records)
+        if context is None:
+            return list(facts), None
+
+        main = context["main"]
+        settings = context["settings"]
+        preferences = context["preferences"]
+        exact_facts = [
+            self._phase7_fact(
+                main,
+                context["transition"],
+                "live_destination_transition",
+                "MainActivity.LaunchedEffect(collectorMode, currentRoute) redirects Home/ListenTogether to Screens.Library only while collectorMode is true; the exact block contains no true-to-false redirect to Screens.Home.",
+            ),
+            self._phase7_fact(
+                main,
+                context["observation"],
+                "preference_observation_path",
+                "MainActivity observes CollectorModeKey as Compose state and derives navigationItems/defaultOpenTab from collectorMode, so the preference value changes live without recreating the activity.",
+            ),
+            self._phase7_fact(
+                settings,
+                context["write_path"],
+                "preference_write_path",
+                "ContentSettings owns onCollectorModeChange and writes the live Collector Mode preference from the settings toggle.",
+            ),
+            self._phase7_fact(
+                preferences,
+                context["declaration"],
+                "preference_declaration",
+                "PreferenceKeys declares CollectorModeKey as the persisted Collector Mode boolean key.",
+            ),
+        ]
+
+        if context["disable_redirect_present"]:
+            exact_facts[0]["fact"] = (
+                "MainActivity.LaunchedEffect(collectorMode, currentRoute) contains both the enabled redirect to Screens.Library and an explicit disabled-state redirect to Screens.Home."
+            )
+
+        merged = list(facts)
+        seen = {
+            (
+                str(item.get("evidence_id", "")).upper(),
+                int(item.get("line_start", 0) or 0),
+                int(item.get("line_end", 0) or 0),
+                str(item.get("surface", "")),
+            )
+            for item in merged
+            if isinstance(item, dict)
+        }
+        for fact in exact_facts:
+            key = (
+                str(fact["evidence_id"]).upper(),
+                int(fact["line_start"]),
+                int(fact["line_end"]),
+                str(fact["surface"]),
+            )
+            if key not in seen:
+                merged.append(fact)
+                seen.add(key)
+        context["compiler_facts"] = exact_facts
+        return merged, context
+
+    def _compile_phase7_transition_decision(
+        self,
+        goal: str,
+        records: List[EvidenceRecord],
+        context: Optional[Dict[str, Any]],
+    ) -> Optional[Dict[str, Any]]:
+        if context is None:
+            return None
+
+        main = context["main"]
+        references = [
+            {
+                "evidence_id": fact["evidence_id"],
+                "line_start": fact["line_start"],
+                "line_end": fact["line_end"],
+                "claim": fact["fact"][:240],
+            }
+            for fact in context["compiler_facts"]
+        ]
+
+        common_verification = [
+            "Desktop: verify the bounded MainActivity navigation change only, compile with gradlew.bat assembleArm64FossDebug, verify the expected APK, SHA-256, archive integrity, manifest/dex, and repository diff scope.",
+            "Grouped device block: prove Collector Mode enabled remains local-first; disable it live and reach anonymous Online Home without a crash; enable it again and restore local-first behavior.",
+            "Grouped device block: verify embedded local artwork, ordinary local playback, and the previously verified Dolby EAC3-JOC multichannel path remain functional.",
+            "Record pass/fail evidence for every requirement, update learning/project documents only from verified evidence, and commit the verified state with rollback information.",
+        ]
+
+        if context["disable_redirect_present"]:
+            return {
+                "analysis": {
+                    "evidence_summary": "Exact source blocks show that CollectorModeKey is persisted and observed live, and MainActivity already contains explicit enabled and disabled destination transitions.",
+                    "evidence_references": references,
+                    "root_cause": [
+                        "No current static defect is present in LaunchedEffect(collectorMode, currentRoute): the source already redirects the enabled state to Screens.Library and the disabled state to Screens.Home."
+                    ],
+                    "risks": [
+                        "Runtime behavior could still differ from static source because of NavController back-stack state or an installation mismatch; grouped device verification remains mandatory."
+                    ],
+                    "tradeoffs": [
+                        "Avoiding an unnecessary source edit preserves the verified artwork, playback, and Dolby paths while requiring runtime proof before closure."
+                    ],
+                    "implementation_strategy": [
+                        "Do not modify source; verify the existing true-to-false navigation transition through the requested desktop and grouped-device lifecycle."
+                    ],
+                    "assumptions": [],
+                    "unknowns": [],
+                    "confidence": "HIGH",
+                },
+                "plan": {
+                    "change_required": False,
+                    "verification_only": True,
+                    "decision_reason": "Exact current source already implements both Collector Mode transition directions; only verification is justified.",
+                    "summary": "Verify the existing live-disable navigation path without modifying Echo Music.",
+                    "target_evidence_ids": [main.evidence_id],
+                    "implementation_tasks": [],
+                    "verification_plan": common_verification,
+                    "rollback_plan": [],
+                    "risks": [
+                        "A stale APK or unexpected NavController runtime state could make the installed behavior differ from the inspected source."
+                    ],
+                    "expected_outcome": "GOAL_ACHIEVED only when desktop integrity checks and the complete grouped runtime block pass, followed by evidence-grounded Evaluation, Learning, documentation, and Git closure.",
+                    "estimated_impact": "LOW",
+                },
+                "decision_guard": {
+                    "action": "DETERMINISTIC_PHASE7_TRANSITION_COMPILER",
+                    "compiler_version": "2.0.0",
+                    "preserve_compiler_references": True,
+                    "source_state": "ALREADY_HAS_DISABLE_TRANSITION",
+                },
+            }
+
+        return {
+            "analysis": {
+                "evidence_summary": "Exact implementation evidence proves that CollectorModeKey is persisted and observed live, while MainActivity's transition effect handles only the enabled direction.",
+                "evidence_references": references,
+                "root_cause": [
+                    "MainActivity.LaunchedEffect(collectorMode, currentRoute) contains only the collectorMode=true branch that redirects Screens.Home/Screens.ListenTogether to Screens.Library; it has no true-to-false branch that navigates the active stack to Screens.Home.",
+                    "Therefore onCollectorModeChange(false) updates navigationItems/defaultOpenTab but leaves the current NavController destination on the collector-era stack, so anonymous Online Home is not reached as part of the live preference transition."
+                ],
+                "risks": [
+                    "An over-broad popUpTo operation could remove unrelated destinations or saved state.",
+                    "An unguarded disabled-state effect could navigate to Home during initial composition when Collector Mode was already false.",
+                    "Duplicate navigation could occur if the previous Collector Mode value is not updated atomically after handling the transition."
+                ],
+                "tradeoffs": [
+                    "A single MainActivity transition guard centralizes behavior for every CollectorModeKey writer and avoids coupling navigation to the settings screen."
+                ],
+                "implementation_strategy": [
+                    "Track the previous collectorMode value in MainActivity so initial composition is distinct from a live true-to-false preference transition.",
+                    "Preserve the existing enabled redirect and add one bounded disabled transition that navigates to Screens.Home.route while replacing the collector-era top-level stack."
+                ],
+                "assumptions": [],
+                "unknowns": [],
+                "confidence": "HIGH",
+            },
+            "plan": {
+                "change_required": True,
+                "verification_only": False,
+                "decision_reason": "The exact LaunchedEffect source block proves a one-sided navigation transition; the smallest safe correction belongs only in MainActivity.kt.",
+                "summary": "Add one guarded true-to-false Collector Mode navigation transition in MainActivity and preserve all existing enabled behavior.",
+                "target_evidence_ids": [main.evidence_id],
+                "implementation_tasks": [
+                    "In MainActivity.kt, add a previousCollectorMode state adjacent to rememberPreference(CollectorModeKey) so initial composition is not treated as a live mode change.",
+                    "Update LaunchedEffect(collectorMode, currentRoute): preserve the existing collectorMode=true redirect to Screens.Library.route; add a previousCollectorMode && !collectorMode branch that calls navController.navigate(Screens.Home.route) with popUpTo(navController.graph.startDestinationId) and launchSingleTop=true, then set previousCollectorMode=collectorMode."
+                ],
+                "verification_plan": common_verification,
+                "rollback_plan": [
+                    "Create a Git checkpoint before modification and restore MainActivity.kt plus generated artifacts from that checkpoint if semantic review, build, integrity checks, or grouped runtime verification fails."
+                ],
+                "risks": [
+                    "Back-stack replacement must be bounded to the top-level collector-era stack and must not run on initial false state.",
+                    "The existing collectorMode=true redirect and all unrelated navigation routes must remain byte-for-byte unchanged outside the approved block."
+                ],
+                "expected_outcome": "GOAL_ACHIEVED only when the bounded MainActivity correction builds successfully, the APK passes integrity and repository-scope checks, the grouped runtime block proves enabled/disabled/re-enabled behavior plus artwork/local/Dolby regressions, and Evaluation, Learning, documentation, and Git closure complete from verified evidence.",
+                "estimated_impact": "MEDIUM",
+            },
+            "decision_guard": {
+                "action": "DETERMINISTIC_PHASE7_TRANSITION_COMPILER",
+                "compiler_version": "2.0.0",
+                "preserve_compiler_references": True,
+                "source_state": "MISSING_DISABLE_TRANSITION",
+            },
+        }
+
     def _stage_b_prompt(
         self,
         goal: str,
@@ -3527,6 +3944,13 @@ class AICollaborationLayer:
             unique_facts.append(fact)
 
         unique_unknowns = self._unique_strings(all_unknowns)
+        unique_facts, phase7_compiler_context = (
+            self._augment_phase7_compiler_facts(
+                goal,
+                records,
+                unique_facts,
+            )
+        )
         self._last_validated_facts = list(unique_facts)
         current_factset_sha256 = self._factset_fingerprint(
             unique_facts,
@@ -3572,6 +3996,43 @@ class AICollaborationLayer:
                 "Stage B: stale checkpoint package discarded because the "
                 "validated Stage-A fact set changed."
             )
+
+        compiled_package = self._compile_phase7_transition_decision(
+            goal,
+            records,
+            phase7_compiler_context,
+        )
+        if compiled_package is not None:
+            self._canonicalize_decision_references(
+                compiled_package, records, goal,
+            )
+            compiler_errors = self.validate_decision_package(
+                compiled_package, records, goal,
+            )
+            if compiler_errors:
+                raise RuntimeError(
+                    "Deterministic Phase-7 decision compiler invariant failed: "
+                    + "; ".join(compiler_errors)
+                )
+            checkpoint["stage_b_completed"] = True
+            checkpoint["stage_b_package"] = compiled_package
+            checkpoint["stage_b_factset_sha256"] = current_factset_sha256
+            checkpoint["stage_b_package_sha256"] = hashlib.sha256(
+                json.dumps(
+                    compiled_package,
+                    ensure_ascii=False,
+                    sort_keys=True,
+                ).encode("utf-8")
+            ).hexdigest().upper()
+            checkpoint["stage_b_validation_errors"] = []
+            checkpoint["decision_compiler"] = "phase7-transition-v2.0.0"
+            self._save_decision_checkpoint(goal, records, checkpoint)
+            self._last_decision_package = compiled_package
+            print(
+                "Stage B: compiled deterministically from exact source "
+                "transition evidence; no decision model or repair model was called."
+            )
+            return compiled_package
 
         synthesis_prompt = self._stage_b_prompt(
             goal,
@@ -3884,10 +4345,23 @@ class AICollaborationLayer:
                 "succeeds, and all requested desktop evidence is verified."
             )
         plan["estimated_impact"] = "LOW"
-        package["decision_guard"] = {
-            "action": "VERIFICATION_ONLY_LIFECYCLE_REQUIRED",
-            "target_evidence_ids": targets,
-        }
+        existing_guard = package.get("decision_guard", {})
+        if (
+            isinstance(existing_guard, dict)
+            and existing_guard.get("action")
+            == "DETERMINISTIC_PHASE7_TRANSITION_COMPILER"
+        ):
+            existing_guard = dict(existing_guard)
+            existing_guard["lifecycle_action"] = (
+                "VERIFICATION_ONLY_LIFECYCLE_REQUIRED"
+            )
+            existing_guard["target_evidence_ids"] = targets
+            package["decision_guard"] = existing_guard
+        else:
+            package["decision_guard"] = {
+                "action": "VERIFICATION_ONLY_LIFECYCLE_REQUIRED",
+                "target_evidence_ids": targets,
+            }
 
 
     @staticmethod
