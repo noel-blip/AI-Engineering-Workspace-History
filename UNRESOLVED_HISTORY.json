@@ -1,0 +1,290 @@
+{
+  "excluded_states": [
+    {
+      "state_id": "S024",
+      "version": "4.0.2",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Partial v4/v5 overlay; complete exact installed base not materialized or proven."
+    },
+    {
+      "state_id": "S025",
+      "version": "4.0.5",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Partial v4/v5 overlay; complete exact installed base not materialized or proven."
+    },
+    {
+      "state_id": "S026",
+      "version": "4.1.0",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Partial v4/v5 overlay; complete exact installed base not materialized or proven."
+    },
+    {
+      "state_id": "S027",
+      "version": "4.1.1",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Partial v4/v5 overlay; complete exact installed base not materialized or proven."
+    },
+    {
+      "state_id": "S028",
+      "version": "4.1.3",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Partial v4/v5 overlay; complete exact installed base not materialized or proven."
+    },
+    {
+      "state_id": "S029",
+      "version": "4.1.4",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Partial v4/v5 overlay; complete exact installed base not materialized or proven."
+    },
+    {
+      "state_id": "S030",
+      "version": "4.1.5",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Partial v4/v5 overlay; complete exact installed base not materialized or proven."
+    },
+    {
+      "state_id": "S031",
+      "version": "4.2.0",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Partial v4/v5 overlay; complete exact installed base not materialized or proven."
+    },
+    {
+      "state_id": "S032",
+      "version": "4.2.1-R2",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Partial v4/v5 overlay; complete exact installed base not materialized or proven."
+    },
+    {
+      "state_id": "S033",
+      "version": "5.0.0",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Partial v4/v5 overlay; complete exact installed base not materialized or proven."
+    },
+    {
+      "state_id": "S034",
+      "version": "5.0.1",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Partial v4/v5 overlay; complete exact installed base not materialized or proven."
+    },
+    {
+      "state_id": "S039",
+      "version": "pre-v1.5.3 / internally 1.5.2",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S040",
+      "version": "v1.0 foundation package",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S041",
+      "version": "v0.x foundation documentation",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S042",
+      "version": "AI-ENGINEERING-WORKSPACE-V7-CONSOLIDATED-INSTALLER-COMPATIBILITY-CANDIDATE-20260731",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Installation documented by S043, but owner subsequently rejected mixed-routing architecture. Preserve as installed-but-rejected alternative; exclude accepted-main history."
+    },
+    {
+      "state_id": "S043",
+      "version": "AI-ENGINEERING-WORKSPACE-V7-LOCAL-ONLY-CONSOLIDATED-CANDIDATE-20260731",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S044",
+      "version": "AI-ENGINEERING-WORKSPACE-V7-LOCAL-ONLY-SCHEMA-GUARDED-BASELINE-CANDIDATE-20260731",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Duplicate accepted baseline identity; use original sealed package S068 for one logical commit."
+    },
+    {
+      "state_id": "S045",
+      "version": "AI-ENGINEERING-WORKSPACE-V7-GATE3-STREAMING-TRANSPORT-OWNER-ACCEPTANCE-CANDIDATE-20260801",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S053",
+      "version": "AI-ENGINEERING-WORKSPACE-V7-GATE4-FACT-SEMANTIC-REPAIR-CORRECTION-CANDIDATE-20260802",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S054",
+      "version": "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PROMPT-CAPACITY-CORRECTION-CANDIDATE-20260802",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S055",
+      "version": "AI-ENGINEERING-WORKSPACE-V7-GATE4-IMPLEMENTATION-PATH-PROTOCOL-CORRECTION-CANDIDATE-20260802",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S056",
+      "version": "AI-ENGINEERING-WORKSPACE-V7-GATE4-IMPLEMENTATION-CONTEXT-EXHAUSTION-CORRECTION-CANDIDATE-20260802",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S069",
+      "version": "V7 R1",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S070",
+      "version": "V7 R2",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S071",
+      "version": "V7 R3",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S072",
+      "version": "V7 R4",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S073",
+      "version": "V7 R5",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Rollback/update package only; accepted complete managed successors use M_R5/M_R7/M_R8."
+    },
+    {
+      "state_id": "S074",
+      "version": "V7 R6",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Existing source is documentary, candidate or lacks sufficient exact owner-acceptance linkage; no promotion from dates, test count alone or successful partial task progress."
+    },
+    {
+      "state_id": "S075",
+      "version": "V7 R7",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Rollback/update package only; accepted complete managed successors use M_R5/M_R7/M_R8."
+    },
+    {
+      "state_id": "S076",
+      "version": "V7 R8",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Rollback/update package only; accepted complete managed successors use M_R5/M_R7/M_R8."
+    },
+    {
+      "state_id": "S077",
+      "version": "V7 current / R8",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Deferred whole current runtime tree; exact managed endpoint M_R8 is eligible."
+    },
+    {
+      "state_id": "B001",
+      "version": "Rollback preimages WORKSPACEV7-ADB-RESILIENCE-EXACT-INSTALLED-SKIP-20260913-R8",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Rollback/update package only; accepted complete managed successors use M_R5/M_R7/M_R8."
+    },
+    {
+      "state_id": "B002",
+      "version": "Rollback preimages WORKSPACEV7-GATE5-NATIVE-VISION-BOUNDED-PROTOCOL-20260912-R7",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Rollback/update package only; accepted complete managed successors use M_R5/M_R7/M_R8."
+    },
+    {
+      "state_id": "B003",
+      "version": "Rollback preimages WORKSPACEV7-NATIVE-MULTIMODAL-VISUAL-EVIDENCE-20260912-R5",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Rollback/update package only; accepted complete managed successors use M_R5/M_R7/M_R8."
+    },
+    {
+      "state_id": "M_PRE_R5",
+      "version": "V7 pre-R5 baseline",
+      "decision": "EXCLUDE_FROM_ACCEPTED_COMMITS",
+      "reason": "Exact managed preimage, but independent owner acceptance remains unproven; record as hash-bound omitted predecessor."
+    }
+  ],
+  "blockers": [
+    {
+      "blocker": "v4/v5 overlay bases",
+      "status": "UNRESOLVED_WITH_REASON",
+      "finding": "v5.0.0 installer explicitly names collected v4.2.1-R2 as pre-release base. All seven changed-file preimage hashes are found in saved material: five in S023, main.py in S031, review engine in S030. v5.0.1 target preimage and seven immutable peers exactly equal v5.0.0 postimages. This resolves targeted overlay contracts, not the entire unchanged base tree.",
+      "reason": "No saved complete v4.2.1-R2 installed tree or full installed-state seal proves every unchanged file. Matching seven preimages cannot prove all remaining files, documentation and intermediate edits. Do not synthesize v5 by guessing.",
+      "evidence_ids": [
+        "E01",
+        "E02"
+      ],
+      "git_disposition": "Exclude S024-S034 from accepted commits. Keep exact packages and hash relations in archive. Start v6 as a separate import epoch."
+    },
+    {
+      "blocker": "v6 -> V7 source ancestry",
+      "status": "RESOLVED",
+      "finding": "The V7 construction record explicitly says it rebuilt a new Python control plane from V7_CLEANROOM_CURRENT evidence and did not copy old production source into workspace/. The uploaded cleanroom HEAD is an input-evidence identity, not a verified parent commit for this reconstruction.",
+      "reason": "Resolved as a documented reconstruction boundary, not by inventing a v6 source parent. The intermediate guarded candidate is documented as an input to the accepted baseline; it failed before replacement installation.",
+      "evidence_ids": [
+        "E03",
+        "E04",
+        "E07"
+      ],
+      "git_disposition": "Start rebuilt-v7 independently at S068. Record v6.3 as historical/problem evidence only. Do not graft V7 onto a fabricated v6 parent."
+    },
+    {
+      "blocker": "remaining V7 acceptance evidence",
+      "status": "UNRESOLVED_WITH_REASON",
+      "finding": "Fourteen additional copied states have specific later owner-acceptance/installation reports and saved manifest PASS, listed in acceptance_resolutions. Existing baseline and late accepted states remain eligible. S042 has installation evidence but explicit later architecture rejection.",
+      "reason": "S043, S045, S053-S056 and M_PRE_R5 still lack sufficient exact acceptance linkage in the bounded reviewed material. Partial test passes or real task progression alone were not promoted. Raw owner receipts were not newly located or validated; documentary evidence is labeled as such.",
+      "evidence_ids": [
+        "E05",
+        "E06",
+        "E08",
+        "E09",
+        "E10",
+        "E11",
+        "E12",
+        "E13",
+        "E14",
+        "E15",
+        "E16",
+        "E17",
+        "E18",
+        "E19",
+        "E20",
+        "E21"
+      ],
+      "git_disposition": "Use only the explicit eligible list. Retain unconfirmed and rejected states in evidence archive; missing snapshots are visible gaps."
+    },
+    {
+      "blocker": "archive scope",
+      "status": "RESOLVED",
+      "finding": "Use implementation-and-documentation Git snapshots with the exact per-state allowlists in GIT_READINESS_REPORT.json. Preserve every original ZIP wrapper, full copied tree, runtime/task history, receipts, rollback preimages and rejected/partial candidate in the existing read-only evidence/materialization archive.",
+      "reason": "Scope is fixed without moving or rewriting any evidence. Git paths are relative to the historical Workspace source root; only outer packaging wrappers are omitted from Git. All source Documentation/docs files are retained at their exact relative paths and bytes. Empty directories stay in the archive inventory because Git cannot represent them.",
+      "evidence_ids": [],
+      "git_disposition": "No caches, nested .git, execution logs or runtime evidence in implementation commits. No new .gitignore or .gitkeep changes to historical snapshots. Four import epochs, with explicit chronological rather than historical-parent semantics."
+    }
+  ],
+  "limitations": [
+    "Documentary acceptance is not a fresh test or runtime result.",
+    "Reconstructed chronological Git parents must not be presented as original Git ancestry.",
+    "Eligible source projections reuse existing hashes; no projected Git tree has been created or independently hashed.",
+    "No state copy, source file, previous audit report or original artifact was modified.",
+    "Unresolved acceptance and missing overlay bases prevent claiming complete historical coverage."
+  ],
+  "r8_count_discrepancy": "UNRESOLVED: retain original 192-count audit claim separately from 191 managed manifest entries; no normalization or retrospective correction.",
+  "boundaries": [
+    "Pre-v1.5.3 exact history unavailable.",
+    "v4/v5 complete overlay bases unavailable: no synthesized commits or parentage.",
+    "v6 to V7 is an evidence-derived rebuild boundary, with no Git parent edge.",
+    "Late Gate4 to R5 is a separate root; M_PRE_R5 acceptance unconfirmed.",
+    "R1-R4 and R6 are not inserted as accepted snapshots.",
+    "S044 duplicate retained only in archive; S042 installed then rejected, excluded.",
+    "Original authors, dates, executable modes and original Git ancestry are not reconstructed; regular files use 100644.",
+    "Empty directories and excluded runtime/cache/wrapper material remain in the existing archive."
+  ]
+}
