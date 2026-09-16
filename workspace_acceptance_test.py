@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v2.5.1 custom-crash evidence investigation release.
+"""Offline acceptance suite for AI Engineering Workspace v3.4.1 production recovery release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -8,6 +8,9 @@ It does not touch Echo Music, Ollama, Open WebUI, ADB, or a phone.
 """
 
 from __future__ import annotations
+
+from support.console import configure_console_output
+configure_console_output()
 
 from dataclasses import dataclass
 from hashlib import sha256
@@ -4728,8 +4731,1063 @@ def test_runtime_crash_vendor_noise_does_not_satisfy_gate() -> None:
             for error in investigation["adequacy_errors"]
         )
 
+
+def _write_large_custom_logcat(path: Path, *, include_fatal: bool = True) -> int:
+    target_before = 115000
+    with path.open("w", encoding="utf-8") as handle:
+        for number in range(1, target_before + 1):
+            handle.write(
+                f"07-18 18:00:{number % 60:02d}.000  1868  2000 D VendorNoise: filler-{number:06d} "
+                + ("x" * 48)
+                + "\n"
+            )
+        if include_fatal:
+            handle.write("07-18 18:05:46.388 30589 30589 E ComposeInternal: Error was captured in composition.\n")
+            handle.write("07-18 18:05:46.388 30589 30589 E ComposeInternal: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String iad1tya.echo.music.ui.screens.Screens.getRoute()' on a null object reference\n")
+            handle.write("07-18 18:05:46.388 30589 30589 E ComposeInternal:     at iad1tya.echo.music.MainActivity.echomusicApp$lambda$14$0(MainActivity.kt:627)\n")
+            handle.write("07-18 18:05:46.388 30589 30589 E ComposeInternal:     at androidx.compose.runtime.Recomposer.performRecompose(Recomposer.kt:1318)\n")
+            handle.write("07-18 18:05:46.397 30589 30589 E CrashHandler: App crashed\n")
+            handle.write("07-18 18:05:46.397 30589 30589 E CrashHandler: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String iad1tya.echo.music.ui.screens.Screens.getRoute()' on a null object reference\n")
+            handle.write("07-18 18:05:46.397 30589 30589 E CrashHandler:     at iad1tya.echo.music.MainActivity.echomusicApp$lambda$14$0(MainActivity.kt:627)\n")
+        for number in range(1, 4000):
+            handle.write(
+                f"07-18 18:06:{number % 60:02d}.000  2572  2572 D LauncherNoise: tail-{number:06d} "
+                + ("y" * 48)
+                + "\n"
+            )
+    return target_before + 1
+
+
+def _create_realistic_runtime_project(root: Path) -> Path:
+    project = root / "repo"
+    project.mkdir(parents=True, exist_ok=True)
+    main_lines = [f"// filler {number}" for number in range(1, 1419)]
+    main_lines[0] = "val (collectorMode) = rememberPreference(CollectorModeKey, defaultValue = false)"
+    main_lines[1] = "val navigationItems = if (collectorMode) listOf(Screens.Library, Screens.Search) else Screens.MainScreens"
+    main_lines[2] = "NavHost(navController, startDestination = Screens.Home.route) { composable(Screens.Home.route) {} }"
+    main_lines[3] = "LaunchedEffect(collectorMode, currentRoute) { navController.navigate(Screens.Home.route) { popUpTo(navController.graph.startDestinationId) } }"
+    # Mirror the real MainActivity shape: many high-density navigation and
+    # preference anchors exist before and after the crashing line. The runtime
+    # source frame must still be forced into DECIDE evidence even when the
+    # generic window budget is already saturated.
+    for base in (80, 220, 380, 780, 980, 1180):
+        for number in range(base, base + 28):
+            main_lines[number - 1] = (
+                f"val collectorModeSnapshot{number} = rememberPreference(CollectorModeKey, defaultValue = false); "
+                "navController.navigate(Screens.Home.route); "
+                "navigationItems.firstOrNull { it.route == currentRoute }"
+            )
+    main_lines[626] = "navigationItems.firstOrNull { it.route == currentRoute }!!.route"
+    (project / "MainActivity.kt").write_text("\n".join(main_lines) + "\n", encoding="utf-8")
+    (project / "PreferenceKeys.kt").write_text('val CollectorModeKey = booleanPreferencesKey("collectorMode")\n', encoding="utf-8")
+    (project / "ContentSettings.kt").write_text("onCollectorModeChange(!collectorMode)\n", encoding="utf-8")
+    return project
+
+
+def test_large_runtime_evidence_streams_and_preserves_lines() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        project = _create_realistic_runtime_project(root)
+        logcat = root / "large captured crash logcat.txt"
+        marker_line = _write_large_custom_logcat(logcat, include_fatal=True)
+        assert logcat.stat().st_size > 8 * 1024 * 1024
+        goal = _runtime_crash_goal(logcat)
+        investigation = investigate_request(str(project), goal)
+        assert investigation["adequate"] is True
+        status = next(item for item in investigation["external_evidence_statuses"] if item["path"] == str(logcat.resolve()))
+        assert status["status"] == "selected_crash_block"
+        assert status["file_size"] > 8 * 1024 * 1024
+        runtime = next(item for item in investigation["files"] if item.get("artifact_kind") == "runtime_evidence")
+        assert len(str(runtime.get("content_override", ""))) < 100000
+        start = int(runtime.get("original_line_start", 0))
+        assert start <= marker_line <= start + len(str(runtime["content_override"]).splitlines())
+        layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, goal)
+        contract = layer._runtime_crash_contract(records)
+        assert contract["exception_simple"] == "NullPointerException"
+        assert str(contract["failed_symbol"]).endswith("Screens.getRoute")
+        assert contract["source_name"] == "MainActivity.kt"
+        assert contract["source_line"] == 627
+        payload = layer._deterministic_stage_a_payload(goal, records)
+        fatal = next(item for item in payload["facts"] if item["surface"] == "runtime_fatal_exception")
+        assert fatal["line_start"] >= marker_line
+
+
+def test_large_runtime_without_fatal_reports_exact_status() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        project = _create_realistic_runtime_project(root)
+        logcat = root / "large-no-fatal-logcat.txt"
+        _write_large_custom_logcat(logcat, include_fatal=False)
+        investigation = investigate_request(str(project), _runtime_crash_goal(logcat))
+        assert investigation["adequate"] is False
+        assert any(
+            "status=no_fatal_block_found" in error
+            for error in investigation["adequacy_errors"]
+        )
+
+
+def test_runtime_block_isolates_real_crash_from_vendor_noise() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        project = _create_realistic_runtime_project(root)
+        logcat = root / "mixed-logcat.txt"
+        with logcat.open("w", encoding="utf-8") as handle:
+            handle.write("07-18 17:00:00.000 2222 2222 E Vendor: java.lang.IllegalArgumentException: unrelated vendor failure\n")
+            handle.write("07-18 17:00:00.000 2222 2222 E Vendor:     at vendor.Noise.crash(Noise.java:99)\n")
+            for number in range(5000):
+                handle.write(f"07-18 17:01:00.000 1000 1000 D Noise: {number}\n")
+            handle.write("07-18 18:05:46.388 30589 30589 E ComposeInternal: Error was captured in composition.\n")
+            handle.write("07-18 18:05:46.388 30589 30589 E ComposeInternal: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String iad1tya.echo.music.ui.screens.Screens.getRoute()' on a null object reference\n")
+            handle.write("07-18 18:05:46.388 30589 30589 E ComposeInternal:     at iad1tya.echo.music.MainActivity.echomusicApp$lambda$14$0(MainActivity.kt:627)\n")
+            handle.write("07-18 18:05:46.397 30589 30589 E CrashHandler: App crashed\n")
+            handle.write("07-18 18:05:46.397 30589 30589 E CrashHandler: java.lang.NullPointerException: null route\n")
+            handle.write("07-18 18:05:46.397 30589 30589 E CrashHandler:     at iad1tya.echo.music.MainActivity.echomusicApp$lambda$14$0(MainActivity.kt:627)\n")
+        investigation = investigate_request(str(project), _runtime_crash_goal(logcat))
+        assert investigation["adequate"] is True
+        layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, _runtime_crash_goal(logcat))
+        contract = layer._runtime_crash_contract(records)
+        assert contract["exception_simple"] == "NullPointerException"
+        assert contract["source_line"] == 627
+        runtime_text = "\n".join(
+            "\n".join(record.lines)
+            for record in records
+            if record.artifact_kind == "runtime_evidence"
+        )
+        assert "vendor.Noise" not in runtime_text
+
+
+def _runtime_contract_package(layer: AICollaborationLayer, records: list[EvidenceRecord], goal: str, *, wrong: bool) -> dict:
+    payload = layer._deterministic_stage_a_payload(goal, records)
+    facts, _, errors = layer._validate_fact_payload(payload, records, goal)
+    assert not errors
+    layer._last_validated_facts = facts
+    by_surface = {item["surface"]: item for item in facts}
+    runtime = by_surface["runtime_fatal_exception"]
+    stack = by_surface["runtime_stack_trace"]
+    source = by_surface["runtime_source_frame"]
+    transition = by_surface["live_destination_transition"]
+    if wrong:
+        root = "MainActivity triggers a captured IllegalArgumentException because Screens.Home is missing from NavGraph."
+        strategy = "Guard NavController.navigate until Screens.Home exists in the NavGraph."
+        task = "In MainActivity.kt guard NavController.navigate for Screens.Home before navigation."
+    else:
+        root = "MainActivity.kt line 627 dereferences a null navigationItems.firstOrNull result and invokes Screens.getRoute, producing the captured NullPointerException during Compose recomposition."
+        strategy = "Replace the non-null assertion around navigationItems.firstOrNull at MainActivity.kt line 627 with a null-safe lookup/fallback before reading Screens.getRoute."
+        task = "In MainActivity.kt at line 627, replace navigationItems.firstOrNull { it.route == currentRoute }!!.route with a null-safe branch that never calls Screens.getRoute on a null Screens value."
+    return {
+        "analysis": {
+            "evidence_summary": "Captured runtime and exact source evidence prove the failure.",
+            "evidence_references": [
+                {"evidence_id": runtime["evidence_id"], "line_start": runtime["line_start"], "line_end": runtime["line_end"], "claim": "Captured fatal exception."},
+                {"evidence_id": stack["evidence_id"], "line_start": stack["line_start"], "line_end": stack["line_end"], "claim": "Captured stack trace."},
+                {"evidence_id": source["evidence_id"], "line_start": source["line_start"], "line_end": source["line_end"], "claim": "Exact current source line from the stack."},
+                {"evidence_id": transition["evidence_id"], "line_start": transition["line_start"], "line_end": transition["line_end"], "claim": "Live transition context."},
+            ],
+            "root_cause": [root],
+            "risks": ["The null-safe fallback must preserve valid top-level destination selection."],
+            "tradeoffs": ["A one-expression guard avoids navigation architecture changes."],
+            "implementation_strategy": [strategy],
+            "assumptions": [],
+            "unknowns": [],
+            "confidence": "HIGH",
+        },
+        "plan": {
+            "change_required": True,
+            "verification_only": False,
+            "decision_reason": "Captured exception, stack, and exact source line agree.",
+            "summary": "Remove the proven null dereference at MainActivity.kt line 627.",
+            "target_evidence_ids": [source["evidence_id"]],
+            "implementation_tasks": [task],
+            "verification_plan": ["Run gradlew.bat assembleArm64FossDebug.", "Verify live disable/re-enable and regression paths in one grouped phone block."],
+            "rollback_plan": ["Restore MainActivity.kt from the pre-execution Git checkpoint."],
+            "risks": ["Fallback destination selection could change the highlighted navigation item."],
+            "expected_outcome": "Collector Mode disables live without crash and Online Home appears.",
+            "estimated_impact": "LOW",
+        },
+    }
+
+
+def test_runtime_semantic_gate_rejects_repeated_false_root_cause() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        project, logcat = _create_custom_handler_crash_evidence_fixture(Path(temp))
+        goal = _runtime_crash_goal(logcat)
+        investigation = investigate_request(str(project), goal)
+        layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, goal)
+        package = _runtime_contract_package(layer, records, goal, wrong=True)
+        validation = layer.validate_decision_package(package, records, goal)
+        assert any("conflicts with captured evidence" in error for error in validation)
+        assert any("NullPointerException" in error for error in validation)
+
+
+def test_runtime_semantic_gate_accepts_exact_root_cause() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        project, logcat = _create_custom_handler_crash_evidence_fixture(Path(temp))
+        goal = _runtime_crash_goal(logcat)
+        investigation = investigate_request(str(project), goal)
+        layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, goal)
+        package = _runtime_contract_package(layer, records, goal, wrong=False)
+        assert not layer.validate_decision_package(package, records, goal)
+
+
+
+class ExactRuntimeDecisionClient:
+    def __init__(self):
+        self.calls = 0
+        self.last_structured_response_metadata = {"done_reason": "stop"}
+
+    def structured_chat(self, messages, **kwargs):
+        self.calls += 1
+        prompt = messages[0]["content"]
+        marker = "CITATION-VALIDATED IMPLEMENTATION AND RUNTIME FACTS\n"
+        facts_text = prompt.split(marker, 1)[1].split("\n\nUNRESOLVED EVIDENCE QUESTIONS", 1)[0]
+        facts = json.loads(facts_text)
+        by_surface = {item["surface"]: item for item in facts}
+        runtime = by_surface["runtime_fatal_exception"]
+        stack = by_surface["runtime_stack_trace"]
+        source = by_surface["runtime_source_frame"]
+        transition = by_surface["live_destination_transition"]
+        source_fact = str(source.get("fact", ""))
+        identifier = "navigationItems.firstOrNull" if "navigationItems" in source_fact else "currentRoute"
+        return json.dumps({
+            "analysis": {
+                "evidence_summary": "The captured NullPointerException, stack, and current source frame identify one null Screens access during Compose recomposition.",
+                "evidence_references": [
+                    {"evidence_id": runtime["evidence_id"], "line_start": runtime["line_start"], "line_end": runtime["line_end"], "claim": "Captured NullPointerException and failed Screens.getRoute call."},
+                    {"evidence_id": stack["evidence_id"], "line_start": stack["line_start"], "line_end": stack["line_end"], "claim": "Captured stack resolves to MainActivity.kt line 627."},
+                    {"evidence_id": source["evidence_id"], "line_start": source["line_start"], "line_end": source["line_end"], "claim": "Current source around line 627 contains the null-unsafe route selection expression."},
+                    {"evidence_id": transition["evidence_id"], "line_start": transition["line_start"], "line_end": transition["line_end"], "claim": "MainActivity observes and performs the live Collector Mode transition."},
+                ],
+                "root_cause": [f"MainActivity line 627 evaluates {identifier} {{ it.route == currentRoute }} to null and then invokes Screens.getRoute through the non-null route expression, producing the captured NullPointerException during Compose recomposition after Collector Mode changes."],
+                "risks": ["The null-safe fallback must preserve the selected top-level destination and navigation highlight."],
+                "tradeoffs": ["A bounded expression-level guard avoids changing NavController or the navigation graph."],
+                "implementation_strategy": [f"Replace the exact {identifier} {{ it.route == currentRoute }} non-null route expression at MainActivity.kt line 627 with a bounded null-safe branch before accessing Screens.getRoute, preserving all existing navigation branches."],
+                "assumptions": [],
+                "unknowns": [],
+                "confidence": "HIGH",
+            },
+            "plan": {
+                "change_required": True,
+                "verification_only": False,
+                "decision_reason": "Runtime exception, stack source frame, and current implementation evidence are consistent.",
+                "summary": "Remove the proven null Screens dereference at MainActivity.kt line 627.",
+                "target_evidence_ids": [source["evidence_id"]],
+                "implementation_tasks": [f"In MainActivity.kt at line 627, replace {identifier} {{ it.route == currentRoute }}!!.route with an explicit nullable result check and a defined top-level fallback before any Screens.getRoute access."],
+                "verification_plan": ["Run gradlew.bat assembleArm64FossDebug.", "Verify the APK and complete one grouped Collector Mode disable/re-enable, artwork, local playback, and Dolby runtime block with Logcat."],
+                "rollback_plan": ["Restore MainActivity.kt from the pre-execution Git checkpoint."],
+                "risks": ["A fallback choice could temporarily select the wrong navigation icon if it is broader than the current route."],
+                "expected_outcome": "Disabling Collector Mode live reaches Online Home without a crash; re-enable and existing media paths remain functional.",
+                "estimated_impact": "LOW",
+            },
+        })
+
+    def unload_model(self, model):
+        return True
+
+
+
+def test_runtime_source_frame_window_survives_dense_realistic_source() -> None:
+    candidates = [
+        Path.cwd() / "workspace_logs" / "device" / "20260718-123147-048270-UTC-logcat.txt",
+        Path("/mnt/data/20260718-123147-048270-UTC-logcat.txt"),
+    ]
+    logcat = next((item for item in candidates if item.is_file()), None)
+    if logcat is None:
+        raise AssertionError("The preserved real Phase 7 Logcat is required for dense-source acceptance.")
+    with tempfile.TemporaryDirectory() as temp:
+        project = _create_realistic_runtime_project(Path(temp))
+        goal = _runtime_crash_goal(logcat)
+        investigation = investigate_request(str(project), goal)
+        assert investigation["adequate"] is True
+        layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, goal)
+        source_records = [
+            record for record in records
+            if Path(record.path).name.lower() == "mainactivity.kt"
+        ]
+        assert any(
+            627 in record.runtime_source_frame_lines
+            and record.contains_source_range(627, 627)
+            for record in source_records
+        )
+        payload = layer._deterministic_stage_a_payload(goal, records)
+        surfaces = {item["surface"] for item in payload["facts"]}
+        assert "runtime_source_frame" in surfaces
+
+def test_preserved_real_phase7_logcat_production_path() -> None:
+    candidates = [
+        Path.cwd() / "workspace_logs" / "device" / "20260718-123147-048270-UTC-logcat.txt",
+        Path("/mnt/data/20260718-123147-048270-UTC-logcat.txt"),
+    ]
+    logcat = next((item for item in candidates if item.is_file()), None)
+    if logcat is None:
+        raise AssertionError("The preserved real Phase 7 Logcat is required for release acceptance.")
+
+    windows_project = Path(r"C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main")
+    with tempfile.TemporaryDirectory() as temp:
+        project = windows_project if windows_project.is_dir() else _create_realistic_runtime_project(Path(temp))
+        goal = _runtime_crash_goal(logcat)
+        investigation = investigate_request(str(project), goal)
+        assert investigation["adequate"] is True
+        status = next(item for item in investigation["external_evidence_statuses"] if Path(item["path"]).name == logcat.name)
+        assert status["status"] == "selected_crash_block"
+        assert status["file_size"] == 30011498
+        assert status["original_line_start"] <= 29530
+        layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, goal)
+        contract = layer._runtime_crash_contract(records)
+        assert contract["exception_simple"] == "NullPointerException"
+        assert str(contract["failed_symbol"]).endswith("Screens.getRoute")
+        assert contract["source_name"] == "MainActivity.kt"
+        assert contract["source_line"] == 627
+        payload = layer._deterministic_stage_a_payload(goal, records)
+        surfaces = {item["surface"] for item in payload["facts"]}
+        assert {"runtime_fatal_exception", "runtime_stack_trace", "runtime_source_frame"}.issubset(surfaces)
+
+
+
+def test_preserved_real_phase7_reaches_valid_decide_package() -> None:
+    candidates = [
+        Path.cwd() / "workspace_logs" / "device" / "20260718-123147-048270-UTC-logcat.txt",
+        Path("/mnt/data/20260718-123147-048270-UTC-logcat.txt"),
+    ]
+    logcat = next((item for item in candidates if item.is_file()), None)
+    if logcat is None:
+        raise AssertionError("The preserved real Phase 7 Logcat is required for DECIDE acceptance.")
+    windows_project = Path(r"C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main")
+    with tempfile.TemporaryDirectory() as temp:
+        project = windows_project if windows_project.is_dir() else _create_realistic_runtime_project(Path(temp))
+        goal = _runtime_crash_goal(logcat)
+        previous_cwd = Path.cwd()
+        os.chdir(temp)
+        try:
+            investigation = investigate_request(str(project), goal)
+            assert investigation["adequate"] is True
+            client = ExactRuntimeDecisionClient()
+            layer = AICollaborationLayer(client, RuntimeCrashRouter())
+            records = layer.prepare_evidence(str(project), investigation, goal)
+            package = layer.request_decision_package("", investigation, goal, records)
+            assert client.calls == 0
+            assert package["decision_guard"]["action"] == "DETERMINISTIC_RUNTIME_CRASH_COMPILER"
+            assert package["plan"]["change_required"] is True
+            assert package["plan"]["verification_only"] is False
+            assert not layer.validate_decision_package(package, records, goal)
+            root = " ".join(package["analysis"]["root_cause"])
+            assert "NullPointerException" in root
+            assert "Screens.getRoute" in root
+            assert "627" in root
+        finally:
+            os.chdir(previous_cwd)
+
+
+
+
+def test_runtime_crash_global_surface_reconciliation_across_batches() -> None:
+    candidates = [
+        Path.cwd() / "workspace_logs" / "device" / "20260718-123147-048270-UTC-logcat.txt",
+        Path("/mnt/data/20260718-123147-048270-UTC-logcat.txt"),
+    ]
+    logcat = next((item for item in candidates if item.is_file()), None)
+    if logcat is None:
+        raise AssertionError("The preserved real Phase 7 Logcat is required for reconciliation acceptance.")
+
+    class BatchOmittingLayer(AICollaborationLayer):
+        @classmethod
+        def _deterministic_stage_a_payload(
+            cls,
+            goal,
+            records,
+            existing_facts=None,
+            existing_unknowns=None,
+        ):
+            payload = super()._deterministic_stage_a_payload(
+                goal,
+                records,
+                existing_facts=existing_facts,
+                existing_unknowns=existing_unknowns,
+            )
+            # Simulate the exact production failure: every independently valid
+            # Stage-A batch omits Online Home, while the complete evidence set
+            # can still prove it from an exact source anchor.
+            if len(records) < 6:
+                payload["facts"] = [
+                    fact
+                    for fact in payload["facts"]
+                    if fact.get("surface") != "online_home_reachability"
+                ]
+            return payload
+
+    with tempfile.TemporaryDirectory() as temp:
+        project = _create_realistic_runtime_project(Path(temp))
+        goal = _runtime_crash_goal(logcat)
+        previous_cwd = Path.cwd()
+        os.chdir(temp)
+        try:
+            investigation = investigate_request(str(project), goal)
+            assert investigation["adequate"] is True
+            client = ExactRuntimeDecisionClient()
+            layer = BatchOmittingLayer(client, RuntimeCrashRouter())
+            records = layer.prepare_evidence(str(project), investigation, goal)
+            assert len(records) >= 6
+            package = layer.request_decision_package("", investigation, goal, records)
+            assert client.calls == 0
+            assert package["decision_guard"]["action"] == "DETERMINISTIC_RUNTIME_CRASH_COMPILER"
+            assert package["plan"]["change_required"] is True
+            assert package["plan"]["verification_only"] is False
+        finally:
+            os.chdir(previous_cwd)
+
+
+
+def _create_windows_nested_phase7_project(root: Path) -> Path:
+    outer = root / "Echo-Music-main"
+    project = outer / "Echo-Music-main"
+    source_root = project / "app" / "src" / "main" / "kotlin" / "com" / "music" / "echo"
+    source_root.mkdir(parents=True, exist_ok=True)
+
+    main_lines = [f"// MainActivity filler {number}" for number in range(1, 1419)]
+    main_lines[549] = "val (collectorMode) = rememberPreference(CollectorModeKey, defaultValue = false)"
+    main_lines[550] = "val previousCollectorMode = remember { mutableStateOf(collectorMode) }"
+    main_lines[551] = "val navigationItems = remember(listenTogetherInTopBar, collectorMode) {"
+    main_lines[552] = "    if (collectorMode) listOf(Screens.Library, Screens.Search) else Screens.MainScreens"
+    main_lines[553] = "}"
+    main_lines[560] = "val defaultOpenTab = if (collectorMode) NavigationTab.LIBRARY else NavigationTab.HOME"
+    transition = [
+        "LaunchedEffect(collectorMode, currentRoute) {",
+        "    if (collectorMode && (currentRoute == Screens.Home.route || currentRoute == Screens.ListenTogether.route)) {",
+        "        navController.navigate(Screens.Library.route) {",
+        "            popUpTo(Screens.Home.route) { inclusive = true }",
+        "        }",
+        "    } else if (previousCollectorMode.value && !collectorMode) {",
+        "        navController.navigate(Screens.Home.route) {",
+        "            popUpTo(navController.graph.startDestinationId)",
+        "            launchSingleTop = true",
+        "        }",
+        "    }",
+        "    previousCollectorMode.value = collectorMode",
+        "}",
+    ]
+    main_lines[608:608 + len(transition)] = transition
+    main_lines[626] = "navigationItems.firstOrNull { it.route == currentRoute }!!.route"
+    main_lines[790] = "NavHost(navController = navController, startDestination = Screens.Home.route) {"
+    main_lines[791] = "    composable(Screens.Home.route) { HomeScreen(navController) }"
+    main_lines[792] = "}"
+    (source_root / "MainActivity.kt").write_text("\n".join(main_lines) + "\n", encoding="utf-8")
+
+    constants = source_root / "constants"
+    constants.mkdir(parents=True, exist_ok=True)
+    preference_lines = [f"// Preference filler {number}" for number in range(1, 781)]
+    preference_lines[153] = 'val CollectorModeKey = booleanPreferencesKey("collectorMode")'
+    (constants / "PreferenceKeys.kt").write_text("\n".join(preference_lines) + "\n", encoding="utf-8")
+
+    settings = source_root / "ui" / "screens" / "settings"
+    settings.mkdir(parents=True, exist_ok=True)
+    settings_lines = [f"// Settings filler {number}" for number in range(1, 1260)]
+    settings_lines[100] = "fun ContentSettings(collectorMode: Boolean, onCollectorModeChange: (Boolean) -> Unit) {"
+    settings_lines[667] = "onClick = { onCollectorModeChange(!collectorMode) }"
+    settings_lines[1200] = "val homeTarget = Screens.Home.route"
+    settings_lines[1258] = "}"
+    (settings / "ContentSettings.kt").write_text("\n".join(settings_lines) + "\n", encoding="utf-8")
+    (settings / "AppearanceSettings.kt").write_text(
+        "fun AppearanceSettings() { val default = NavigationTab.HOME }\n",
+        encoding="utf-8",
+    )
+
+    screens = source_root / "ui" / "screens"
+    library = screens / "library"
+    library.mkdir(parents=True, exist_ok=True)
+    (library / "LibraryScreen.kt").write_text(
+        "fun LibraryScreen() { val collectorMode = rememberPreference(CollectorModeKey, false) }\n",
+        encoding="utf-8",
+    )
+    (screens / "HomeScreen.kt").write_text(
+        "fun HomeScreen(navController: Any) { val onlineHome = true }\n",
+        encoding="utf-8",
+    )
+    (screens / "NavigationBuilder.kt").write_text(
+        "fun navigationBuilder() { composable(Screens.Home.route) { HomeScreen(navController) } }\n",
+        encoding="utf-8",
+    )
+    playlist = screens / "playlist"
+    playlist.mkdir(parents=True, exist_ok=True)
+    (playlist / "OnlinePlaylistScreen.kt").write_text(
+        "fun OnlinePlaylistScreen() { val route = Screens.Home.route }\n",
+        encoding="utf-8",
+    )
+    player = source_root / "ui" / "player"
+    player.mkdir(parents=True, exist_ok=True)
+    (player / "Player.kt").write_text(
+        "fun Player() { val navigationRuntimeMode = true }\n",
+        encoding="utf-8",
+    )
+    updater = source_root / "echomusic" / "updater"
+    updater.mkdir(parents=True, exist_ok=True)
+    (updater / "echomusicupdater.kt").write_text(
+        "fun updater() { val runtimeNavigationMode = true }\n",
+        encoding="utf-8",
+    )
+    (project / "CHANGELOG.md").write_text(
+        "Collector Mode live disable crash; Online Home investigation.\n",
+        encoding="utf-8",
+    )
+    return outer
+
+
+def test_runtime_crash_full_source_recovery_handles_windows_nested_real_shape() -> None:
+    candidates = [
+        Path.cwd() / "workspace_logs" / "device" / "20260718-123147-048270-UTC-logcat.txt",
+        Path("/mnt/data/20260718-123147-048270-UTC-logcat.txt"),
+    ]
+    logcat = next((item for item in candidates if item.is_file()), None)
+    if logcat is None:
+        raise AssertionError("The preserved real Phase 7 Logcat is required for full-source recovery acceptance.")
+
+    class AlwaysOmitOnlineHomeLayer(AICollaborationLayer):
+        @classmethod
+        def _deterministic_stage_a_payload(
+            cls,
+            goal,
+            records,
+            existing_facts=None,
+            existing_unknowns=None,
+        ):
+            payload = super()._deterministic_stage_a_payload(
+                goal,
+                records,
+                existing_facts=existing_facts,
+                existing_unknowns=existing_unknowns,
+            )
+            payload["facts"] = [
+                fact
+                for fact in payload["facts"]
+                if fact.get("surface") != "online_home_reachability"
+            ]
+            return payload
+
+    with tempfile.TemporaryDirectory() as temp:
+        outer = _create_windows_nested_phase7_project(Path(temp))
+        goal = f"""PHASE 7 RUNTIME CRASH INVESTIGATION — COLLECTOR MODE LIVE DISABLE
+PROJECT
+Echo Music repository: {outer / 'Echo-Music-main'}
+Use the already captured Workspace evidence:
+{logcat}
+Collector Mode was enabled. Disabling Collector Mode live crashed Echo Music. Reopening showed anonymous Online Home. Re-enabling restored local-first Library behavior.
+Determine the exact runtime exception and smallest safe correction. Complete UNDERSTAND and DECIDE only. Do not modify source. Do not build. Do not request the phone."""
+        previous_cwd = Path.cwd()
+        os.chdir(temp)
+        try:
+            investigation = investigate_request(str(outer), goal)
+            assert investigation["adequate"] is True
+            client = ExactRuntimeDecisionClient()
+            layer = AlwaysOmitOnlineHomeLayer(client, RuntimeCrashRouter())
+            records = layer.prepare_evidence(str(outer), investigation, goal)
+            assert len(records) >= 8
+            package = layer.request_decision_package("", investigation, goal, records)
+            assert client.calls == 0
+            assert package["decision_guard"]["action"] == "DETERMINISTIC_RUNTIME_CRASH_COMPILER"
+            assert not layer.validate_decision_package(package, records, goal)
+            assert any(
+                fact.get("surface") == "online_home_reachability"
+                for fact in layer._last_validated_facts
+            )
+        finally:
+            os.chdir(previous_cwd)
+
+
+def test_runtime_crash_stage_b_compiles_without_model() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        project, logcat = _create_custom_handler_crash_evidence_fixture(Path(temp))
+        goal = _runtime_crash_goal(logcat)
+        investigation = investigate_request(str(project), goal)
+        assert investigation["adequate"] is True
+        layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, goal)
+        package = layer.request_decision_package("", investigation, goal, records)
+        assert package["decision_guard"]["action"] == "DETERMINISTIC_RUNTIME_CRASH_COMPILER"
+        assert package["plan"]["change_required"] is True
+        assert package["plan"]["verification_only"] is False
+        assert not layer.validate_decision_package(package, records, goal)
+        root = " ".join(package["analysis"]["root_cause"])
+        assert "NullPointerException" in root
+        assert "Screens.getRoute" in root
+        assert "MainActivity.kt:627" in root
+
+
+def test_runtime_crash_implementation_and_review_use_no_model() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        project = Path(temp)
+        target = Path("app/src/main/kotlin/com/music/echo/MainActivity.kt")
+        source = project / target
+        source.parent.mkdir(parents=True)
+        source.write_text(
+            "fun currentRoute() = "
+            "navigationItems.firstOrNull { it.route == currentRoute }!!.route\n",
+            encoding="utf-8",
+        )
+        goal = (
+            "PHASE 7 RUNTIME CRASH INVESTIGATION — COLLECTOR MODE LIVE DISABLE. "
+            "The captured crash is a NullPointerException in MainActivity.kt:627."
+        )
+        task = SimpleNamespace(
+            task_id="T001",
+            targets=[str(target)],
+            description=(
+                "In MainActivity.kt at line 627, replace "
+                "navigationItems.firstOrNull { it.route == currentRoute }!!.route "
+                "with the approved null-safe route fallback."
+            ),
+            payload={},
+        )
+        engine = ImplementationEngine(NeverCallClient(), FakeRouter())
+        patch = engine.generate_patch(str(project), goal, task)
+        assert patch.model == "deterministic-runtime-crash-implementation"
+        assert patch.attempts == 0
+        assert len(patch.changes) == 1
+        change = patch.changes[0]
+        assert "!!.route" in change["old_text"]
+        assert "?.route" in change["new_text"]
+        review = CodeReviewEngine(NeverCallClient(), FakeRouter()).review(
+            goal=goal,
+            task_description=task.description,
+            applied_changes=patch.changes,
+        )
+        assert review.approved is True
+        assert review.model == "deterministic-runtime-crash-code-review"
+        assert review.attempts == 0
+
+
+def test_grouped_runtime_queue_excludes_desktop_and_closure_steps() -> None:
+    plan = SimpleNamespace(
+        goal=(
+            "Fix the Collector Mode runtime crash, run gradlew.bat "
+            "assembleArm64FossDebug, then complete grouped phone verification."
+        ),
+        target_files=["app/src/main/kotlin/com/music/echo/MainActivity.kt"],
+        implementation_tasks=["Replace the unsafe null route expression."],
+        verification_plan=[
+            "Desktop: verify the bounded MainActivity navigation change, expected APK, SHA-256, archive integrity, manifest/dex, and repository diff scope.",
+            "Grouped device block: prove Collector Mode enabled remains local-first; disable it live and reach anonymous Online Home without a crash; enable it again and restore local-first behavior.",
+            "Grouped device block: verify embedded local artwork, ordinary local playback, and Dolby EAC3-JOC remain functional.",
+            "Record pass/fail evidence, update learning/project documentation, and commit the verified state with rollback information.",
+            "Run the explicitly requested desktop build.",
+            "Verify all requested source, build, APK, archive, and repository-scope evidence.",
+        ],
+        verification_only=False,
+    )
+    queue = ExecutionEngine().create_queue(plan)
+    device = next(task for task in queue.tasks if task.task_type == ExecutionTaskType.DEVICE_VERIFY)
+    desktop = next(task for task in queue.tasks if task.task_type == ExecutionTaskType.VERIFY)
+    assert len(device.payload["requirements"]) == 2, device.payload["requirements"]
+    assert all("Grouped device block" in item for item in device.payload["requirements"])
+    assert len(desktop.payload["requirements"]) == 4, desktop.payload["requirements"]
+    forbidden = " ".join(device.payload["requirements"]).lower()
+    for marker in ("desktop", "documentation", "commit", "sha-256", "repository-scope"):
+        assert marker not in forbidden
+
+
+def test_grouped_device_block_fails_fast_on_captured_crash() -> None:
+    class CrashProcess:
+        def __init__(self, stdout):
+            self.running = True
+            stdout.write(
+                "07-18 18:05:46.387 30589 30589 E ComposeInternal: Error was captured in composition.\n"
+                "07-18 18:05:46.388 30589 30589 E ComposeInternal: java.lang.NullPointerException: Screens.getRoute null object reference\n"
+                "07-18 18:05:46.388 30589 30589 E ComposeInternal: at iad1tya.echo.music.MainActivity.echomusicApp(MainActivity.kt:627)\n"
+                "07-18 18:05:46.397 30589 30589 E CrashHandler: App crashed\n"
+                "07-18 18:05:46.397 30589 30589 E CrashHandler: java.lang.NullPointerException: Screens.getRoute null object reference\n"
+                "07-18 18:05:46.397 30589 30589 E CrashHandler: at iad1tya.echo.music.MainActivity.echomusicApp(MainActivity.kt:627)\n"
+            )
+            stdout.flush()
+        def poll(self):
+            return None if self.running else 0
+        def terminate(self):
+            self.running = False
+        def wait(self, timeout=None):
+            return 0
+        def kill(self):
+            self.running = False
+
+    def runner(command, **kwargs):
+        text = ""
+        if command[-1:] == ["devices"]:
+            text = "List of devices attached\nSERIAL123\tdevice\n"
+        elif command[-5:] == ["settings", "get", "global", "stay_on_while_plugged_in"]:
+            text = "0\n"
+        elif command[-5:] == ["settings", "get", "system", "screen_off_timeout"]:
+            text = "60000\n"
+        elif "install" in command:
+            text = "Success\n"
+        elif "monkey" in command:
+            text = "Events injected: 1\n"
+        return subprocess.CompletedProcess(command, 0, text, "")
+
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            apk = Path("app.apk")
+            with zipfile.ZipFile(apk, "w") as archive:
+                archive.writestr("AndroidManifest.xml", b"manifest")
+                archive.writestr("classes.dex", b"dex")
+            build = ExecutionTask(
+                task_id="T001",
+                task_type=ExecutionTaskType.BUILD,
+                description="build",
+                status=ExecutionTaskStatus.COMPLETED,
+                payload={"build_result": {"artifacts": [{
+                    "path": str(apk.resolve()),
+                    "relative_path": "app.apk",
+                    "size_bytes": apk.stat().st_size,
+                    "created_or_updated": True,
+                    "expected": True,
+                    "verified": True,
+                    "sha256": DeviceEngine._digest_file(apk),
+                }]}},
+            )
+            verify = ExecutionTask(
+                task_id="T002",
+                task_type=ExecutionTaskType.VERIFY,
+                description="desktop verify",
+                status=ExecutionTaskStatus.COMPLETED,
+                payload={"verification_result": {"success": True}},
+            )
+            phone = ExecutionTask(
+                task_id="T003",
+                task_type=ExecutionTaskType.DEVICE_VERIFY,
+                description="grouped runtime",
+                requires_phone=True,
+                payload={"requirements": [
+                    "Disable Collector Mode live and reach Online Home.",
+                    "Verify artwork and playback regressions.",
+                ]},
+            )
+            queue = ExecutionQueue(goal="Collector Mode runtime crash", tasks=[build, verify, phone])
+            answers = iter(["PASS", "Observed transition."])
+            engine = DeviceEngine(
+                runner=runner,
+                popen_factory=lambda *a, **k: CrashProcess(k["stdout"]),
+                input_fn=lambda prompt: next(answers),
+                print_fn=lambda *values: None,
+            )
+            engine.find_adb = lambda: "adb"
+            engine.package_name = lambda apk_path, configured="": "iad1tya.echo.music.debug"
+            result = engine.run_grouped_block(queue, interactive=True)
+            assert result.success is False
+            assert len(result.checks) == 1
+            assert result.checks[0]["status"] == "FAIL"
+            assert "automatically detected NullPointerException" in result.checks[0]["note"]
+            assert phone.status == ExecutionTaskStatus.FAILED
+        finally:
+            os.chdir(previous)
+
+
+
+
+def test_runtime_crash_compiler_ignores_overlapping_required_record_count() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        project, logcat = _create_custom_handler_crash_evidence_fixture(Path(temp))
+        goal = _runtime_crash_goal(logcat)
+        investigation = investigate_request(str(project), goal)
+        assert investigation["adequate"] is True
+        layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, goal)
+        extra_source = project / "app" / "src" / "main" / "kotlin" / "com" / "music" / "echo" / "ui" / "screens" / "RedundantHomeEvidence.kt"
+        extra_source.parent.mkdir(parents=True, exist_ok=True)
+        extra_source.write_text("fun redundantHomeEvidence() = Screens.Home.route\n", encoding="utf-8")
+        extra = EvidenceRecord(
+            evidence_id="E99",
+            name=extra_source.name,
+            path=str(extra_source),
+            lines=extra_source.read_text(encoding="utf-8").splitlines(),
+            total_lines=1,
+            required_for_decision=True,
+            coverage_tags=["online_home_reachability"],
+            artifact_kind="source",
+        )
+        records.append(extra)
+        facts = layer._deterministic_stage_a_payload(goal, records)["facts"]
+        package = layer._compile_runtime_crash_decision(goal, records, facts)
+        assert package is not None
+        assert package["decision_guard"]["action"] == "DETERMINISTIC_RUNTIME_CRASH_COMPILER"
+
+
+def test_phase7_supporting_only_batch_may_be_empty_without_model() -> None:
+    goal = (
+        "PHASE 7 RUNTIME CRASH INVESTIGATION — Collector Mode live disable "
+        "must reach Online Home; parse the captured Logcat fatal exception."
+    )
+    supporting = EvidenceRecord(
+        evidence_id="E99",
+        name="LocalPlaylistScreen.kt",
+        path="app/src/main/kotlin/com/music/echo/ui/screens/playlist/LocalPlaylistScreen.kt",
+        lines=["fun localPlaylistScreen() = true"],
+        total_lines=1,
+        required_for_decision=False,
+        coverage_tags=["navigation_graph"],
+        artifact_kind="source",
+    )
+    layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+    facts, unknowns, errors = layer._validate_fact_payload(
+        {"facts": [], "unknowns": []},
+        [supporting],
+        goal,
+    )
+    assert facts == []
+    assert unknowns == []
+    assert errors == []
+
+    supporting.required_for_decision = True
+    _, _, required_errors = layer._validate_fact_payload(
+        {"facts": [], "unknowns": []},
+        [supporting],
+        goal,
+    )
+    assert any("REQUIRED evidence" in error for error in required_errors)
+    assert any("no citation-valid facts" in error for error in required_errors)
+
+
+def test_phase7_supporting_tail_batch_is_skipped_and_resumes_without_model() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        project, logcat = _create_custom_handler_crash_evidence_fixture(Path(temp))
+        goal = _runtime_crash_goal(logcat)
+        investigation = investigate_request(str(project), goal)
+        assert investigation["adequate"] is True
+
+        class SupportingTailLayer(AICollaborationLayer):
+            def _pack_stage_a_batches(self, current_goal, current_records):
+                support = next(
+                    record for record in current_records
+                    if record.evidence_id == "E99"
+                )
+                core = [record for record in current_records if record is not support]
+                return super()._pack_stage_a_batches(current_goal, core) + [[support]]
+
+        client = ExactRuntimeDecisionClient()
+        layer = SupportingTailLayer(client, RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, goal)
+        support_path = project / "app" / "src" / "main" / "kotlin" / "com" / "music" / "echo" / "ui" / "screens" / "playlist" / "LocalPlaylistScreen.kt"
+        support_path.parent.mkdir(parents=True, exist_ok=True)
+        support_path.write_text("fun localPlaylistScreen() = true\n", encoding="utf-8")
+        records.append(
+            EvidenceRecord(
+                evidence_id="E99",
+                name=support_path.name,
+                path=str(support_path),
+                lines=["fun localPlaylistScreen() = true"],
+                total_lines=1,
+                required_for_decision=False,
+                coverage_tags=["navigation_graph"],
+                artifact_kind="source",
+                relevance_score=1,
+            )
+        )
+
+        previous = Path.cwd()
+        os.chdir(temp)
+        try:
+            package = layer.request_decision_package(
+                "", investigation, goal, records
+            )
+            assert client.calls == 0
+            assert package["decision_guard"]["action"] == "DETERMINISTIC_RUNTIME_CRASH_COMPILER"
+            checkpoint = layer._load_decision_checkpoint(goal, records)
+            empty_batches = [
+                saved for saved in checkpoint.get("completed_batches", {}).values()
+                if saved.get("record_ids") == ["E99"]
+            ]
+            assert len(empty_batches) == 1
+            assert empty_batches[0].get("facts") == []
+
+            resumed = layer.request_decision_package(
+                "", investigation, goal, records
+            )
+            assert client.calls == 0
+            assert resumed["decision_guard"]["action"] == "DETERMINISTIC_RUNTIME_CRASH_COMPILER"
+        finally:
+            os.chdir(previous)
+
+
+def test_runtime_crash_multiline_expression_compiles_and_patches() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        project, logcat = _create_custom_handler_crash_evidence_fixture(Path(temp))
+        source = next(project.rglob("MainActivity.kt"))
+        lines = source.read_text(encoding="utf-8").splitlines()
+        lines[626:627] = [
+            "navigationItems",
+            "    .firstOrNull { it.route == currentRoute }",
+            "    !!.route",
+        ]
+        source.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
+        goal = _runtime_crash_goal(logcat)
+        investigation = investigate_request(str(project), goal)
+        assert investigation["adequate"] is True
+        layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, goal)
+        package = layer.request_decision_package("", investigation, goal, records)
+        assert package["decision_guard"]["action"] == "DETERMINISTIC_RUNTIME_CRASH_COMPILER"
+        target_record = next(
+            record for record in records
+            if Path(record.path).name.lower() == "mainactivity.kt"
+        )
+        task = SimpleNamespace(
+            task_id="T001",
+            targets=[target_record.path],
+            description="In MainActivity.kt:627 replace the null-unsafe navigationItems.firstOrNull route lookup with the approved null-safe fallback.",
+            payload={},
+        )
+        engine = ImplementationEngine(NeverCallClient(), FakeRouter())
+        patch = engine.generate_patch(str(project), goal, task)
+        assert patch.model == "deterministic-runtime-crash-implementation"
+        assert len(patch.changes) == 1
+        assert "\n" in patch.changes[0]["old_text"] or "\r" in patch.changes[0]["old_text"]
+        review_changes = [dict(patch.changes[0])]
+        review_changes[0]["relative_path"] = (
+            "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+        )
+        review = CodeReviewEngine(NeverCallClient(), FakeRouter()).review(
+            goal=goal,
+            task_description=task.description,
+            applied_changes=review_changes,
+        )
+        assert review.approved is True
+
+def test_console_output_is_utf8_safe_under_cp1252_environment() -> None:
+    script = (
+        "from support.console import configure_console_output; "
+        "configure_console_output(); "
+        "print('\u2705 \u26a0 \u2192 \u2014')"
+    )
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "cp1252"
+    env["PYTHONUTF8"] = "0"
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=Path(__file__).resolve().parent,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
+    assert "UnicodeEncodeError" not in result.stderr.decode("utf-8", errors="replace")
+    expected = "✅ ⚠ → —\n".encode("utf-8")
+    normalized_stdout = result.stdout.replace(b"\r\n", b"\n")
+    assert normalized_stdout == expected, repr(result.stdout)
+    simulated_windows_stdout = expected.replace(b"\n", b"\r\n")
+    assert simulated_windows_stdout.replace(b"\r\n", b"\n") == expected
+
+
+
+def test_daisy34_machine_profile_contract() -> None:
+    profile = json.loads((Path(__file__).resolve().parent / "machine_profile.json").read_text(encoding="utf-8"))
+    assert profile["computer_name"] == "DAISY34"
+    assert profile["username"] == "91939"
+    assert profile["python_version"] == "3.12.10"
+    assert profile["cmd_code_page_before_installer"] == 437
+    assert profile["python_default_stdout_encoding"] == "cp1252"
+    assert profile["runtime_logcat_size"] == 30011498
+    assert profile["runtime_logcat_sha256"] == "F82725C263DA4B919752CEB6460741C02304F1AE2447586A2069D16508D898B1"
+    assert profile["main_activity_sha256"] == "87A8F98F7D32CAC76040217C9653C6A7E1BAA2C608C2698A6BBE130302FD39E3"
+
+
+def test_machine_preflight_simulation_uses_preserved_real_logcat() -> None:
+    candidates = [
+        Path.cwd() / "workspace_logs" / "device" / "20260718-123147-048270-UTC-logcat.txt",
+        Path("/mnt/data/20260718-123147-048270-UTC-logcat.txt"),
+    ]
+    logcat = next((item for item in candidates if item.is_file()), None)
+    if logcat is None:
+        raise AssertionError("The preserved real Phase 7 Logcat is required for machine-preflight acceptance.")
+    fixture = Path(__file__).resolve().parent / "release_validation" / "DAISY34-MainActivity.kt"
+    assert fixture.is_file()
+    assert sha256(fixture.read_bytes()).hexdigest().upper() == "87A8F98F7D32CAC76040217C9653C6A7E1BAA2C608C2698A6BBE130302FD39E3"
+
+    with tempfile.TemporaryDirectory() as temp:
+        simulation = Path(temp)
+        source = simulation / "ECHO_REPOSITORY" / "app" / "src" / "main" / "kotlin" / "com" / "music" / "echo"
+        source.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(fixture, source / "MainActivity.kt")
+        constants = source / "constants"
+        constants.mkdir(parents=True, exist_ok=True)
+        (constants / "PreferenceKeys.kt").write_text(
+            'val CollectorModeKey = booleanPreferencesKey("collectorMode")\n',
+            encoding="utf-8",
+        )
+        settings = source / "ui" / "screens" / "settings"
+        settings.mkdir(parents=True, exist_ok=True)
+        (settings / "ContentSettings.kt").write_text(
+            "fun ContentSettings(collectorMode: Boolean, onCollectorModeChange: (Boolean) -> Unit) {\n"
+            "    onClick = { onCollectorModeChange(!collectorMode) }\n"
+            "    val onlineHome = Screens.Home.route\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        library = source / "ui" / "screens" / "library"
+        library.mkdir(parents=True, exist_ok=True)
+        (library / "LibraryScreen.kt").write_text(
+            "fun LibraryScreen() { val collectorMode = rememberPreference(CollectorModeKey, false) }\n",
+            encoding="utf-8",
+        )
+        screens = source / "ui" / "screens"
+        (screens / "HomeScreen.kt").write_text(
+            "fun HomeScreen(navController: Any) { val anonymousOnlineHome = true }\n",
+            encoding="utf-8",
+        )
+        (screens / "NavigationBuilder.kt").write_text(
+            "fun navigationBuilder() { composable(Screens.Home.route) { HomeScreen(navController) } }\n",
+            encoding="utf-8",
+        )
+        playlist = screens / "playlist"
+        playlist.mkdir(parents=True, exist_ok=True)
+        (playlist / "OnlinePlaylistScreen.kt").write_text(
+            "fun OnlinePlaylistScreen() { val route = Screens.Home.route }\n",
+            encoding="utf-8",
+        )
+        player = source / "ui" / "player"
+        player.mkdir(parents=True, exist_ok=True)
+        (player / "Player.kt").write_text(
+            "fun Player() { val runtimeNavigationMode = true }\n",
+            encoding="utf-8",
+        )
+        updater = source / "echomusic" / "updater"
+        updater.mkdir(parents=True, exist_ok=True)
+        (updater / "echomusicupdater.kt").write_text(
+            "fun updater() { val runtimeNavigationMode = true }\n",
+            encoding="utf-8",
+        )
+        (simulation / "ECHO_REPOSITORY" / "CHANGELOG.md").write_text(
+            "Collector Mode live disable crash; Online Home investigation.\n",
+            encoding="utf-8",
+        )
+        target = simulation / "CURRENT_AGENT" / "workspace_logs" / "device" / logcat.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(logcat, target)
+        result = subprocess.run(
+            [sys.executable, "machine_preflight.py", "--simulation-root", str(simulation)],
+            cwd=Path(__file__).resolve().parent,
+            env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+        )
+        assert result.returncode == 0, result.stdout.decode("utf-8", errors="replace") + result.stderr.decode("utf-8", errors="replace")
+        output = result.stdout.decode("utf-8", errors="replace")
+        assert "MACHINE VALIDATION: PASS" in output
+        assert "Real Phase 7 DECIDE no-model gate: PASS" in output
+        assert "Exact implementation and review gate: PASS" in output
+
 def main() -> int:
     tests = [
+        test_daisy34_machine_profile_contract,
+        test_runtime_crash_compiler_ignores_overlapping_required_record_count,
+        test_phase7_supporting_only_batch_may_be_empty_without_model,
+        test_phase7_supporting_tail_batch_is_skipped_and_resumes_without_model,
+        test_runtime_crash_multiline_expression_compiles_and_patches,
+        test_machine_preflight_simulation_uses_preserved_real_logcat,
+        test_console_output_is_utf8_safe_under_cp1252_environment,
         test_build_resolution,
         test_specific_task_supersedes_accidental_generic_build,
         test_phase7_long_goal_schedules_only_approved_variant,
@@ -4812,12 +5870,26 @@ def main() -> int:
         test_runtime_crash_custom_handler_logcat_is_detected,
         test_runtime_crash_custom_handler_stage_a_cites_real_exception,
         test_runtime_crash_vendor_noise_does_not_satisfy_gate,
+        test_large_runtime_evidence_streams_and_preserves_lines,
+        test_large_runtime_without_fatal_reports_exact_status,
+        test_runtime_block_isolates_real_crash_from_vendor_noise,
+        test_runtime_semantic_gate_rejects_repeated_false_root_cause,
+        test_runtime_semantic_gate_accepts_exact_root_cause,
+        test_runtime_source_frame_window_survives_dense_realistic_source,
+        test_preserved_real_phase7_logcat_production_path,
+        test_preserved_real_phase7_reaches_valid_decide_package,
+        test_runtime_crash_global_surface_reconciliation_across_batches,
+        test_runtime_crash_full_source_recovery_handles_windows_nested_real_shape,
+        test_runtime_crash_stage_b_compiles_without_model,
+        test_runtime_crash_implementation_and_review_use_no_model,
+        test_grouped_runtime_queue_excludes_desktop_and_closure_steps,
+        test_grouped_device_block_fails_fast_on_captured_crash,
         test_stage_b_factset_fingerprint_rejects_stale_package,
     ]
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v2.5.1 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v3.4.1 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

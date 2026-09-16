@@ -12,6 +12,8 @@ import subprocess
 import zipfile
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 
+from support.runtime_evidence import load_runtime_evidence
+
 
 @dataclass
 class DeviceState:
@@ -556,6 +558,37 @@ class DeviceEngine:
                     note = self.input_fn("Evidence note (brief): ").strip()
                 else:
                     answer, note = "PASS", "Offline test observer accepted."
+                # The owner observation can never override captured crash evidence.
+                # Flush the shared descriptor, then stream only the fatal block.
+                try:
+                    if handle is not None:
+                        handle.flush()
+                    crash = load_runtime_evidence(
+                        str(logcat_path),
+                        request_text=queue.goal,
+                    )
+                except Exception as error:
+                    crash = None
+                    evidence.append(
+                        "Runtime crash fail-fast inspection error: " + str(error)
+                    )
+                if crash is not None and crash.status == "selected_crash_block":
+                    answer = "FAIL"
+                    exception = (
+                        crash.exception_types[0].rsplit(".", 1)[-1]
+                        if crash.exception_types
+                        else "fatal runtime crash"
+                    )
+                    source_refs = [
+                        f"{name}:{line}"
+                        for name, lines in crash.source_references.items()
+                        for line in lines
+                    ]
+                    frame = source_refs[0] if source_refs else "unknown source frame"
+                    note = (
+                        f"Workspace automatically detected {exception} at {frame}; "
+                        "remaining runtime checks were stopped."
+                    )
                 checks.append({
                     "requirement": requirement,
                     "status": answer,
@@ -563,6 +596,7 @@ class DeviceEngine:
                 })
                 if answer == "FAIL":
                     failures.append(f"Runtime check failed: {requirement} | {note}")
+                    break
                 elif answer == "SKIP":
                     failures.append(f"Runtime check not verified: {requirement} | {note}")
 
@@ -589,7 +623,7 @@ class DeviceEngine:
             item.get("status") == "PASS" for item in checks
         )
         report = {
-            "version": "2.5.1",
+            "version": "3.1.0",
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "success": success,
             "serial": serial,

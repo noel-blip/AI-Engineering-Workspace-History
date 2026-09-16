@@ -1,3 +1,6 @@
+from support.console import configure_console_output
+configure_console_output()
+
 import argparse
 import json
 import os
@@ -544,7 +547,7 @@ def run_legacy_chat(
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
-        description="AI Engineering Workspace v2.5.1 Custom Crash Evidence Investigation"
+        description="AI Engineering Workspace v3.4.1 DAISY34 Machine-Validated Recovery"
     )
     parser.add_argument(
         "--legacy-chat",
@@ -558,7 +561,7 @@ def main() -> None:
     args = parse_arguments()
 
     print("=" * 52)
-    print("AI Engineering Workspace v2.5.1 — Custom Crash Evidence Investigation")
+    print("AI Engineering Workspace v3.4.1 — DAISY34 Machine-Validated Recovery")
     print("=" * 52)
 
     config = load_config()

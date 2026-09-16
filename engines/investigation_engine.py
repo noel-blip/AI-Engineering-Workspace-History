@@ -3,16 +3,20 @@ import re
 from typing import Dict, Iterable, List, Sequence, Set, Tuple
 
 from support.source_finder import build_file_context, read_file, scan_project
+from support.runtime_evidence import (
+    RUNTIME_EVIDENCE_EXTENSIONS,
+    RuntimeEvidenceResult,
+    load_runtime_evidence,
+    summarize_statuses,
+)
 
 
 MAX_FILES = 12
 MAX_DOCUMENTATION_FILES = 1
-MAX_EXTERNAL_EVIDENCE_SIZE = 8 * 1024 * 1024
 MIN_SOURCE_RELEVANCE_SCORE = 18
 MIN_SUPPORTING_RELEVANCE_SCORE = 10
 
 DOCUMENTATION_EXTENSIONS = {".md"}
-RUNTIME_EVIDENCE_EXTENSIONS = {".txt", ".log", ".json", ".trace", ".out"}
 
 STOP_WORDS = {
     "the", "this", "that", "with", "from", "into", "about", "there",
@@ -116,37 +120,37 @@ def _clean_explicit_path(value: str) -> str:
     return cleaned.rstrip(".,);]")
 
 
-def _explicit_evidence_paths(user_request: str) -> List[str]:
-    """Return readable explicit runtime-evidence paths named by the owner.
+def _explicit_evidence_results(user_request: str) -> List[RuntimeEvidenceResult]:
+    """Inspect every explicitly named runtime-evidence path.
 
-    These paths may live outside the selected project (for example under the
-    Workspace's preserved device logs). They are read-only evidence and are
-    never discovered by recursively scanning unrelated directories.
+    Large Logcat files are streamed and reduced to one bounded, line-numbered
+    fatal block. No named path is silently discarded.
     """
 
-    request = user_request or ""
-    raw = WINDOWS_EVIDENCE_PATH_PATTERN.findall(request)
-    raw.extend(POSIX_EVIDENCE_PATH_PATTERN.findall(request))
-    paths: List[str] = []
-    seen = set()
-    for value in raw:
-        candidate = _clean_explicit_path(value)
-        key = os.path.normcase(os.path.abspath(candidate))
-        if key in seen:
-            continue
-        seen.add(key)
+    results: List[RuntimeEvidenceResult] = []
+    for candidate in _named_evidence_paths(user_request):
         extension = os.path.splitext(candidate)[1].lower()
         if extension not in RUNTIME_EVIDENCE_EXTENSIONS:
+            results.append(
+                RuntimeEvidenceResult(
+                    path=os.path.abspath(candidate),
+                    status="unsupported_extension",
+                    reason=f"unsupported extension: {extension or '[none]'}",
+                )
+            )
             continue
-        if not os.path.isfile(candidate):
-            continue
-        try:
-            if os.path.getsize(candidate) > MAX_EXTERNAL_EVIDENCE_SIZE:
-                continue
-        except OSError:
-            continue
-        paths.append(os.path.abspath(candidate))
-    return paths
+        results.append(load_runtime_evidence(candidate, user_request))
+    return results
+
+
+def _explicit_evidence_paths(user_request: str) -> List[str]:
+    """Compatibility helper returning selected runtime-evidence paths."""
+
+    return [
+        result.path
+        for result in _explicit_evidence_results(user_request)
+        if result.selected
+    ]
 
 
 def _named_evidence_paths(user_request: str) -> List[str]:
@@ -684,15 +688,25 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
 
     scanned_files = scan_project(project_path)
     named_external_paths = _named_evidence_paths(user_request)
-    readable_external_paths = _explicit_evidence_paths(user_request)
+    external_results = _explicit_evidence_results(user_request)
+    readable_external_paths = [
+        result.path for result in external_results if result.selected
+    ]
     external_files = [
         {
-            "name": os.path.basename(path),
-            "path": path,
-            "extension": os.path.splitext(path)[1].lower(),
+            "name": os.path.basename(result.path),
+            "path": result.path,
+            "extension": os.path.splitext(result.path)[1].lower(),
             "external_evidence": True,
+            "content_override": result.content,
+            "original_line_start": result.original_line_start,
+            "original_total_lines": result.original_total_lines,
+            "runtime_evidence_status": result.status,
+            "runtime_exception_types": list(result.exception_types),
+            "runtime_failed_symbols": list(result.failed_symbols),
         }
-        for path in readable_external_paths
+        for result in external_results
+        if result.selected
     ]
     explicit_names = _explicit_filenames(user_request)
     goal_terms = _meaningful_terms(user_request)
@@ -705,8 +719,8 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
     runtime_source_refs: Dict[str, List[int]] = {}
     if _is_runtime_crash_request(user_request):
         for external_info in external_files:
-            external_content = read_file(str(external_info.get("path", "")))
-            if external_content is None:
+            external_content = str(external_info.get("content_override", ""))
+            if not external_content:
                 continue
             for name, numbers in _runtime_source_references(
                 external_content.splitlines()
@@ -720,7 +734,10 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
     unreadable: List[str] = []
 
     for file_info in external_files + scanned_files:
-        content = read_file(str(file_info.get("path", "")))
+        override = file_info.get("content_override")
+        content = str(override) if override is not None else read_file(
+            str(file_info.get("path", ""))
+        )
         if content is None:
             unreadable.append(str(file_info.get("path", "")))
             continue
@@ -830,18 +847,22 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
         }
     )
     if _is_runtime_crash_request(user_request):
-        missing_named_paths = [
-            path for path in named_external_paths if not os.path.isfile(path)
-        ]
-        if missing_named_paths:
+        blocking_statuses = {
+            "missing", "not_a_file", "unsupported_extension",
+            "permission_denied", "metadata_failed", "decode_failed",
+            "read_failed", "no_fatal_block_found",
+        }
+        for result in external_results:
+            if result.status not in blocking_statuses:
+                continue
             adequacy_errors.append(
-                "Named runtime evidence path(s) are missing or unreadable: "
-                + ", ".join(missing_named_paths)
-                + "."
+                "Named runtime evidence is missing or unreadable: "
+                f"{result.path} | status={result.status} | "
+                f"reason={result.reason or 'unspecified'}."
             )
         if not runtime_files:
             adequacy_errors.append(
-                "Runtime-crash investigation requires the explicitly named Logcat/device evidence, but no readable runtime evidence was selected."
+                "Runtime-crash investigation requires explicitly named runtime evidence, but none was selected."
             )
 
     missing_coverage = [
@@ -867,6 +888,19 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
             print()
     else:
         print("No matching files found.")
+
+    if external_results:
+        print("Named runtime evidence status:")
+        for result in external_results:
+            details = f"status={result.status}"
+            if result.file_size:
+                details += f", bytes={result.file_size}"
+            if result.original_line_start > 1:
+                details += f", extracted_start_line={result.original_line_start}"
+            if result.reason:
+                details += f", reason={result.reason}"
+            print(f"- {result.path} | {details}")
+        print()
 
     if required_coverage:
         print("Required architecture coverage:")
@@ -929,6 +963,9 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
         "query_terms": goal_terms,
         "identifier_terms": identifiers,
         "scanned_file_count": len(scanned_files),
-        "unreadable_file_count": len(unreadable) + len([p for p in named_external_paths if not os.path.isfile(p)]),
+        "unreadable_file_count": len(unreadable) + len([
+            result for result in external_results if not result.selected
+        ]),
         "external_evidence_paths": readable_external_paths,
+        "external_evidence_statuses": summarize_statuses(external_results),
     }

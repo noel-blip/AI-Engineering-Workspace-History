@@ -716,6 +716,148 @@ Rules:
 
 
     @classmethod
+    def _runtime_crash_guard_review(
+        cls,
+        goal: str,
+        changes: Sequence[Dict[str, str]],
+    ) -> Optional[CodeReviewResult]:
+        lower = (goal or "").lower()
+        if not (
+            "runtime crash investigation" in lower
+            and "collector mode" in lower
+        ):
+            return None
+        if len(changes) != 1:
+            return CodeReviewResult(
+                approved=False,
+                status="BLOCKED",
+                summary="The proven runtime crash permits exactly one source change.",
+                findings=[
+                    CodeReviewFinding(
+                        severity="HIGH",
+                        requirement="Change only one MainActivity expression.",
+                        evidence=f"Applied change count: {len(changes)}",
+                        recommendation="Rollback and apply only the exact null-safe route expression.",
+                    )
+                ],
+                model="deterministic-runtime-crash-code-review",
+                attempts=0,
+            )
+        change = changes[0]
+        if not change["relative_path"].replace("\\", "/").endswith(
+            "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+        ):
+            return CodeReviewResult(
+                approved=False,
+                status="BLOCKED",
+                summary="The proven crash fix targeted an unapproved file.",
+                findings=[
+                    CodeReviewFinding(
+                        severity="HIGH",
+                        requirement="Modify MainActivity.kt only.",
+                        evidence=change["relative_path"],
+                        recommendation="Rollback every non-MainActivity change.",
+                    )
+                ],
+                model="deterministic-runtime-crash-code-review",
+                attempts=0,
+            )
+
+        contracts = [
+            {
+                "unsafe": re.compile(
+                    r"navigationItems\s*\.\s*map\s*\{\s*"
+                    r"it\s*\.\s*route\s*\}\s*\.\s*toSet\s*\(\s*\)",
+                    re.DOTALL,
+                ),
+                "safe": "navigationItems.mapNotNull { it?.route }.toSet()",
+                "recommendation": (
+                    "Use mapNotNull with it?.route and preserve the existing toSet()."
+                ),
+                "summary": (
+                    "The one-expression MainActivity patch filters the captured "
+                    "null Screens entry before reading route and preserves route-set behavior."
+                ),
+            },
+            {
+                "unsafe": re.compile(
+                    r"navigationItems\s*\.\s*firstOrNull\s*\{\s*"
+                    r"it\s*\.\s*route\s*==\s*currentRoute\s*\}\s*"
+                    r"!!\s*\.\s*route",
+                    re.DOTALL,
+                ),
+                "safe": (
+                    "navigationItems.firstOrNull { it.route == currentRoute }?.route "
+                    "?: navigationItems.firstOrNull()?.route ?: Screens.Home.route"
+                ),
+                "recommendation": (
+                    "Use matching route, first available route, then Screens.Home.route."
+                ),
+                "summary": (
+                    "The one-expression MainActivity patch removes the captured "
+                    "forced route dereference and adds a bounded top-level fallback."
+                ),
+            },
+        ]
+
+        old_text = change["old_text"]
+        new_text = change["new_text"]
+        matched = [contract for contract in contracts if contract["unsafe"].fullmatch(old_text.strip())]
+        findings: List[CodeReviewFinding] = []
+        if len(matched) != 1:
+            findings.append(
+                CodeReviewFinding(
+                    severity="HIGH",
+                    requirement="Remove one exact supported Screens.getRoute null-dereference expression.",
+                    evidence=old_text[:500],
+                    recommendation="Rollback and replace only the exact expression at MainActivity.kt:627.",
+                )
+            )
+            contract = None
+        else:
+            contract = matched[0]
+
+        if contract is not None:
+            normalized_new = re.sub(r"\s+", "", new_text)
+            normalized_safe = re.sub(r"\s+", "", contract["safe"])
+            if normalized_new != normalized_safe:
+                findings.append(
+                    CodeReviewFinding(
+                        severity="HIGH",
+                        requirement="Use the exact bounded null-safe replacement.",
+                        evidence=new_text[:500],
+                        recommendation=contract["recommendation"],
+                    )
+                )
+            if any(item["unsafe"].search(new_text) for item in contracts):
+                findings.append(
+                    CodeReviewFinding(
+                        severity="HIGH",
+                        requirement="The replacement must not retain a supported null-producing expression.",
+                        evidence=new_text[:500],
+                        recommendation=contract["recommendation"],
+                    )
+                )
+
+        if findings:
+            return CodeReviewResult(
+                approved=False,
+                status="BLOCKED",
+                summary="The exact runtime-crash correction contract was not satisfied.",
+                findings=findings,
+                model="deterministic-runtime-crash-code-review",
+                attempts=0,
+            )
+        return CodeReviewResult(
+            approved=True,
+            status="APPROVED",
+            summary=contract["summary"],
+            findings=[],
+            model="deterministic-runtime-crash-code-review",
+            attempts=0,
+        )
+
+    @classmethod
     def _phase7_transition_review(
         cls,
         goal: str,
@@ -865,6 +1007,10 @@ Rules:
                 model="deterministic-contract-review",
                 attempts=0,
             )
+
+        runtime_result = self._runtime_crash_guard_review(goal, changes)
+        if runtime_result is not None:
+            return runtime_result
 
         phase7_result = self._phase7_transition_review(goal, changes)
         if phase7_result is not None:

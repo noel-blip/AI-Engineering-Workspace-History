@@ -140,6 +140,36 @@ class ExecutionEngine:
         "ui",
     }
 
+    DESKTOP_OR_CLOSURE_MARKERS = {
+        "desktop",
+        "gradle",
+        "build",
+        "apk",
+        "sha-256",
+        "archive integrity",
+        "manifest/dex",
+        "repository diff",
+        "repository scope",
+        "source scope",
+        "documentation",
+        "learning",
+        "commit",
+        "git closure",
+        "rollback information",
+        "evaluation records",
+        "project documents",
+    }
+
+    EXPLICIT_PHONE_MARKERS = {
+        "adb",
+        "device block",
+        "device verification",
+        "phone block",
+        "phone verification",
+        "on the phone",
+        "logcat",
+    }
+
     TRANSIENT_BUILD_MARKERS = (
         "gradle daemon disappeared",
         "daemon disappeared unexpectedly",
@@ -252,7 +282,17 @@ class ExecutionEngine:
     @classmethod
     def _runtime_behavior_requirement(cls, text: str) -> bool:
         lower = text.lower()
-        return any(keyword in lower for keyword in cls.RUNTIME_BEHAVIOR_KEYWORDS)
+        explicit_phone = any(
+            marker in lower for marker in cls.EXPLICIT_PHONE_MARKERS
+        )
+        desktop_or_closure = any(
+            marker in lower for marker in cls.DESKTOP_OR_CLOSURE_MARKERS
+        )
+        if desktop_or_closure and not explicit_phone:
+            return False
+        return explicit_phone or any(
+            keyword in lower for keyword in cls.RUNTIME_BEHAVIOR_KEYWORDS
+        )
 
     @staticmethod
     def _task_key(

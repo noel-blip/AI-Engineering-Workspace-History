@@ -1,4 +1,41 @@
+## v3.4.1 — Optional Supporting Batch Recovery — July 18, 2026
+
+- Fixed the exact v3.4.0 DAISY34 pre-install failure where an optional supporting-only Stage-A batch with zero citation-valid facts was treated as fatal.
+- Empty Stage-A output is accepted only for non-required Phase-7 supporting batches.
+- Required empty batches, invalid facts, and globally missing architecture surfaces still block.
+- Added acceptance coverage for first-run skip, checkpoint resume, and required-batch rejection.
+- Full forced-CP1252 suite: 104/104 PASS.
+
+## v3.4.0 — DAISY34 Machine-Validated Installation — July 18, 2026
+
+- Targets the collected DAISY34 machine profile: Windows build 10.0.26200, CMD code page 437, Python 3.12.10 at the exact installed path, and Android Studio JBR Java 21.
+- Validates an isolated candidate before replacing the active Agent.
+- Runs the exact preserved 30,011,498-byte Phase 7 Logcat and current Echo Music repository through production investigation and deterministic DECIDE.
+- Verifies the current MainActivity SHA-256 before activation.
+- Forces UTF-8 for every Python entry point while preserving the original CMD code page after installation.
+- Runs a post-install machine validation and automatically restores the previous Agent if activation changes behavior.
+- Retains the v3.2.2 full-source recovery that repairs missing `online_home_reachability` from exact current source without a model retry.
+- Adds machine-profile and machine-preflight regression tests.
+
+## v3.2.1 — Windows Acceptance Line-Ending Correction — July 18, 2026
+
+- Corrected the Windows console-encoding acceptance test to compare normalized raw UTF-8 bytes, allowing Windows CRLF without weakening the Unicode safety requirement.
+- No production Workspace behavior changed from v3.2.0.
+
 # Changelog
+
+## v3.2.1 — Production Runtime Recovery — July 18, 2026
+
+- Replaced whole-file runtime ingestion with streaming bounded crash-block extraction.
+- Added the preserved 30,011,498-byte Phase 7 Logcat to mandatory production acceptance.
+- Bound the captured `NullPointerException`, `Screens.getRoute()`, and `MainActivity.kt:627` to current source evidence.
+- Added deterministic runtime-crash DECIDE, implementation, and code-review compilers for the exact proven expression.
+- Rejected conflicting exception names, failed symbols, source frames, VERIFY_ONLY, and stale decision checkpoints.
+- Isolated desktop/closure requirements from grouped phone verification.
+- Added automatic device fail-fast and stopped remaining runtime checks after a captured fatal crash.
+- Added global Stage-A surface reconciliation across arbitrary evidence batch layouts.
+- Added a production regression that reproduces the previously repeated `online_home_reachability` omission and verifies deterministic repair without any model call.
+- Expanded consolidated acceptance to 96 tests.
 
 ## v2.5.1 — Custom Crash Evidence Investigation — July 18, 2026
 

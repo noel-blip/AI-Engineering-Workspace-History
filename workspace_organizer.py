@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from support.console import configure_console_output
+configure_console_output()
+
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from hashlib import sha256

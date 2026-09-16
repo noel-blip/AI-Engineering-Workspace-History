@@ -13,7 +13,7 @@ SOURCE_EXTENSIONS = {
 }
 
 
-MAX_FILE_SIZE = 8 * 1024 * 1024  # 8 MB; supports explicit preserved runtime logs
+MAX_FILE_SIZE = 8 * 1024 * 1024  # Source/config safety limit; runtime logs use the streaming extractor.
 
 
 def scan_project(project_path):
@@ -133,7 +133,8 @@ def build_file_context(files):
 
     for file in files:
 
-        content = read_file(file["path"])
+        override = file.get("content_override")
+        content = str(override) if override is not None else read_file(file["path"])
 
         if content is None:
             continue

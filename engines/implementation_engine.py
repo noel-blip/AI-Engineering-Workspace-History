@@ -637,6 +637,129 @@ Rules:
 
 
     @staticmethod
+    def _runtime_crash_request(
+        goal: str,
+        task_description: str,
+        targets: Sequence[str],
+    ) -> bool:
+        lower = (goal or "").lower()
+        task_lower = (task_description or "").lower()
+        normalized_targets = [
+            str(value).replace("\\", "/").lower() for value in targets
+        ]
+        return (
+            "runtime crash investigation" in lower
+            and "collector mode" in lower
+            and "mainactivity.kt" in " ".join(normalized_targets)
+            and (
+                "navigationitems.firstornull" in task_lower
+                or "mainactivity.kt:627" in task_lower
+                or "line 627" in task_lower
+            )
+        )
+
+    def _runtime_crash_patch(
+        self,
+        project_root: Path,
+        goal: str,
+        task,
+        targets: List[str],
+    ) -> Optional[ImplementationPatch]:
+        if not self._runtime_crash_request(goal, task.description, targets):
+            return None
+        if len(targets) != 1:
+            raise ValueError(
+                "Deterministic runtime-crash implementation requires exactly "
+                "one MainActivity.kt target."
+            )
+        relative_path = targets[0]
+        target = self._safe_target(project_root, relative_path)
+        source = target.read_text(encoding="utf-8")
+
+        contracts = [
+            {
+                "kind": "nullable_navigation_item_map",
+                "pattern": re.compile(
+                    r"navigationItems\s*\.\s*map\s*\{\s*"
+                    r"it\s*\.\s*route\s*\}\s*\.\s*toSet\s*\(\s*\)",
+                    re.DOTALL,
+                ),
+                "safe": "navigationItems.mapNotNull { it?.route }.toSet()",
+            },
+            {
+                "kind": "forced_first_or_null_route",
+                "pattern": re.compile(
+                    r"navigationItems\s*\.\s*firstOrNull\s*\{\s*"
+                    r"it\s*\.\s*route\s*==\s*currentRoute\s*\}\s*"
+                    r"!!\s*\.\s*route",
+                    re.DOTALL,
+                ),
+                "safe": (
+                    "navigationItems.firstOrNull { it.route == currentRoute }?.route "
+                    "?: navigationItems.firstOrNull()?.route ?: Screens.Home.route"
+                ),
+            },
+        ]
+
+        all_matches = []
+        near_matches = []
+        for contract in contracts:
+            safe_compact = re.sub(r"\s+", "", contract["safe"])
+            source_compact = re.sub(r"\s+", "", source)
+            found = list(contract["pattern"].finditer(source))
+            if safe_compact in source_compact and not found:
+                return ImplementationPatch(
+                    model="deterministic-runtime-crash-implementation",
+                    changes=[],
+                    attempts=0,
+                    no_change_reason=(
+                        "The exact null-safe MainActivity route expression already exists."
+                    ),
+                )
+            for match in found:
+                start_line = source.count("\n", 0, match.start()) + 1
+                end_line = source.count("\n", 0, match.end()) + 1
+                distance = 0 if start_line <= 627 <= end_line else min(
+                    abs(627 - start_line), abs(627 - end_line)
+                )
+                item = (distance, start_line, contract, match)
+                all_matches.append(item)
+                if distance <= 12:
+                    near_matches.append(item)
+
+        matches = near_matches if near_matches else all_matches
+        if len(matches) != 1:
+            raise ValueError(
+                "Runtime-crash source contract drifted: expected exactly one "
+                "supported null-producing route expression, "
+                f"found {len(matches)}. No model fallback is allowed for this proven crash."
+            )
+
+        matches.sort(key=lambda item: (item[0], item[1], item[2]["kind"]))
+        _, _, contract, match = matches[0]
+        unsafe_expression = match.group(0)
+        safe_expression = contract["safe"]
+        raw = {
+            "changes": [
+                {
+                    "relative_path": relative_path,
+                    "operation": "replace_exact",
+                    "old_text": unsafe_expression,
+                    "new_text": safe_expression,
+                    "expected_occurrences": 1,
+                }
+            ]
+        }
+        changes, errors = self._validate_changes(project_root, targets, raw)
+        if errors:
+            raise ValueError("; ".join(errors))
+        return ImplementationPatch(
+            model="deterministic-runtime-crash-implementation",
+            changes=changes,
+            attempts=0,
+        )
+
+    @staticmethod
     def _phase7_transition_request(goal: str, task_description: str, targets: Sequence[str]) -> bool:
         goal_lower = (goal or "").lower()
         task_lower = (task_description or "").lower()
@@ -863,6 +986,19 @@ Rules:
         ]
         if not targets:
             raise ValueError("Implementation task has no allowed target files.")
+
+        deterministic_patch = self._runtime_crash_patch(
+            root,
+            goal,
+            task,
+            targets,
+        )
+        if deterministic_patch is not None:
+            print(
+                "Selected implementation compiler: "
+                "deterministic-runtime-crash-implementation (no model call)"
+            )
+            return deterministic_patch
 
         deterministic_patch = self._phase7_transition_patch(
             root,
