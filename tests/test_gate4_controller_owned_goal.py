@@ -393,6 +393,127 @@ class Gate4ControllerOwnedGoalTests(unittest.TestCase):
             self.assertTrue(Path(receipt["archive_path"]).is_dir())
             self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
 
+    def test_exact_failed_decide_recovers_from_legacy_state_signature_without_attempt_field(self):
+        """Replay the exact durable shape emitted by G4_FOUR_PIECE_FIX.
+
+        That older provider sealed the retry hash/bytes/max/status/kind but did not yet
+        include `attempt` in request-boundary-error details. Recovery must accept only
+        this exact legacy omission while retaining every other identity guard.
+        """
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fixture = integration_fixture.OrchestratorIntegrationTests()
+            owner, config, profile_path, request_path, runtime, provider, router = fixture._fixture(root, adopt=True)
+            request_data = json.loads(request_path.read_text(encoding="utf-8"))
+            owner_state = GitRepository(owner).inspect()
+            request_data["required_git_head"] = owner_state.head
+            request_data["required_status_sha256"] = owner_state.status_sha256
+            request_data["required_file_sha256"]["app.txt"] = sha256_bytes((owner / "app.txt").read_bytes())
+            request_path.write_text(json.dumps(request_data), encoding="utf-8")
+
+            orchestrator = WorkspaceOrchestrator(config, router=router)
+            state = orchestrator.start(profile_path, request_path)
+            task_root = Path(state.task_root)
+            for relative in ["contract", "candidate", "decision", "provider_calls/decision"]:
+                path = task_root / relative
+                if path.is_dir():
+                    import shutil
+                    shutil.rmtree(path)
+                elif path.exists():
+                    path.unlink()
+            state.completed_phases = ["UNDERSTAND"]
+            state.current_phase = "DECIDE"
+            state.verdict = "BLOCKED_PROVIDER_PROTOCOL"
+            state.contract_path = None
+            state.contract_sha256 = None
+            state.approval_path = None
+            state.completed_side_effects = []
+            state.decision = {}
+            state.failure = {
+                "phase": "DECIDE",
+                "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+                "code": "PROVIDER_PROTOCOL",
+                "message": "Provider request exceeds the configured byte boundary.",
+                "details": {
+                    "status": "BLOCKED_PROVIDER_PROTOCOL",
+                    "kind": "request_too_large",
+                    # Deliberately no `attempt`: exact legacy G4_FOUR_PIECE_FIX shape.
+                    "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+                    "request_bytes": 15550,
+                    "max_request_bytes": 14336,
+                },
+            }
+            atomic_write_json(task_root / "failure.json", state.failure)
+            orchestrator._state_store(task_root).save(state)
+            checkpoints = state.evidence["checkpointed_chunks"]
+            facts = state.evidence["fact_count"]
+
+            reopened = orchestrator.prepare_required_target_plan(
+                state.task_id,
+                "Archive the exact legacy owner-checklist retry identified by its durable request seal.",
+            )
+            self.assertEqual(reopened.current_phase, "DECIDE")
+            self.assertEqual(reopened.verdict, Verdict.PENDING.value)
+            self.assertIsNone(reopened.failure)
+            self.assertEqual(reopened.evidence["checkpointed_chunks"], checkpoints)
+            self.assertEqual(reopened.evidence["fact_count"], facts)
+            receipt = json.loads((task_root / "decision_retry_current.json").read_text(encoding="utf-8"))
+            self.assertEqual(receipt["recovery_basis"], "exact-legacy-state-boundary-signature")
+            self.assertTrue(receipt["legacy_attempt_field_missing"])
+            self.assertEqual(receipt["retry_request_sha256"], "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b")
+            self.assertEqual(receipt["retry_request_bytes"], 15550)
+            self.assertEqual(receipt["retry_request_max_bytes"], 14336)
+            self.assertTrue(Path(receipt["archive_path"]).is_dir())
+            self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
+
+    def test_legacy_missing_attempt_with_wrong_exact_hash_fails_closed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fixture = integration_fixture.OrchestratorIntegrationTests()
+            owner, config, profile_path, request_path, runtime, provider, router = fixture._fixture(root, adopt=True)
+            request_data = json.loads(request_path.read_text(encoding="utf-8"))
+            owner_state = GitRepository(owner).inspect()
+            request_data["required_git_head"] = owner_state.head
+            request_data["required_status_sha256"] = owner_state.status_sha256
+            request_data["required_file_sha256"]["app.txt"] = sha256_bytes((owner / "app.txt").read_bytes())
+            request_path.write_text(json.dumps(request_data), encoding="utf-8")
+            orchestrator = WorkspaceOrchestrator(config, router=router)
+            state = orchestrator.start(profile_path, request_path)
+            task_root = Path(state.task_root)
+            for relative in ["contract", "candidate", "decision", "provider_calls/decision"]:
+                path = task_root / relative
+                if path.is_dir():
+                    import shutil
+                    shutil.rmtree(path)
+                elif path.exists():
+                    path.unlink()
+            state.completed_phases = ["UNDERSTAND"]
+            state.current_phase = "DECIDE"
+            state.verdict = "BLOCKED_PROVIDER_PROTOCOL"
+            state.contract_path = None
+            state.contract_sha256 = None
+            state.completed_side_effects = []
+            state.failure = {
+                "phase": "DECIDE",
+                "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+                "code": "PROVIDER_PROTOCOL",
+                "message": "Provider request exceeds the configured byte boundary.",
+                "details": {
+                    "status": "BLOCKED_PROVIDER_PROTOCOL",
+                    "kind": "request_too_large",
+                    "request_sha256": "0" * 64,
+                    "request_bytes": 15550,
+                    "max_request_bytes": 14336,
+                },
+            }
+            atomic_write_json(task_root / "failure.json", state.failure)
+            orchestrator._state_store(task_root).save(state)
+            before = (task_root / "state.json").read_bytes()
+            with self.assertRaises(ContractError):
+                orchestrator.prepare_required_target_plan(state.task_id, "Wrong legacy seal must block.")
+            self.assertEqual((task_root / "state.json").read_bytes(), before)
+            self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
+
     def test_missing_attempt_files_with_wrong_state_signature_fail_closed(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

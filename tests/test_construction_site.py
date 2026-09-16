@@ -65,6 +65,25 @@ noise before
         self.assertIn("first_protocol_error_exists=False", joined)
         self.assertIn("Technical blocker: CONTRACT_INVALID", joined)
 
+    def test_recovery_failure_view_surfaces_legacy_attempt_identity(self):
+        payload = {
+            "code": "CONTRACT_INVALID",
+            "message": "Failed-DECIDE recovery does not match the exact owner-checklist retry failure.",
+            "details": {
+                "first_protocol_error_exists": False,
+                "retry_boundary_error_exists": False,
+                "state_attempt_present": False,
+                "state_attempt": None,
+                "required_request_bytes": 15550,
+                "required_max_request_bytes": 14336,
+                "required_request_sha256": "3ff87d1b",
+            },
+        }
+        joined = "\n".join(_plain_failure_lines("recovery", payload))
+        self.assertIn("state_attempt_present=False", joined)
+        self.assertIn("required_request_bytes=15550", joined)
+        self.assertIn("required_request_sha256=3ff87d1b", joined)
+
     def test_live_worksite_translates_validated_model_response_without_model_name(self):
         source = (Path(__file__).resolve().parents[1] / "workspace" / "live_progress.py").read_text(encoding="utf-8")
         self.assertIn('if action_key == "validated response"', source)

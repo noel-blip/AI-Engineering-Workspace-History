@@ -185,3 +185,12 @@ The owner launcher is also replaced by one construction-site session that filter
 - Construction tests: 314/314 PASS across all 22 modules.
 - New protection: controller-owned exact criteria, normalization receipt, bounded repair hints, exact failed-DECIDE archival, truthful retry worksite language, 30-second generic heartbeat.
 - Owner Windows acceptance and real local-model rerun: required before installation/resume authority.
+
+## Gate 4 — Legacy retry attempt omission recovery
+
+- Observed: Stage 5 still blocked after the prior signature fallback.
+- Preserved: same task, UNDERSTAND evidence, Git state, guarded Echo bytes; no later stage.
+- Proven cause: exact historical provider writer did not persist the `attempt` key in boundary details.
+- Smallest change: allow an absent attempt only for the exact immutable legacy retry seal; explicit wrong attempts and every different identity remain blocked.
+- Added evidence: real replay JSON, focused acceptance tests, durable receipt field `legacy_attempt_field_missing`.
+- Owner Windows acceptance: pending for this exact release.

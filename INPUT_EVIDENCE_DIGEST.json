@@ -568,5 +568,19 @@
     "echo_mutation": false,
     "approval": false,
     "completed_side_effects": []
+  },
+  "gate4_stage5_legacy_attempt_omission": {
+    "owner_output_name": "Pasted text(90).txt",
+    "owner_output_sha256": "72ac95758be174e38af795cfbbf0d6a8180d54115df109408c5363e7bff7b037",
+    "stage5_result": "BLOCKED_CONTRACT_INVALID",
+    "first_protocol_error_exists": false,
+    "retry_boundary_error_exists": false,
+    "historical_writer_release": "G4_FOUR_PIECE_FIX",
+    "historical_providers_py_sha256": "749382daa850b00f3a8973de87a341465ce8b77c6de621266b07bd77f007f74b",
+    "historical_boundary_record_omitted_field": "attempt",
+    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "exact_request_bytes": 15550,
+    "exact_max_request_bytes": 14336,
+    "echo_mutated": false
   }
 }

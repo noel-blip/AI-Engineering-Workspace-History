@@ -163,9 +163,14 @@ def _plain_failure_lines(kind: str, payload: Optional[dict]) -> list[str]:
         for key in (
             "first_protocol_error_exists",
             "retry_boundary_error_exists",
+            "state_attempt_present",
+            "state_attempt",
             "request_bytes",
             "max_request_bytes",
             "request_sha256",
+            "required_request_bytes",
+            "required_max_request_bytes",
+            "required_request_sha256",
         ):
             if key in details:
                 readable.append(f"{key}={details[key]}")

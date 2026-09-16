@@ -101,3 +101,11 @@ The owner did not approve. Echo was not modified. This release adds exact contra
 - Provider attempt summaries now retain both the rejected first response and any retry-boundary record.
 - Construction View now prints the concrete blocker, evidence flags, protected state, and technical code instead of a generic stop.
 - Echo mutation, approval, build, phone action, commit, and durable side effect: none.
+
+## 2026-08-03 — Legacy retry attempt-field omission
+
+Owner evidence from `G4_STAGE5_FIX` showed that all acceptance, installation, preservation, and read-only inspection stages passed, but Stage 5 still blocked with both fixed-path receipt flags false. No task or Echo state changed.
+
+Exact historical-source review then proved the blocker had been written by `G4_FOUR_PIECE_FIX`, whose request-boundary record did not yet contain an `attempt` field. The later recovery routine incorrectly required `attempt: 2` even for that older durable shape.
+
+Correction: accept the exact legacy missing-attempt shape only when the fixed message, status/kind, request hash `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`, 15,550-byte request, 14,336-byte maximum, canonical state/failure identity, no-approval/no-side-effect state, Git identity, and all guarded target bytes match. Record `exact-legacy-state-boundary-signature` in the recovery receipt. Wrong hashes and explicit wrong attempts remain blocked.

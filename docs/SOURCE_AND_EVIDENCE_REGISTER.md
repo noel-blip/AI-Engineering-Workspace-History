@@ -74,3 +74,9 @@ The full path-level source index is `context/source_index.json`; Echo and Worksp
 
 - `GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json` — exact owner Stage-5 failure: both fixed-path recovery receipts absent, return code 20, no Echo mutation, exact durable attempt-2 request seal preserved.
 - `docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md` — bounded recovery fallback, provider-attempt evidence preservation, and exact plain-language failure presentation.
+
+## Gate 4 legacy attempt-omission evidence
+
+- `GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_REAL_EVIDENCE_REPLAY.json` — owner-visible Stage-5 block plus exact historical-writer source finding.
+- `Pasted text(90).txt` — owner-visible `G4_STAGE5_FIX` worksite output; SHA-256 `72ac95758be174e38af795cfbbf0d6a8180d54115df109408c5363e7bff7b037`.
+- Historical `G4_FOUR_PIECE_FIX/workspace/providers.py` — proves the old request-boundary record omitted `attempt`; SHA-256 `749382daa850b00f3a8973de87a341465ce8b77c6de621266b07bd77f007f74b`.

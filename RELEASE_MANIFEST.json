@@ -1,11 +1,11 @@
 {
   "schema": "workspace-v7-release-manifest-1",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-LEGACY-RETRY-ATTEMPT-OMISSION-RECOVERY-CANDIDATE-20260803",
   "files": [
     {
       "path": "docs/ACCEPTANCE_MATRIX.md",
-      "size_bytes": 13158,
-      "sha256": "988df7908384fb3f4a37074e4bc0e516c2cf214396ac3d891981129a4d9b632d"
+      "size_bytes": 13906,
+      "sha256": "eb8c57fa5b5542f89a5cfa43e30461f94f8206f8394eb681b998103c553d845a"
     },
     {
       "path": "docs/ARCHITECTURE.md",
@@ -19,13 +19,13 @@
     },
     {
       "path": "docs/CONSTRUCTION_RECORD.md",
-      "size_bytes": 18786,
-      "sha256": "7e67ade9babb73fecd7483876c28ef4496d80f92ac4630f4d98d53f52d7e267a"
+      "size_bytes": 19443,
+      "sha256": "184512a16c73f7c1e0518149919ae53f7c6ecb45082f2d918b4513c063d84e13"
     },
     {
       "path": "docs/context/current_state.json",
-      "size_bytes": 5259,
-      "sha256": "1eda71b3acf5ff120031fa8b9217b9dc18cb7fd3b8e0729ad8dc01a08e2b6aa2"
+      "size_bytes": 6316,
+      "sha256": "8b4da6196b264cd61ff92229ff9d63f3d68d3ffa208d32ac720e367569878f3c"
     },
     {
       "path": "docs/context/echo_phase_matrix.json",
@@ -49,8 +49,8 @@
     },
     {
       "path": "docs/CURRENT_OPERATIONAL_HANDOFF.md",
-      "size_bytes": 3180,
-      "sha256": "805a15ae2ed2d58e695fa45345d7c96363710ff4fdde6a44710644e7eab880dd"
+      "size_bytes": 1697,
+      "sha256": "6222df05f04781d311fcef286ca5f4ad09298a70fde9889ad4fe24825f554805"
     },
     {
       "path": "docs/DOCUMENTATION_GOVERNANCE.md",
@@ -154,8 +154,8 @@
     },
     {
       "path": "docs/FRESH_MODEL_HANDOFF.md",
-      "size_bytes": 428,
-      "sha256": "0693222aa0d6a27e383e5255bdcf7ef11d6f3a6489514a99db591d64503d5e9e"
+      "size_bytes": 695,
+      "sha256": "1c8496f9df10287ab780444f48ccf16219492386398e1931b1a5f80b372d6b06"
     },
     {
       "path": "docs/GATE2_CORE_RELIABILITY_CERTIFICATION.md",
@@ -243,6 +243,11 @@
       "sha256": "2605989faa933d38364bac71c2e6b68c59eb9ac4bb7dc1fdbac28a7ff0a776a5"
     },
     {
+      "path": "docs/GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_RECOVERY_CORRECTION.md",
+      "size_bytes": 3595,
+      "sha256": "1811172304fc9a5c9aabe2df801ca93eea1b58dba238b65d565fc69710ee3a36"
+    },
+    {
       "path": "docs/GATE4_LOCAL_ACCEPTANCE_MODEL_SWITCH_ORDER_CORRECTION.md",
       "size_bytes": 2228,
       "sha256": "2a13390a169c339036644b6f5545c6116c1bb208201444ed0fadceefc4e08153"
@@ -319,8 +324,8 @@
     },
     {
       "path": "docs/SOURCE_AND_EVIDENCE_REGISTER.md",
-      "size_bytes": 4493,
-      "sha256": "680a333f6be7b7df7b62038331f0ed65dd942ee9d9ba62eb4335f04892643f4e"
+      "size_bytes": 5026,
+      "sha256": "3e6487f6b8e98e41f2cb607e5fee5597ac5d44005032670a155c50ee037b630f"
     },
     {
       "path": "docs/WORKSPACE_FILE_RESPONSIBILITY_MAP.md",
@@ -334,8 +339,8 @@
     },
     {
       "path": "docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md",
-      "size_bytes": 8295,
-      "sha256": "83a962c574bd5f152acd3bd9be83eff394d45fa214c5c5aad6fd084c904bc5f4"
+      "size_bytes": 9316,
+      "sha256": "91cebdbaa738293febe9d49c738c1cd404f0cffc0c385d211d6425265d39fbc1"
     },
     {
       "path": "examples/config/workspace.local-ollama.json",
@@ -453,6 +458,16 @@
       "sha256": "406bf4611a7c040822186362054303ac655aa91f0685103d28dddb0c1ef6304c"
     },
     {
+      "path": "GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_REAL_EVIDENCE_REPLAY.json",
+      "size_bytes": 2346,
+      "sha256": "aabdbde3ab9b519347cbb1726f47b63ab424761444cafa741590a2bf4c8f79dc"
+    },
+    {
+      "path": "GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_RECOVERY_CORRECTION.patch",
+      "size_bytes": 72616,
+      "sha256": "2d3b7145e9f3e957df669deede5aae0a0aaac99a6d2ac42cb9a7bc53d63d65f0"
+    },
+    {
       "path": "GATE4_LOCAL_ACCEPTANCE_MODEL_SWITCH_TIMEOUT_REAL_EVIDENCE_REPLAY.json",
       "size_bytes": 1955,
       "sha256": "4608f338bafadf32484e2ea99b5e7a4d8796ac38ee0cc9cad5bc30984f59d689"
@@ -514,8 +529,8 @@
     },
     {
       "path": "INPUT_EVIDENCE_DIGEST.json",
-      "size_bytes": 25014,
-      "sha256": "b4f5bfd63b8f0dc0af49d04359580912a5099c9a2842d035dc2891f6a96bd885"
+      "size_bytes": 25752,
+      "sha256": "c0d66cb1c0851658fccb18c44ad21a94a859b911122d765af60a655c5bf12b06"
     },
     {
       "path": "installer/INSTALL_WORKSPACE_V7.ps1",
@@ -529,18 +544,18 @@
     },
     {
       "path": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
-      "size_bytes": 2812,
-      "sha256": "61db6f7e99f6688978cbd96537e3c1117292699c6ed30bfe10546076570a54e8"
+      "size_bytes": 1283,
+      "sha256": "5c90666ef544db5c01614bc111a38f74dd9aca5825966ac61fee004a41b88c55"
     },
     {
       "path": "OFFLINE_ACCEPTANCE_REPORT.json",
-      "size_bytes": 5181,
-      "sha256": "6d9c4bc8bc305534f88273d81c31d5a1d1fc6ff62a8a8c075dcf9a5fbf5b0a32"
+      "size_bytes": 1104,
+      "sha256": "883369df0dcf1536d6dbbfb317629a21a7849512749e6603a452f54073a7b6f8"
     },
     {
       "path": "README.md",
-      "size_bytes": 3900,
-      "sha256": "d34e529f4155f70ce5a8178b00ef8612869a2def88bc048c5bd66c9b0eb3227a"
+      "size_bytes": 3889,
+      "sha256": "902148e6aa67574f5f663fa6ef0b9fcac7e8a3e8e375a9f2fb0e1998fc1e3ada"
     },
     {
       "path": "RUN_ECHO_BASELINE_RECONCILIATION.cmd",
@@ -604,8 +619,8 @@
     },
     {
       "path": "tests/test_construction_site.py",
-      "size_bytes": 3670,
-      "sha256": "36a6de11218dcb3dc1b8c21e48237fbce5e5aa52ffbe62b7acc7c6a1e9360cd0"
+      "size_bytes": 4572,
+      "sha256": "7dbefce35cf8530d07debd2b057b44bc944f7289353e2b1c1d4ff0410ea826d2"
     },
     {
       "path": "tests/test_device_faults.py",
@@ -629,8 +644,8 @@
     },
     {
       "path": "tests/test_gate4_controller_owned_goal.py",
-      "size_bytes": 22374,
-      "sha256": "348d2fa93f36ed44d6844e269fc0d458adb68abd4089e5c3e098ab2d73e8693c"
+      "size_bytes": 29292,
+      "sha256": "5258caeb96d46e3599ebcb9c8203b8d2bc605a7b818fd7b9232e61e64baeb398"
     },
     {
       "path": "tests/test_gate4_implementation_capacity.py",
@@ -724,8 +739,8 @@
     },
     {
       "path": "workspace/construction_site.py",
-      "size_bytes": 18095,
-      "sha256": "641d49143ffd66b68e4438b410245fe3915538a7a289f899530e15f790539832"
+      "size_bytes": 18280,
+      "sha256": "aa266400e3674dee129ae7defc1747bd7e5c6eb5d26a7c6966f74320da27abc3"
     },
     {
       "path": "workspace/contracts.py",
@@ -779,8 +794,8 @@
     },
     {
       "path": "workspace/orchestrator.py",
-      "size_bytes": 129466,
-      "sha256": "4e393a91302ba4beb5ce2132e2346883d6116621238e12867ae9981c6af55215"
+      "size_bytes": 130991,
+      "sha256": "1d2316f14ba310d736f3422886a9ac34a54db5de0c06886549bdbd5e77685e05"
     },
     {
       "path": "workspace/process_runner.py",
@@ -824,9 +839,9 @@
     },
     {
       "path": "WORKSPACE_STATUS.json",
-      "size_bytes": 11596,
-      "sha256": "e06ec1475913816b043a2ce429c413bcee2ec7cc373a514045ebad716dd428b8"
+      "size_bytes": 12207,
+      "sha256": "fcfc1dd5412a44ee89efc83087052a83f125e9c3e5f6c9a2ee1b2fb8f4c7d5b1"
     }
   ],
-  "manifest_sha256": "72171aedf0040a8738f42e6f3c6682a4081a74eb6e9f345481d29f0162838699"
+  "manifest_sha256": "defc385ea5fb2e152b12c81489778b7c68a5123f3df970b8ec27604a24101b04"
 }

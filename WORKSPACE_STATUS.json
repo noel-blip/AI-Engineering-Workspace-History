@@ -6,8 +6,8 @@
     "implementation": "qwen3.5:9b-q4_K_M"
   },
   "construction_compileall": "PASS",
-  "construction_output_sha256": "61db6f7e99f6688978cbd96537e3c1117292699c6ed30bfe10546076570a54e8",
-  "construction_test_duration_seconds": 64.276,
+  "construction_output_sha256": "5c90666ef544db5c01614bc111a38f74dd9aca5825966ac61fee004a41b88c55",
+  "construction_test_duration_seconds": null,
   "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
   "decision_limits": {
     "max_selected_facts": 24,
@@ -64,13 +64,13 @@
     "num_predict": 1024
   },
   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
-  "gate4": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
+  "gate4": "LEGACY_RETRY_ATTEMPT_OMISSION_RECOVERY_PENDING_OWNER_RUN",
   "gate4_echo_mutation": false,
-  "gate4_root_cause": "FAILED_DECIDE_RECOVERY_REQUIRED_LEGACY_PER_ATTEMPT_FILES_AT_FIXED_PATHS_DESPITE_EXACT_DURABLE_ATTEMPT2_BOUNDARY_SEAL",
+  "gate4_root_cause": "STAGE5_REQUIRED_ATTEMPT_2_IN_DURABLE_FAILURE_BUT_G4_FOUR_PIECE_FIX_HISTORICAL_WRITER_OMITTED_ATTEMPT_FIELD",
   "goal_achieved_for_release": false,
-  "next_gate": "Run the construction-site launcher; recover only the exact known attempt-2 failure by canonical state/failure identity and request seal; preserve the same task; redraw the four-target contract; stop for independent review.",
-  "offline_acceptance": "CONSTRUCTION_319_OF_319_PASS_ACROSS_22_ISOLATED_MODULES; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
-  "offline_test_count": 319,
+  "next_gate": "Run the exact candidate on Windows; accept only the exact legacy missing-attempt retry seal; preserve the same task and UNDERSTAND evidence; redraw and independently inspect the four-target contract.",
+  "offline_acceptance": "CHANGED_SCOPE_AND_NON_PLATFORM_SENSITIVE_292_OF_292_PASS_ACROSS_19_MODULES; CRITICAL_GATE4_34_OF_34_PASS; FULL_322_TEST_WINDOWS_ACCEPTANCE_REQUIRED",
+  "offline_test_count": 322,
   "owner_windows_acceptance": "PENDING OWNER RUN OF THIS EXACT SEALED RELEASE",
   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
   "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_EXACT_STAGE_FAILURE_REASON_PROTECTED_STATE_TECHNICAL_CODE_AND_SEPARATE_RAW_EVIDENCE",
@@ -80,10 +80,10 @@
     "idle_seconds": 400,
     "wall_seconds": 1200
   },
-  "real_evidence_replay": "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json",
-  "reason": "The latest owner run passed all acceptance and preflight stages but Stage 5 blocked because both fixed-path per-attempt recovery receipts were absent. The exact durable attempt-2 request seal remains available and Echo was untouched.",
-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
-  "release_status": "GATE4_EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CANDIDATE",
+  "real_evidence_replay": "GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_REAL_EVIDENCE_REPLAY.json",
+  "reason": "The latest owner run proved Stage 5 still blocked. Exact source inspection of the historical G4_FOUR_PIECE_FIX provider proves the durable boundary record omitted only the attempt field while preserving the exact request hash, byte count, maximum, status, and kind.",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-LEGACY-RETRY-ATTEMPT-OMISSION-RECOVERY-CANDIDATE-20260803",
+  "release_status": "GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_RECOVERY_CANDIDATE",
   "runtime_preservation": {
     "mismatch_restores_previous_installation": true,
     "relative_path_size_sha256_fingerprint": true,
@@ -267,5 +267,18 @@
     "prints_evidence_flags": true,
     "prints_technical_code": true,
     "model_names_hidden_from_validated_response_events": true
+  },
+  "stage5_recovery": {
+    "current_explicit_attempt_shape": true,
+    "legacy_missing_attempt_shape": true,
+    "legacy_writer_release": "G4_FOUR_PIECE_FIX",
+    "legacy_writer_omitted_field": "attempt",
+    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "exact_request_bytes": 15550,
+    "exact_max_request_bytes": 14336,
+    "exact_message": "Provider request exceeds the configured byte boundary.",
+    "legacy_recovery_basis": "exact-legacy-state-boundary-signature",
+    "canonical_state_failure_identity_required": true,
+    "approval_side_effect_git_target_guards_preserved": true
   }
 }

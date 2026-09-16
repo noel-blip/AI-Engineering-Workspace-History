@@ -183,3 +183,17 @@ No missing gate may be replaced by a screenshot-only or model-authored PASS.
 | Protocol repair cannot overflow by repeating schema-owned arrays | Retry prompt identifies field/count without embedding required values | Long controller-owned target strings do not appear in the retry system message |
 | Current failed DECIDE work is preserved before redraw | Exact first protocol error and retry boundary record are archived with receipt | Approval, side effects, wrong phase, missing evidence, Git drift or target-byte drift block recovery |
 | Owner view is truthful | Retry capacity stop says the first draft was preserved and the correction packet was not sent | It no longer claims that no planner package was received after a completed first response |
+
+## Gate 4 legacy attempt-omission recovery additions
+
+| Check | Required result |
+|---|---|
+| Exact current state signature with `attempt: 2` | PASS |
+| Exact historical state signature with missing `attempt` | PASS |
+| Wrong legacy request hash | BLOCK with no state change |
+| Explicit wrong attempt | BLOCK with no state change |
+| Canonical `state.failure` / `failure.json` mismatch | BLOCK |
+| Approval, side effect, Git drift, or guarded-target drift | BLOCK |
+| Legacy recovery receipt | records `exact-legacy-state-boundary-signature` and `legacy_attempt_field_missing: true` |
+| Construction View recovery blocker | prints attempt-field presence and required immutable seal |
+| Exact Windows owner acceptance for this release | PENDING |

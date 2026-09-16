@@ -613,15 +613,29 @@ class WorkspaceOrchestrator:
         state_boundary = state.failure.get("details", {})
         if not isinstance(state_boundary, Mapping):
             state_boundary = {}
-        exact_state_signature = (
-            state_boundary.get("kind") == "request_too_large"
-            and int(state_boundary.get("attempt", 0) or 0) == 2
+        state_attempt_present = "attempt" in state_boundary
+        state_attempt = int(state_boundary.get("attempt", 0) or 0)
+        state_boundary_status = state_boundary.get("status")
+        state_boundary_identity_matches = (
+            state_boundary_status in (None, "BLOCKED_PROVIDER_PROTOCOL")
+            and state_boundary.get("kind") == "request_too_large"
             and str(state_boundary.get("request_sha256", "")).casefold()
                 == _GATE4_OWNER_CHECKLIST_RETRY_SHA256
             and int(state_boundary.get("request_bytes", 0) or 0)
                 == _GATE4_OWNER_CHECKLIST_RETRY_BYTES
             and int(state_boundary.get("max_request_bytes", 0) or 0)
                 == _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES
+        )
+        exact_state_signature = state_boundary_identity_matches and state_attempt_present and state_attempt == 2
+        # G4_FOUR_PIECE_FIX created this durable blocker before provider boundary receipts
+        # carried an explicit attempt field. Its old provider wrote the exact request seal,
+        # byte count, maximum, status, and kind but omitted only `attempt`. Accept that one
+        # legacy shape because failure.json must still equal state.failure byte-for-byte and
+        # every approval, side-effect, Git, and guarded-target check below must also pass.
+        exact_legacy_state_signature = (
+            state_boundary_identity_matches
+            and not state_attempt_present
+            and state.failure.get("message") == "Provider request exceeds the configured byte boundary."
         )
 
         first_error = load_json(first_error_path) if first_error_path.is_file() else None
@@ -641,12 +655,14 @@ class WorkspaceOrchestrator:
             and int(retry_boundary.get("max_request_bytes", 0) or 0)
                 == _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES
         )
-        if not file_evidence_matches and not exact_state_signature:
+        if not file_evidence_matches and not exact_state_signature and not exact_legacy_state_signature:
             raise ContractError(
                 "Failed-DECIDE recovery does not match the exact owner-checklist retry failure.",
                 details={
                     "first_protocol_error_exists": first_error_path.is_file(),
                     "retry_boundary_error_exists": retry_boundary_path.is_file(),
+                    "state_attempt_present": state_attempt_present,
+                    "state_attempt": state_attempt if state_attempt_present else None,
                     "state_boundary": dict(state_boundary),
                     "required_request_sha256": _GATE4_OWNER_CHECKLIST_RETRY_SHA256,
                     "required_request_bytes": _GATE4_OWNER_CHECKLIST_RETRY_BYTES,
@@ -660,9 +676,13 @@ class WorkspaceOrchestrator:
         recovery_basis = (
             "per-attempt-files-and-state-signature"
             if file_evidence_matches and exact_state_signature
+            else "per-attempt-files-and-legacy-state-signature"
+            if file_evidence_matches and exact_legacy_state_signature
             else "per-attempt-files"
             if file_evidence_matches
             else "exact-state-boundary-signature"
+            if exact_state_signature
+            else "exact-legacy-state-boundary-signature"
         )
         retry_boundary_record = dict(retry_boundary) if isinstance(retry_boundary, Mapping) else dict(state_boundary)
 
@@ -739,6 +759,7 @@ class WorkspaceOrchestrator:
             "owner_status_sha256": owner_state.status_sha256,
             "owner_index_sha256": owner_state.index_sha256,
             "recovery_basis": recovery_basis,
+            "legacy_attempt_field_missing": bool(exact_legacy_state_signature),
             "first_protocol_error_present": first_error_path.is_file(),
             "retry_boundary_error_present": retry_boundary_path.is_file(),
             "first_protocol_error_sha256": sha256_file(first_error_path) if first_error_path.is_file() else None,

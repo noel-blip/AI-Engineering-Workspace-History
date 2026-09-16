@@ -115,5 +115,32 @@
   "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
   "gate4_status": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
   "latest_blocker": "Stage 5 required two old fixed-path per-attempt receipts that were absent, even though the durable state retained the exact known attempt-2 request seal. No task state or Echo file changed.",
-  "next_authorized_action": "Run this release to recover only the exact 15,550-byte attempt-2 failure by its durable seal, redraw the same four-piece task, and stop for independent contract review."
+  "next_authorized_action": "Run this release to recover only the exact 15,550-byte attempt-2 failure by its durable seal, redraw the same four-piece task, and stop for independent contract review.",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-LEGACY-RETRY-ATTEMPT-OMISSION-RECOVERY-CANDIDATE-20260803",
+  "current_gate4_status": "LEGACY_RETRY_ATTEMPT_OMISSION_RECOVERY_PENDING_OWNER_RUN",
+  "latest_owner_run": {
+    "package": "G4_STAGE5_FIX",
+    "safety_rehearsals": "PASS",
+    "local_models": "PASS",
+    "transactional_install": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_read_only_preflight": "PASS",
+    "stage5": "BLOCKED_CONTRACT_INVALID",
+    "first_protocol_error_exists": false,
+    "retry_boundary_error_exists": false,
+    "echo_mutated": false
+  },
+  "proven_stage5_root_cause": {
+    "historical_writer": "G4_FOUR_PIECE_FIX",
+    "boundary_record_omitted": "attempt",
+    "preserved_identity": [
+      "status",
+      "kind",
+      "request_sha256",
+      "request_bytes",
+      "max_request_bytes"
+    ],
+    "previous_recovery_mistake": "required attempt=2 even for the historical writer that did not persist it"
+  },
+  "next_action": "Run G4_LEGACY_ATTEMPT_FIX owner launcher; do not approve the resulting contract."
 }
