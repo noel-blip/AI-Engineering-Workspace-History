@@ -61,6 +61,7 @@ POSIX_EVIDENCE_PATH_PATTERN = re.compile(
 RUNTIME_CRASH_COVERAGE = (
     "runtime_fatal_exception",
     "runtime_stack_trace",
+    "runtime_source_frame",
 )
 
 # Deterministic architecture coverage used for Collector Mode live-navigation
@@ -83,6 +84,7 @@ DISPLAY_COVERAGE = {
     "online_home_reachability": "Online Home reachability surface",
     "runtime_fatal_exception": "captured fatal exception",
     "runtime_stack_trace": "captured relevant stack trace",
+    "runtime_source_frame": "exact source line referenced by the crash stack",
 }
 
 
@@ -410,27 +412,88 @@ def _coverage_hits(lines: Sequence[str]) -> Tuple[List[str], Dict[str, List[int]
 
 
 def _runtime_coverage_hits(lines: Sequence[str]) -> Tuple[List[str], Dict[str, List[int]]]:
+    """Detect standard AndroidRuntime crashes and app-owned uncaught handlers.
+
+    Echo Music installs ``CrashHandler`` and therefore does not emit the normal
+    ``AndroidRuntime: FATAL EXCEPTION`` header. Compose first logs the exception
+    under ``ComposeInternal`` and CrashHandler then logs ``App crashed`` before
+    launching CrashActivity and killing the process. Treat that sequence as
+    fatal runtime evidence only when an exception plus stack frame is present.
+    """
     coverage: Dict[str, List[int]] = {}
     fatal_lines: List[int] = []
     stack_lines: List[int] = []
+    custom_crash_markers: List[int] = []
+    exception_lines: List[int] = []
+
     for number, line in enumerate(lines, start=1):
         lower = line.lower()
-        if (
+        standard_fatal = (
             "fatal exception" in lower
             or ("androidruntime" in lower and ("exception" in lower or "error" in lower))
-        ):
-            fatal_lines.append(number)
-        if (
+        )
+        custom_fatal = (
+            ("crashhandler:" in lower and "app crashed" in lower)
+            or ("composeinternal:" in lower and "error was captured in composition" in lower)
+        )
+        exception_class = bool(
+            re.search(
+                r"\b(?:java|kotlin|androidx|kotlinx)\.[A-Za-z0-9_.$]*(?:Exception|Error)\b",
+                line,
+            )
+        )
+        stack_frame = bool(
             "caused by:" in lower
             or re.search(r"\bat\s+[a-zA-Z0-9_.$]+\([^)]*\)", line)
-            or re.search(r"\b(?:java|kotlin|androidx)\.[A-Za-z0-9_.$]*(?:Exception|Error)\b", line)
-        ):
+        )
+
+        if standard_fatal:
+            fatal_lines.append(number)
+        if custom_fatal:
+            custom_crash_markers.append(number)
+        if exception_class:
+            exception_lines.append(number)
             stack_lines.append(number)
+        if stack_frame:
+            stack_lines.append(number)
+
+    # A custom handler marker alone is not enough: require a nearby exception
+    # class and at least one stack frame so unrelated vendor "crash" logs do not
+    # satisfy the runtime-crash adequacy gate.
+    for marker in custom_crash_markers:
+        nearby_exception = [
+            number for number in exception_lines if marker <= number <= marker + 8
+        ]
+        nearby_frame = [
+            number for number in stack_lines if marker <= number <= marker + 90
+        ]
+        if nearby_exception and nearby_frame:
+            fatal_lines.extend([marker, *nearby_exception])
+
+    fatal_lines = sorted(set(fatal_lines))
+    stack_lines = sorted(set(stack_lines))
     if fatal_lines:
         coverage["runtime_fatal_exception"] = fatal_lines
     if fatal_lines and stack_lines:
         coverage["runtime_stack_trace"] = stack_lines
     return [tag for tag in RUNTIME_CRASH_COVERAGE if tag in coverage], coverage
+
+
+def _runtime_source_references(lines: Sequence[str]) -> Dict[str, List[int]]:
+    """Return source filename -> exact line numbers referenced by stack frames."""
+    references: Dict[str, Set[int]] = {}
+    pattern = re.compile(
+        r"\((?P<name>[A-Za-z0-9_.$-]+\.(?:kt|java)):(?P<line>[1-9][0-9]*)\)",
+        re.IGNORECASE,
+    )
+    for line in lines:
+        for match in pattern.finditer(line):
+            name = match.group("name").lower()
+            references.setdefault(name, set()).add(int(match.group("line")))
+    return {
+        name: sorted(numbers)
+        for name, numbers in references.items()
+    }
 
 
 def _score_file(
@@ -639,6 +702,20 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
     documentation_focused = _is_documentation_focused(user_request)
     required_coverage = _required_coverage_tags(user_request)
 
+    runtime_source_refs: Dict[str, List[int]] = {}
+    if _is_runtime_crash_request(user_request):
+        for external_info in external_files:
+            external_content = read_file(str(external_info.get("path", "")))
+            if external_content is None:
+                continue
+            for name, numbers in _runtime_source_references(
+                external_content.splitlines()
+            ).items():
+                runtime_source_refs[name] = sorted(
+                    set(runtime_source_refs.get(name, []))
+                    | set(numbers)
+                )
+
     ranked: List[Dict[str, object]] = []
     unreadable: List[str] = []
 
@@ -658,6 +735,37 @@ def investigate_request(project_path: str, user_request: str) -> Dict[str, objec
             source_decision_request,
             documentation_focused,
         )
+
+        if candidate.get("artifact_kind") in {"source", "resource_or_configuration"}:
+            source_name = str(candidate.get("name", "")).lower()
+            referenced_lines = [
+                number
+                for number in runtime_source_refs.get(source_name, [])
+                if 1 <= number <= int(candidate.get("content_line_count", 0) or 0)
+            ]
+            if referenced_lines:
+                coverage_tags = list(candidate.get("coverage_tags", []))
+                if "runtime_source_frame" not in coverage_tags:
+                    coverage_tags.append("runtime_source_frame")
+                coverage_lines = dict(candidate.get("coverage_lines", {}))
+                coverage_lines["runtime_source_frame"] = referenced_lines
+                candidate["coverage_tags"] = coverage_tags
+                candidate["coverage_lines"] = coverage_lines
+                candidate["focus_lines"] = sorted(
+                    set(candidate.get("focus_lines", []))
+                    | set(referenced_lines)
+                )
+                candidate["runtime_source_frame_lines"] = referenced_lines
+                candidate["relevance_score"] = int(
+                    candidate.get("relevance_score", 0)
+                ) + 72
+                reasons = list(candidate.get("match_reasons", []))
+                reasons.append(
+                    "runtime_stack_frame_lines:"
+                    + ",".join(str(number) for number in referenced_lines[:8])
+                )
+                candidate["match_reasons"] = reasons
+
         if int(candidate.get("relevance_score", 0)) > 0:
             ranked.append(candidate)
 

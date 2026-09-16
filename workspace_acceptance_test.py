@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v2.5.0 runtime-evidence investigation release.
+"""Offline acceptance suite for AI Engineering Workspace v2.5.1 custom-crash evidence investigation release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -4466,12 +4466,14 @@ class RuntimeCrashDecisionClient:
         runtime = next(item for item in facts if item["surface"] == "runtime_fatal_exception")
         stack = next(item for item in facts if item["surface"] == "runtime_stack_trace")
         transition = next(item for item in facts if item["surface"] == "live_destination_transition")
+        source_frame = next(item for item in facts if item["surface"] == "runtime_source_frame")
         return json.dumps({
             "analysis": {
                 "evidence_summary": "Captured Logcat proves a fatal NavController failure during the live Collector Mode transition.",
                 "evidence_references": [
                     {"evidence_id": runtime["evidence_id"], "line_start": runtime["line_start"], "line_end": runtime["line_end"], "claim": "Captured fatal exception identifies the failing navigation operation."},
-                    {"evidence_id": stack["evidence_id"], "line_start": stack["line_start"], "line_end": stack["line_end"], "claim": "Stack trace reaches NavController.navigate from MainActivity."},
+                    {"evidence_id": stack["evidence_id"], "line_start": stack["line_start"], "line_end": stack["line_end"], "claim": "Stack trace reaches MainActivity from the captured runtime failure."},
+                    {"evidence_id": source_frame["evidence_id"], "line_start": source_frame["line_start"], "line_end": source_frame["line_end"], "claim": "The exact current source line named by the stack trace contains the failing operation."},
                     {"evidence_id": transition["evidence_id"], "line_start": transition["line_start"], "line_end": transition["line_end"], "claim": "MainActivity performs the live Collector Mode destination transition."}
                 ],
                 "root_cause": ["MainActivity calls NavController.navigate for Screens.Home while the active NavGraph does not yet contain that destination, producing the captured IllegalArgumentException."],
@@ -4487,7 +4489,7 @@ class RuntimeCrashDecisionClient:
                 "verification_only": False,
                 "decision_reason": "Captured runtime and source evidence prove the graph-readiness race.",
                 "summary": "Guard the MainActivity live-disable Home navigation until the destination exists.",
-                "target_evidence_ids": [transition["evidence_id"]],
+                "target_evidence_ids": [source_frame["evidence_id"]],
                 "implementation_tasks": ["In MainActivity.kt, update LaunchedEffect(collectorMode, currentRoute) to guard navController.navigate(Screens.Home.route) until navController.graph.findNode(Screens.Home.route) is available, preserving the existing popUpTo and launchSingleTop behavior."],
                 "verification_plan": ["Run gradlew.bat assembleArm64FossDebug.", "Verify APK integrity and one grouped live-disable/re-enable runtime block with Logcat."],
                 "rollback_plan": ["Restore MainActivity.kt from the pre-execution Git checkpoint."],
@@ -4512,11 +4514,14 @@ class RuntimeCrashRouter(FakeRouter):
 def _create_runtime_crash_evidence_fixture(root: Path) -> tuple[Path, Path]:
     project = root / "repo"
     project.mkdir()
+    main_lines = [f"// filler {number}" for number in range(1, 641)]
+    main_lines[0] = "val (collectorMode) = rememberPreference(CollectorModeKey, defaultValue = false)"
+    main_lines[1] = "val navigationItems = if (collectorMode) listOf(Screens.Library) else Screens.MainScreens"
+    main_lines[2] = "NavHost(navController, startDestination = Screens.Home.route) { composable(Screens.Home.route) {} }"
+    main_lines[3] = "LaunchedEffect(collectorMode, currentRoute) { navController.navigate(Screens.Home.route) { popUpTo(navController.graph.startDestinationId) } }"
+    main_lines[614] = "navController.navigate(Screens.Home.route)"
     (project / "MainActivity.kt").write_text(
-        "val (collectorMode) = rememberPreference(CollectorModeKey, defaultValue = false)\n"
-        "val navigationItems = if (collectorMode) listOf(Screens.Library) else Screens.MainScreens\n"
-        "NavHost(navController, startDestination = Screens.Home.route) { composable(Screens.Home.route) {} }\n"
-        "LaunchedEffect(collectorMode, currentRoute) { navController.navigate(Screens.Home.route) { popUpTo(navController.graph.startDestinationId) } }\n",
+        "\n".join(main_lines) + "\n",
         encoding="utf-8",
     )
     (project / "PreferenceKeys.kt").write_text(
@@ -4630,6 +4635,99 @@ def test_runtime_crash_verify_only_package_is_rejected() -> None:
         assert any("runtime-crash decision gate" in error.lower() for error in validation)
 
 
+
+def _create_custom_handler_crash_evidence_fixture(root: Path) -> tuple[Path, Path]:
+    project = root / "repo"
+    project.mkdir()
+    main_lines = [f"// filler {number}" for number in range(1, 651)]
+    main_lines[0] = "val (collectorMode) = rememberPreference(CollectorModeKey, defaultValue = false)"
+    main_lines[1] = "val navigationItems = if (collectorMode) listOf(Screens.Library) else Screens.MainScreens"
+    main_lines[2] = "NavHost(navController, startDestination = Screens.Home.route) { composable(Screens.Home.route) {} }"
+    main_lines[3] = "LaunchedEffect(collectorMode, currentRoute) { navController.navigate(Screens.Home.route) { popUpTo(navController.graph.startDestinationId) } }"
+    main_lines[626] = "navigationItems.firstOrNull { it.route == currentRoute }!!.route"
+    (project / "MainActivity.kt").write_text(
+        "\n".join(main_lines) + "\n",
+        encoding="utf-8",
+    )
+    (project / "PreferenceKeys.kt").write_text(
+        'val CollectorModeKey = booleanPreferencesKey("collectorMode")\n',
+        encoding="utf-8",
+    )
+    (project / "ContentSettings.kt").write_text(
+        "onCollectorModeChange(!collectorMode)\n",
+        encoding="utf-8",
+    )
+    logcat = root / "echo custom handler logcat.txt"
+    logcat.write_text(
+        "07-18 18:05:46.388 30589 30589 E ComposeInternal: Error was captured in composition.\n"
+        "07-18 18:05:46.388 30589 30589 E ComposeInternal: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String iad1tya.echo.music.ui.screens.Screens.getRoute()' on a null object reference\n"
+        "07-18 18:05:46.388 30589 30589 E ComposeInternal:     at iad1tya.echo.music.MainActivity.echomusicApp$lambda$14$0(MainActivity.kt:627)\n"
+        "07-18 18:05:46.388 30589 30589 E ComposeInternal:     at androidx.compose.runtime.Recomposer.performRecompose(Recomposer.kt:1318)\n"
+        "07-18 18:05:46.397 30589 30589 E CrashHandler: App crashed\n"
+        "07-18 18:05:46.397 30589 30589 E CrashHandler: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String iad1tya.echo.music.ui.screens.Screens.getRoute()' on a null object reference\n"
+        "07-18 18:05:46.397 30589 30589 E CrashHandler:     at iad1tya.echo.music.MainActivity.echomusicApp$lambda$14$0(MainActivity.kt:627)\n"
+        "07-18 18:05:46.425 30589 30589 I Process : Process is going to kill itself!\n"
+        "07-18 18:05:46.425 30589 30589 I Process :     at iad1tya.echo.music.utils.CrashHandler.uncaughtException(CrashHandler.kt:35)\n"
+        "07-18 18:05:46.478 1868 3136 I ActivityManager: Process iad1tya.echo.music.debug (pid 30589) has died: fg TOP\n",
+        encoding="utf-8",
+    )
+    return project, logcat
+
+
+def test_runtime_crash_custom_handler_logcat_is_detected() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        project, logcat = _create_custom_handler_crash_evidence_fixture(Path(temp))
+        investigation = investigate_request(str(project), _runtime_crash_goal(logcat))
+        assert investigation["adequate"] is True
+        runtime = next(
+            item for item in investigation["files"]
+            if item.get("artifact_kind") == "runtime_evidence"
+        )
+        assert "runtime_fatal_exception" in runtime.get("coverage_tags", [])
+        assert "runtime_stack_trace" in runtime.get("coverage_tags", [])
+
+
+def test_runtime_crash_custom_handler_stage_a_cites_real_exception() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        project, logcat = _create_custom_handler_crash_evidence_fixture(Path(temp))
+        goal = _runtime_crash_goal(logcat)
+        investigation = investigate_request(str(project), goal)
+        layer = AICollaborationLayer(NeverCallClient(), RuntimeCrashRouter())
+        records = layer.prepare_evidence(str(project), investigation, goal)
+        payload = layer._deterministic_stage_a_payload(goal, records)
+        facts, _, errors = layer._validate_fact_payload(payload, records, goal)
+        assert not errors
+        fatal = next(item for item in facts if item["surface"] == "runtime_fatal_exception")
+        stack = next(item for item in facts if item["surface"] == "runtime_stack_trace")
+        runtime_record = next(
+            record for record in records if record.evidence_id == fatal["evidence_id"]
+        )
+        fatal_excerpt = "\n".join(runtime_record.excerpt(
+            fatal["line_start"], fatal["line_end"]
+        ))
+        stack_excerpt = "\n".join(runtime_record.excerpt(
+            stack["line_start"], stack["line_end"]
+        ))
+        assert "NullPointerException" in fatal_excerpt
+        assert "MainActivity.kt:627" in stack_excerpt
+
+
+def test_runtime_crash_vendor_noise_does_not_satisfy_gate() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        project, _ = _create_custom_handler_crash_evidence_fixture(Path(temp))
+        logcat = Path(temp) / "noise-logcat.txt"
+        logcat.write_text(
+            "07-18 18:01:56.838 I xcrash: Crashlytics init\n"
+            "07-18 18:01:57.716 D MiuiCameraCoveredManager: java.lang.NullPointerException: vendor noise\n",
+            encoding="utf-8",
+        )
+        investigation = investigate_request(str(project), _runtime_crash_goal(logcat))
+        assert investigation["adequate"] is False
+        assert any(
+            "captured fatal exception" in error.lower()
+            for error in investigation["adequacy_errors"]
+        )
+
 def main() -> int:
     tests = [
         test_build_resolution,
@@ -4711,12 +4809,15 @@ def main() -> int:
         test_runtime_crash_missing_named_logcat_blocks_before_decide,
         test_runtime_crash_goal_bypasses_transition_compiler_and_uses_logcat,
         test_runtime_crash_verify_only_package_is_rejected,
+        test_runtime_crash_custom_handler_logcat_is_detected,
+        test_runtime_crash_custom_handler_stage_a_cites_real_exception,
+        test_runtime_crash_vendor_noise_does_not_satisfy_gate,
         test_stage_b_factset_fingerprint_rejects_stale_package,
     ]
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v2.5.0 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v2.5.1 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

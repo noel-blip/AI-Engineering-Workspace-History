@@ -27,6 +27,7 @@ class EvidenceRecord:
     relevance_score: int = 0
     matched_terms: List[str] = field(default_factory=list)
     focus_source_lines: List[int] = field(default_factory=list)
+    runtime_source_frame_lines: List[int] = field(default_factory=list)
     coverage_tags: List[str] = field(default_factory=list)
     # Exact source excerpts verified directly from the current project file.
     # These supplemental ranges let deterministic checkpoint recovery repair
@@ -480,7 +481,11 @@ class AICollaborationLayer:
                 ]
             )
         if cls._is_phase7_runtime_crash_goal(goal):
-            required.extend(["runtime_fatal_exception", "runtime_stack_trace"])
+            required.extend([
+                "runtime_fatal_exception",
+                "runtime_stack_trace",
+                "runtime_source_frame",
+            ])
         return list(dict.fromkeys(required))
 
     @staticmethod
@@ -827,6 +832,7 @@ class AICollaborationLayer:
                         relevance_score=record.relevance_score,
                         matched_terms=list(record.matched_terms),
                         focus_source_lines=list(record.focus_source_lines),
+                        runtime_source_frame_lines=list(record.runtime_source_frame_lines),
                         coverage_tags=list(record.coverage_tags),
                     )
                     continue
@@ -871,6 +877,10 @@ class AICollaborationLayer:
                         set(current.focus_source_lines)
                         | set(record.focus_source_lines)
                     )
+                    current.runtime_source_frame_lines = sorted(
+                        set(current.runtime_source_frame_lines)
+                        | set(record.runtime_source_frame_lines)
+                    )
                     current.matched_terms = sorted(
                         set(current.matched_terms)
                         | set(record.matched_terms)
@@ -892,6 +902,7 @@ class AICollaborationLayer:
                     relevance_score=record.relevance_score,
                     matched_terms=list(record.matched_terms),
                     focus_source_lines=list(record.focus_source_lines),
+                    runtime_source_frame_lines=list(record.runtime_source_frame_lines),
                     coverage_tags=list(record.coverage_tags),
                 )
 
@@ -1150,6 +1161,13 @@ class AICollaborationLayer:
                         for term in file_info.get("matched_terms", [])
                     ],
                     focus_source_lines=list(item["focus_lines"]),
+                    runtime_source_frame_lines=[
+                        int(line)
+                        for line in file_info.get("runtime_source_frame_lines", [])
+                        if int(item["source_line_start"])
+                        <= int(line)
+                        <= int(item["source_line_start"]) + len(item["evidence_lines"]) - 1
+                    ],
                     coverage_tags=coverage_tags,
                 )
             )
@@ -1862,9 +1880,14 @@ class AICollaborationLayer:
             mandatory_ids.update(
                 record.evidence_id.upper()
                 for record in records
-                if record.artifact_kind == "runtime_evidence"
-                and set(record.coverage_tags).intersection(
-                    {"runtime_fatal_exception", "runtime_stack_trace"}
+                if (
+                    (
+                        record.artifact_kind == "runtime_evidence"
+                        and set(record.coverage_tags).intersection(
+                            {"runtime_fatal_exception", "runtime_stack_trace"}
+                        )
+                    )
+                    or "runtime_source_frame" in record.coverage_tags
                 )
             )
         uncovered_ids = set(mandatory_ids)
@@ -2522,6 +2545,10 @@ class AICollaborationLayer:
                 "fatal exception",
                 "androidruntime",
                 "process:",
+                "crashhandler:",
+                "composeinternal:",
+                "app crashed",
+                "error was captured in composition",
             ),
             "runtime_stack_trace": (
                 "caused by:",
@@ -2538,8 +2565,8 @@ class AICollaborationLayer:
         surface: str,
         excerpt: str,
     ) -> bool:
-        if surface == "supporting":
-            return True
+        if surface in {"supporting", "runtime_source_frame"}:
+            return bool(excerpt.strip())
         lower = excerpt.lower()
         markers = cls._surface_markers(surface)
         if not markers:
@@ -2555,7 +2582,17 @@ class AICollaborationLayer:
             (
                 index
                 for index, line in enumerate(lines)
-                if "fatal exception" in line.lower()
+                if (
+                    "fatal exception" in line.lower()
+                    or (
+                        "crashhandler:" in line.lower()
+                        and "app crashed" in line.lower()
+                    )
+                    or (
+                        "composeinternal:" in line.lower()
+                        and "error was captured in composition" in line.lower()
+                    )
+                )
             ),
             None,
         )
@@ -2599,7 +2636,18 @@ class AICollaborationLayer:
                 for index, line in enumerate(block_lines)
                 if (
                     "fatal exception" in line.lower()
-                    or re.search(r"(?:exception|error)(?::|$)", line, re.IGNORECASE)
+                    or (
+                        "crashhandler:" in line.lower()
+                        and "app crashed" in line.lower()
+                    )
+                    or (
+                        "composeinternal:" in line.lower()
+                        and "error was captured in composition" in line.lower()
+                    )
+                    or re.search(
+                        r"\b(?:java|kotlin|androidx|kotlinx)\.[A-Za-z0-9_.$]*(?:Exception|Error)\b",
+                        line,
+                    )
                     or "process:" in line.lower()
                 )
             ]
@@ -2648,6 +2696,17 @@ class AICollaborationLayer:
 
         if surface in {"runtime_fatal_exception", "runtime_stack_trace"}:
             return cls._runtime_surface_anchor(record, surface)
+        if surface == "runtime_source_frame":
+            for source_line in record.runtime_source_frame_lines:
+                if not record.contains_source_range(source_line, source_line):
+                    continue
+                radius = cls.DETERMINISTIC_FACT_CONTEXT_RADIUS
+                line_start = max(record.source_line_start, source_line - radius)
+                line_end = min(record.source_line_end, source_line + radius)
+                excerpt_lines = record.excerpt(line_start, line_end)
+                if excerpt_lines:
+                    return line_start, line_end, "\n".join(excerpt_lines)
+            return None
         markers = cls._surface_markers(surface)
         if not markers:
             return None
@@ -4604,6 +4663,19 @@ class AICollaborationLayer:
             elif not required_runtime_ids.intersection(referenced_runtime):
                 errors.append(
                     "Runtime-crash decision gate: the root-cause package must cite the captured Logcat evidence."
+                )
+            required_source_frame_ids = {
+                record.evidence_id.upper()
+                for record in records
+                if "runtime_source_frame" in record.coverage_tags
+            }
+            if not required_source_frame_ids:
+                errors.append(
+                    "Runtime-crash decision gate: the exact source line named by the captured stack trace was not supplied."
+                )
+            elif not required_source_frame_ids.intersection(referenced_runtime):
+                errors.append(
+                    "Runtime-crash decision gate: the root-cause package must cite the exact source line named by the captured stack trace."
                 )
             if not change_required or verification_only:
                 errors.append(

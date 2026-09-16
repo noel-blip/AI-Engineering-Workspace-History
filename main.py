@@ -544,7 +544,7 @@ def run_legacy_chat(
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
-        description="AI Engineering Workspace v2.5.0 Runtime Evidence Investigation"
+        description="AI Engineering Workspace v2.5.1 Custom Crash Evidence Investigation"
     )
     parser.add_argument(
         "--legacy-chat",
@@ -558,7 +558,7 @@ def main() -> None:
     args = parse_arguments()
 
     print("=" * 52)
-    print("AI Engineering Workspace v2.5.0 — Runtime Evidence Investigation")
+    print("AI Engineering Workspace v2.5.1 — Custom Crash Evidence Investigation")
     print("=" * 52)
 
     config = load_config()

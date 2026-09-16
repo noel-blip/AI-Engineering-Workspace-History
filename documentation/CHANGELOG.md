@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.5.1 — Custom Crash Evidence Investigation — July 18, 2026
+
+- Added Echo Music `ComposeInternal` + `CrashHandler` fatal-sequence recognition.
+- Added false-positive protection requiring a nearby exception class and stack frame.
+- Added exact stack-frame source-line extraction such as `MainActivity.kt:627`.
+- Added required DECIDE coverage for the exact current source line referenced by the crash.
+- Added decision-quality enforcement requiring citations to both Logcat and the stack-referenced source.
+- Added three regressions for custom-handler detection, exact source anchoring, and vendor-noise rejection.
+
 ## v2.5.0 — Runtime Evidence Investigation — July 18, 2026
 
 - Added read-only ingestion of explicitly named `.txt`, `.log`, `.json`, `.trace`, and `.out` evidence outside the selected project.
