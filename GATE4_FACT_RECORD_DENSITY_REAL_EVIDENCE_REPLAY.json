@@ -1,0 +1,63 @@
+{
+  "schema": "workspace-v7-gate4-fact-record-density-real-evidence-replay-1",
+  "source_bundle": {
+    "name": "GATE4_REAL_11_FILE_FACT_TIMEOUT_EVIDENCE.zip",
+    "sha256": "552da09ece9ae6e79747b45881be8f83f56c6307f6e8128d6cef43db5164b5b5",
+    "size_bytes": 419962
+  },
+  "owner_runtime": {
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_PROVIDER_UNAVAILABLE",
+    "selected_files": 11,
+    "selected_bytes": 138966,
+    "file_key": "06572a96a58dc510",
+    "relative_path": "CHANGELOG.md",
+    "source_chunk_bytes": 4094,
+    "source_chunk_records": 283,
+    "request_bytes": 21552,
+    "request_sha256": "398ebda25aacb0a34a029ad09d0636c58c76e79e42903a63976598626974f676",
+    "first_byte_timeout_seconds": 900.0310000000027,
+    "partial_response_bytes": 0,
+    "ollama_model": "qwen2.5-coder:14b",
+    "ollama_processor": "100% CPU",
+    "ollama_context": 8192,
+    "selection_duration_seconds": 666.2039999999979,
+    "contract_created": false,
+    "echo_modified": false
+  },
+  "proven_gap": {
+    "byte_only_chunking": true,
+    "source_byte_limit": 4096,
+    "record_limit_before_correction": null,
+    "record_wrapper_overhead_bytes": 17458,
+    "owner_acceptance_probe_records": 80,
+    "owner_acceptance_probe_request_bytes_from_sealed_code": 9907,
+    "classification": "FACT_CHUNK_RECORD_DENSITY_UNBOUNDED; OWNER_ACCEPTANCE_RECORD_COUNT_NOT_ENFORCED_IN_PRODUCTION"
+  },
+  "corrected_replay": {
+    "max_source_bytes_per_chunk": 4096,
+    "max_records_per_chunk": 80,
+    "chunk_record_counts": [
+      80,
+      80,
+      80,
+      43
+    ],
+    "chunk_source_bytes": [
+      1095,
+      1131,
+      1219,
+      649
+    ],
+    "serialized_request_bytes": [
+      7624,
+      7810,
+      7941,
+      5373
+    ],
+    "complete_source_preserved": true,
+    "source_truncated": false,
+    "existing_evidence_manifest_reusable": true
+  },
+  "remaining_owner_gate": "Install only after full owner acceptance, then resume the exact durable baseline task and require READY_FOR_OWNER_APPROVAL before any approval or Echo mutation."
+}

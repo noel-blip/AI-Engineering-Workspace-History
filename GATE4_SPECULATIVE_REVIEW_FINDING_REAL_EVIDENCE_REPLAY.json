@@ -1,0 +1,52 @@
+{
+  "schema": "workspace-v7-gate4-speculative-review-finding-real-evidence-replay-1",
+  "source_session_log": "construction-site-20260803-215431.log",
+  "observed_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INDEPENDENT-REVIEW-AUTHORIZATION-AND-VERIFICATION-PLAN-CORRECTION-CANDIDATE-20260803",
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+  "observed_owner_run": {
+    "offline_acceptance": "332/332 PASS",
+    "real_local_model_acceptance": "PASS",
+    "transactional_installation": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_read_only_preflight": "PASS",
+    "failed_review_recovery": "PASS",
+    "preserved_understand_attempt": 1,
+    "preserved_checkpointed_chunks": 49,
+    "preserved_fact_count": 207,
+    "required_target_count": 4,
+    "owner_finish_criteria_count": 11,
+    "candidate_mainactivity_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818"
+  },
+  "exact_blocking_finding": {
+    "code": "UNSAFE_STATE_CHANGE",
+    "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+    "description": "The adoption of EmbeddedArtworkFetcher introduces a new component to the ImageLoader that handles embedded artwork extraction. This change could potentially introduce unsafe state changes or unexpected behavior if not properly tested.",
+    "fact_id": "82fac14678daeedc6ef5"
+  },
+  "proven_protocol_defect": {
+    "summary": "The controller required a concrete supported finding but deterministic validation accepted hypothetical uncertainty language as a blocking defect.",
+    "accepted_hypothetical_markers": [
+      "could",
+      "potentially",
+      "if not"
+    ],
+    "why_the_previous_authorization_fix_did_not_catch_it": "The finding no longer denied owner authorization, so it bypassed the authorization-contradiction check while remaining speculative.",
+    "layer": "WORKSPACE_INDEPENDENT_REVIEW_SEMANTIC_PROTOCOL"
+  },
+  "protected_state": {
+    "contract_created": false,
+    "owner_approval_created": false,
+    "echo_mutated": false,
+    "build_started": false,
+    "phone_action_started": false,
+    "git_commit_created": false,
+    "completed_side_effects": []
+  },
+  "required_correction": {
+    "reject_hypothetical_blocking_findings": true,
+    "allow_one_bounded_concrete_review_retry": true,
+    "keep_concrete_findings_blocking": true,
+    "recover_only_the_exact_observed_transaction": true,
+    "surface_exact_review_findings_in_construction_view": true
+  }
+}
