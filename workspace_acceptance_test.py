@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v3.4.1 production recovery release.
+"""Offline acceptance suite for AI Engineering Workspace v3.4.2 production recovery release.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -5359,6 +5359,43 @@ def test_runtime_crash_implementation_and_review_use_no_model() -> None:
         assert review.attempts == 0
 
 
+def test_runtime_crash_exact_production_task_description_uses_no_model() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        project = Path(temp)
+        target = Path("app/src/main/kotlin/com/music/echo/MainActivity.kt")
+        source = project / target
+        source.parent.mkdir(parents=True)
+        source.write_text(
+            "val navigationItemRoutes = remember(navigationItems) {\n"
+            "    navigationItems.map { it.route }.toSet()\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        goal = (
+            "PHASE 7 RUNTIME CRASH INVESTIGATION — COLLECTOR MODE LIVE DISABLE. "
+            "The captured crash is a NullPointerException in MainActivity.kt:627."
+        )
+        task = SimpleNamespace(
+            task_id="T003",
+            targets=[str(target)],
+            description=(
+                "In MainActivity.kt, replace exactly "
+                "navigationItems.map { it.route }.toSet() with "
+                "navigationItems.mapNotNull { it?.route }.toSet(). "
+                "Do not modify any other expression, file, route, or behavior."
+            ),
+            payload={},
+        )
+        client = NeverCallClient()
+        engine = ImplementationEngine(client, FakeRouter())
+        patch = engine.generate_patch(str(project), goal, task)
+        assert patch.model == "deterministic-runtime-crash-implementation"
+        assert patch.attempts == 0
+        assert len(patch.changes) == 1
+        assert patch.changes[0]["old_text"] == "navigationItems.map { it.route }.toSet()"
+        assert patch.changes[0]["new_text"] == "navigationItems.mapNotNull { it?.route }.toSet()"
+
+
 def test_grouped_runtime_queue_excludes_desktop_and_closure_steps() -> None:
     plan = SimpleNamespace(
         goal=(
@@ -5882,6 +5919,7 @@ def main() -> int:
         test_runtime_crash_full_source_recovery_handles_windows_nested_real_shape,
         test_runtime_crash_stage_b_compiles_without_model,
         test_runtime_crash_implementation_and_review_use_no_model,
+        test_runtime_crash_exact_production_task_description_uses_no_model,
         test_grouped_runtime_queue_excludes_desktop_and_closure_steps,
         test_grouped_device_block_fails_fast_on_captured_crash,
         test_stage_b_factset_fingerprint_rejects_stale_package,
@@ -5889,7 +5927,7 @@ def main() -> int:
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v3.4.1 CONSOLIDATED ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v3.4.2 CONSOLIDATED ACCEPTANCE: PASS")
     return 0
 
 

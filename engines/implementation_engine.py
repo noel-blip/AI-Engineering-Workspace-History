@@ -647,15 +647,24 @@ Rules:
         normalized_targets = [
             str(value).replace("\\", "/").lower() for value in targets
         ]
+        task_compact = re.sub(r"\s+", "", task_lower)
+        bounded_route_contract = (
+            "navigationitems.firstornull" in task_compact
+            or "navigationitems.map{it.route}.toset()" in task_compact
+            or "navigationitems.mapnotnull{it?.route}.toset()" in task_compact
+            or "mainactivity.kt:627" in task_compact
+            or "line627" in task_compact
+            or (
+                "navigationitems" in task_compact
+                and "route" in task_compact
+                and ("null" in task_compact or "map" in task_compact)
+            )
+        )
         return (
             "runtime crash investigation" in lower
             and "collector mode" in lower
             and "mainactivity.kt" in " ".join(normalized_targets)
-            and (
-                "navigationitems.firstornull" in task_lower
-                or "mainactivity.kt:627" in task_lower
-                or "line 627" in task_lower
-            )
+            and bounded_route_contract
         )
 
     def _runtime_crash_patch(

@@ -547,7 +547,7 @@ def run_legacy_chat(
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
-        description="AI Engineering Workspace v3.4.1 DAISY34 Machine-Validated Recovery"
+        description="AI Engineering Workspace v3.4.2 DAISY34 Machine-Validated Recovery"
     )
     parser.add_argument(
         "--legacy-chat",
@@ -561,7 +561,7 @@ def main() -> None:
     args = parse_arguments()
 
     print("=" * 52)
-    print("AI Engineering Workspace v3.4.1 — DAISY34 Machine-Validated Recovery")
+    print("AI Engineering Workspace v3.4.2 — DAISY34 Machine-Validated Recovery")
     print("=" * 52)
 
     config = load_config()

@@ -216,7 +216,7 @@ def _exact_runtime_decide_check(profile: dict, simulation_root: Path | None) -> 
     _require(client.calls == 0, f"DECIDE attempted {client.calls} model call(s)")
     guard = package.get("decision_guard", {})
     _require(guard.get("action") == "DETERMINISTIC_RUNTIME_CRASH_COMPILER", f"wrong DECIDE action: {guard}")
-    _require(guard.get("compiler_version") == "3.4.1", f"wrong compiler version: {guard}")
+    _require(guard.get("compiler_version") == "3.4.2", f"wrong compiler version: {guard}")
     _require(guard.get("contract_kind") == "nullable_navigation_item_map", f"wrong compiled contract: {guard}")
     _require(package.get("plan", {}).get("change_required") is True, "real fatal crash was incorrectly normalized to no-change")
     _require(package.get("plan", {}).get("verification_only") is False, "real fatal crash was incorrectly normalized to VERIFY_ONLY")
@@ -250,11 +250,11 @@ def _exact_implementation_and_review_check(profile: dict, simulation_root: Path 
             task_id="DAISY34-RUNTIME-CRASH",
             targets=[str(TARGET_RELATIVE).replace("\\", "/")],
             description=(
-                "In MainActivity.kt:627 replace exactly "
+                "In MainActivity.kt, replace exactly "
                 + EXPECTED_UNSAFE
                 + " with "
                 + EXPECTED_SAFE
-                + "."
+                + ". Do not modify any other expression, file, route, or behavior."
             ),
             payload={},
         )

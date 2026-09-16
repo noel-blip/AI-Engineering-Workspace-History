@@ -1,4 +1,10 @@
-## v3.4.1 — Optional Supporting Batch Recovery — July 18, 2026
+
+## v3.4.2 — 2026-07-18
+- Fixed the production T003 deterministic-implementation routing gap.
+- Exact `navigationItems.map { it.route }.toSet()` replacement tasks now bypass Ollama and compile locally.
+- Added exact production-wording machine preflight and acceptance coverage.
+
+## v3.4.2 — Optional Supporting Batch Recovery — July 18, 2026
 
 - Fixed the exact v3.4.0 DAISY34 pre-install failure where an optional supporting-only Stage-A batch with zero citation-valid facts was treated as fatal.
 - Empty Stage-A output is accepted only for non-required Phase-7 supporting batches.

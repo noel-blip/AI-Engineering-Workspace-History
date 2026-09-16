@@ -1,3 +1,9 @@
+
+## v3.4.2 — 2026-07-18
+- Fixed the production T003 deterministic-implementation routing gap.
+- Exact `navigationItems.map { it.route }.toSet()` replacement tasks now bypass Ollama and compile locally.
+- Added exact production-wording machine preflight and acceptance coverage.
+
 # AI Engineering Workspace — Investigation Log
 
 ## July 17, 2026 — Phase 7 Workspace Reliability Investigation

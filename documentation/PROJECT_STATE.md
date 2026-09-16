@@ -1,6 +1,12 @@
+
+## v3.4.2 — 2026-07-18
+- Fixed the production T003 deterministic-implementation routing gap.
+- Exact `navigationItems.map { it.route }.toSet()` replacement tasks now bypass Ollama and compile locally.
+- Added exact production-wording machine preflight and acceptance coverage.
+
 # AI Engineering Workspace Project State
 
-**Version:** v3.4.1 DAISY34 Machine-Validated Recovery
+**Version:** v3.4.2 DAISY34 Machine-Validated Recovery
 **Status:** Machine-profile validated for DAISY34 with isolated pre-install and post-install rollback gates.
 
 ## Verified capabilities

@@ -3834,7 +3834,7 @@ class AICollaborationLayer:
             },
             "decision_guard": {
                 "action": "DETERMINISTIC_RUNTIME_CRASH_COMPILER",
-                "compiler_version": "3.4.1",
+                "compiler_version": "3.4.2",
                 "preserve_compiler_references": True,
                 "contract_kind": contract_kind,
                 "exception": exception_simple,
@@ -4929,7 +4929,7 @@ class AICollaborationLayer:
             records,
             unique_facts,
         )
-        compiler_name = "runtime-crash-v3.4.1"
+        compiler_name = "runtime-crash-v3.4.2"
         compiler_message = (
             "Stage B: compiled deterministically from captured runtime and exact "
             "source-frame evidence; no decision model or repair model was called."
