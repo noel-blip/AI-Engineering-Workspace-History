@@ -461,3 +461,36 @@ Implement v1.5.5 with conservative context preflight, overlapping-window dedupli
 ### Offline result
 
 Twenty-two acceptance tests passed. The next evidence must come from a Windows-local acceptance run followed by one real Phase 7 DECIDE rerun with the phone disconnected.
+
+
+---
+
+## 2026-07-17 — Real Phase 7 Rerun on v1.5.5
+
+### Evidence inspected
+
+The preserved protocol log showed:
+
+- model: `qwen3.5:9b-q4_K_M`;
+- prompt tokens evaluated: 10,468;
+- prompt throughput: 12.3829 tokens/second;
+- output tokens: exactly 700;
+- output throughput: 3.0831 tokens/second;
+- first output latency: 860.954 seconds;
+- total elapsed: 1,088 seconds;
+- completion reason: `length`;
+- response: incomplete JSON ending inside a fact string.
+
+The fallback `qwen2.5-coder:14b` produced no response characters and exceeded the 900-second idle timeout.
+
+### Corrected diagnosis
+
+The earlier hypothesis that the model returned a wrapper or incorrect `facts` type was false. The primary response was truncated by the output-token ceiling. The parser then incorrectly scanned the incomplete outer response and returned a complete nested fact object, which caused the secondary `facts must be a list` error.
+
+### Decision
+
+Implement v1.5.6 as a focused hotfix: practical Stage-A batching, scaled output reservation, strict top-level JSON parsing, and explicit output-truncation classification. Do not add the unrelated ADB engine to this correction.
+
+### Offline result
+
+Twenty-seven acceptance tests passed. The next proof is Windows-local acceptance followed by the same real Phase 7 DECIDE rerun with the phone disconnected.

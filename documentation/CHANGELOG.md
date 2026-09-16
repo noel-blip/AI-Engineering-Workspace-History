@@ -363,3 +363,39 @@ The v1.5.4 real Phase 7 rerun selected eight implementation evidence windows and
 - Twenty-two offline acceptance tests passed.
 - The actual overlay archive was applied to a fresh v1.5.4 installation and retested before release.
 - No Echo Music source, Git, build, APK, ADB, or phone state was modified.
+
+
+---
+
+# v1.5.6 — Stage-A Throughput and Truncation Reliability
+
+**Date:** 2026-07-17
+
+### Trigger
+
+The v1.5.5 real Phase 7 rerun produced one 13,644-estimated-token Stage-A batch. Qwen3.5 evaluated 10,468 prompt tokens, produced its first output after 860.95 seconds, and ended at the configured 700-token output ceiling with `done_reason=length`. The JSON was incomplete. The parser incorrectly extracted a nested fact object and reported a schema-shape error instead of output truncation. The fallback 14B model reached its idle deadline without output.
+
+### Changed
+
+- Added a 3,600 estimated-input-token practical Stage-A batch target while preserving the hard context-fit gate.
+- Added batch-size-aware Stage-A output reservation between 700 and 1,200 tokens.
+- Replaced nested-object scanning with strict complete top-level JSON parsing.
+- Retained compatibility with one complete Markdown-fenced JSON object.
+- Added deterministic `done_reason=length` detection before JSON and schema validation.
+- Added explicit `output_truncated` telemetry and protocol evidence.
+- Updated checkpoint compatibility and CLI identity to v1.5.6.
+
+### Added tests
+
+- A Phase-7-shaped seven-window request is split into at least three practical Stage-A batches.
+- Incomplete outer JSON cannot be accepted through a complete nested fact object.
+- Complete Markdown-fenced JSON remains accepted.
+- Stage-A output reservation scales with required records.
+- `done_reason=length` is classified as truncation before schema validation.
+
+### Verification
+
+- All active Python modules compiled successfully.
+- Twenty-seven offline acceptance tests passed.
+- The final overlay archive was applied to a fresh v1.5.5 installation and retested.
+- Echo Music source, Git, build, APK, ADB, and phone state were not modified.

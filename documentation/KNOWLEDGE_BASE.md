@@ -276,3 +276,15 @@ Evidence basis for this principle:
 8. Adaptive does not mean unlimited. The v1.5.5 DECIDE hard deadline is always bounded to one hour per attempt.
 9. Supporting evidence may supply a missing architecture fact even when another minimal set-cover record is marked `REQUIRED`; architecture completeness is validated globally after Stage A.
 10. Device automation remains a separate milestone and must not be mixed into a patch whose failure surface is local-model decision transport.
+
+
+---
+
+## v1.5.6 Learned Rule — Context Capacity Is Not a Throughput Target
+
+1. A request fitting a model context window does not mean it is operationally appropriate for the local machine.
+2. Batch sizing must consider measured prompt-evaluation speed and first-output latency, not only maximum context capacity.
+3. `done_reason=length` means the model output was truncated at the generation ceiling; it must be classified before schema validation.
+4. Never scan incomplete structured output for a valid nested object. Only a complete top-level payload can authorize engineering decisions.
+5. Output reservation must scale with the number of required records and required fields.
+6. Preserve protocol evidence and correct the diagnosis from exact metadata rather than assuming model noncompliance.

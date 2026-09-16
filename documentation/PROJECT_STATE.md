@@ -410,3 +410,46 @@ The v1.5.4 Phase 7 rerun correctly selected implementation evidence and stopped 
 3. Rerun the Phase 7 UNDERSTAND → DECIDE request with the phone disconnected.
 4. Verify Stage-A batch sizes, checkpoint output, telemetry, and the final citation-valid decision package.
 5. Only after desktop execution succeeds, implement the separate grouped ADB/device engine.
+
+
+---
+
+## Current Verified State — v1.5.6 Stage-A Throughput and Truncation Reliability
+
+**Date:** 2026-07-17
+
+**Status:** Offline acceptance passed. Windows-local acceptance and a resumed real Phase 7 DECIDE run remain required. Phone and ADB work remain excluded.
+
+### Exact real-run evidence
+
+The v1.5.5 real Phase 7 rerun selected seven valid implementation windows but packed all of them into one Stage-A request. The model request was estimated at 13,644 tokens. Ollama reported 10,468 evaluated prompt tokens, 12.38 prompt tokens/second, first output after 860.95 seconds, and completion after 1,088 seconds. The response ended with `done_reason=length` at exactly 700 generated tokens and was truncated mid-JSON.
+
+The v1.5.5 parser then scanned the incomplete response and accepted a complete nested fact object as though it were the top-level response, producing the misleading validation error `Stage-A facts must be a list.` The fallback 14B model emitted no output before the 900-second idle deadline. Echo Music remained untouched.
+
+### Verified v1.5.6 safeguards
+
+- Stage-A batching uses a practical 3,600 estimated-input-token target in addition to the hard context-fit gate.
+- A single semantic evidence window may exceed the practical target only when it still fits the hard context budget; unrelated windows are not added to it.
+- Stage-A output reservation scales with the number of required evidence records, from 700 to 1,200 tokens.
+- Structured output parsing accepts only one complete top-level JSON object, with optional single Markdown JSON fencing.
+- Incomplete outer JSON can no longer be mistaken for a valid nested fact object.
+- Ollama `done_reason=length` is classified explicitly as output truncation before JSON/schema validation.
+- Truncated output is preserved in the decision-protocol log and retried through the finite fallback policy.
+- Checkpoint versioning invalidates incompatible v1.5.5 Stage-A batch layouts.
+
+### Acceptance evidence
+
+- All active Python modules compiled successfully.
+- Twenty-seven offline acceptance tests passed.
+- New tests cover Phase-7-shaped practical batching, strict top-level parsing, fenced JSON compatibility, adaptive Stage-A output reserves, and deterministic truncation classification.
+- The final overlay archive was applied to a fresh v1.5.5 installation and retested.
+- Echo Music source, Git, APK, ADB, and phone state were not modified.
+
+### Next engineering order
+
+1. Install v1.5.6 with rollback available.
+2. Pass Windows-local acceptance.
+3. Rerun the same Phase 7 goal with the phone disconnected.
+4. Confirm multiple Stage-A batches complete and checkpoint individually.
+5. Review the final DECIDE package before any Echo Music execution approval.
+6. Implement the grouped ADB/device engine only after desktop execution succeeds.

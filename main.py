@@ -438,7 +438,7 @@ def run_legacy_chat(
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
-        description="AI Engineering Workspace v1.5.5 Six-Phase Lifecycle"
+        description="AI Engineering Workspace v1.5.6 Six-Phase Lifecycle"
     )
     parser.add_argument(
         "--legacy-chat",
@@ -452,7 +452,7 @@ def main() -> None:
     args = parse_arguments()
 
     print("=" * 52)
-    print("AI Engineering Workspace v1.5.5 — Six-Phase Lifecycle")
+    print("AI Engineering Workspace v1.5.6 — Six-Phase Lifecycle")
     print("=" * 52)
 
     config = load_config()

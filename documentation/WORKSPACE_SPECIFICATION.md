@@ -637,3 +637,30 @@ Idle timeout detects absence of transport progress. Hard timeout bounds total ex
 ### Failure contract
 
 Oversized input, invalid Stage-A citations, malformed JSON, idle timeout, hard timeout, or exhausted fallback attempts must preserve evidence and stop as `BLOCKED`. None of these failures authorizes source modification or device work.
+
+
+---
+
+## Stage-A Practical Throughput and Complete-JSON Contract — v1.5.6
+
+### Practical batch budget
+
+Stage-A packing MUST satisfy both:
+
+1. the selected model context preflight including output reserve and safety margin; and
+2. the configured practical estimated-input target for local throughput.
+
+The default practical target is 3,600 estimated input tokens. A single semantic evidence window may exceed this target only when it still satisfies the hard context preflight. Additional records MUST NOT be packed into that oversized single-window batch.
+
+### Output reserve
+
+Stage-A output reservation MUST scale with the number of required evidence records in the batch and remain bounded between 700 and 1,200 tokens.
+
+### Structured-output integrity
+
+- A successful response MUST be one complete top-level JSON object.
+- One complete Markdown JSON fence MAY be normalized.
+- The parser MUST NOT scan an incomplete response for nested objects.
+- `done_reason=length` MUST be classified as output truncation before JSON or schema validation.
+- Truncated responses MUST be preserved in protocol evidence and MUST NOT authorize partial engineering facts.
+- Retry and fallback remain finite and evidence-preserving.

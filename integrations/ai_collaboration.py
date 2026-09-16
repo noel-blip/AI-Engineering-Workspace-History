@@ -77,17 +77,20 @@ class AICollaborationLayer:
     GOAL_MAX_CHARS = 6500
     MAX_OUTPUT_TOKENS = 1200
     MAX_REPAIR_OUTPUT_TOKENS = 700
-    FACT_EXTRACTION_OUTPUT_TOKENS = 700
+    FACT_EXTRACTION_OUTPUT_TOKENS = 900
+    MIN_STAGE_A_OUTPUT_TOKENS = 700
+    MAX_STAGE_A_OUTPUT_TOKENS = 1200
+    MAX_STAGE_A_ESTIMATED_INPUT_TOKENS = 3600
     MAX_JSON_PROTOCOL_ATTEMPTS = 2
 
-    # v1.5.5 never sends an unbudgeted monolithic DECIDE request. Evidence is
+    # v1.5.6 keeps DECIDE requests both context-safe and practical for local throughput. Evidence is
     # interpreted in bounded Stage-A batches, then a compact Stage-B synthesis
     # consumes only citation-validated facts.
     CONTEXT_WINDOW_OPTIONS = (8192, 12288, 16384)
     MAX_CONTEXT_WINDOW = 16384
     TOKEN_SAFETY_MARGIN = 768
     CONSERVATIVE_CHARS_PER_TOKEN = 3.0
-    CHECKPOINT_VERSION = "1.5.5"
+    CHECKPOINT_VERSION = "1.5.6"
     MAX_HARD_TIMEOUT_SECONDS = 3600
     MIN_HARD_TIMEOUT_SECONDS = 600
     MIN_IDLE_TIMEOUT_SECONDS = 240
@@ -529,21 +532,37 @@ class AICollaborationLayer:
 
     @staticmethod
     def _extract_json_object(text: str) -> Dict[str, Any]:
-        decoder = json.JSONDecoder()
+        """Parse one complete top-level JSON object.
 
-        for index, character in enumerate(text):
-            if character != "{":
-                continue
+        Structured DECIDE output must be a complete object. Never scan an
+        incomplete outer response for a valid nested object: a truncated
+        ``facts`` entry is not a valid Stage-A payload. A single Markdown JSON
+        fence is tolerated because some local models add it despite schema
+        mode.
+        """
 
-            try:
-                value, _ = decoder.raw_decode(text[index:])
-            except json.JSONDecodeError:
-                continue
+        normalized = (text or "").strip()
+        if normalized.startswith("```"):
+            lines = normalized.splitlines()
+            if lines and lines[0].strip().lower() in {"```", "```json"}:
+                lines = lines[1:]
+            if lines and lines[-1].strip() == "```":
+                lines = lines[:-1]
+            normalized = "\n".join(lines).strip()
 
-            if isinstance(value, dict):
-                return value
+        try:
+            value = json.loads(normalized)
+        except json.JSONDecodeError as error:
+            raise ValueError(
+                "The model response was not one complete top-level JSON "
+                f"object: {error.msg} at character {error.pos}."
+            ) from error
 
-        raise ValueError("The model response did not contain a valid JSON object.")
+        if not isinstance(value, dict):
+            raise ValueError(
+                "The model response must be one top-level JSON object."
+            )
+        return value
 
     @staticmethod
     def _structured_output_metadata(client) -> Dict[str, Any]:
@@ -1784,6 +1803,21 @@ Rules:
             ]
         )
 
+    @classmethod
+    def _stage_a_output_tokens(
+        cls,
+        records: List[EvidenceRecord],
+    ) -> int:
+        required_count = max(
+            1,
+            sum(1 for record in records if record.required_for_decision),
+        )
+        calculated = 420 + required_count * 220 + len(records) * 60
+        return min(
+            cls.MAX_STAGE_A_OUTPUT_TOKENS,
+            max(cls.MIN_STAGE_A_OUTPUT_TOKENS, calculated),
+        )
+
     def _pack_stage_a_batches(
         self,
         goal: str,
@@ -1803,24 +1837,37 @@ Rules:
         for record in ordered:
             proposed = current + [record]
             probe = self._stage_a_prompt(goal, proposed, 1, 1)
-            if self._choose_context_window(
+            proposed_output = self._stage_a_output_tokens(proposed)
+            proposed_input = self._estimate_tokens(probe)
+            fits_context = self._choose_context_window(
                 probe,
-                self.FACT_EXTRACTION_OUTPUT_TOKENS,
-            ) is not None:
+                proposed_output,
+            ) is not None
+            fits_practical_budget = (
+                proposed_input <= self.MAX_STAGE_A_ESTIMATED_INPUT_TOKENS
+            )
+            if fits_context and fits_practical_budget:
                 current = proposed
                 continue
             if not current:
-                raise RuntimeError(
-                    "DECIDE preflight blocked: one evidence window exceeds "
-                    "the maximum supported context budget. Investigation must "
-                    "produce a smaller source window."
-                )
+                if not fits_context:
+                    raise RuntimeError(
+                        "DECIDE preflight blocked: one evidence window exceeds "
+                        "the maximum supported context budget. Investigation "
+                        "must produce a smaller source window."
+                    )
+                # A single evidence window may marginally exceed the practical
+                # throughput target. It is still safer than splitting source
+                # lines without a semantic boundary, and remains hard-bounded
+                # by the context preflight.
+                current = [record]
+                continue
             batches.append(current)
             current = [record]
             single = self._stage_a_prompt(goal, current, 1, 1)
             if self._choose_context_window(
                 single,
-                self.FACT_EXTRACTION_OUTPUT_TOKENS,
+                self._stage_a_output_tokens(current),
             ) is None:
                 raise RuntimeError(
                     "DECIDE preflight blocked: one evidence window exceeds "
@@ -2086,6 +2133,34 @@ Rules:
                 continue
 
             metadata = self._structured_output_metadata(self.client)
+            if str(metadata.get("done_reason", "")).lower() == "length":
+                error = ValueError(
+                    "Model output was truncated at the requested token "
+                    f"limit ({output_tokens}); no partial or nested JSON was "
+                    "accepted."
+                )
+                log_path = self._write_json_protocol_failure(
+                    model=selected_model,
+                    attempt=attempt,
+                    error=error,
+                    raw_response=response_text,
+                    metadata=metadata,
+                )
+                self._record_model_performance(
+                    model=selected_model,
+                    stage=stage,
+                    outcome="output_truncated",
+                    metadata=metadata,
+                    estimated_input_tokens=input_tokens,
+                    requested_output_tokens=output_tokens,
+                )
+                failures.append(f"{error} Evidence: {log_path}")
+                print(f"⚠ {stage} output truncated: {log_path}")
+                unload = getattr(self.client, "unload_model", None)
+                if callable(unload):
+                    unload(selected_model)
+                continue
+
             try:
                 response_object = self._extract_json_object(response_text)
             except ValueError as error:
@@ -2237,10 +2312,11 @@ Rules:
                 )
                 return errors
 
+            stage_a_output_tokens = self._stage_a_output_tokens(batch)
             payload = self._run_bounded_structured_request(
                 prompt=prompt,
                 response_format=self.FACT_EXTRACTION_JSON_SCHEMA,
-                output_tokens=self.FACT_EXTRACTION_OUTPUT_TOKENS,
+                output_tokens=stage_a_output_tokens,
                 goal=goal,
                 stage="decision_fact_extraction",
                 validator=validate_stage_a,

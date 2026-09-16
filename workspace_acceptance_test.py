@@ -1,4 +1,4 @@
-"""Offline acceptance suite for AI Engineering Workspace v1.5.5 DECIDE pipeline reliability.
+"""Offline acceptance suite for AI Engineering Workspace v1.5.6 Stage-A reliability.
 
 Run from the Agent root:
     python workspace_acceptance_test.py
@@ -1473,10 +1473,15 @@ def test_prompt_budget_splits_large_evidence() -> None:
             number,
             len(batches),
         )
+        output_tokens = collaboration._stage_a_output_tokens(batch)
         assert collaboration._choose_context_window(
             prompt,
-            collaboration.FACT_EXTRACTION_OUTPUT_TOKENS,
+            output_tokens,
         ) is not None
+        if len(batch) > 1:
+            assert collaboration._estimate_tokens(prompt) <= (
+                collaboration.MAX_STAGE_A_ESTIMATED_INPUT_TOKENS
+            )
 
 
 def test_stage_a_checkpoint_resume() -> None:
@@ -1673,6 +1678,172 @@ def test_stage_b_citations_must_reuse_validated_facts() -> None:
     ), errors
 
 
+
+def test_phase7_shape_uses_practical_stage_a_batches() -> None:
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    records = []
+    coverage = [
+        ["live_destination_transition", "navigation_graph", "online_home_reachability"],
+        ["navigation_graph", "preference_observation_path"],
+        ["live_destination_transition", "navigation_graph"],
+        ["preference_declaration", "preference_write_path"],
+        ["preference_observation_path", "preference_write_path"],
+        ["online_home_reachability", "navigation_graph"],
+        ["navigation_graph"],
+    ]
+    line_counts = [72, 72, 72, 72, 110, 72, 72]
+    for index, (tags, count) in enumerate(zip(coverage, line_counts), start=1):
+        records.append(
+            EvidenceRecord(
+                evidence_id=f"E{index}",
+                name=f"Source{index}.kt",
+                path=f"src/Source{index}.kt",
+                lines=[
+                    f"fun source_{index}_{line}() = \"" + "x" * 48 + "\""
+                    for line in range(count)
+                ],
+                total_lines=count,
+                required_for_decision=True,
+                source_line_start=1,
+                relevance_score=500 - index,
+                coverage_tags=tags,
+            )
+        )
+    batches = collaboration._pack_stage_a_batches(
+        phase7_regression_goal(),
+        records,
+    )
+    assert len(batches) >= 3, len(batches)
+    assert sum(len(batch) for batch in batches) == len(records)
+    for number, batch in enumerate(batches, start=1):
+        prompt = collaboration._stage_a_prompt(
+            phase7_regression_goal(),
+            batch,
+            number,
+            len(batches),
+        )
+        if len(batch) > 1:
+            assert collaboration._estimate_tokens(prompt) <= (
+                collaboration.MAX_STAGE_A_ESTIMATED_INPUT_TOKENS
+            )
+
+
+def test_incomplete_outer_json_never_salvages_nested_fact() -> None:
+    truncated = (
+        '{"facts":[{"evidence_id":"E1","line_start":1,'
+        '"line_end":1,"surface":"supporting","fact":"valid nested fact"}'
+    )
+    try:
+        AICollaborationLayer._extract_json_object(truncated)
+    except ValueError as error:
+        assert "complete top-level JSON" in str(error)
+    else:
+        raise AssertionError("Truncated outer JSON was incorrectly accepted.")
+
+
+def test_markdown_fenced_complete_json_is_accepted() -> None:
+    payload = AICollaborationLayer._extract_json_object(
+        '```json\n{"facts": [], "unknowns": []}\n```'
+    )
+    assert payload == {"facts": [], "unknowns": []}
+
+
+def test_stage_a_output_budget_scales_with_required_records() -> None:
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    one = [
+        EvidenceRecord(
+            evidence_id="E1",
+            name="One.kt",
+            path="src/One.kt",
+            lines=["fun one() = Unit"],
+            total_lines=1,
+            required_for_decision=True,
+        )
+    ]
+    three = one + [
+        EvidenceRecord(
+            evidence_id=f"E{index}",
+            name=f"{index}.kt",
+            path=f"src/{index}.kt",
+            lines=["fun x() = Unit"],
+            total_lines=1,
+            required_for_decision=True,
+        )
+        for index in (2, 3)
+    ]
+    assert collaboration._stage_a_output_tokens(one) >= 700
+    assert collaboration._stage_a_output_tokens(three) > (
+        collaboration._stage_a_output_tokens(one)
+    )
+    assert collaboration._stage_a_output_tokens(three) <= 1200
+
+
+def test_done_reason_length_is_classified_before_nested_json() -> None:
+    class Router:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+
+        def describe_routes(self):
+            return {"decision": ["model-a", "model-b"]}
+
+        def installed_models(self):
+            return {"model-a", "model-b"}
+
+    class Client:
+        def __init__(self):
+            self.calls = []
+            self.last_structured_response_metadata = {}
+
+        def structured_chat(self, *args, **kwargs):
+            self.calls.append(kwargs["model"])
+            if kwargs["model"] == "model-a":
+                self.last_structured_response_metadata = {
+                    "done_reason": "length",
+                    "eval_count": kwargs["max_tokens"],
+                    "elapsed_seconds": 1.0,
+                }
+                return (
+                    '{"facts":[{"evidence_id":"E1","line_start":1,'
+                    '"line_end":1,"surface":"supporting",'
+                    '"fact":"complete nested fact"}'
+                )
+            self.last_structured_response_metadata = {
+                "done_reason": "stop",
+                "elapsed_seconds": 1.0,
+                "prompt_tokens_per_second": 10.0,
+                "output_tokens_per_second": 5.0,
+                "first_token_latency_seconds": 0.1,
+            }
+            return '{"facts": [], "unknowns": []}'
+
+        def unload_model(self, model):
+            return True
+
+    previous_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            client = Client()
+            collaboration = AICollaborationLayer(client, Router())
+            payload = collaboration._run_bounded_structured_request(
+                prompt="Return facts.",
+                response_format={"type": "json_object"},
+                output_tokens=700,
+                goal="Investigate navigation.",
+                stage="decision_fact_extraction",
+            )
+            assert payload == {"facts": [], "unknowns": []}
+            assert client.calls == ["model-a", "model-b"]
+            protocol_logs = list(
+                (Path(directory) / "workspace_logs" / "decision_protocol").glob("*.json")
+            )
+            assert protocol_logs
+            logged = json.loads(protocol_logs[0].read_text(encoding="utf-8"))
+            assert "truncated" in logged["error"].lower()
+            assert "facts must be a list" not in logged["error"].lower()
+        finally:
+            os.chdir(previous_cwd)
+
 def main() -> int:
     tests = [
         test_build_resolution,
@@ -1694,6 +1865,11 @@ def main() -> int:
         test_double_decision_timeout_blocks_without_workspace_crash,
         test_evidence_overlap_dedup_and_minimal_required_set,
         test_prompt_budget_splits_large_evidence,
+        test_phase7_shape_uses_practical_stage_a_batches,
+        test_incomplete_outer_json_never_salvages_nested_fact,
+        test_markdown_fenced_complete_json_is_accepted,
+        test_stage_a_output_budget_scales_with_required_records,
+        test_done_reason_length_is_classified_before_nested_json,
         test_stage_a_checkpoint_resume,
         test_streaming_structured_chat_records_progress,
         test_stage_b_citations_must_reuse_validated_facts,
@@ -1701,7 +1877,7 @@ def main() -> int:
     for test in tests:
         test()
         print(f"[PASS] {test.__name__}")
-    print("\nAI ENGINEERING WORKSPACE v1.5.5 ACCEPTANCE: PASS")
+    print("\nAI ENGINEERING WORKSPACE v1.5.6 ACCEPTANCE: PASS")
     return 0
 
 
