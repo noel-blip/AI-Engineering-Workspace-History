@@ -1,0 +1,4170 @@
+{
+  "full_inventory_count": 1470,
+  "candidate_count": 180,
+  "candidate_limit": 180,
+  "prompt_byte_limit": 98304,
+  "files": [
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/playback/MusicService.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/playback/MusicService.kt",
+      "size_bytes": 132153,
+      "score": 575,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "currently",
+        "duration",
+        "format",
+        "local",
+        "metadata",
+        "rate",
+        "sample",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:12",
+        "content:scope:12",
+        "content:duration:12",
+        "content:count:12",
+        "content:rate:4",
+        "content:channel:8",
+        "content:size:12",
+        "content:format:12",
+        "content:currently:5",
+        "content:song:12",
+        "content:local:8",
+        "content:metadata:12",
+        "content:sample:2",
+        "content:bitrate:2",
+        "references:Player,YTPlayerUtils,Lyrics,Items"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/player/Player.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/player/Player.kt",
+      "size_bytes": 149200,
+      "score": 546,
+      "matched_terms": [
+        "bitrate",
+        "codec",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "metadata",
+        "sample",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:12",
+        "content:scope:11",
+        "content:duration:12",
+        "content:count:3",
+        "content:size:12",
+        "content:format:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:12",
+        "content:codec:12",
+        "content:sample:1",
+        "content:bitrate:11",
+        "references:Lyrics,Items,MiniPlayer,ListenTogetherManager"
+      ]
+    },
+    {
+      "key": "project/app/src/main/res/values/echo_strings.xml",
+      "source_kind": "project",
+      "relative_path": "app/src/main/res/values/echo_strings.xml",
+      "size_bytes": 64223,
+      "score": 517,
+      "matched_terms": [
+        "channel",
+        "count",
+        "currently",
+        "duration",
+        "experience",
+        "format",
+        "improve",
+        "information",
+        "local",
+        "metadata",
+        "rate",
+        "size",
+        "song",
+        "stored",
+        "target",
+        "technical"
+      ],
+      "signals": [
+        "content:target:5",
+        "content:duration:12",
+        "content:stored:3",
+        "content:count:12",
+        "content:rate:4",
+        "content:channel:9",
+        "content:size:6",
+        "content:format:10",
+        "content:currently:1",
+        "content:song:12",
+        "content:information:5",
+        "content:local:12",
+        "content:experience:2",
+        "content:improve:2",
+        "content:metadata:3",
+        "content:technical:1",
+        "references:Player,Lyrics,MiniPlayer,ShowMediaInfo"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/library/LocalSongScreen.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/library/LocalSongScreen.kt",
+      "size_bytes": 52820,
+      "score": 513,
+      "matched_terms": [
+        "count",
+        "duration",
+        "format",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:4",
+        "content:scope:2",
+        "content:duration:12",
+        "content:count:4",
+        "content:size:12",
+        "content:format:1",
+        "filename:song",
+        "content:song:12",
+        "filename:local",
+        "content:local:12",
+        "content:metadata:4",
+        "references:Player,Items,SongMenu"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/utils/YTPlayerUtils.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/utils/YTPlayerUtils.kt",
+      "size_bytes": 48325,
+      "score": 489,
+      "matched_terms": [
+        "bit",
+        "bitrate",
+        "channel",
+        "count",
+        "depth",
+        "duration",
+        "format",
+        "metadata",
+        "rate",
+        "sample",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:duration:12",
+        "content:count:1",
+        "content:rate:12",
+        "content:channel:3",
+        "content:size:12",
+        "content:format:12",
+        "content:song:12",
+        "content:depth:4",
+        "content:metadata:12",
+        "content:sample:2",
+        "content:bitrate:11",
+        "content:bit:12",
+        "references:Player,Lyrics,Items"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/localmedia/LocalSongScanner.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/localmedia/LocalSongScanner.kt",
+      "size_bytes": 23732,
+      "score": 478,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:duration:12",
+        "content:count:10",
+        "content:rate:2",
+        "content:channel:1",
+        "content:size:12",
+        "content:format:3",
+        "filename:song",
+        "content:song:12",
+        "filename:local",
+        "content:local:12",
+        "content:sample:1",
+        "content:bitrate:1"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/playlist/LocalPlaylistScreen.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/playlist/LocalPlaylistScreen.kt",
+      "size_bytes": 68784,
+      "score": 458,
+      "matched_terms": [
+        "count",
+        "duration",
+        "format",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:scope:12",
+        "content:duration:7",
+        "content:count:12",
+        "content:size:12",
+        "content:format:2",
+        "content:song:12",
+        "filename:local",
+        "content:local:12",
+        "content:metadata:9",
+        "references:Player,Items,SongMenu"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/component/Lyrics.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/component/Lyrics.kt",
+      "size_bytes": 125891,
+      "score": 439,
+      "matched_terms": [
+        "count",
+        "displayed",
+        "duration",
+        "format",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:12",
+        "content:scope:12",
+        "content:duration:12",
+        "content:count:2",
+        "content:size:12",
+        "content:format:1",
+        "content:song:12",
+        "content:local:12",
+        "content:displayed:12",
+        "content:metadata:8",
+        "references:Player,Items,ListenTogetherManager"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "size_bytes": 71004,
+      "score": 427,
+      "matched_terms": [
+        "channel",
+        "count",
+        "duration",
+        "local",
+        "metadata",
+        "rate",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:12",
+        "content:scope:12",
+        "content:duration:4",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:1",
+        "content:size:10",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:4",
+        "references:MusicService,Player,Items,YouTubeSongMenu"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/menu/YouTubeSongMenu.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/menu/YouTubeSongMenu.kt",
+      "size_bytes": 33166,
+      "score": 403,
+      "matched_terms": [
+        "duration",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "content:scope:7",
+        "content:duration:8",
+        "content:size:12",
+        "filename:song",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:9",
+        "references:Player,Items,SongMenu,ListenTogetherManager"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/menu/SongMenu.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/menu/SongMenu.kt",
+      "size_bytes": 40600,
+      "score": 397,
+      "matched_terms": [
+        "duration",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:2",
+        "content:scope:11",
+        "content:duration:7",
+        "content:size:12",
+        "filename:song",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:3",
+        "references:Player,Items,ListenTogetherManager,ShowMediaInfo"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/component/Items.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/component/Items.kt",
+      "size_bytes": 63941,
+      "score": 391,
+      "matched_terms": [
+        "bitrate",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "content:scope:12",
+        "content:duration:9",
+        "content:count:12",
+        "content:size:12",
+        "content:format:8",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:12",
+        "content:bitrate:1",
+        "references:Player"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/menu/YouTubeSelectionSongMenu.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/menu/YouTubeSelectionSongMenu.kt",
+      "size_bytes": 19175,
+      "score": 367,
+      "matched_terms": [
+        "count",
+        "duration",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:scope:5",
+        "content:duration:5",
+        "content:count:1",
+        "content:size:2",
+        "filename:song",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:12",
+        "references:Player,Items,SongMenu,ListenTogetherManager"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/player/MiniPlayer.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/player/MiniPlayer.kt",
+      "size_bytes": 51522,
+      "score": 365,
+      "matched_terms": [
+        "count",
+        "duration",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:4",
+        "content:scope:12",
+        "content:duration:12",
+        "content:count:1",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:12",
+        "references:Player,ListenTogetherManager,CastConnectionHandler"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/listentogether/ListenTogetherManager.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/listentogether/ListenTogetherManager.kt",
+      "size_bytes": 66899,
+      "score": 364,
+      "matched_terms": [
+        "count",
+        "currently",
+        "duration",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "stored",
+        "target"
+      ],
+      "signals": [
+        "content:target:6",
+        "content:scope:12",
+        "content:duration:12",
+        "content:stored:1",
+        "content:count:9",
+        "content:size:7",
+        "content:currently:3",
+        "content:song:4",
+        "content:local:4",
+        "content:metadata:12",
+        "references:Player,Items,ListenTogetherClient"
+      ]
+    },
+    {
+      "key": "project/app/src/main/res/values/strings.xml",
+      "source_kind": "project",
+      "relative_path": "app/src/main/res/values/strings.xml",
+      "size_bytes": 26851,
+      "score": 364,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "experience",
+        "format",
+        "information",
+        "local",
+        "rate",
+        "sample",
+        "size",
+        "song",
+        "stored"
+      ],
+      "signals": [
+        "content:stored:1",
+        "content:count:12",
+        "content:rate:5",
+        "content:channel:2",
+        "content:size:11",
+        "content:format:2",
+        "content:song:12",
+        "content:information:1",
+        "content:local:5",
+        "content:experience:1",
+        "content:sample:2",
+        "content:bitrate:2",
+        "base-strings-resource",
+        "references:Player,Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/src/gms/kotlin/com/music/echo/playback/CastConnectionHandler.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/gms/kotlin/com/music/echo/playback/CastConnectionHandler.kt",
+      "size_bytes": 32363,
+      "score": 353,
+      "matched_terms": [
+        "count",
+        "duration",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:7",
+        "content:scope:9",
+        "content:duration:5",
+        "content:count:12",
+        "content:size:12",
+        "content:song:4",
+        "content:local:12",
+        "content:metadata:12",
+        "references:MusicService,Player,Items"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/final-online-playback-logcat.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/final-online-playback-logcat.txt",
+      "size_bytes": 126643,
+      "score": 352,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "codec",
+        "count",
+        "currently",
+        "duration",
+        "format",
+        "information",
+        "metadata",
+        "rate",
+        "sample",
+        "scope",
+        "size",
+        "target"
+      ],
+      "signals": [
+        "content:target:9",
+        "content:scope:2",
+        "content:duration:12",
+        "content:count:12",
+        "content:rate:12",
+        "content:channel:12",
+        "content:size:12",
+        "content:format:12",
+        "content:currently:1",
+        "content:information:1",
+        "content:metadata:12",
+        "content:codec:12",
+        "content:sample:12",
+        "content:bitrate:3",
+        "historical-report-penalty",
+        "references:MusicService,Player,YTPlayerUtils,MainActivity"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/final-online-search-logcat.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/final-online-search-logcat.txt",
+      "size_bytes": 103333,
+      "score": 352,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "codec",
+        "count",
+        "currently",
+        "duration",
+        "format",
+        "information",
+        "metadata",
+        "rate",
+        "sample",
+        "scope",
+        "size",
+        "target"
+      ],
+      "signals": [
+        "content:target:9",
+        "content:scope:2",
+        "content:duration:12",
+        "content:count:12",
+        "content:rate:12",
+        "content:channel:12",
+        "content:size:12",
+        "content:format:12",
+        "content:currently:1",
+        "content:information:1",
+        "content:metadata:12",
+        "content:codec:12",
+        "content:sample:12",
+        "content:bitrate:3",
+        "historical-report-penalty",
+        "references:MusicService,Player,MainActivity,ListenTogetherManager"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt",
+      "size_bytes": 107222,
+      "score": 352,
+      "matched_terms": [
+        "count",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:2",
+        "content:scope:12",
+        "content:count:12",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:12",
+        "references:Player,Items,YouTubeSongMenu,SongMenu"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/DatabaseDao.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/DatabaseDao.kt",
+      "size_bytes": 61752,
+      "score": 341,
+      "matched_terms": [
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "metadata",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:duration:9",
+        "content:count:12",
+        "content:channel:2",
+        "content:size:12",
+        "content:format:10",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:12",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/player/Queue.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/player/Queue.kt",
+      "size_bytes": 72226,
+      "score": 338,
+      "matched_terms": [
+        "count",
+        "duration",
+        "format",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:scope:4",
+        "content:duration:5",
+        "content:count:7",
+        "content:size:12",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:12",
+        "references:Player,Lyrics,Items,ListenTogetherManager"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/playlist/OnlinePlaylistScreen.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/playlist/OnlinePlaylistScreen.kt",
+      "size_bytes": 46484,
+      "score": 338,
+      "matched_terms": [
+        "count",
+        "duration",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "content:scope:12",
+        "content:duration:5",
+        "content:count:2",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:10",
+        "references:Player,Items,YouTubeSongMenu,SongMenu"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/playback/MediaLibrarySessionCallback.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/playback/MediaLibrarySessionCallback.kt",
+      "size_bytes": 41811,
+      "score": 334,
+      "matched_terms": [
+        "count",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:3",
+        "content:scope:7",
+        "content:count:12",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:12",
+        "references:MusicService,Player,Items"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/widget/PlaylistWidgetManager.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/widget/PlaylistWidgetManager.kt",
+      "size_bytes": 27866,
+      "score": 334,
+      "matched_terms": [
+        "count",
+        "duration",
+        "local",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:12",
+        "content:scope:6",
+        "content:duration:12",
+        "content:count:10",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "references:Items,MainActivity"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/engine/brain/FlowNeuroEngine.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/engine/brain/FlowNeuroEngine.kt",
+      "size_bytes": 75240,
+      "score": 330,
+      "matched_terms": [
+        "channel",
+        "count",
+        "duration",
+        "metadata",
+        "rate",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:2",
+        "content:scope:5",
+        "content:duration:6",
+        "content:count:12",
+        "content:rate:12",
+        "content:channel:12",
+        "content:size:12",
+        "content:song:1",
+        "content:metadata:12",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/constants/PreferenceKeys.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/constants/PreferenceKeys.kt",
+      "size_bytes": 30152,
+      "score": 329,
+      "matched_terms": [
+        "channel",
+        "codec",
+        "count",
+        "duration",
+        "local",
+        "rate",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:duration:8",
+        "content:count:12",
+        "content:rate:4",
+        "content:channel:2",
+        "content:size:11",
+        "content:song:12",
+        "content:local:12",
+        "content:codec:2",
+        "references:Player,Lyrics,Items,MiniPlayer"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/artist/ArtistScreen.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/artist/ArtistScreen.kt",
+      "size_bytes": 62463,
+      "score": 328,
+      "matched_terms": [
+        "channel",
+        "count",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:scope:10",
+        "content:count:6",
+        "content:channel:2",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:12",
+        "references:Player,Items,YouTubeSongMenu,SongMenu"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/settings/AppearanceSettings.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/settings/AppearanceSettings.kt",
+      "size_bytes": 92570,
+      "score": 323,
+      "matched_terms": [
+        "codec",
+        "format",
+        "information",
+        "local",
+        "rate",
+        "scope",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:scope:4",
+        "content:rate:12",
+        "content:size:12",
+        "content:format:3",
+        "content:song:12",
+        "content:information:1",
+        "content:local:8",
+        "content:codec:9",
+        "references:Player,Lyrics,Items,MiniPlayer"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/StatsScreen.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/StatsScreen.kt",
+      "size_bytes": 21518,
+      "score": 322,
+      "matched_terms": [
+        "count",
+        "format",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:scope:5",
+        "content:count:12",
+        "content:size:5",
+        "content:format:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:8",
+        "references:Player,Items,SongMenu"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/menu/QueueMenu.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/menu/QueueMenu.kt",
+      "size_bytes": 26125,
+      "score": 321,
+      "matched_terms": [
+        "count",
+        "duration",
+        "improve",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "content:scope:7",
+        "content:duration:1",
+        "content:count:1",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "content:improve:1",
+        "content:metadata:12",
+        "references:Player,Items,FlowNeuroEngine"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/settings/DiscordSettings.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/settings/DiscordSettings.kt",
+      "size_bytes": 66593,
+      "score": 311,
+      "matched_terms": [
+        "channel",
+        "displayed",
+        "duration",
+        "local",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "content:scope:10",
+        "content:duration:9",
+        "content:channel:1",
+        "content:size:12",
+        "content:song:12",
+        "content:local:8",
+        "content:displayed:6",
+        "references:MusicService,Player,Items"
+      ]
+    },
+    {
+      "key": "project/PROJECT_STATE.md",
+      "source_kind": "project",
+      "relative_path": "PROJECT_STATE.md",
+      "size_bytes": 11997,
+      "score": 308,
+      "matched_terms": [
+        "bit",
+        "codec",
+        "depth",
+        "information",
+        "investigate",
+        "local",
+        "metadata",
+        "rate",
+        "sample",
+        "scope",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "content:scope:4",
+        "content:rate:5",
+        "content:investigate:2",
+        "content:song:3",
+        "content:information:1",
+        "content:local:10",
+        "content:depth:1",
+        "content:metadata:2",
+        "content:codec:2",
+        "content:sample:1",
+        "content:bit:1",
+        "project-documentation",
+        "references:Player,Lyrics,MainActivity"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/38.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/38.json",
+      "size_bytes": 42733,
+      "score": 306,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:9",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/38.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/38.json",
+      "size_bytes": 42733,
+      "score": 306,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:9",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/39.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/39.json",
+      "size_bytes": 42733,
+      "score": 306,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:9",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/engine/brain/NeuroScoring.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/engine/brain/NeuroScoring.kt",
+      "size_bytes": 29802,
+      "score": 305,
+      "matched_terms": [
+        "channel",
+        "count",
+        "duration",
+        "metadata",
+        "rate",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:2",
+        "content:duration:4",
+        "content:count:12",
+        "content:rate:12",
+        "content:channel:12",
+        "content:size:8",
+        "content:song:1",
+        "content:metadata:12",
+        "references:Lyrics,FlowNeuroEngine"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/menu/YouTubePlaylistMenu.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/menu/YouTubePlaylistMenu.kt",
+      "size_bytes": 29125,
+      "score": 305,
+      "matched_terms": [
+        "count",
+        "duration",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:4",
+        "content:scope:8",
+        "content:duration:1",
+        "content:count:2",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:6",
+        "references:Player,Items,ListenTogetherManager"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/listentogether/ListenTogetherClient.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/listentogether/ListenTogetherClient.kt",
+      "size_bytes": 61368,
+      "score": 300,
+      "matched_terms": [
+        "channel",
+        "codec",
+        "currently",
+        "format",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "stored"
+      ],
+      "signals": [
+        "content:scope:12",
+        "content:stored:12",
+        "content:channel:12",
+        "content:size:3",
+        "content:format:12",
+        "content:currently:1",
+        "content:local:4",
+        "content:metadata:2",
+        "content:codec:12"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/utils/ShowMediaInfo.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/utils/ShowMediaInfo.kt",
+      "size_bytes": 15995,
+      "score": 300,
+      "matched_terms": [
+        "bitrate",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:duration:4",
+        "content:count:12",
+        "content:rate:4",
+        "content:size:5",
+        "content:format:12",
+        "content:song:12",
+        "content:local:11",
+        "content:sample:2",
+        "content:bitrate:2",
+        "references:Player"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/21.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/21.json",
+      "size_bytes": 31216,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/22.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/22.json",
+      "size_bytes": 31406,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/23.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/23.json",
+      "size_bytes": 30897,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/24.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/24.json",
+      "size_bytes": 31350,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/25.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/25.json",
+      "size_bytes": 31534,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/26.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/26.json",
+      "size_bytes": 31377,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/27.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/27.json",
+      "size_bytes": 31864,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/28.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/28.json",
+      "size_bytes": 32066,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/29.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/29.json",
+      "size_bytes": 32315,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/30.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/30.json",
+      "size_bytes": 32560,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/31.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/31.json",
+      "size_bytes": 35989,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/32.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/32.json",
+      "size_bytes": 36760,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/33.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/33.json",
+      "size_bytes": 38588,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/34.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/34.json",
+      "size_bytes": 38588,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/35.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/35.json",
+      "size_bytes": 38588,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/36.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/36.json",
+      "size_bytes": 38588,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/37.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/com.music.echo.db.InternalDatabase/37.json",
+      "size_bytes": 38588,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/21.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/21.json",
+      "size_bytes": 31216,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/22.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/22.json",
+      "size_bytes": 31406,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/23.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/23.json",
+      "size_bytes": 30897,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/24.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/24.json",
+      "size_bytes": 31350,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/25.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/25.json",
+      "size_bytes": 31534,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/26.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/26.json",
+      "size_bytes": 31377,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/27.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/27.json",
+      "size_bytes": 31864,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/28.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/28.json",
+      "size_bytes": 32066,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/29.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/29.json",
+      "size_bytes": 32315,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/30.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/30.json",
+      "size_bytes": 32560,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/31.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/31.json",
+      "size_bytes": 35989,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/32.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/32.json",
+      "size_bytes": 36760,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/33.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/33.json",
+      "size_bytes": 38588,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/34.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/34.json",
+      "size_bytes": 38588,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/35.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/35.json",
+      "size_bytes": 38588,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/36.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/36.json",
+      "size_bytes": 38831,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/schemas/iad1tya.echo.music.db.InternalDatabase/37.json",
+      "source_kind": "project",
+      "relative_path": "app/schemas/iad1tya.echo.music.db.InternalDatabase/37.json",
+      "size_bytes": 38831,
+      "score": 297,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "rate",
+        "sample",
+        "song"
+      ],
+      "signals": [
+        "content:duration:6",
+        "content:count:10",
+        "content:rate:12",
+        "content:channel:3",
+        "content:format:2",
+        "content:song:12",
+        "content:local:12",
+        "content:sample:3",
+        "content:bitrate:3",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/utils/SyncUtils.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/utils/SyncUtils.kt",
+      "size_bytes": 47690,
+      "score": 295,
+      "matched_terms": [
+        "channel",
+        "count",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:scope:12",
+        "content:count:4",
+        "content:channel:12",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:5",
+        "references:Items"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/MusicDatabase.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/MusicDatabase.kt",
+      "size_bytes": 40142,
+      "score": 292,
+      "matched_terms": [
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:duration:12",
+        "content:count:12",
+        "content:channel:3",
+        "content:size:1",
+        "content:format:10",
+        "content:song:12",
+        "content:local:12",
+        "references:Lyrics,DatabaseDao"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/menu/PlayerMenu.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/menu/PlayerMenu.kt",
+      "size_bytes": 99285,
+      "score": 292,
+      "matched_terms": [
+        "duration",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "content:scope:4",
+        "content:duration:1",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:12",
+        "references:Player,Items,ListenTogetherManager,CastConnectionHandler"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/AlbumScreen.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/AlbumScreen.kt",
+      "size_bytes": 47484,
+      "score": 291,
+      "matched_terms": [
+        "duration",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:scope:9",
+        "content:duration:4",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:10",
+        "references:Player,Items,SongMenu"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/baseline-eac3-alone-again-logcat.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/baseline-eac3-alone-again-logcat.txt",
+      "size_bytes": 256321,
+      "score": 288,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "codec",
+        "count",
+        "format",
+        "information",
+        "metadata",
+        "rate",
+        "sample",
+        "size"
+      ],
+      "signals": [
+        "content:count:12",
+        "content:rate:12",
+        "content:channel:12",
+        "content:size:12",
+        "content:format:12",
+        "content:information:8",
+        "content:metadata:12",
+        "content:codec:12",
+        "content:sample:12",
+        "content:bitrate:12",
+        "historical-report-penalty",
+        "references:MusicService,Player,YTPlayerUtils,MainActivity"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/search/LocalSearchScreen.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/search/LocalSearchScreen.kt",
+      "size_bytes": 12741,
+      "score": 286,
+      "matched_terms": [
+        "local",
+        "metadata",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:size:5",
+        "content:song:12",
+        "filename:local",
+        "content:local:12",
+        "content:metadata:5",
+        "references:Player,Items,SongMenu"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/player/Thumbnail.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/player/Thumbnail.kt",
+      "size_bytes": 42821,
+      "score": 285,
+      "matched_terms": [
+        "duration",
+        "local",
+        "metadata",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:2",
+        "content:duration:5",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:12",
+        "references:Player,Lyrics,Items,ListenTogetherManager"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/menu/SelectionSongsMenu.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/menu/SelectionSongsMenu.kt",
+      "size_bytes": 38850,
+      "score": 284,
+      "matched_terms": [
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:scope:8",
+        "content:size:6",
+        "filename-fragment:song",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:5",
+        "references:Player,Items,SongMenu,ListenTogetherManager"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/spotifyimport/SpotifyImportRepository.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/spotifyimport/SpotifyImportRepository.kt",
+      "size_bytes": 22235,
+      "score": 280,
+      "matched_terms": [
+        "count",
+        "duration",
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:scope:3",
+        "content:duration:4",
+        "content:count:12",
+        "content:size:12",
+        "content:song:12",
+        "content:local:9",
+        "content:metadata:12",
+        "references:Items"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/engine/brain/NeuroTokenizer.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/engine/brain/NeuroTokenizer.kt",
+      "size_bytes": 58341,
+      "score": 279,
+      "matched_terms": [
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "metadata",
+        "rate",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:duration:7",
+        "content:count:12",
+        "content:rate:2",
+        "content:channel:6",
+        "content:size:4",
+        "content:format:2",
+        "content:song:8",
+        "content:local:1",
+        "content:metadata:3",
+        "references:Player,Lyrics,FlowNeuroEngine"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/menu/OldPlayerMenu.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/menu/OldPlayerMenu.kt",
+      "size_bytes": 32350,
+      "score": 279,
+      "matched_terms": [
+        "local",
+        "metadata",
+        "scope",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "content:scope:4",
+        "content:size:12",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:12",
+        "references:Player,Items,ListenTogetherManager,CastConnectionHandler"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/viewmodels/LocalSongsViewModel.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/viewmodels/LocalSongsViewModel.kt",
+      "size_bytes": 2196,
+      "score": 264,
+      "matched_terms": [
+        "local",
+        "scope",
+        "song"
+      ],
+      "signals": [
+        "content:scope:3",
+        "filename-fragment:song",
+        "content:song:12",
+        "filename:local",
+        "content:local:12",
+        "references:LocalSongScanner"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/recognition/AudioResampler.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/recognition/AudioResampler.kt",
+      "size_bytes": 3558,
+      "score": 261,
+      "matched_terms": [
+        "channel",
+        "count",
+        "format",
+        "rate",
+        "sample",
+        "size"
+      ],
+      "signals": [
+        "content:count:7",
+        "content:rate:12",
+        "content:channel:7",
+        "content:size:7",
+        "content:format:7",
+        "filename-fragment:sample",
+        "content:sample:12"
+      ]
+    },
+    {
+      "key": "project/CHANGELOG.md",
+      "source_kind": "project",
+      "relative_path": "CHANGELOG.md",
+      "size_bytes": 13483,
+      "score": 261,
+      "matched_terms": [
+        "investigate",
+        "local",
+        "metadata",
+        "scope",
+        "song",
+        "target",
+        "unresolved"
+      ],
+      "signals": [
+        "content:target:1",
+        "content:scope:4",
+        "content:investigate:1",
+        "content:song:12",
+        "content:local:12",
+        "content:metadata:1",
+        "content:unresolved:1",
+        "project-documentation",
+        "references:Player,LocalSongScanner,Lyrics,MainActivity"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/models/MediaMetadata.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/models/MediaMetadata.kt",
+      "size_bytes": 3564,
+      "score": 244,
+      "matched_terms": [
+        "duration",
+        "local",
+        "metadata",
+        "song"
+      ],
+      "signals": [
+        "content:duration:7",
+        "content:song:12",
+        "content:local:3",
+        "filename:metadata",
+        "content:metadata:10",
+        "references:Items"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/artist/ArtistSongsScreen.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/artist/ArtistSongsScreen.kt",
+      "size_bytes": 9002,
+      "score": 232,
+      "matched_terms": [
+        "local",
+        "metadata",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:size:5",
+        "filename-fragment:song",
+        "content:song:12",
+        "content:local:10",
+        "content:metadata:4",
+        "references:Player,Items,SongMenu"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/library/LibrarySongsScreen.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/library/LibrarySongsScreen.kt",
+      "size_bytes": 11401,
+      "score": 229,
+      "matched_terms": [
+        "local",
+        "metadata",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:size:6",
+        "filename-fragment:song",
+        "content:song:12",
+        "content:local:8",
+        "content:metadata:4",
+        "references:Player,Items,SongMenu"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/viewmodels/LocalPlaylistViewModel.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/viewmodels/LocalPlaylistViewModel.kt",
+      "size_bytes": 6227,
+      "score": 223,
+      "matched_terms": [
+        "local",
+        "metadata",
+        "scope",
+        "song"
+      ],
+      "signals": [
+        "content:scope:7",
+        "content:song:12",
+        "filename:local",
+        "content:local:4",
+        "content:metadata:2",
+        "references:Items"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/viewmodels/LocalSearchViewModel.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/viewmodels/LocalSearchViewModel.kt",
+      "size_bytes": 3921,
+      "score": 223,
+      "matched_terms": [
+        "local",
+        "scope",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:scope:2",
+        "content:size:5",
+        "content:song:12",
+        "filename:local",
+        "content:local:12"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/SongEntity.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/SongEntity.kt",
+      "size_bytes": 2752,
+      "score": 205,
+      "matched_terms": [
+        "duration",
+        "local",
+        "scope",
+        "song"
+      ],
+      "signals": [
+        "content:scope:3",
+        "content:duration:1",
+        "filename:song",
+        "content:song:3",
+        "content:local:12",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/listentogether/MessageCodec.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/listentogether/MessageCodec.kt",
+      "size_bytes": 19030,
+      "score": 205,
+      "matched_terms": [
+        "codec",
+        "duration",
+        "format",
+        "size"
+      ],
+      "signals": [
+        "content:duration:4",
+        "content:size:7",
+        "content:format:12",
+        "filename:codec",
+        "content:codec:2"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/playback/queues/LocalMixQueue.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/playback/queues/LocalMixQueue.kt",
+      "size_bytes": 2444,
+      "score": 202,
+      "matched_terms": [
+        "local",
+        "metadata",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:size:3",
+        "content:song:12",
+        "filename:local",
+        "content:local:1",
+        "content:metadata:2",
+        "references:Items"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/Song.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/Song.kt",
+      "size_bytes": 1343,
+      "score": 180,
+      "matched_terms": [
+        "format",
+        "local",
+        "song"
+      ],
+      "signals": [
+        "content:format:2",
+        "filename:song",
+        "content:song:11",
+        "content:local:1",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/settings/AccountSettingsScreen.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/settings/AccountSettingsScreen.kt",
+      "size_bytes": 16838,
+      "score": 177,
+      "matched_terms": [
+        "channel",
+        "count",
+        "local",
+        "size"
+      ],
+      "signals": [
+        "filename-fragment:count",
+        "content:channel:9",
+        "content:size:6",
+        "content:local:7",
+        "references:Player,Items"
+      ]
+    },
+    {
+      "key": "project/KNOWLEDGE_BASE.md",
+      "source_kind": "project",
+      "relative_path": "KNOWLEDGE_BASE.md",
+      "size_bytes": 7264,
+      "score": 170,
+      "matched_terms": [
+        "channel",
+        "count",
+        "local",
+        "metadata",
+        "scope",
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "content:scope:3",
+        "content:count:2",
+        "content:channel:4",
+        "content:local:2",
+        "content:metadata:1",
+        "project-documentation",
+        "references:Lyrics,Items"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/AccountScreen.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/screens/AccountScreen.kt",
+      "size_bytes": 8550,
+      "score": 168,
+      "matched_terms": [
+        "count",
+        "local",
+        "scope",
+        "size"
+      ],
+      "signals": [
+        "content:scope:5",
+        "filename-fragment:count",
+        "content:size:8",
+        "content:local:6",
+        "references:Player,Items"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/FormatEntity.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/FormatEntity.kt",
+      "size_bytes": 529,
+      "score": 166,
+      "matched_terms": [
+        "bitrate",
+        "format",
+        "rate",
+        "sample"
+      ],
+      "signals": [
+        "content:rate:2",
+        "filename:format",
+        "content:format:2",
+        "content:sample:1",
+        "content:bitrate:1",
+        "references:Player"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/playback/queues/LocalAlbumRadio.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/playback/queues/LocalAlbumRadio.kt",
+      "size_bytes": 1915,
+      "score": 153,
+      "matched_terms": [
+        "local",
+        "metadata",
+        "size"
+      ],
+      "signals": [
+        "content:size:2",
+        "filename:local",
+        "content:local:1",
+        "content:metadata:2",
+        "references:Items"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/device-caps/media_codecs_c2.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/device-caps/media_codecs_c2.xml",
+      "size_bytes": 23903,
+      "score": 147,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "codec",
+        "count",
+        "rate",
+        "sample",
+        "size"
+      ],
+      "signals": [
+        "content:count:12",
+        "content:rate:12",
+        "content:channel:12",
+        "content:size:12",
+        "filename-fragment:codec",
+        "content:codec:12",
+        "content:sample:12",
+        "content:bitrate:12",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/utils/LocalFileDownloader.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/utils/LocalFileDownloader.kt",
+      "size_bytes": 5557,
+      "score": 143,
+      "matched_terms": [
+        "channel",
+        "local"
+      ],
+      "signals": [
+        "content:channel:8",
+        "filename:local",
+        "content:local:3"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/PlayCountEntity.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/PlayCountEntity.kt",
+      "size_bytes": 330,
+      "score": 125,
+      "matched_terms": [
+        "count",
+        "song"
+      ],
+      "signals": [
+        "filename:count",
+        "content:count:3",
+        "content:song:2"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/RelatedSongMap.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/RelatedSongMap.kt",
+      "size_bytes": 817,
+      "score": 124,
+      "matched_terms": [
+        "song"
+      ],
+      "signals": [
+        "filename:song",
+        "content:song:8"
+      ]
+    },
+    {
+      "key": "project/INVESTIGATION_LOG.md",
+      "source_kind": "project",
+      "relative_path": "INVESTIGATION_LOG.md",
+      "size_bytes": 7795,
+      "score": 122,
+      "matched_terms": [
+        "local",
+        "scope",
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "content:scope:3",
+        "content:local:3",
+        "project-documentation",
+        "references:Items,MainActivity"
+      ]
+    },
+    {
+      "key": "project/app/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "app/build.gradle.kts",
+      "size_bytes": 11588,
+      "score": 121,
+      "matched_terms": [
+        "local",
+        "target"
+      ],
+      "signals": [
+        "content:target:6",
+        "content:local:9",
+        "build-contract",
+        "references:Lyrics,FlowNeuroEngine"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/SongWithStats.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/SongWithStats.kt",
+      "size_bytes": 321,
+      "score": 119,
+      "matched_terms": [
+        "count",
+        "song"
+      ],
+      "signals": [
+        "content:count:1",
+        "filename:song",
+        "content:song:2"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/PlaylistSong.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/PlaylistSong.kt",
+      "size_bytes": 309,
+      "score": 118,
+      "matched_terms": [
+        "song"
+      ],
+      "signals": [
+        "filename:song",
+        "content:song:6"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/SongAlbumMap.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/SongAlbumMap.kt",
+      "size_bytes": 776,
+      "score": 118,
+      "matched_terms": [
+        "song"
+      ],
+      "signals": [
+        "filename:song",
+        "content:song:6"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/SongArtistMap.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/SongArtistMap.kt",
+      "size_bytes": 785,
+      "score": 118,
+      "matched_terms": [
+        "song"
+      ],
+      "signals": [
+        "filename:song",
+        "content:song:6"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/localmedia/SupportedLocalAudio.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/localmedia/SupportedLocalAudio.kt",
+      "size_bytes": 2067,
+      "score": 118,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "filename:local",
+        "content:local:6"
+      ]
+    },
+    {
+      "key": "project/kugou/src/main/kotlin/com/music/kugou/models/SearchSongResponse.kt",
+      "source_kind": "project",
+      "relative_path": "kugou/src/main/kotlin/com/music/kugou/models/SearchSongResponse.kt",
+      "size_bytes": 413,
+      "score": 116,
+      "matched_terms": [
+        "duration",
+        "song"
+      ],
+      "signals": [
+        "content:duration:1",
+        "filename:song",
+        "content:song:1"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/EventWithSong.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/EventWithSong.kt",
+      "size_bytes": 359,
+      "score": 115,
+      "matched_terms": [
+        "song"
+      ],
+      "signals": [
+        "filename:song",
+        "content:song:5"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/PlaylistSongMap.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/PlaylistSongMap.kt",
+      "size_bytes": 879,
+      "score": 115,
+      "matched_terms": [
+        "song"
+      ],
+      "signals": [
+        "filename:song",
+        "content:song:5"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/utils/LocalMediaIntents.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/utils/LocalMediaIntents.kt",
+      "size_bytes": 1070,
+      "score": 115,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "filename:local",
+        "content:local:5"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/PlaylistSongMapPreview.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/PlaylistSongMapPreview.kt",
+      "size_bytes": 427,
+      "score": 112,
+      "matched_terms": [
+        "song"
+      ],
+      "signals": [
+        "filename:song",
+        "content:song:4"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/SortedSongAlbumMap.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/SortedSongAlbumMap.kt",
+      "size_bytes": 381,
+      "score": 112,
+      "matched_terms": [
+        "song"
+      ],
+      "signals": [
+        "filename:song",
+        "content:song:4"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/SortedSongArtistMap.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/SortedSongArtistMap.kt",
+      "size_bytes": 389,
+      "score": 112,
+      "matched_terms": [
+        "song"
+      ],
+      "signals": [
+        "filename:song",
+        "content:song:4"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/component/AutoResizeText.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/ui/component/AutoResizeText.kt",
+      "size_bytes": 3156,
+      "score": 107,
+      "matched_terms": [
+        "local",
+        "size"
+      ],
+      "signals": [
+        "filename-fragment:size",
+        "content:size:12",
+        "content:local:2"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/LocalItem.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/LocalItem.kt",
+      "size_bytes": 167,
+      "score": 103,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "filename:local",
+        "content:local:1"
+      ]
+    },
+    {
+      "key": "project/local.properties",
+      "source_kind": "project",
+      "relative_path": "local.properties",
+      "size_bytes": 50,
+      "score": 103,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "filename:local",
+        "content:local:1"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/device-caps/media_codecs_google_audio.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/device-caps/media_codecs_google_audio.xml",
+      "size_bytes": 4931,
+      "score": 101,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "codec",
+        "count",
+        "rate",
+        "sample"
+      ],
+      "signals": [
+        "content:count:12",
+        "content:rate:12",
+        "content:channel:12",
+        "filename-fragment:codec",
+        "content:codec:12",
+        "content:sample:12",
+        "content:bitrate:12",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/viewmodels/AccountSettingsViewModel.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/viewmodels/AccountSettingsViewModel.kt",
+      "size_bytes": 2637,
+      "score": 89,
+      "matched_terms": [
+        "channel",
+        "count",
+        "scope"
+      ],
+      "signals": [
+        "content:scope:4",
+        "filename-fragment:count",
+        "content:channel:4"
+      ]
+    },
+    {
+      "key": "project/VISION.md",
+      "source_kind": "project",
+      "relative_path": "VISION.md",
+      "size_bytes": 1014,
+      "score": 87,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "content:local:2",
+        "project-documentation",
+        "references:Player,Lyrics"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/utils/CoilBitmapLoader.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/utils/CoilBitmapLoader.kt",
+      "size_bytes": 2906,
+      "score": 86,
+      "matched_terms": [
+        "bit",
+        "scope",
+        "size"
+      ],
+      "signals": [
+        "content:scope:5",
+        "content:size:2",
+        "filename-fragment:bit"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/viewmodels/AccountViewModel.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/viewmodels/AccountViewModel.kt",
+      "size_bytes": 3079,
+      "score": 82,
+      "matched_terms": [
+        "count",
+        "scope"
+      ],
+      "signals": [
+        "content:scope:3",
+        "filename-fragment:count",
+        "references:Items"
+      ]
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/AlbumWithSongs.kt",
+      "source_kind": "project",
+      "relative_path": "app/src/main/kotlin/com/music/echo/db/entities/AlbumWithSongs.kt",
+      "size_bytes": 897,
+      "score": 73,
+      "matched_terms": [
+        "song"
+      ],
+      "signals": [
+        "filename-fragment:song",
+        "content:song:6"
+      ]
+    },
+    {
+      "key": "project/innertube/src/main/kotlin/com/music/innertube/models/response/AccountMenuResponse.kt",
+      "source_kind": "project",
+      "relative_path": "innertube/src/main/kotlin/com/music/innertube/models/response/AccountMenuResponse.kt",
+      "size_bytes": 1852,
+      "score": 64,
+      "matched_terms": [
+        "channel",
+        "count"
+      ],
+      "signals": [
+        "filename-fragment:count",
+        "content:channel:3"
+      ]
+    },
+    {
+      "key": "project/innertube/src/main/kotlin/com/music/innertube/models/AccountInfo.kt",
+      "source_kind": "project",
+      "relative_path": "innertube/src/main/kotlin/com/music/innertube/models/AccountInfo.kt",
+      "size_bytes": 171,
+      "score": 58,
+      "matched_terms": [
+        "channel",
+        "count"
+      ],
+      "signals": [
+        "filename-fragment:count",
+        "content:channel:1"
+      ]
+    },
+    {
+      "key": "project/fastlane/metadata/android/en-US/full_description.txt",
+      "source_kind": "project",
+      "relative_path": "fastlane/metadata/android/en-US/full_description.txt",
+      "size_bytes": 986,
+      "score": 53,
+      "matched_terms": [
+        "experience",
+        "metadata"
+      ],
+      "signals": [
+        "content:experience:1",
+        "path:metadata",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/fastlane/metadata/android/en-US/short_description.txt",
+      "source_kind": "project",
+      "relative_path": "fastlane/metadata/android/en-US/short_description.txt",
+      "size_bytes": 118,
+      "score": 53,
+      "matched_terms": [
+        "experience",
+        "metadata"
+      ],
+      "signals": [
+        "content:experience:1",
+        "path:metadata",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/artistvideo/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "artistvideo/build.gradle.kts",
+      "size_bytes": 1185,
+      "score": 51,
+      "matched_terms": [
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "build-contract",
+        "references:Player"
+      ]
+    },
+    {
+      "key": "project/betterlyrics/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "betterlyrics/build.gradle.kts",
+      "size_bytes": 672,
+      "score": 51,
+      "matched_terms": [
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "build-contract",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/gradle.properties",
+      "source_kind": "project",
+      "relative_path": "gradle.properties",
+      "size_bytes": 291,
+      "score": 51,
+      "matched_terms": [
+        "size"
+      ],
+      "signals": [
+        "content:size:1",
+        "build-contract",
+        "references:FlowNeuroEngine"
+      ]
+    },
+    {
+      "key": "project/paxsenixlyrics/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "paxsenixlyrics/build.gradle.kts",
+      "size_bytes": 871,
+      "score": 51,
+      "matched_terms": [
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "build-contract",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/settings.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "settings.gradle.kts",
+      "size_bytes": 1481,
+      "score": 51,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "content:local:1",
+        "build-contract",
+        "references:Lyrics"
+      ]
+    },
+    {
+      "key": "project/WORKSPACE_SPECIFICATION.md",
+      "source_kind": "project",
+      "relative_path": "WORKSPACE_SPECIFICATION.md",
+      "size_bytes": 1725,
+      "score": 48,
+      "matched_terms": [
+        "scope"
+      ],
+      "signals": [
+        "content:scope:1",
+        "project-documentation"
+      ]
+    },
+    {
+      "key": "project/app/src/main/res/drawable/account.xml",
+      "source_kind": "project",
+      "relative_path": "app/src/main/res/drawable/account.xml",
+      "size_bytes": 963,
+      "score": 45,
+      "matched_terms": [
+        "count"
+      ],
+      "signals": [
+        "filename-fragment:count"
+      ]
+    },
+    {
+      "key": "project/innertube/src/main/kotlin/com/music/innertube/models/body/AccountMenuBody.kt",
+      "source_kind": "project",
+      "relative_path": "innertube/src/main/kotlin/com/music/innertube/models/body/AccountMenuBody.kt",
+      "size_bytes": 317,
+      "score": 45,
+      "matched_terms": [
+        "count"
+      ],
+      "signals": [
+        "filename-fragment:count"
+      ]
+    },
+    {
+      "key": "project/innertube/src/main/kotlin/com/music/innertube/models/YouTubeLocale.kt",
+      "source_kind": "project",
+      "relative_path": "innertube/src/main/kotlin/com/music/innertube/models/YouTubeLocale.kt",
+      "size_bytes": 193,
+      "score": 45,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "filename-fragment:local"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/media/prior-codec-log-search.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/media/prior-codec-log-search.txt",
+      "size_bytes": 2581,
+      "score": 38,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "codec",
+        "count",
+        "local",
+        "metadata",
+        "rate",
+        "sample",
+        "scope"
+      ],
+      "signals": [
+        "content:scope:1",
+        "content:count:3",
+        "content:rate:4",
+        "content:channel:7",
+        "content:local:3",
+        "content:metadata:3",
+        "filename:codec",
+        "content:codec:2",
+        "content:sample:1",
+        "content:bitrate:2",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/innertube/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "innertube/build.gradle.kts",
+      "size_bytes": 827,
+      "score": 33,
+      "matched_terms": [
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "build-contract"
+      ]
+    },
+    {
+      "key": "project/jiosaavn/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "jiosaavn/build.gradle.kts",
+      "size_bytes": 703,
+      "score": 33,
+      "matched_terms": [
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "build-contract"
+      ]
+    },
+    {
+      "key": "project/kugou/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "kugou/build.gradle.kts",
+      "size_bytes": 749,
+      "score": 33,
+      "matched_terms": [
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "build-contract"
+      ]
+    },
+    {
+      "key": "project/lrclib/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "lrclib/build.gradle.kts",
+      "size_bytes": 791,
+      "score": 33,
+      "matched_terms": [
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "build-contract"
+      ]
+    },
+    {
+      "key": "project/shazamkit/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "shazamkit/build.gradle.kts",
+      "size_bytes": 794,
+      "score": 33,
+      "matched_terms": [
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "build-contract"
+      ]
+    },
+    {
+      "key": "project/simpmusic/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "simpmusic/build.gradle.kts",
+      "size_bytes": 669,
+      "score": 33,
+      "matched_terms": [
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "build-contract"
+      ]
+    },
+    {
+      "key": "project/youlyplus/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "youlyplus/build.gradle.kts",
+      "size_bytes": 707,
+      "score": 33,
+      "matched_terms": [
+        "target"
+      ],
+      "signals": [
+        "content:target:1",
+        "build-contract"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/device-caps/media-codec-relevant-decoders.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/device-caps/media-codec-relevant-decoders.txt",
+      "size_bytes": 3476,
+      "score": 28,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "codec",
+        "count",
+        "rate",
+        "sample"
+      ],
+      "signals": [
+        "content:count:6",
+        "content:rate:12",
+        "content:channel:6",
+        "filename:codec",
+        "content:sample:6",
+        "content:bitrate:6",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/fastlane/metadata/android/en-US/title.txt",
+      "source_kind": "project",
+      "relative_path": "fastlane/metadata/android/en-US/title.txt",
+      "size_bytes": 11,
+      "score": 22,
+      "matched_terms": [
+        "metadata"
+      ],
+      "signals": [
+        "path:metadata"
+      ]
+    },
+    {
+      "key": "project/applecanvas/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "applecanvas/build.gradle.kts",
+      "size_bytes": 514,
+      "score": 20,
+      "matched_terms": [],
+      "signals": [
+        "build-contract"
+      ]
+    },
+    {
+      "key": "project/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "build.gradle.kts",
+      "size_bytes": 1275,
+      "score": 20,
+      "matched_terms": [],
+      "signals": [
+        "build-contract"
+      ]
+    },
+    {
+      "key": "project/canvas/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "canvas/build.gradle.kts",
+      "size_bytes": 398,
+      "score": 20,
+      "matched_terms": [],
+      "signals": [
+        "build-contract"
+      ]
+    },
+    {
+      "key": "project/echomusiccanvas/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "echomusiccanvas/build.gradle.kts",
+      "size_bytes": 514,
+      "score": 20,
+      "matched_terms": [],
+      "signals": [
+        "build-contract"
+      ]
+    },
+    {
+      "key": "project/unison/build.gradle.kts",
+      "source_kind": "project",
+      "relative_path": "unison/build.gradle.kts",
+      "size_bytes": 399,
+      "score": 20,
+      "matched_terms": [],
+      "signals": [
+        "build-contract"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/final-restored-local-joc-paused-session.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/final-restored-local-joc-paused-session.txt",
+      "size_bytes": 3862,
+      "score": 6,
+      "matched_terms": [
+        "duration",
+        "local",
+        "metadata",
+        "size",
+        "stored"
+      ],
+      "signals": [
+        "content:duration:4",
+        "filename-fragment:stored",
+        "content:size:3",
+        "filename:local",
+        "content:local:2",
+        "content:metadata:2",
+        "historical-report-penalty",
+        "references:Player"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/final-restored-local-joc-session.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/final-restored-local-joc-session.txt",
+      "size_bytes": 3863,
+      "score": 6,
+      "matched_terms": [
+        "duration",
+        "local",
+        "metadata",
+        "size",
+        "stored"
+      ],
+      "signals": [
+        "content:duration:4",
+        "filename-fragment:stored",
+        "content:size:3",
+        "filename:local",
+        "content:local:2",
+        "content:metadata:2",
+        "historical-report-penalty",
+        "references:Player"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/device-caps/media_codecs_dolby_audio.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/device-caps/media_codecs_dolby_audio.xml",
+      "size_bytes": 2126,
+      "score": -25,
+      "matched_terms": [
+        "bitrate",
+        "channel",
+        "codec",
+        "count",
+        "rate",
+        "sample"
+      ],
+      "signals": [
+        "content:count:4",
+        "content:rate:8",
+        "content:channel:4",
+        "filename-fragment:codec",
+        "content:codec:6",
+        "content:sample:4",
+        "content:bitrate:4",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/final-online-song-retry-media-session-1.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/final-online-song-retry-media-session-1.txt",
+      "size_bytes": 3727,
+      "score": -39,
+      "matched_terms": [
+        "duration",
+        "local",
+        "metadata",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:duration:4",
+        "content:size:3",
+        "filename:song",
+        "content:local:2",
+        "content:metadata:2",
+        "historical-report-penalty",
+        "references:Player"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/final-online-song-retry-media-session-2.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/final-online-song-retry-media-session-2.txt",
+      "size_bytes": 3727,
+      "score": -39,
+      "matched_terms": [
+        "duration",
+        "local",
+        "metadata",
+        "size",
+        "song"
+      ],
+      "signals": [
+        "content:duration:4",
+        "content:size:3",
+        "filename:song",
+        "content:local:2",
+        "content:metadata:2",
+        "historical-report-penalty",
+        "references:Player"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/device-caps/media_codecs_performance.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/device-caps/media_codecs_performance.xml",
+      "size_bytes": 12970,
+      "score": -67,
+      "matched_terms": [
+        "codec",
+        "format",
+        "rate"
+      ],
+      "signals": [
+        "content:rate:12",
+        "content:format:2",
+        "filename-fragment:codec",
+        "content:codec:12",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/final-local-songs-ui.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/final-local-songs-ui.xml",
+      "size_bytes": 28958,
+      "score": -72,
+      "matched_terms": [
+        "local",
+        "song"
+      ],
+      "signals": [
+        "filename-fragment:song",
+        "filename:local",
+        "content:local:1",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/artwork-investigation-20260713/baseline-local-logcat.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/artwork-investigation-20260713/baseline-local-logcat.txt",
+      "size_bytes": 349780,
+      "score": -82,
+      "matched_terms": [
+        "channel",
+        "count",
+        "duration",
+        "format",
+        "local",
+        "metadata",
+        "size",
+        "song",
+        "target"
+      ],
+      "signals": [
+        "content:target:2",
+        "content:duration:1",
+        "content:count:12",
+        "content:channel:12",
+        "content:size:9",
+        "content:format:1",
+        "content:song:12",
+        "filename:local",
+        "content:local:3",
+        "content:metadata:2",
+        "negative-request:artwork",
+        "historical-report-penalty",
+        "references:Player,MainActivity"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/device-caps/media_codecs_system_default.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/device-caps/media_codecs_system_default.xml",
+      "size_bytes": 3533,
+      "score": -113,
+      "matched_terms": [
+        "codec",
+        "format"
+      ],
+      "signals": [
+        "content:format:2",
+        "filename-fragment:codec",
+        "content:codec:12",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/final-local-for-album-menu-ui.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/final-local-for-album-menu-ui.xml",
+      "size_bytes": 31432,
+      "score": -117,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "filename:local",
+        "content:local:1",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/device-caps/media-codec-config-files.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/device-caps/media-codec-config-files.txt",
+      "size_bytes": 238,
+      "score": -130,
+      "matched_terms": [
+        "codec"
+      ],
+      "signals": [
+        "filename:codec",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/device-caps/media-codec-config-vendor.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/device-caps/media-codec-config-vendor.txt",
+      "size_bytes": 238,
+      "score": -130,
+      "matched_terms": [
+        "codec"
+      ],
+      "signals": [
+        "filename:codec",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/final-online-song-retry-start-timestamp.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/final-online-song-retry-start-timestamp.txt",
+      "size_bytes": 27,
+      "score": -130,
+      "matched_terms": [
+        "song"
+      ],
+      "signals": [
+        "filename:song",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/device-caps/media_codecs.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/dolby-validation-20260713/device-caps/media_codecs.xml",
+      "size_bytes": 184,
+      "score": -175,
+      "matched_terms": [
+        "codec"
+      ],
+      "signals": [
+        "filename-fragment:codec",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/artwork-investigation-20260713/fix1-song-menu-scrolled-ui.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/artwork-investigation-20260713/fix1-song-menu-scrolled-ui.xml",
+      "size_bytes": 17155,
+      "score": -331,
+      "matched_terms": [
+        "information",
+        "metadata",
+        "song"
+      ],
+      "signals": [
+        "filename:song",
+        "content:song:1",
+        "content:information:1",
+        "content:metadata:1",
+        "negative-request:artwork",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/artwork-investigation-20260713/baseline-local-ui.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/artwork-investigation-20260713/baseline-local-ui.xml",
+      "size_bytes": 28464,
+      "score": -357,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "filename:local",
+        "content:local:1",
+        "negative-request:artwork",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/artwork-investigation-20260713/collector-local-art-ui.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/artwork-investigation-20260713/collector-local-art-ui.xml",
+      "size_bytes": 30705,
+      "score": -357,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "filename:local",
+        "content:local:1",
+        "negative-request:artwork",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/artwork-investigation-20260713/diagnostic-local-ui.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/artwork-investigation-20260713/diagnostic-local-ui.xml",
+      "size_bytes": 28464,
+      "score": -357,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "filename:local",
+        "content:local:1",
+        "negative-request:artwork",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/artwork-investigation-20260713/final-local-list-ui.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/artwork-investigation-20260713/final-local-list-ui.xml",
+      "size_bytes": 30705,
+      "score": -357,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "filename:local",
+        "content:local:1",
+        "negative-request:artwork",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/artwork-investigation-20260713/fix1-local-ui.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/artwork-investigation-20260713/fix1-local-ui.xml",
+      "size_bytes": 30714,
+      "score": -357,
+      "matched_terms": [
+        "local"
+      ],
+      "signals": [
+        "filename:local",
+        "content:local:1",
+        "negative-request:artwork",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/artwork-investigation-20260713/fix1-song-menu-ui.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/artwork-investigation-20260713/fix1-song-menu-ui.xml",
+      "size_bytes": 14156,
+      "score": -357,
+      "matched_terms": [
+        "song"
+      ],
+      "signals": [
+        "filename:song",
+        "content:song:1",
+        "negative-request:artwork",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/artwork-investigation-20260713/collector-restored-ui.xml",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/artwork-investigation-20260713/collector-restored-ui.xml",
+      "size_bytes": 32939,
+      "score": -399,
+      "matched_terms": [
+        "local",
+        "stored"
+      ],
+      "signals": [
+        "filename-fragment:stored",
+        "content:local:2",
+        "negative-request:artwork",
+        "historical-report-penalty"
+      ]
+    },
+    {
+      "key": "project/app/build/reports/artwork-investigation-20260713/collector-restored-logcat.txt",
+      "source_kind": "project",
+      "relative_path": "app/build/reports/artwork-investigation-20260713/collector-restored-logcat.txt",
+      "size_bytes": 444508,
+      "score": -415,
+      "matched_terms": [
+        "stored"
+      ],
+      "signals": [
+        "filename-fragment:stored",
+        "negative-request:artwork",
+        "historical-report-penalty"
+      ]
+    }
+  ]
+}

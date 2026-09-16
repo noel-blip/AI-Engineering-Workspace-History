@@ -1,5 +1,34 @@
 # Changelog
 
+## v6.3.0 — Deterministic evidence citations and enforced selection coverage
+
+### Grounded v6.2.0 production evidence
+
+- v6.2.0 installed successfully on Windows and passed 39 tests before and after installation.
+- The real Phase 8 run completed source selection, selected five files, and began reading `LocalSongScanner.kt`.
+- Evidence attempt 1 reached the 400-second idle timeout.
+- Evidence attempt 2 returned six facts.
+- Three excerpts used ellipses or altered source and were never exact.
+- Three excerpts match after CRLF/LF normalization but failed the raw substring check because the source uses CRLF and the model returned LF.
+- The five-file selection omitted `FormatEntity.kt`, `SongMenu.kt`, `ShowMediaInfo.kt`, base resources, the app build contract, and project documentation explicitly required by the request.
+- Echo Music source remained unchanged.
+
+### Corrected
+
+- Replaced model-copied excerpts with numbered source-record ranges.
+- Reconstruct exact excerpts inside the Workspace from the original source snapshot.
+- Preserve CRLF/LF bytes and assign deterministic fact IDs.
+- Replaced decision-model copied excerpts with validated fact-ID citations.
+- Added deterministic request-role coverage for UI, data/storage, scanner/retrieval, resources, build/API contracts, documentation, and runtime evidence.
+- Added bounded two-hop exact filename-symbol expansion.
+- Record every Workspace selection addition and reason.
+- Increased evidence attempts from two to three without permitting source mutation.
+- Updated active launchers to `popd` before `pause`.
+- Added exact v6.2.0 failure fixtures and six new acceptance scenarios.
+- Bounded per-chunk facts, claims, excerpts, symbols, and missing-evidence text so the final grounded decision prompt cannot overflow at the permitted 48-chunk ceiling.
+- Expanded the suite from 39 to 45 tests.
+
+
 ## v6.2.0 — Complete-read evidence pipeline
 
 ### Grounded v6.1.0 production evidence

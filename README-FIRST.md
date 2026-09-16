@@ -1,48 +1,54 @@
-# AI Engineering Workspace v6.2.0 — Read This First
+# AI Engineering Workspace v6.3.0 — Read This First
 
 ## Why this release exists
 
-v6.2.0 is a **complete consolidated replacement** for v6.1.0. It is not an overlay patch.
+v6.3.0 is a **complete consolidated replacement** for v6.2.0. It is not an overlay patch.
 
-The exact v6.1.0 Windows run installed successfully and passed 33 tests before and after installation. The first real Phase 8 analysis then failed safely before any model call because its candidate prompt measured:
+The exact v6.2.0 package installed successfully on the user's Windows laptop. Its candidate and installed copies each passed 39 offline acceptance tests and the 51-file release manifest. The first real Phase 8 read-only run then progressed through source selection and began complete-file evidence reading. It failed safely on the first selected file, `LocalSongScanner.kt`.
 
-```text
-186,283 bytes > 98,304-byte limit
-```
+The preserved v6.2.0 failure package proves two independent protocol defects:
 
-The preserved failure package proves the candidate set still contained excessive noise:
+1. The model was asked to copy exact source excerpts. It returned ellipses or slightly altered source for three facts.
+2. The source file uses CRLF line endings. Three other returned excerpts match after line-ending normalization but failed the byte-sensitive substring check because the model returned LF.
 
-- 180 candidates;
-- 28 localized `values-*` resource files;
-- 32 historical build-report files;
-- 6 prior Workspace-analysis files;
-- `SongEntity.kt` and `FormatEntity.kt` were absent from the candidate set.
+The same package also proves the model-selected five-file set was incomplete for the owner's explicit request. It omitted `FormatEntity.kt`, `SongMenu.kt`, `ShowMediaInfo.kt`, base strings, the app build contract, and the current project documents.
 
-A second independent limit was also exposed by the exact current file sizes. The known Phase 8 flow files and required project documents total **165,325 bytes**, while v6.1.0 allowed only **65,536 selected bytes**. Therefore, merely shrinking the candidate prompt would not have been a complete fix.
+## What v6.3.0 changes
 
-## What v6.2.0 changes
+### 1. The model no longer reproduces source text
 
-### 1. Cleaner candidate discovery
+- Every source chunk is exposed as numbered exact records.
+- The model returns only a claim and a contiguous record range.
+- The Workspace reconstructs the exact excerpt from the original source snapshot.
+- CRLF/LF bytes remain unchanged.
+- Ellipses, paraphrased source, unsupported fields, invalid ranges, and oversized ranges are rejected.
+- A deterministic fact ID is assigned to every validated fact.
 
-- Ranking uses the owner's objective section instead of procedural rule vocabulary.
-- All localized `res/values-*/*.xml` resources are suppressed unless localization is explicitly requested.
-- Prior analysis-run artifacts are excluded unless the owner explicitly asks for analysis history.
-- Historical reports and Workspace evidence receive strong penalties.
-- Canonical documents, base resources, build contracts, and direct filename/path matches are reserved before general score filling.
-- The model receives a compact candidate index. The verbose score ledger remains in the evidence ZIP.
+### 2. The decision model cites fact IDs
 
-### 2. Complete selected-file reading without one oversized prompt
+- The decision model no longer copies excerpts.
+- It cites only validated fact IDs from the evidence ledger.
+- The Workspace expands those IDs back into exact file, line, claim, and excerpt evidence.
+- Unknown or duplicate fact IDs block the decision.
 
-- Up to 32 selected files and 1 MiB of complete UTF-8 evidence may be packaged.
-- Every selected file is read fully.
-- Complete text is divided into bounded 24 KiB chunks.
-- Every chunk is reviewed through the exact structured-output protocol.
-- Each extracted fact must include an exact excerpt that is validated against the chunk.
-- A validated evidence ledger records complete chunk coverage.
-- The final decision receives the compact grounded ledger, not one oversized source dump.
-- The final decision prompt is fail-closed at 96 KiB.
+### 3. Explicit evidence coverage is enforced
 
-### 3. Preserved safety boundaries
+After the model chooses an initial set, the Workspace deterministically adds only evidence required by the owner's written request:
+
+- requested project documentation;
+- base strings/resources;
+- the app build/API contract;
+- any missing requested evidence role;
+- exact source-symbol neighbors up to two bounded hops.
+
+Every addition and reason is recorded in `02-selection.json`. For the exact v6.2.0 Phase 8 selection regression, this adds the missing `FormatEntity.kt`, `SongMenu.kt`, `ShowMediaInfo.kt`, resources, build contract, and project documents while remaining within the 32-file / 1 MiB boundary.
+
+### 4. Retry and Windows folder-lock hardening
+
+- Evidence reading permits three bounded attempts: one runtime failure plus two structured correction opportunities.
+- `RUN_PHASE8_READ_ONLY_ANALYSIS.cmd` and `START_WORKSPACE_V6.cmd` leave the active `Agent` directory before displaying `Press any key`, so a completed run cannot keep the active folder as its shell working directory.
+
+## Safety boundaries retained
 
 Read-only analysis still cannot:
 
@@ -59,7 +65,7 @@ Immutable execution still requires a separately reviewed sealed contract.
 1. Extract the release ZIP outside the active `Agent` folder.
 2. Open the extracted `Agent` folder.
 3. Double-click `INSTALL_WORKSPACE_V6.cmd`.
-4. Candidate compilation, 39 acceptance tests, and manifest verification run before replacement.
+4. Candidate compilation, 45 acceptance tests, and manifest verification run before replacement.
 5. Existing `config.json`, `runtime/state`, and `workspace_logs` are preserved.
 6. The installed copy is compiled, tested, and verified again.
 7. Any failed post-install gate restores the previous active Workspace.
@@ -70,8 +76,8 @@ Active path:
 C:\Users\91939\Documents\Evidence Collection on Agent\Agent
 ```
 
-## Production evidence boundary
+## Evidence boundary
 
-**Proved offline:** compilation, 39 acceptance scenarios, exact v6.1.0 failure-candidate compaction, exact v6.1.0 inventory regression, all known Phase 8 flow keys retained, localized-resource and recursive-analysis suppression, 165,325-byte complete-flow acceptance, complete chunk reconstruction, chunk-ledger validation, bounded final decision prompt, immutable execution safety, rollback, Windows launcher contract, CRLF identity, release-manifest verification, fresh-ZIP validation, and transactional installer rehearsal.
+**Proved offline:** all earlier immutable-execution, rollback, build, device, Git, Windows launcher, CRLF, candidate-bounding, complete-file chunking, and installer guarantees; exact v6.2.0 failure-source hash replay; CRLF record-range extraction; system-generated exact excerpts; fact-ID decision materialization; deterministic completion of the exact incomplete v6.2.0 selection; release-before-pause launcher behavior; a full exact Phase 8 read-only protocol replay using an offline deterministic client; and a worst-case 48-chunk grounded-decision prompt remaining below its fail-closed byte ceiling.
 
-**Not yet proved:** installation of v6.2.0 on the user's Windows laptop, live Qwen processing of the real Phase 8 files, or production completion of the Phase 8 analysis. Those require one controlled local run after installation.
+**Not yet proved:** installation of v6.3.0 on the user's Windows laptop or completion of the real Phase 8 analysis through the live Qwen models. Those require one controlled local installation and one real read-only run.

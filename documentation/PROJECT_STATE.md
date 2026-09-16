@@ -1,50 +1,54 @@
-# Project State — AI Engineering Workspace v6.2.0
+# Project State — AI Engineering Workspace v6.3.0
 
-## Current verified production state
+## Verified production evidence before this release
 
-- AI Engineering Workspace v6.1.0 is installed at the active Windows path.
-- Its installer passed candidate validation, installed-copy validation, 33 offline acceptance tests, and release-manifest verification on the user's laptop.
-- The first real v6.1.0 Phase 8 read-only analysis failed safely before contacting Qwen.
+- Workspace v6.2.0 installed successfully on the user's Windows laptop.
+- Candidate and installed copies each passed 39 acceptance tests and the 51-file manifest.
+- The first real v6.2.0 Phase 8 read-only run selected source and began complete-file evidence reading.
 - Echo Music source was not modified.
+- The run failed safely while validating Qwen's facts for `LocalSongScanner.kt`.
 
-## Exact v6.1.0 failure evidence
+## Exact v6.2.0 failure evidence
 
-The preserved run reports:
+The preserved package contains:
 
-```text
-Bounded source-selection prompt exceeds the fail-closed limit:
-186283 bytes > 98304 bytes
-```
+- the complete request;
+- the 1,470-file inventory;
+- the 180-file candidate index;
+- the model's five-file selection;
+- exact selected source;
+- two evidence attempts for `LocalSongScanner.kt`.
 
-The exact failure package contains 1,467 inventory entries and 180 candidates. Candidate composition includes:
+Attempt 1 reached the 400-second idle timeout with no output.
 
-- 28 localized `values-*` resource files;
-- 32 historical build-report files;
-- 6 prior Workspace-analysis files.
+Attempt 2 returned six facts. Validation rejected all six:
 
-The same candidate set omitted:
+- three contained ellipses or altered source and were not exact under any newline form;
+- three are exact after CRLF-to-LF normalization but failed because the source snapshot uses CRLF and the model returned LF.
 
-- `SongEntity.kt`;
-- `FormatEntity.kt`.
+The model-selected set also omitted evidence explicitly required by the request:
 
-The exact current file-size inventory also proves the known Phase 8 flow and requested project documents total 165,325 bytes. v6.1.0 permitted only 65,536 selected bytes, so a prompt-only reduction would not close the production path.
+- `FormatEntity.kt`;
+- `SongMenu.kt`;
+- `ShowMediaInfo.kt`;
+- base strings/resources;
+- `app/build.gradle.kts`;
+- current project documentation.
 
-## v6.2.0 consolidated correction
+## v6.3.0 consolidated correction
 
-v6.2.0 changes the complete read-only analysis path:
+1. Replace model-copied excerpts with model-selected numbered record ranges.
+2. Reconstruct exact excerpts inside the Workspace from the original source snapshot.
+3. Assign deterministic fact IDs.
+4. Replace decision-model copied excerpts with fact-ID citations.
+5. Materialize final evidence claims from the validated ledger.
+6. Enforce explicit request-role coverage after model selection.
+7. Expand exact source-symbol neighbors through at most two bounded hops.
+8. Record every deterministic selection addition and reason.
+9. Permit three bounded evidence attempts.
+10. Release the active Agent working directory before CMD pause.
 
-1. Rank on objective text rather than procedural rules.
-2. Suppress all localized values-resource XML unless localization is requested.
-3. Suppress recursive prior-analysis artifacts unless analysis history is requested.
-4. Penalize historical reports and Workspace evidence.
-5. Reserve canonical documents, base resources, build contracts, and direct path/filename matches.
-6. Send a compact candidate index while preserving the full verbose ledger separately.
-7. Permit up to 32 selected files and 1 MiB of complete source evidence.
-8. Read every selected file completely in bounded 24 KiB chunks.
-9. Validate every extracted exact excerpt against its chunk.
-10. Build a complete-read evidence ledger and keep the final decision prompt below 96 KiB.
-
-## Closed guarantees retained
+## Retained invariants
 
 - Natural-language work is read-only.
 - No model can generate, patch, or repair Echo Music source.
@@ -52,16 +56,27 @@ v6.2.0 changes the complete read-only analysis path:
 - Any failed execution gate blocks or rolls back.
 - Phone work cannot begin before desktop gates pass.
 - Selected source remains byte-for-byte identical in the package.
-- The Windows no-argument installer remains unchanged.
 - Existing configuration, state, logs, and rollback capability are preserved.
+
+## Offline evidence completed
+
+- Python compilation.
+- 45 acceptance scenarios.
+- Exact v6.2.0 source hash and CRLF replay.
+- Exact incomplete-selection regression.
+- Full exact Phase 8 offline protocol replay.
+- Worst-case grounded decision-prompt boundary at the maximum permitted chunk/fact envelope.
+- Release manifest verification.
+- Fresh-package extraction validation.
+- Transactional installer rehearsal.
 
 ## Evidence still required
 
-1. Transactional installation of the exact v6.2.0 package on Windows.
-2. Candidate and installed-copy validation of all 39 tests and manifest.
+1. Transactional installation of the exact v6.3.0 package on Windows.
+2. Candidate and installed-copy validation of all 45 tests and the release manifest.
 3. One real Phase 8 read-only analysis using local Qwen.
-4. Review of its resulting analysis ZIP before any immutable Echo Music execution contract.
+4. Review of the resulting analysis ZIP before any immutable Echo Music contract.
 
 ## Next milestone
 
-Install v6.2.0 transactionally. Do not run Phase 8 until the complete installer output is reviewed.
+Install v6.3.0 transactionally. Do not run Phase 8 until the complete installer output is reviewed.

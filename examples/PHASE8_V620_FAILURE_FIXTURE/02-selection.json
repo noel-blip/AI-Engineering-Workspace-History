@@ -1,0 +1,60 @@
+{
+  "model": "qwen3.5:9b-q4_K_M",
+  "selection": {
+    "summary": "Investigation of local-song technical metadata (codec, bitrate, sample rate, channel count, bit depth, file size, duration) requires the scanner that extracts this data from files, the database schema defining what is stored, and the UI screens where users view or interact with these details. The call sites connect the scanner to the DB and then render the info.",
+    "selected_files": [
+      {
+        "key": "project/app/src/main/kotlin/com/music/echo/localmedia/LocalSongScanner.kt",
+        "reason": "Primary retrieval/scanner for local files; defines how bitrate, codec, duration, etc., are extracted."
+      },
+      {
+        "key": "project/app/schemas/com.music.echo.db.InternalDatabase/38.json",
+        "reason": "Current database schema defining which metadata fields (bitrate, channel count, format, size) are persisted for local songs."
+      },
+      {
+        "key": "project/app/src/main/kotlin/com/music/echo/db/entities/SongEntity.kt",
+        "reason": "Data model entity representing the stored song record; shows which metadata columns exist in storage."
+      },
+      {
+        "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/library/LocalSongScreen.kt",
+        "reason": "UI call site where local songs are displayed and technical information is presented to the user."
+      },
+      {
+        "key": "project/app/build/reports/dolby-validation-20260713/final-online-playback-logcat.txt",
+        "reason": "Runtime evidence showing what metadata fields (bitrate, channel count, codec) are available during playback sessions."
+      }
+    ],
+    "missing_evidence": [
+      "Exact mapping of UI string resources to specific technical-metadata labels is not fully proved in the selected set; 'project/app/src/main/res/values/echo_strings.xml' may be needed if label text must be verified.",
+      "Confirmation that all metadata fields are consistently populated across different file formats requires additional runtime logs beyond the single logcat included."
+    ]
+  },
+  "total_selected_bytes": 248680,
+  "selected": [
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/localmedia/LocalSongScanner.kt",
+      "sha256": "BA5599FB1A4D0244170C998FC15B47A7C35337296BD5E1A1527B93FEEF785636",
+      "size_bytes": 23732
+    },
+    {
+      "key": "project/app/schemas/com.music.echo.db.InternalDatabase/38.json",
+      "sha256": "87DE7427471B88AAF3AF39F688D182AD5A6CAF81780FBDA3EE5EFC06655BD0B0",
+      "size_bytes": 42733
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/db/entities/SongEntity.kt",
+      "sha256": "C0AC398AB3F58E94439448649A3FDFC81B63474C4FC6E8CC930ED534565EEC98",
+      "size_bytes": 2752
+    },
+    {
+      "key": "project/app/src/main/kotlin/com/music/echo/ui/screens/library/LocalSongScreen.kt",
+      "sha256": "EEFF69DD266DF0F454F8F9370AC708BA2D1483D4CE2999C1AF75B4A840D468E2",
+      "size_bytes": 52820
+    },
+    {
+      "key": "project/app/build/reports/dolby-validation-20260713/final-online-playback-logcat.txt",
+      "sha256": "4E06BCA560956266289C0A0838C71235581E84E6BF3BEFBC396B7346CD9A9182",
+      "size_bytes": 126643
+    }
+  ]
+}

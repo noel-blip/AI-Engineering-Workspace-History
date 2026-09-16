@@ -149,6 +149,8 @@ class QueueClient:
         if not self.responses:
             raise RuntimeError("No queued fake response.")
         value = self.responses.pop(0)
+        if isinstance(value, BaseException):
+            raise value
         return value if isinstance(value, str) else json.dumps(value)
 
 
@@ -265,8 +267,8 @@ class WorkspaceV6Acceptance(unittest.TestCase):
         return repo
 
     def test_01_release_identity_and_clean_production_graph(self) -> None:
-        self.assertIn('WORKSPACE_RELEASE = "6.2.0"', (WORKSPACE_ROOT / "main.py").read_text(encoding="utf-8"))
-        self.assertIn('RELEASE_VERSION = "6.2.0"', (WORKSPACE_ROOT / "support/transactional_installer.py").read_text(encoding="utf-8"))
+        self.assertIn('WORKSPACE_RELEASE = "6.3.0"', (WORKSPACE_ROOT / "main.py").read_text(encoding="utf-8"))
+        self.assertIn('RELEASE_VERSION = "6.3.0"', (WORKSPACE_ROOT / "support/transactional_installer.py").read_text(encoding="utf-8"))
         forbidden = [
             "machine_preflight.py", "workspace_acceptance_test.py", "workspace_organizer.py",
             "RUN_PHASE7_SECOND_RUNTIME_CRASH.cmd", "core/execution_engine.py", "core/orchestrator.py",
@@ -597,6 +599,10 @@ class WorkspaceV6Acceptance(unittest.TestCase):
         git_hidden.parent.mkdir(parents=True)
         git_hidden.write_text("must not be inventoried\n", encoding="utf-8")
         before = source.read_bytes()
+        evidence_claim = "The project has class A."
+        fact_id = "F-" + digest_text(
+            "project/src/A.kt|1|2|2|" + evidence_claim
+        )[:20]
         client = QueueClient([
             {
                 "summary": "Select complete call-site evidence.",
@@ -608,8 +614,9 @@ class WorkspaceV6Acceptance(unittest.TestCase):
                 "chunk_index": 1,
                 "relevant": True,
                 "facts": [{
-                    "claim": "The project has class A.",
-                    "exact_excerpt": "class A",
+                    "claim": evidence_claim,
+                    "record_start": 2,
+                    "record_end": 2,
                 }],
                 "referenced_symbols": [],
                 "missing_evidence": [],
@@ -618,7 +625,8 @@ class WorkspaceV6Acceptance(unittest.TestCase):
                 "status": "READY_FOR_CONTRACT",
                 "summary": "Evidence supports one bounded new file.",
                 "evidence_claims": [{
-                    "claim": "The project has class A.", "key": "project/src/A.kt", "exact_excerpt": "class A",
+                    "claim": evidence_claim,
+                    "fact_ids": [fact_id],
                 }],
                 "target_operations": [{
                     "operation": "create_file", "relative_path": "src/B.kt", "reason": "Add bounded companion type."
@@ -668,16 +676,41 @@ class WorkspaceV6Acceptance(unittest.TestCase):
             modified_utc=datetime.now(timezone.utc).isoformat(),
         )
         selected = [analysis_runner.SelectedSource(item=item, sha256=digest_bytes(path.read_bytes()), text="class A\n")]
+        evidence_ledger = {
+            "files": [{
+                "key": "project/A.kt",
+                "chunks": [{
+                    "response": {
+                        "facts": [{
+                            "fact_id": "F-VALID",
+                            "claim": "The file contains class A.",
+                            "file_line_start": 1,
+                            "file_line_end": 1,
+                            "exact_excerpt": "class A\n",
+                        }],
+                        "missing_evidence": [],
+                    }
+                }],
+            }]
+        }
         decision = {
             "status": "READY_FOR_CONTRACT", "summary": "bad",
-            "evidence_claims": [{"claim": "invented", "key": "project/A.kt", "exact_excerpt": "class Missing"}],
+            "evidence_claims": [{
+                "claim": "invented",
+                "fact_ids": ["F-NOT-IN-LEDGER"],
+            }],
             "target_operations": [{"operation": "replace_file", "relative_path": "Missing.kt", "reason": "bad"}],
             "missing_evidence": [], "risks": [],
             "build": {"tasks": ["assemble"], "expected_artifacts": ["out/app.jar"]},
             "desktop_verification": ["verify"], "device_verification": [], "success_condition": "done",
         }
-        errors = analysis_runner._validate_decision(decision, selected, project.resolve())
-        self.assertTrue(any("excerpt is not exact" in error for error in errors))
+        errors = analysis_runner._validate_decision(
+            decision,
+            selected,
+            project.resolve(),
+            evidence_ledger,
+        )
+        self.assertTrue(any("unknown fact_id" in error for error in errors))
         self.assertTrue(any("was not supplied" in error for error in errors))
 
     def test_16_paths_are_workspace_anchored_not_current_directory_anchored(self) -> None:
@@ -1208,7 +1241,8 @@ class WorkspaceV6Acceptance(unittest.TestCase):
                 "relevant": True,
                 "facts": [{
                     "claim": "The file exposes bitrate and sample rate.",
-                    "exact_excerpt": "val bitrate = 1; val sampleRate = 2",
+                    "record_start": 2,
+                    "record_end": 2,
                 }],
                 "referenced_symbols": [],
                 "missing_evidence": ["The UI call site is not present in this chunk."],
@@ -1601,7 +1635,7 @@ class WorkspaceV6Acceptance(unittest.TestCase):
             analysis_runner.MAX_DECISION_PROMPT_BYTES,
         )
 
-    def test_38_chunk_evidence_rejects_non_exact_excerpt(self) -> None:
+    def test_38_chunk_evidence_rejects_model_supplied_excerpt_and_bad_range(self) -> None:
         path = self.root / "bad-excerpt.kt"
         write_text_exact(path, "class ExactEvidence\n")
         item = analysis_runner.InventoryFile(
@@ -1625,6 +1659,8 @@ class WorkspaceV6Acceptance(unittest.TestCase):
                 "relevant": True,
                 "facts": [{
                     "claim": "Invented.",
+                    "record_start": 2,
+                    "record_end": 2,
                     "exact_excerpt": "class MissingEvidence",
                 }],
                 "referenced_symbols": [],
@@ -1632,7 +1668,8 @@ class WorkspaceV6Acceptance(unittest.TestCase):
             },
             chunk,
         )
-        self.assertTrue(any("not exact chunk text" in error for error in errors))
+        self.assertTrue(any("unsupported fields" in error for error in errors))
+        self.assertTrue(any("outside 1-1" in error for error in errors))
 
 
     def test_39_chunking_preserves_crlf_text_exactly(self) -> None:
@@ -1657,6 +1694,478 @@ class WorkspaceV6Acceptance(unittest.TestCase):
         self.assertEqual(rebuilt, original)
         self.assertGreater(len(chunks), 1)
         self.assertTrue(all(len(chunk["text"].encode("utf-8")) <= analysis_runner.MAX_EVIDENCE_CHUNK_BYTES for chunk in chunks))
+
+
+    def test_40_exact_v620_crlf_failure_uses_record_ranges_and_system_excerpts(self) -> None:
+        fixture = (
+            WORKSPACE_ROOT
+            / "examples/PHASE8_V620_FAILURE_FIXTURE"
+            / "project/app/src/main/kotlin/com/music/echo/localmedia/LocalSongScanner.kt"
+        )
+        original = fixture.read_bytes()
+        self.assertEqual(
+            digest_bytes(original),
+            "BA5599FB1A4D0244170C998FC15B47A7C35337296BD5E1A1527B93FEEF785636",
+        )
+        self.assertIn(b"\r\n", original)
+
+        item = analysis_runner.InventoryFile(
+            key="project/app/src/main/kotlin/com/music/echo/localmedia/LocalSongScanner.kt",
+            absolute_path=fixture,
+            source_kind="project",
+            relative_path="app/src/main/kotlin/com/music/echo/localmedia/LocalSongScanner.kt",
+            size_bytes=len(original),
+            modified_utc=datetime.now(timezone.utc).isoformat(),
+        )
+        source = analysis_runner.SelectedSource(
+            item=item,
+            sha256=digest_bytes(original),
+            text=original.decode("utf-8"),
+        )
+        chunk = analysis_runner._source_chunks(source)[0]
+
+        def record_for(needle: str) -> int:
+            matches = [
+                record["record_index"]
+                for record in chunk["records"]
+                if needle in record["text"]
+            ]
+            self.assertEqual(len(matches), 1, needle)
+            return matches[0]
+
+        bitrate_record = record_for("bitrate = 0,")
+        sample_record = record_for("sampleRate = null,")
+        duration_start = record_for(
+            "durationSeconds = (cursor.getLong(durationIndex)"
+        )
+        duration_end = record_for(".toInt(),")
+
+        response = {
+            "file_key": item.key,
+            "chunk_index": 1,
+            "relevant": True,
+            "facts": [
+                {
+                    "claim": "The scanner writes a zero bitrate placeholder.",
+                    "record_start": bitrate_record,
+                    "record_end": bitrate_record,
+                },
+                {
+                    "claim": "The scanner writes a null sample-rate placeholder.",
+                    "record_start": sample_record,
+                    "record_end": sample_record,
+                },
+                {
+                    "claim": "Duration milliseconds are converted to bounded seconds.",
+                    "record_start": duration_start,
+                    "record_end": duration_end,
+                },
+            ],
+            "referenced_symbols": [
+                "FormatEntity.bitrate",
+                "FormatEntity.sampleRate",
+                "MediaStore.Audio.Media.DURATION",
+            ],
+            "missing_evidence": [],
+        }
+
+        client = QueueClient([
+            RuntimeError("synthetic first-attempt timeout"),
+            response,
+        ])
+        ledger = analysis_runner._build_evidence_ledger(
+            request=(
+                WORKSPACE_ROOT
+                / "examples/PHASE8_V620_FAILURE_FIXTURE/REQUEST.txt"
+            ).read_text(encoding="utf-8"),
+            selected=[source],
+            client=client,
+            model="fake-investigation",
+            run_dir=self.root / "v620-exact-regression",
+        )
+        self.assertEqual(len(client.prompts), 2)
+        facts = ledger["files"][0]["chunks"][0]["response"]["facts"]
+        self.assertEqual(len(facts), 3)
+        for fact in facts:
+            excerpt_bytes = fact["exact_excerpt"].encode("utf-8")
+            self.assertIn(excerpt_bytes, original)
+            self.assertIn("\r\n", fact["exact_excerpt"])
+            self.assertTrue(fact["fact_id"].startswith("F-"))
+        self.assertNotIn("exact_excerpt", client.prompts[-1])
+        self.assertIn("record_start", client.prompts[-1])
+
+    def test_41_exact_v620_model_selection_is_completed_by_deterministic_coverage(self) -> None:
+        fixture_root = WORKSPACE_ROOT / "examples/PHASE8_V620_FAILURE_FIXTURE"
+        candidate_fixture = json.loads(
+            (fixture_root / "01-candidate-index.json").read_text(encoding="utf-8")
+        )
+        selection_fixture = json.loads(
+            (fixture_root / "02-selection.json").read_text(encoding="utf-8")
+        )
+        request = (fixture_root / "REQUEST.txt").read_text(encoding="utf-8")
+
+        candidate_root = self.root / "v620-selection"
+        candidates: List[analysis_runner.SelectionCandidate] = []
+        items: Dict[str, analysis_runner.InventoryFile] = {}
+
+        for entry in candidate_fixture["files"]:
+            key = entry["key"]
+            if key.startswith("project/"):
+                relative = key.removeprefix("project/")
+                exact_fixture = fixture_root / "project" / relative
+                path = (
+                    exact_fixture
+                    if exact_fixture.is_file()
+                    else candidate_root / "project" / relative
+                )
+                source_kind = "project"
+            else:
+                relative = key.removeprefix("workspace/")
+                path = candidate_root / "workspace" / relative
+                source_kind = "workspace_evidence"
+
+            if not path.is_file():
+                write_text_exact(path, f"placeholder for {key}\n")
+
+            item = analysis_runner.InventoryFile(
+                key=key,
+                absolute_path=path,
+                source_kind=source_kind,
+                relative_path=relative,
+                size_bytes=int(entry["size_bytes"]),
+                modified_utc=datetime.now(timezone.utc).isoformat(),
+            )
+            items[key] = item
+            candidates.append(
+                analysis_runner.SelectionCandidate(
+                    item=item,
+                    score=int(entry["score"]),
+                    matched_terms=tuple(entry.get("matched_terms", [])),
+                    signals=tuple(entry.get("signals", [])),
+                )
+            )
+
+        model_selected = [
+            items[entry["key"]]
+            for entry in selection_fixture["selection"]["selected_files"]
+        ]
+        expanded, additions = analysis_runner._expand_selection_for_coverage(
+            request=request,
+            selected_items=model_selected,
+            candidates=candidates,
+        )
+        keys = {item.key for item in expanded}
+        required = {
+            "project/app/src/main/kotlin/com/music/echo/localmedia/LocalSongScanner.kt",
+            "project/app/src/main/kotlin/com/music/echo/ui/menu/SongMenu.kt",
+            "project/app/src/main/kotlin/com/music/echo/ui/utils/ShowMediaInfo.kt",
+            "project/app/src/main/kotlin/com/music/echo/db/entities/SongEntity.kt",
+            "project/app/src/main/kotlin/com/music/echo/db/entities/FormatEntity.kt",
+            "project/app/src/main/res/values/strings.xml",
+            "project/app/build.gradle.kts",
+            "project/PROJECT_STATE.md",
+            "project/KNOWLEDGE_BASE.md",
+            "project/INVESTIGATION_LOG.md",
+            "project/CHANGELOG.md",
+            "project/VISION.md",
+            "project/WORKSPACE_SPECIFICATION.md",
+        }
+        self.assertTrue(required.issubset(keys), sorted(required - keys))
+        self.assertLessEqual(len(expanded), analysis_runner.MAX_SELECTED_FILES)
+        self.assertLessEqual(
+            sum(item.size_bytes for item in expanded),
+            analysis_runner.MAX_SELECTED_BYTES,
+        )
+        added_keys = {entry["key"] for entry in additions}
+        self.assertIn(
+            "project/app/src/main/kotlin/com/music/echo/db/entities/FormatEntity.kt",
+            added_keys,
+        )
+        self.assertIn(
+            "project/app/src/main/kotlin/com/music/echo/ui/menu/SongMenu.kt",
+            added_keys,
+        )
+        self.assertIn(
+            "project/app/src/main/kotlin/com/music/echo/ui/utils/ShowMediaInfo.kt",
+            added_keys,
+        )
+
+    def test_42_decision_fact_ids_materialize_exact_crlf_evidence(self) -> None:
+        project = self.root / "decision-facts"
+        path = project / "Target.kt"
+        path.parent.mkdir(parents=True)
+        original = b"class Target\r\n"
+        path.write_bytes(original)
+        item = analysis_runner.InventoryFile(
+            key="project/Target.kt",
+            absolute_path=path,
+            source_kind="project",
+            relative_path="Target.kt",
+            size_bytes=len(original),
+            modified_utc=datetime.now(timezone.utc).isoformat(),
+        )
+        selected = [
+            analysis_runner.SelectedSource(
+                item=item,
+                sha256=digest_bytes(original),
+                text=original.decode("utf-8"),
+            )
+        ]
+        ledger = {
+            "files": [{
+                "key": item.key,
+                "chunks": [{
+                    "response": {
+                        "facts": [{
+                            "fact_id": "F-EXACT-CRLF",
+                            "claim": "The target class exists.",
+                            "file_line_start": 1,
+                            "file_line_end": 1,
+                            "exact_excerpt": "class Target\r\n",
+                        }],
+                        "missing_evidence": [],
+                    }
+                }],
+            }]
+        }
+        decision = {
+            "status": "READY_FOR_CONTRACT",
+            "summary": "One existing target is grounded.",
+            "evidence_claims": [{
+                "claim": "The target class exists.",
+                "fact_ids": ["F-EXACT-CRLF"],
+            }],
+            "target_operations": [{
+                "operation": "replace_file",
+                "relative_path": "Target.kt",
+                "reason": "Bounded exact target.",
+            }],
+            "missing_evidence": [],
+            "risks": ["Compile compatibility."],
+            "build": {
+                "tasks": ["assembleTest"],
+                "expected_artifacts": ["out/app.jar"],
+            },
+            "desktop_verification": ["Compile and inspect artifact."],
+            "device_verification": [],
+            "success_condition": "GOAL_ACHIEVED after every exact gate passes.",
+        }
+        errors = analysis_runner._validate_decision(
+            decision,
+            selected,
+            project.resolve(),
+            ledger,
+        )
+        self.assertEqual(errors, [])
+        materialized = analysis_runner._materialize_decision(decision, ledger)
+        evidence = materialized["evidence_claims"][0]["evidence"][0]
+        self.assertEqual(evidence["exact_excerpt"].encode("utf-8"), original)
+
+    def test_43_launchers_release_agent_directory_before_pause(self) -> None:
+        for relative in (
+            "RUN_PHASE8_READ_ONLY_ANALYSIS.cmd",
+            "START_WORKSPACE_V6.cmd",
+        ):
+            text = (WORKSPACE_ROOT / relative).read_text(encoding="ascii").casefold()
+            self.assertIn("pushd", text)
+            self.assertIn("popd", text)
+            self.assertIn("pause", text)
+            self.assertLess(text.index("popd"), text.index("pause"))
+
+
+    def test_44_exact_phase8_read_only_path_completes_with_protocol_client(self) -> None:
+        fixture_root = WORKSPACE_ROOT / "examples/PHASE8_V620_FAILURE_FIXTURE"
+        project = self.root / "exact-phase8-project"
+        shutil.copytree(fixture_root / "project", project)
+
+        write_text_exact(
+            project / "app/src/main/res/values/echo_strings.xml",
+            "<resources><string name=\"technical_information\">Technical information</string></resources>\n",
+        )
+        write_text_exact(
+            project / "app/schemas/com.music.echo.db.InternalDatabase/38.json",
+            '{"entities":[{"tableName":"Format","fields":["bitrate","sampleRate"]}]}\n',
+        )
+        write_text_exact(
+            project / "app/build/reports/dolby-validation-20260713/final-online-playback-logcat.txt",
+            "historical runtime log with bitrate sample rate channel count codec metadata\n",
+        )
+
+        selection_fixture = json.loads(
+            (fixture_root / "02-selection.json").read_text(encoding="utf-8")
+        )
+        model_selection = selection_fixture["selection"]
+        request = (fixture_root / "REQUEST.txt").read_text(encoding="utf-8")
+        before = {
+            path.relative_to(project).as_posix(): digest_bytes(path.read_bytes())
+            for path in project.rglob("*")
+            if path.is_file()
+        }
+
+        class ExactProtocolClient:
+            def __init__(self) -> None:
+                self.prompts: List[str] = []
+                self.last_structured_response_metadata: Dict[str, Any] = {}
+
+            def structured_chat(
+                self,
+                messages: List[Dict[str, str]],
+                **_: Any,
+            ) -> str:
+                prompt = messages[-1]["content"]
+                self.prompts.append(prompt)
+                if "UNDERSTAND source-selection gate" in prompt:
+                    return json.dumps(model_selection)
+                if "read-only evidence extraction gate" in prompt:
+                    key = prompt.split("FILE KEY\n", 1)[1].split("\n", 1)[0]
+                    chunk_index = int(
+                        prompt.split("CHUNK\n", 1)[1].split(" of ", 1)[0]
+                    )
+                    return json.dumps(
+                        {
+                            "file_key": key,
+                            "chunk_index": chunk_index,
+                            "relevant": False,
+                            "facts": [],
+                            "referenced_symbols": [],
+                            "missing_evidence": [],
+                        }
+                    )
+                if "You are the DECIDE gate" in prompt:
+                    return json.dumps(
+                        {
+                            "status": "BLOCKED_MISSING_EVIDENCE",
+                            "summary": (
+                                "Offline protocol replay intentionally provides no "
+                                "semantic facts, so implementation remains blocked."
+                            ),
+                            "evidence_claims": [],
+                            "target_operations": [],
+                            "missing_evidence": [
+                                "Semantic project evidence was intentionally omitted by the acceptance client."
+                            ],
+                            "risks": [],
+                            "build": {"tasks": [], "expected_artifacts": []},
+                            "desktop_verification": [],
+                            "device_verification": [],
+                            "success_condition": "",
+                        }
+                    )
+                raise RuntimeError("Unexpected protocol prompt.")
+
+        client = ExactProtocolClient()
+        old_logs, old_root = analysis_runner.LOGS_ROOT, analysis_runner.WORKSPACE_ROOT
+        analysis_runner.LOGS_ROOT = self.root / "exact-phase8-logs"
+        analysis_runner.WORKSPACE_ROOT = self.root / "exact-phase8-workspace"
+        try:
+            result = analysis_runner.run_analysis(
+                project_path=str(project),
+                request=request,
+                client=client,
+                model_router=FakeRouter(),
+            )
+        finally:
+            analysis_runner.LOGS_ROOT, analysis_runner.WORKSPACE_ROOT = old_logs, old_root
+
+        self.assertEqual(result["result"]["decision"]["status"], "BLOCKED_MISSING_EVIDENCE")
+        after = {
+            path.relative_to(project).as_posix(): digest_bytes(path.read_bytes())
+            for path in project.rglob("*")
+            if path.is_file()
+        }
+        self.assertEqual(after, before)
+        with zipfile.ZipFile(Path(result["zip_path"])) as archive:
+            selection = json.loads(
+                archive.read("02-selection.json").decode("utf-8")
+            )
+            keys = {entry["key"] for entry in selection["selected"]}
+            self.assertIn(
+                "project/app/src/main/kotlin/com/music/echo/db/entities/FormatEntity.kt",
+                keys,
+            )
+            self.assertIn(
+                "project/app/src/main/kotlin/com/music/echo/ui/utils/ShowMediaInfo.kt",
+                keys,
+            )
+            self.assertIn(
+                "project/app/build.gradle.kts",
+                keys,
+            )
+            self.assertIn("03-evidence-ledger.json", archive.namelist())
+            self.assertIn("03-analysis-result.json", archive.namelist())
+
+
+    def test_45_worst_case_grounded_decision_prompt_stays_bounded(self) -> None:
+        selected: List[analysis_runner.SelectedSource] = []
+        for index in range(analysis_runner.MAX_SELECTED_FILES):
+            relative = (
+                "app/src/main/kotlin/com/music/echo/feature/"
+                f"VeryLongGroundedFeatureFile{index:02d}.kt"
+            )
+            item = analysis_runner.InventoryFile(
+                key="project/" + relative,
+                absolute_path=self.root / relative,
+                source_kind="project",
+                relative_path=relative,
+                size_bytes=analysis_runner.MAX_FILE_BYTES,
+                modified_utc=datetime.now(timezone.utc).isoformat(),
+            )
+            selected.append(
+                analysis_runner.SelectedSource(
+                    item=item,
+                    sha256="A" * 64,
+                    text="",
+                )
+            )
+
+        files: List[Dict[str, Any]] = []
+        fact_number = 0
+        for chunk_index in range(analysis_runner.MAX_EVIDENCE_CHUNKS):
+            facts: List[Dict[str, Any]] = []
+            for _ in range(analysis_runner.MAX_FACTS_PER_CHUNK):
+                fact_number += 1
+                facts.append(
+                    {
+                        "fact_id": f"F-{fact_number:020d}",
+                        "claim": "C" * analysis_runner.MAX_FACT_CLAIM_CHARACTERS,
+                        "file_line_start": 1,
+                        "file_line_end": 2,
+                        "exact_excerpt": (
+                            "E" * analysis_runner.MAX_EXCERPT_CHARACTERS
+                        ),
+                    }
+                )
+            files.append(
+                {
+                    "key": selected[chunk_index % len(selected)].item.key,
+                    "chunks": [
+                        {
+                            "response": {
+                                "facts": facts,
+                                "missing_evidence": [
+                                    "M"
+                                    * analysis_runner.MAX_MISSING_EVIDENCE_CHARACTERS
+                                ],
+                            }
+                        }
+                    ],
+                }
+            )
+
+        ledger = {"files": files}
+        request = "R" * 1600
+        prompt = analysis_runner._decision_prompt(
+            request,
+            selected,
+            ledger,
+            [],
+        )
+        prompt_bytes = len(prompt.encode("utf-8"))
+        self.assertLessEqual(
+            prompt_bytes,
+            analysis_runner.MAX_DECISION_PROMPT_BYTES,
+        )
+        self.assertLessEqual(prompt_bytes, 92 * 1024)
 
 
 if __name__ == "__main__":

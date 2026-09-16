@@ -46,3 +46,21 @@
 - Duplicate locale resources must not crowd a non-localization investigation.
 - Candidate reduction must retain complete implementation-flow coverage and fail closed when its hard limits are exceeded.
 - Exact prompt bytes and candidate counts are required failure evidence for every source-selection attempt.
+
+
+## Exact-evidence citation rules
+
+- A local model should not be treated as a byte-preserving copy mechanism.
+- CRLF/LF differences can invalidate a correct textual observation when raw copied excerpts are compared directly.
+- Models select bounded record ranges; the Workspace reconstructs authoritative excerpts from original source.
+- Decision models cite validated fact IDs rather than reproducing source text.
+- Unknown fact IDs are ungrounded claims and must fail closed.
+- Exact source packaging remains byte-preserving; citation normalization is not allowed to alter packaged source.
+
+## Selection-completeness rules
+
+- A syntactically valid model selection is not necessarily a complete evidence set.
+- Explicit evidence roles in the owner's request must be enforced by the Workspace.
+- Deterministic coverage additions must be visible in the analysis package.
+- Exact filename-symbol neighbors are evidence candidates, not assumed targets.
+- Coverage expansion remains bounded by the same file-count and complete-byte limits.

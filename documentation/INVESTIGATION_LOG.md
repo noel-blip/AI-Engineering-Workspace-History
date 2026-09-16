@@ -1,5 +1,30 @@
 # Investigation Log
 
+## 2026-07-30 — v6.2.0 real Phase 8 evidence-citation failure
+
+### Exact production evidence
+
+- v6.2.0 was the active release.
+- Source selection completed after one timeout and one successful structured response.
+- The model selected five files totaling 248,680 bytes.
+- `LocalSongScanner.kt` has SHA-256 `BA5599FB1A4D0244170C998FC15B47A7C35337296BD5E1A1527B93FEEF785636` and uses CRLF line endings.
+- Evidence attempt 1 timed out after 400 seconds with zero output.
+- Evidence attempt 2 completed and returned six facts.
+- All six were rejected by the exact-excerpt gate.
+- Facts 1, 3, and 5 used ellipses or altered source.
+- Facts 2, 4, and 6 become exact matches only after CRLF/LF normalization.
+- The selection omitted required data-flow, UI, resource, build, and documentation evidence.
+- No Echo Music source was modified.
+
+### Supported root cause
+
+The protocol incorrectly required a generative model to reproduce exact source bytes. That design cannot guarantee line-ending identity and also permits ellipses or minor rewriting. Independently, the model's valid five-file selection was not checked for explicit request-role completeness.
+
+### Consolidated resolution
+
+v6.3.0 moves excerpt authority into deterministic Workspace code, uses record ranges and fact IDs, enforces explicit request-role coverage, expands exact source-symbol neighbors within bounds, and releases the active folder before command-window pause.
+
+
 ## 2026-07-30 — v6.1.0 real Phase 8 fail-closed prompt overflow
 
 ### Exact production evidence
