@@ -1,0 +1,75 @@
+{
+  "schema": "workspace-v7-gate4-repeated-speculative-review-protocol-real-evidence-replay-1",
+  "created_date": "2026-08-04",
+  "classification": "VERIFIED_OWNER_RUNTIME_OUTPUT_REPLAY",
+  "sources": [
+    {
+      "name": "Pasted text(92).txt",
+      "sha256": "b0bd198e71273c115224919c96314b3fef649ca6793b77882b4a7497c5ca67f9",
+      "role": "owner-visible construction-site output"
+    },
+    {
+      "name": "construction-site-20260803-231700.log",
+      "sha256": "c71446c1ba69a5cccce372d3b9c64f8c5e7482973332c74db0e4f96bddf19fc2",
+      "role": "complete owner technical session log"
+    }
+  ],
+  "release_run": "G4_CONCRETE_REVIEW_FIX",
+  "verified_owner_result": {
+    "windows_offline_acceptance": "337/337 PASS",
+    "real_local_model_acceptance": "PASS",
+    "transactional_installation": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_read_only_preflight": "PASS",
+    "previous_speculative_review_archive": "PASS",
+    "same_task": true,
+    "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "understand_attempt": 1,
+    "decide_attempt": 11,
+    "checkpointed_chunks": 49,
+    "fact_count": 207,
+    "facts_sha256": "764d9ed17fdc66358de4cc9564d1f24098dab4b6a055349f8ee9c97c2dc68687",
+    "selection_manifest_sha256": "38b80ea1bcc2243026f29f58f3bec17c8d635d34dcdd17d5645722a5bcee62ad",
+    "required_targets": "4/4",
+    "owner_completion_criteria": "11/11",
+    "candidate_mainactivity_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818"
+  },
+  "final_blocker": {
+    "code": "PROVIDER_PROTOCOL",
+    "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+    "kind": "speculative_review_finding",
+    "finding_code": "UNSAFE_STATE_CHANGE",
+    "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+    "fact_id": "82fac14678daeedc6ef5",
+    "final_markers": [
+      "may"
+    ],
+    "message": "Independent review reported a hypothetical risk instead of a concrete observed defect.",
+    "state_sha256": "7e9bc108ea4d09435a16c4c48a9ce47c037b3cb26c16d336ce4098b57c1115ba"
+  },
+  "proven_sequence": [
+    "The first independent-review response was rejected as speculative.",
+    "The controller preserved it and sent one bounded concrete-review correction.",
+    "The second response again reported a speculative risk on the same owner-authorized ADOPT context.",
+    "The task stopped safely at DECIDE without a contract, approval, Echo mutation, build, phone action, commit, or durable side effect."
+  ],
+  "proven_root_cause": {
+    "layer": "Workspace independent-review surface construction",
+    "description": "The reviewer still received Git-HEAD-to-current diffs and rationale facts for ADOPT targets. ADOPT preserves exact owner bytes; those files were not candidate-authored changes, yet the model was allowed to re-litigate them as finding surfaces. Word-level speculative-language rejection could detect the symptom but could not remove the invalid review surface.",
+    "echo_defect": false
+  },
+  "correction_boundary": {
+    "candidate_authored_targets_only": "Independent semantic finding paths are closed to non-ADOPT candidate changes.",
+    "adopt_context": "ADOPT targets are hash-only controller-verified context with no unified diff and no model finding path.",
+    "facts": "Only rationale facts attached to candidate-authored targets are sent to the reviewer.",
+    "verification_plan": "Controller-owned desktop, device, rollback, and finish plans remain independently reviewable.",
+    "recovery": "Only the exact repeated speculative protocol transaction may be archived after canonical failure/state, phase, evidence, provider transaction, candidate, authorization, Git, and four-target byte guards pass."
+  },
+  "unknowns": [
+    "The complete prose of both raw reviewer responses is not printed in the uploaded technical log. The recovery routine therefore discovers those files on the owner machine and validates their exact structured semantics before archival instead of hard-coding unobserved response hashes."
+  ],
+  "echo_mutated": false,
+  "owner_approval": false,
+  "contract_created": false,
+  "side_effects": []
+}

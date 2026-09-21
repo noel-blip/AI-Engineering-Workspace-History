@@ -1,0 +1,23 @@
+{
+  "task_id": "replace-task-id",
+  "project_id": "replace-new-app-id",
+  "goal": "Implement one clearly bounded Android feature from current project evidence.",
+  "requested_roles": [
+    "source",
+    "ui",
+    "resource",
+    "build"
+  ],
+  "forbidden_scope": [],
+  "success_criteria": [
+    "The exact requested behavior is implemented with the smallest safe change.",
+    "assembleDebug and exact APK metadata pass.",
+    "Required emulator/device behavior is verified without crash or ANR.",
+    "Only sealed targets are closed into Git."
+  ],
+  "require_device": true,
+  "allow_project_documentation": false,
+  "apply_verified_state": true,
+  "commit_verified_state": true,
+  "require_independent_review": true
+}

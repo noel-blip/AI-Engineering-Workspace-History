@@ -1,0 +1,1197 @@
+--- a/workspace/protocol.py
++++ b/workspace/protocol.py
+@@ -884,6 +884,18 @@
+         edit["expected_region_sha256"] = sha256_bytes(region)
+     return sealed
+ 
++_REVIEW_FINDING_CODES = [
++    "COMPILE_RISK",
++    "FACT_CONTRADICTION",
++    "MISSING_INTEGRATION",
++    "MISSING_VERIFICATION",
++    "PLACEHOLDER_CODE",
++    "UNSAFE_STATE_CHANGE",
++    "UNSUPPORTED_BEHAVIOR",
++]
++
++# Compatibility alias for callers/tests that only need the top-level shape. Production review
++# uses ``review_response_contract`` so paths, fact IDs, and finding codes are closed exactly.
+ REVIEW_CONTRACT = {
+     "required": ["approved", "findings", "fact_ids"],
+     "allowed": ["approved", "findings", "fact_ids"],
+@@ -891,6 +903,141 @@
+ }
+ 
+ 
++def review_response_contract(
++    final_targets: Sequence[Mapping[str, Any]],
++    valid_fact_ids: Iterable[str],
++) -> Dict[str, Any]:
++    """Return a closed independent-review response contract.
++
++    Scope authorization, target actions, and exact hashes are controller-owned. The independent
++    reviewer may report only concrete semantic/integration/verification defects on one of the
++    already-authorized targets; it cannot reinterpret an explicit ADOPT diff as unauthorized.
++    """
++
++    paths = sorted({normalize_relative_path(str(item.get("path", ""))) for item in final_targets})
++    if not paths or any(not path for path in paths):
++        raise ProviderProtocolError("Independent review requires exact non-blank target paths.")
++    fact_ids = sorted({str(item) for item in valid_fact_ids if str(item)})
++    finding_properties: Dict[str, Any] = {
++        "code": {"type": "string", "enum": list(_REVIEW_FINDING_CODES)},
++        "path": {"type": "string", "enum": paths},
++        "description": {
++            "type": "string",
++            "min_length": 1,
++            "max_length": 600,
++            "non_blank": True,
++        },
++        "fact_id": {"type": "string", "min_length": 1, "non_blank": True},
++    }
++    fact_item: Dict[str, Any] = {"type": "string", "min_length": 1, "non_blank": True}
++    if fact_ids:
++        finding_properties["fact_id"]["enum"] = fact_ids
++        fact_item["enum"] = fact_ids
++    return {
++        "required": ["approved", "findings", "fact_ids"],
++        "allowed": ["approved", "findings", "fact_ids"],
++        "types": {"approved": "boolean", "findings": "array", "fact_ids": "array"},
++        "array_items": {
++            "findings": {
++                "type": "object",
++                "required": ["code", "path", "description", "fact_id"],
++                "allowed": ["code", "path", "description", "fact_id"],
++                "properties": finding_properties,
++            },
++            "fact_ids": fact_item,
++        },
++        "array_max_items": {"findings": 16, "fact_ids": max(16, len(fact_ids))},
++        "array_unique_items": ["fact_ids"],
++        "array_item_unique_by": {"findings": ["code", "path", "description", "fact_id"]},
++        "conditional_array_max_items": [
++            {"when_key": "approved", "equals": True, "array_key": "findings", "max_items": 0},
++            {"when_key": "approved", "equals": True, "array_key": "fact_ids", "max_items": 0},
++        ],
++        "conditional_array_min_items": [
++            {"when_key": "approved", "equals": False, "array_key": "findings", "min_items": 1},
++            {"when_key": "approved", "equals": False, "array_key": "fact_ids", "min_items": 1},
++        ],
++    }
++
++
++def validate_review_response(
++    payload: Mapping[str, Any],
++    request: TaskRequest,
++    final_targets: Sequence[Mapping[str, Any]],
++    valid_fact_ids: Iterable[str],
++) -> None:
++    """Reject independent-review responses that contradict controller-owned authorization.
++
++    This is a protocol validator, not an approval override. Concrete compile, integration,
++    behavior, state, placeholder, fact, or verification findings remain blocking. Only a claim
++    that an explicitly owner-authorized ADOPT target is unauthorized is invalid protocol.
++    """
++
++    if set(payload) != {"approved", "findings", "fact_ids"}:
++        raise ProviderProtocolError("Independent review response must use only the closed root keys.")
++    findings = payload.get("findings")
++    declared_fact_ids = payload.get("fact_ids")
++    approved = payload.get("approved")
++    if not isinstance(approved, bool) or not isinstance(findings, list) or not isinstance(declared_fact_ids, list):
++        raise ProviderProtocolError("Independent review response has an invalid root shape.")
++    if len(findings) > 16 or len(declared_fact_ids) > 16:
++        raise ProviderProtocolError("Independent review response exceeds the bounded finding count.")
++    if any(not isinstance(item, str) or not item for item in declared_fact_ids):
++        raise ProviderProtocolError("Independent review fact_ids must contain only non-blank strings.")
++    if len(set(declared_fact_ids)) != len(declared_fact_ids):
++        raise ProviderProtocolError("Independent review fact_ids must be unique.")
++    if approved and (findings or declared_fact_ids):
++        raise ProviderProtocolError("Approved independent review must contain no findings or fact IDs.")
++    if not approved and (not findings or not declared_fact_ids):
++        raise ProviderProtocolError("Blocking independent review requires findings and their fact IDs.")
++
++    valid = {str(item) for item in valid_fact_ids}
++    action_by_path = {
++        normalize_relative_path(str(item.get("path", ""))): str(item.get("action", "")).upper()
++        for item in final_targets
++    }
++    owner_adopt = {normalize_relative_path(path) for path in request.adopt_existing_paths}
++    finding_fact_ids: List[str] = []
++    forbidden_authorization_phrases = (
++        "not explicitly authorized",
++        "not authorized",
++        "unauthorized",
++        "outside the owner goal",
++        "outside owner_goal",
++        "not in owner_goal",
++        "not permitted by owner_goal",
++    )
++    for index, finding in enumerate(findings):
++        if not isinstance(finding, Mapping):
++            raise ProviderProtocolError(f"Independent review finding {index} must be an object.")
++        if set(finding) != {"code", "path", "description", "fact_id"}:
++            raise ProviderProtocolError(f"Independent review finding {index} must use only closed finding keys.")
++        path = normalize_relative_path(str(finding.get("path", "")))
++        code = str(finding.get("code", ""))
++        fact_id = str(finding.get("fact_id", ""))
++        description = str(finding.get("description", "")).strip()
++        if path not in action_by_path:
++            raise ProviderProtocolError(f"Independent review widened target scope: {path}")
++        if code not in _REVIEW_FINDING_CODES:
++            raise ProviderProtocolError(f"Independent review used unsupported finding code: {code}")
++        if fact_id not in valid:
++            raise ProviderProtocolError(f"Independent review cited unknown fact ID: {fact_id}")
++        if not description or len(description) > 600:
++            raise ProviderProtocolError("Independent review finding description must be non-blank and at most 600 characters.")
++        if path in owner_adopt and action_by_path.get(path) == "ADOPT":
++            folded = description.casefold()
++            if any(phrase in folded for phrase in forbidden_authorization_phrases):
++                raise ProviderProtocolError(
++                    "Independent review contradicted explicit owner ADOPT authorization.",
++                    details={"path": path, "code": code, "kind": "owner_adopt_authorization_contradiction"},
++                )
++        finding_fact_ids.append(fact_id)
++    if set(map(str, declared_fact_ids)) != set(finding_fact_ids):
++        raise ProviderProtocolError(
++            "Independent review fact_ids must equal the exact finding fact-ID set."
++        )
++
++
+ def selection_prompt_payload(request: TaskRequest, candidates: Sequence[Any]) -> Dict[str, Any]:
+     """Build a compact selector prompt that preserves the owner goal inside small local contexts."""
+ 
+@@ -1094,26 +1241,57 @@
+     decision: Mapping[str, Any],
+     facts: Sequence[Fact],
+     final_targets: Sequence[Mapping[str, Any]],
++    *,
++    controller_verification_plan: Mapping[str, Any] | None = None,
++    controller_protocol_correction: str | None = None,
+ ) -> Dict[str, Any]:
+-    return {
++    authorization = []
++    owner_adopt = {normalize_relative_path(path) for path in request.adopt_existing_paths}
++    for raw in final_targets:
++        path = normalize_relative_path(str(raw.get("path", "")))
++        action = str(raw.get("action", "")).upper()
++        authorization.append({
++            "path": path,
++            "action": action,
++            "authorization_basis": (
++                "OWNER_EXPLICIT_EXACT_CURRENT_BYTES"
++                if path in owner_adopt and action == "ADOPT"
++                else "CONTROLLER_BOUNDED_TARGET"
++            ),
++            "before_sha256": raw.get("before_sha256"),
++            "after_sha256": raw.get("after_sha256"),
++        })
++    payload: Dict[str, Any] = {
+         "owner_goal": request.goal,
+         "owner_adopt_existing_paths": request.adopt_existing_paths,
++        "controller_authorization": authorization,
+         "decision": decision,
++        "controller_verification_plan": dict(controller_verification_plan or {}),
+         "facts": [asdict(fact) for fact in facts],
+         "final_targets": list(final_targets),
+         "review_rules": [
+-            "Block unsupported behavior, missing integration surfaces, unrelated changes, placeholder code, compile risks, unsafe state changes, and success criteria not represented by verification.",
+-            "Approve only when the candidate is the smallest evidence-supported implementation.",
+-            "Cite fact IDs for every substantive finding.",
++            "Controller-owned scope fact: every final_targets path and action is already authorized and hash-checked before this review.",
++            "An ADOPT diff is intentionally measured from Git HEAD to the exact current owner bytes. Its additions, deletions, or new-file shape are expected and cannot be blocked merely as unauthorized or outside owner_goal.",
++            "For ADOPT targets, block only a concrete compile, integration, behavior, unsafe-state, placeholder, fact-contradiction, or missing-verification defect supported by a supplied fact.",
++            "For MODIFY targets, inspect the bounded diff for concrete semantic or verification defects; deterministic code separately enforces exact line scope and hashes.",
++            "Review the controller_verification_plan as the actual build/device plan. Do not treat a weaker model-authored device_steps or a pre-existing artifact mentioned by the planner as the final sealed verification plan.",
++            "Use one closed finding code from the response schema, one exact target path, one supplied fact ID, and a concrete description for every finding.",
++            "Approve only when no concrete supported finding remains. Approved=true requires findings=[] and fact_ids=[].",
+             "Do not repair or rewrite source in the review response.",
+         ],
+     }
++    if controller_protocol_correction:
++        payload["controller_protocol_correction"] = str(controller_protocol_correction)[:512]
++    return payload
+ 
+ 
+ def review_system_prompt() -> str:
+     return (
+         "You are an independent blocking code reviewer. Return strict JSON only. "
+-        "You may approve or block; you may not generate a repair."
++        "Scope authorization and exact hashes are controller-owned, not reviewer-authored. "
++        "Treat explicit ADOPT targets as authorized exact current owner bytes even when their Git diff adds code or a new file. "
++        "You may approve or report only concrete semantic, integration, compile, state, placeholder, fact, or verification defects; "
++        "you may not generate a repair."
+     )
+ 
+ 
+--- a/workspace/orchestrator.py
++++ b/workspace/orchestrator.py
+@@ -77,7 +77,6 @@
+     fact_response_contract,
+     implementation_response_contract,
+     controller_adopt_payload,
+-    REVIEW_CONTRACT,
+     SELECT_CONTRACT,
+     selection_response_contract,
+     decision_prompt_payload,
+@@ -90,7 +89,9 @@
+     seal_implementation_line_edits,
+     exact_diagnostic_removal_lines,
+     review_prompt_payload,
++    review_response_contract,
+     review_system_prompt,
++    validate_review_response,
+     select_decision_facts,
+     required_decision_target_paths,
+     required_decision_fact_ids,
+@@ -119,6 +120,21 @@
+ _GATE4_OWNER_CHECKLIST_RETRY_BYTES = 15550
+ _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES = 14336
+ 
++_GATE4_FALSE_ADOPT_REVIEW_SIGNATURE = {
++    "failure_sha256": "5bfb17b313d27bdfa2d7b77889ff7edc225ffb77c18d2c8ca65a1447ce41019e",
++    "decision_sha256": "b87c7e29512f50ba6d540d2e78c50b8f2bf08567f626b63d229a82be6c26f2c9",
++    "review_sha256": "dee7105f6f039bb86b1407c5f141ba04b1c11ce399a1037a7b7013a8df09dee5",
++    "review_provider_sha256": "addd6a41637c40b9968c28f5d80d3e3d2b76126a02afe2a8261ab315d2aa5df3",
++    "review_request_sha256": "3d534ab52e4fa4245fb133749f987971004a528cae5866dcbf29c64b078e86d9",
++    "review_response_sha256": "36596a69528bb410f39e2c55257146daf6fc6c850f4e4aecccdde889cef97f7e",
++    "candidate_mainactivity_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
++    "fact_id": "82fac14678daeedc6ef5",
++    "paths": [
++        "app/src/main/kotlin/com/music/echo/App.kt",
++        "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
++    ],
++}
++
+ _SUPPORTED_DEVICE_ACTIONS = {
+     "launch_activity",
+     "wait",
+@@ -837,6 +853,298 @@
+         )
+         return state
+ 
++    def _archive_false_adopt_authorization_review(
++        self,
++        *,
++        task_root: Path,
++        store: StateStore,
++        state: TaskState,
++        profile: ProjectProfile,
++        request: TaskRequest,
++        reason: str,
++    ) -> TaskState:
++        """Archive only the exact 2026-08-03 false ADOPT-authorization review block.
++
++        The candidate had four controller-authorized targets and exact owner ADOPT paths in the
++        review request. The independent model nevertheless blocked App.kt and
++        EmbeddedArtworkFetcher.kt merely because their expected Git diffs added code/new-file
++        bytes. This recovery is sealed to that exact durable transaction and preserves UNDERSTAND.
++        """
++
++        approval_path = task_root / "approval" / "owner-approval.json"
++        if state.contract_path or state.contract_sha256:
++            raise ContractError("False-review recovery is forbidden while an active contract exists.")
++        if state.approval_path or approval_path.exists():
++            raise ContractError("False-review recovery is forbidden after owner approval.")
++        if state.completed_side_effects:
++            raise ContractError(
++                "False-review recovery is forbidden after any durable side effect.",
++                details={"completed_side_effects": list(state.completed_side_effects)},
++            )
++        if state.current_phase != Phase.DECIDE.value:
++            raise ContractError(f"False-review recovery requires DECIDE, got {state.current_phase}.")
++        if Phase.UNDERSTAND.value not in state.completed_phases or Phase.DECIDE.value in state.completed_phases:
++            raise ContractError("False-review recovery requires completed UNDERSTAND and incomplete DECIDE.")
++        if not isinstance(state.failure, Mapping) or state.failure.get("code") != "DESKTOP_VERIFICATION":
++            raise ContractError("False-review recovery requires the exact desktop-review blocker.")
++        if state.failure.get("message") != "Independent review blocked the candidate.":
++            raise ContractError("False-review recovery message does not match the sealed review blocker.")
++        if not str(reason).strip():
++            raise ContractError("False-review recovery requires a non-blank evidence-backed reason.")
++
++        failure_path = task_root / "failure.json"
++        decision_path = task_root / "decision" / "decision.json"
++        review_path = task_root / "decision" / "review.json"
++        review_meta_path = task_root / "decision" / "review-provider.json"
++        review_call_root = task_root / "provider_calls" / "review" / "provider-1-ollama-analysis-review"
++        review_request_path = review_call_root / "request.raw.json"
++        review_response_path = review_call_root / "response-content.txt"
++        candidate_main_path = (
++            task_root
++            / "candidate"
++            / "files"
++            / "app"
++            / "src"
++            / "main"
++            / "kotlin"
++            / "com"
++            / "music"
++            / "echo"
++            / "MainActivity.kt"
++        )
++        required_files = [
++            failure_path,
++            decision_path,
++            review_path,
++            review_meta_path,
++            review_request_path,
++            review_response_path,
++            candidate_main_path,
++        ]
++        missing = [str(path.relative_to(task_root)) for path in required_files if not path.is_file()]
++        if missing:
++            raise ContractError(
++                "False-review recovery evidence is incomplete.",
++                details={"missing": missing},
++            )
++
++        durable_failure = load_json(failure_path)
++        if not isinstance(durable_failure, Mapping) or canonical_json_bytes(durable_failure) != canonical_json_bytes(state.failure):
++            raise ContractError("False-review recovery state and durable failure receipt do not match exactly.")
++        exact_hashes = {
++            "failure_sha256": sha256_file(failure_path),
++            "decision_sha256": sha256_file(decision_path),
++            "review_sha256": sha256_file(review_path),
++            "review_provider_sha256": sha256_file(review_meta_path),
++            "review_request_sha256": sha256_file(review_request_path),
++            "review_response_sha256": sha256_file(review_response_path),
++            "candidate_mainactivity_sha256": sha256_file(candidate_main_path),
++        }
++        mismatched_hashes = {
++            key: {"expected": _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE[key], "actual": actual}
++            for key, actual in exact_hashes.items()
++            if actual.casefold() != str(_GATE4_FALSE_ADOPT_REVIEW_SIGNATURE[key]).casefold()
++        }
++        if mismatched_hashes:
++            raise ContractError(
++                "False-review recovery does not match the exact owner evidence seals.",
++                details={"mismatched_hashes": mismatched_hashes},
++            )
++
++        expected_findings = [
++            {
++                "description": "The unified_diff for app/src/main/kotlin/com/music/echo/App.kt includes an addition of 'EmbeddedArtworkFetcher.Factory()' which is not explicitly authorized in the owner_goal.",
++                "fact_id": _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["fact_id"],
++            },
++            {
++                "description": "The unified_diff for app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt shows a new file being added, which is not explicitly authorized in the owner_goal.",
++                "fact_id": _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["fact_id"],
++            },
++        ]
++        review = load_json(review_path)
++        if review != {"approved": False, "fact_ids": [], "findings": expected_findings}:
++            raise ContractError("False-review recovery findings differ from the exact observed false block.")
++        if state.failure.get("details", {}).get("findings") != expected_findings:
++            raise ContractError("False-review recovery failure findings differ from the review receipt.")
++
++        review_request = load_json(review_request_path)
++        messages = review_request.get("messages", []) if isinstance(review_request, Mapping) else []
++        if not isinstance(messages, list) or len(messages) != 2 or not isinstance(messages[1], Mapping):
++            raise ContractError("False-review recovery request envelope is invalid.")
++        try:
++            review_user = json.loads(str(messages[1].get("content", "")))
++        except json.JSONDecodeError as exc:
++            raise ContractError("False-review recovery user payload is not exact JSON.") from exc
++        if review_user.get("owner_goal") != request.goal:
++            raise ContractError("False-review recovery owner goal differs from the durable task request.")
++        if list(review_user.get("owner_adopt_existing_paths", [])) != list(request.adopt_existing_paths):
++            raise ContractError("False-review recovery ADOPT authorization differs from the durable task request.")
++        final_targets = review_user.get("final_targets")
++        if not isinstance(final_targets, list):
++            raise ContractError("False-review recovery final target list is missing.")
++        target_actions = {
++            normalize_relative_path(str(item.get("path", ""))): str(item.get("action", "")).upper()
++            for item in final_targets
++            if isinstance(item, Mapping)
++        }
++        expected_actions = {
++            normalize_relative_path(path): (
++                "ADOPT" if normalize_relative_path(path) in {
++                    normalize_relative_path(item) for item in request.adopt_existing_paths
++                } else "MODIFY"
++            )
++            for path in required_decision_target_paths(request)
++        }
++        if target_actions != expected_actions:
++            raise ContractError(
++                "False-review recovery target/action matrix differs from the exact four-piece plan.",
++                details={"expected": expected_actions, "actual": target_actions},
++            )
++        for path in _GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["paths"]:
++            normalized = normalize_relative_path(path)
++            if normalized not in {normalize_relative_path(item) for item in request.adopt_existing_paths}:
++                raise ContractError(f"False-review recovery path is not owner-authorized ADOPT: {normalized}")
++            if target_actions.get(normalized) != "ADOPT":
++                raise ContractError(f"False-review recovery path was not sealed as ADOPT: {normalized}")
++
++        owner_root = Path(profile.project_root).resolve()
++        owner_state = GitRepository(owner_root).inspect()
++        self._verify_resume_baseline(state, owner_state)
++        if request.required_git_head and request.required_git_head.casefold() != owner_state.head.casefold():
++            raise EvidenceError("Task Git HEAD guard changed before false-review recovery.")
++        if request.required_status_sha256 and request.required_status_sha256.casefold() != owner_state.status_sha256.casefold():
++            raise EvidenceError("Task working-tree status changed before false-review recovery.")
++        target_hash_failures: Dict[str, Dict[str, Optional[str]]] = {}
++        for relative, expected in sorted(request.required_file_sha256.items()):
++            current = safe_join(owner_root, relative)
++            actual = sha256_file(current) if current.is_file() else None
++            if actual is None or actual.casefold() != str(expected).casefold():
++                target_hash_failures[relative] = {"expected": str(expected).casefold(), "actual": actual}
++        if target_hash_failures:
++            raise EvidenceError(
++                "Guarded app bytes changed before false-review recovery.",
++                details={"target_hash_failures": target_hash_failures},
++            )
++
++        archive_root = task_root / "review_retry_archives"
++        archive_root.mkdir(parents=True, exist_ok=True)
++        sequence = len([item for item in archive_root.iterdir() if item.is_dir() and item.name.startswith("review-")]) + 1
++        suffix = exact_hashes["review_sha256"][:12]
++        archive = archive_root / f"review-{sequence:03d}-{suffix}"
++        if archive.exists():
++            raise ContractError(f"False-review archive already exists: {archive}")
++        stage = archive_root / f".stage-{sequence:03d}-{suffix}"
++        if stage.exists():
++            shutil.rmtree(stage)
++        stage.mkdir(parents=True)
++        active_items = [
++            Path("decision"),
++            Path("candidate"),
++            Path("provider_calls") / "decision",
++            Path("provider_calls") / "implementation",
++            Path("provider_calls") / "review",
++            Path("failure.json"),
++        ]
++        copied: List[str] = []
++        for relative in active_items:
++            source = task_root / relative
++            if not source.exists():
++                continue
++            destination = stage / relative
++            destination.parent.mkdir(parents=True, exist_ok=True)
++            if source.is_dir():
++                shutil.copytree(source, destination)
++            else:
++                shutil.copy2(source, destination)
++            copied.append(relative.as_posix())
++
++        archive_files = []
++        for path in sorted(stage.rglob("*"), key=lambda item: item.as_posix().casefold()):
++            if path.is_file():
++                archive_files.append({
++                    "path": path.relative_to(stage).as_posix(),
++                    "size_bytes": path.stat().st_size,
++                    "sha256": sha256_file(path),
++                })
++        receipt = {
++            "schema": "workspace-v7-false-adopt-authorization-review-retry-1",
++            "task_id": state.task_id,
++            "project_id": state.project_id,
++            "reason": str(reason).strip(),
++            "created_utc": utc_now(),
++            "owner_git_head": owner_state.head,
++            "owner_status_sha256": owner_state.status_sha256,
++            "owner_index_sha256": owner_state.index_sha256,
++            "recovery_basis": "exact-false-owner-adopt-authorization-review-signature",
++            "exact_hashes": exact_hashes,
++            "false_blocked_adopt_paths": list(_GATE4_FALSE_ADOPT_REVIEW_SIGNATURE["paths"]),
++            "preserved_understand_checkpoint_count": int(state.evidence.get("checkpointed_chunks", 0)),
++            "preserved_fact_count": int(state.evidence.get("fact_count", 0)),
++            "copied_active_items": copied,
++            "archive_files": archive_files,
++        }
++        atomic_write_json(stage / "FALSE_REVIEW_RETRY_RECEIPT.json", receipt)
++        stage.rename(archive)
++
++        removed: List[Path] = []
++        try:
++            for relative in active_items:
++                source = task_root / relative
++                if not source.exists():
++                    continue
++                if source.is_dir():
++                    shutil.rmtree(source)
++                else:
++                    source.unlink()
++                removed.append(relative)
++            state.current_phase = Phase.DECIDE.value
++            state.verdict = Verdict.PENDING.value
++            state.contract_path = None
++            state.contract_sha256 = None
++            state.approval_path = None
++            state.decision = {}
++            state.execution = {}
++            state.build = {}
++            state.device = {}
++            state.evaluation = {}
++            state.failure = None
++            store.save(state)
++        except BaseException:
++            for relative in removed:
++                archived = archive / relative
++                destination = task_root / relative
++                if not archived.exists():
++                    continue
++                destination.parent.mkdir(parents=True, exist_ok=True)
++                if archived.is_dir():
++                    shutil.copytree(archived, destination, dirs_exist_ok=True)
++                else:
++                    shutil.copy2(archived, destination)
++            raise
++
++        atomic_write_json(task_root / "review_retry_current.json", {
++            **receipt,
++            "archive_path": str(archive),
++            "state_sha256_after_recovery": state.state_sha256,
++            "next_phase": state.current_phase,
++        })
++        live_event(
++            "REVIEW",
++            "false authorization review archived",
++            (
++                "The inspector's false ADOPT-authorization block was preserved as evidence; "
++                f"same task can redraw the plan with {state.evidence.get('checkpointed_chunks', 0)} checkpoints "
++                f"and {state.evidence.get('fact_count', 0)} facts."
++            ),
++            data={
++                "archive_path": str(archive),
++                "next_phase": state.current_phase,
++                "checkpointed_chunks": state.evidence.get("checkpointed_chunks", 0),
++                "fact_count": state.evidence.get("fact_count", 0),
++            },
++        )
++        return state
++
+     def prepare_required_target_plan(self, task_id: str, reason: str) -> TaskState:
+         """Reject only a current unapproved contract that omits owner-mandated baseline targets.
+ 
+@@ -856,13 +1164,28 @@
+         self._enforce_request_policy(request)
+         if not state.contract_path:
+             if state.failure is not None:
+-                return self._archive_failed_controller_goal_decide(
+-                    task_root=task_root,
+-                    store=store,
+-                    state=state,
+-                    profile=profile,
+-                    request=request,
+-                    reason=reason,
++                failure_code = state.failure.get("code") if isinstance(state.failure, Mapping) else None
++                if failure_code == "PROVIDER_PROTOCOL":
++                    return self._archive_failed_controller_goal_decide(
++                        task_root=task_root,
++                        store=store,
++                        state=state,
++                        profile=profile,
++                        request=request,
++                        reason=reason,
++                    )
++                if failure_code == "DESKTOP_VERIFICATION":
++                    return self._archive_false_adopt_authorization_review(
++                        task_root=task_root,
++                        store=store,
++                        state=state,
++                        profile=profile,
++                        request=request,
++                        reason=reason,
++                    )
++                raise ContractError(
++                    "Required-target recovery does not support the current failed DECIDE shape.",
++                    details={"failure_code": failure_code},
+                 )
+             live_event(
+                 "CONTRACT",
+@@ -1479,6 +1802,48 @@
+         return [Fact(**item) for item in raw]
+ 
+     @staticmethod
++    def _controller_desktop_checks(
++        request: TaskRequest,
++        profile: ProjectProfile,
++        decision_checks: Sequence[str],
++    ) -> List[str]:
++        """Derive exact desktop obligations for guarded baseline reconciliation.
++
++        A local planner may suggest checks, but it cannot convert a pre-existing APK into build
++        proof. For the guarded Echo baseline, the controller owns stale-artifact removal, the exact
++        build command, artifact identity verification, target-only scope validation, and rollback
++        obligations. Other task types retain their bounded model-authored checks.
++        """
++
++        checks = [str(item).strip() for item in decision_checks if str(item).strip()]
++        if not is_guarded_baseline_reconciliation(request):
++            return checks
++        wrapper = str(profile.build_wrapper or "").strip()
++        tasks = [str(item).strip() for item in profile.build_tasks if str(item).strip()]
++        artifacts = [str(item).replace("\\", "/") for item in profile.artifact_paths]
++        if not wrapper or not tasks or not artifacts:
++            raise ProviderProtocolError(
++                "Guarded baseline reconciliation requires an exact build wrapper, build task, and artifact path."
++            )
++        exact_command = " ".join([wrapper, *tasks])
++        artifact_text = ", ".join(artifacts)
++        metadata_parts = []
++        if profile.package_name:
++            metadata_parts.append(f"package={profile.package_name}")
++        if profile.version_name:
++            metadata_parts.append(f"versionName={profile.version_name}")
++        if profile.version_code:
++            metadata_parts.append(f"versionCode={profile.version_code}")
++        metadata = ", ".join(metadata_parts) if metadata_parts else "configured artifact metadata"
++        return [
++            f"Remove every pre-existing configured artifact before the build and prove {artifact_text} is absent so stale output cannot satisfy success.",
++            f"Run the exact configured build command `{exact_command}` from the isolated verified snapshot and require a zero exit code.",
++            f"Require newly created artifact(s) at {artifact_text}; verify archive integrity, SHA-256, size, freshness, and {metadata}.",
++            "Verify the isolated candidate contains only the four sealed source targets and that every before/after hash matches the contract; no unrelated file may enter the build.",
++            "Preserve the owner repository unchanged until owner approval and restore exact target bytes, index, branch, and working-tree state on any later closure failure.",
++        ]
++
++    @staticmethod
+     def _validate_decision(
+         decision: Mapping[str, Any],
+         profile: ProjectProfile,
+@@ -1590,9 +1955,10 @@
+                 raise ProviderProtocolError(f"Unsupported device verification step: {raw}")
+         if request.require_device and not device_steps and not profile.launcher_activity:
+             raise ProviderProtocolError("Task requires device verification but decision contains no device steps.")
+-        desktop = [str(item) for item in decision.get("desktop_checks", []) if str(item).strip()]
+-        if not desktop:
++        model_desktop = [str(item) for item in decision.get("desktop_checks", []) if str(item).strip()]
++        if not model_desktop:
+             raise ProviderProtocolError("Decision omitted desktop checks.")
++        desktop = WorkspaceOrchestrator._controller_desktop_checks(request, profile, model_desktop)
+         goal = [str(item) for item in decision.get("goal_achieved_condition", []) if str(item).strip()]
+         if not goal:
+             raise ProviderProtocolError("Decision omitted exact GOAL_ACHIEVED conditions.")
+@@ -1863,6 +2229,7 @@
+ 
+         valid_fact_ids = {item.fact_id for item in facts}
+         cited_facts = [item for item in facts if item.fact_id in set(decision["fact_ids"])]
++        review_valid_fact_ids = {item.fact_id for item in cited_facts}
+         selected_path_by_key = {
+             str(item.get("key", "")): normalize_relative_path(str(item.get("relative_path", "")))
+             for item in manifest.get("selected", [])
+@@ -2008,6 +2375,27 @@
+             data={"targets": [{"path": item.path, "action": item.action, "after_sha256": item.after_sha256} for item in targets]},
+         )
+ 
++        planned_device_steps = self._controller_device_steps(
++            request,
++            profile,
++            decision.get("device_steps", []),
++        )
++        planned_artifacts = [ArtifactSpec(
++            relative_path=path,
++            package_name=profile.package_name if path.casefold().endswith(".apk") else None,
++            version_name=profile.version_name if path.casefold().endswith(".apk") else None,
++            version_code=profile.version_code if path.casefold().endswith(".apk") else None,
++            require_apk_metadata=path.casefold().endswith(".apk"),
++        ) for path in profile.artifact_paths]
++        controller_verification_plan = {
++            "desktop_checks": list(decision["desktop_checks"]),
++            "build_wrapper": profile.build_wrapper,
++            "build_tasks": list(profile.build_tasks),
++            "artifacts": [asdict(item) for item in planned_artifacts],
++            "device_steps": [asdict(item) for item in planned_device_steps],
++            "require_device": request.require_device,
++        }
++
+         review_records = [self._target_review_record(owner_root, candidate_root, target) for target in targets]
+         total_diff_bytes = sum(len(item["unified_diff"].encode("utf-8")) for item in review_records)
+         if total_diff_bytes > 2 * 1024 * 1024:
+@@ -2026,22 +2414,84 @@
+                     raise EvidenceError("Saved independent review does not match the current decision/candidate.")
+             else:
+                 live_event("REVIEW", "independent review requested", f"diff_bytes={total_diff_bytes}; implementation model cannot review itself")
++                review_contract = review_response_contract(review_records, review_valid_fact_ids)
++                review_call_dir = task_root / "provider_calls" / "review"
+                 review_response = self.router.call_json(
+                     purpose="review",
+                     system_prompt=review_system_prompt(),
+-                    user_payload=review_prompt_payload(request, decision, cited_facts, review_records),
+-                    response_contract=REVIEW_CONTRACT,
+-                    call_dir=task_root / "provider_calls" / "review",
++                    user_payload=review_prompt_payload(
++                        request,
++                        decision,
++                        cited_facts,
++                        review_records,
++                        controller_verification_plan=controller_verification_plan,
++                    ),
++                    response_contract=review_contract,
++                    call_dir=review_call_dir,
+                 )
++                semantic_retry_used = False
++                try:
++                    validate_review_response(
++                        review_response.payload,
++                        request,
++                        review_records,
++                        review_valid_fact_ids,
++                    )
++                except ProviderProtocolError as first_review_error:
++                    if first_review_error.details.get("kind") != "owner_adopt_authorization_contradiction":
++                        raise
++                    live_event(
++                        "LOCAL MODEL",
++                        "response rejected",
++                        "Independent review contradicted controller-owned authorization; one bounded review correction is allowed.",
++                        data={"purpose": "review", "kind": "controller_review_semantic_protocol"},
++                    )
++                    atomic_write_json(review_call_dir / "controller-protocol-error.json", {
++                        "schema": "workspace-v7-review-controller-protocol-error-1",
++                        "created_utc": utc_now(),
++                        "message": str(first_review_error),
++                        "details": first_review_error.details,
++                        "first_provider_id": review_response.provider_id,
++                        "first_model": review_response.actual_model,
++                        "first_raw_sha256": review_response.raw_sha256,
++                    })
++                    semantic_retry_used = True
++                    correction = (
++                        "The prior review contradicted controller-owned scope authorization. "
++                        "Every final target/action is already authorized. In particular, ADOPT diffs may add code or a new file because they preserve exact current owner bytes. "
++                        "Report only a concrete allowed semantic/integration/compile/state/fact/verification defect, or approve with empty findings."
++                    )
++                    review_response = self.router.call_json(
++                        purpose="review",
++                        system_prompt=review_system_prompt(),
++                        user_payload=review_prompt_payload(
++                            request,
++                            decision,
++                            cited_facts,
++                            review_records,
++                            controller_verification_plan=controller_verification_plan,
++                            controller_protocol_correction=correction,
++                        ),
++                        response_contract=review_contract,
++                        call_dir=task_root / "provider_calls" / "review-controller-retry",
++                    )
++                    validate_review_response(
++                        review_response.payload,
++                        request,
++                        review_records,
++                        review_valid_fact_ids,
++                    )
+                 review = review_response.payload
+                 review_meta = {
+                     "provider_id": review_response.provider_id,
+                     "model": review_response.actual_model,
+                     "decision_sha256": decision_sha,
+                     "candidate_review_sha256": candidate_review_sha,
++                    "controller_semantic_retry_used": semantic_retry_used,
+                 }
+                 atomic_write_json(review_path, review)
+                 atomic_write_json(review_meta_path, review_meta)
++            validate_review_response(review, request, review_records, review_valid_fact_ids)
+             implementation_models = {model for _, model in implementation_identities if model}
+             if str(review_meta.get("model", "")) in implementation_models:
+                 raise ProviderProtocolError(
+@@ -2052,22 +2502,12 @@
+                 raise VerificationError("Independent review blocked the candidate.", details={"findings": review.get("findings", []) if isinstance(review, dict) else []})
+             live_event("REVIEW", "candidate approved", f"review model={review_meta.get('model')}; findings=0")
+             review_fact_ids = {str(item) for item in review.get("fact_ids", [])}
+-            if review_fact_ids and not review_fact_ids.issubset(valid_fact_ids):
+-                raise ProviderProtocolError("Review cited unknown fact IDs.")
++            if review_fact_ids and not review_fact_ids.issubset(review_valid_fact_ids):
++                raise ProviderProtocolError("Review cited a fact that was not supplied to the independent reviewer.")
+ 
+         owner_state = GitRepository(owner_root).inspect()
+-        steps = self._controller_device_steps(
+-            request,
+-            profile,
+-            decision.get("device_steps", []),
+-        )
+-        artifacts = [ArtifactSpec(
+-            relative_path=path,
+-            package_name=profile.package_name if path.casefold().endswith(".apk") else None,
+-            version_name=profile.version_name if path.casefold().endswith(".apk") else None,
+-            version_code=profile.version_code if path.casefold().endswith(".apk") else None,
+-            require_apk_metadata=path.casefold().endswith(".apk"),
+-        ) for path in profile.artifact_paths]
++        steps = planned_device_steps
++        artifacts = planned_artifacts
+         contract = SealedContract(
+             protocol_version=CONTRACT_PROTOCOL_VERSION,
+             contract_id=f"{request.task_id}-{decision_sha[:12]}",
+--- a/workspace/construction_site.py
++++ b/workspace/construction_site.py
+@@ -362,7 +362,7 @@
+         rc = _run_command(
+             title="5/6 - CLEARING ANY FAILED OR INCOMPLETE PLANNING DRAFT",
+             explanation=(
+-                "The controller checks whether the previous attempt left an incomplete sealed plan or a failed planning transaction.",
++                "The controller checks whether the previous attempt left an incomplete plan, failed planning transaction, or exact false inspector block.",
+                 "Only that unapproved DECIDE work is archived; the 49 checkpoints, 207 facts, Git state, and app bytes remain preserved.",
+             ),
+             command=(
+@@ -372,7 +372,7 @@
+                 "--config", r"examples\config\workspace.local-ollama.json",
+                 "--task", TASK_ID,
+                 "--reason",
+-                "The owner worksite proved either an incomplete four-piece seal or the exact failed DECIDE transaction where the planner shortened the owner finish checklist and the single repair retry exceeded its request boundary. Archive only that unapproved planning work and redraw the same task with controller-owned exact criteria and deterministic four-target completeness.",
++                "The owner worksite proved either an incomplete four-piece seal, the exact failed owner-checklist retry, or the exact false independent-review claim that explicitly authorized ADOPT pieces were unauthorized. Archive only that unapproved DECIDE work and redraw the same task with controller-owned exact criteria, explicit ADOPT authorization, deterministic four-target completeness, and independent semantic review.",
+             ),
+             cwd=INSTALLED_ROOT,
+             raw_log=raw_log,
+--- a/workspace/live_progress.py
++++ b/workspace/live_progress.py
+@@ -287,6 +287,11 @@
+         lines.append("The completed app inspection, checkpoints, verified facts, Git state, and app bytes remain in place.")
+         return lines
+ 
++    if action_key == "false authorization review archived":
++        lines.append("The inspector's false claim that owner-authorized KEEP pieces were unauthorized has been archived as evidence.")
++        lines.append("The completed app inspection, checkpoints, verified facts, Git state, and app bytes remain in place.")
++        return lines
++
+     if action_key == "model response complete":
+         lines.append("The local worker finished its part. Deterministic safety checks are inspecting the result.")
+         return lines
+--- a/tests/test_orchestrator_integration.py
++++ b/tests/test_orchestrator_integration.py
+@@ -118,7 +118,7 @@
+             payload = {"changes": [change]}
+         elif purpose == "review":
+             fact_id = user_payload["facts"][0]["fact_id"]
+-            payload = {"approved": True, "findings": [], "fact_ids": [fact_id]}
++            payload = {"approved": True, "findings": [], "fact_ids": []}
+         else:
+             raise ProviderUnavailable(f"unknown fixture purpose: {purpose}")
+ 
+--- a/tests/test_gate4_review_authorization.py
++++ b/tests/test_gate4_review_authorization.py
+@@ -0,0 +1,333 @@
++from __future__ import annotations
++
++from dataclasses import asdict
++import json
++import tempfile
++import unittest
++from unittest import mock
++from pathlib import Path
++
++from workspace.errors import ContractError, ProviderProtocolError
++from workspace.io_utils import atomic_write_json, sha256_file
++from workspace.models import ProjectProfile, TaskRequest, Verdict
++from workspace.orchestrator import WorkspaceOrchestrator
++from workspace.protocol import (
++    review_prompt_payload,
++    review_response_contract,
++    validate_review_response,
++)
++from workspace.providers import ProviderRouter, _validate_response_contract
++from workspace.repository import GitRepository
++
++from helpers import init_repo
++
++
++APP = "app/src/main/kotlin/com/music/echo/App.kt"
++MAIN = "app/src/main/kotlin/com/music/echo/MainActivity.kt"
++EQ = "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt"
++FETCHER = "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
++FACT = "82fac14678daeedc6ef5"
++
++
++class Gate4ReviewAuthorizationTests(unittest.TestCase):
++    @staticmethod
++    def _request() -> TaskRequest:
++        return TaskRequest(
++            task_id="echo-baseline-reconciliation-20260801-production-facts",
++            project_id="echo-music",
++            goal=(
++                "Reconcile the exact current dirty baseline. Preserve the exact current owner bytes of App.kt, "
++                "CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly "
++                "authorized ADOPT targets; modify only MainActivity.kt."
++            ),
++            requested_roles=["source"],
++            forbidden_scope=[],
++            success_criteria=["All exact gates pass."],
++            adopt_existing_paths=[APP, EQ, FETCHER],
++            required_file_sha256={
++                APP: "a" * 64,
++                MAIN: "d" * 64,
++                EQ: "b" * 64,
++                FETCHER: "c" * 64,
++            },
++            require_device=False,
++            allow_project_documentation=False,
++            apply_verified_state=True,
++            commit_verified_state=True,
++            require_independent_review=True,
++        )
++
++    @staticmethod
++    def _targets():
++        return [
++            {"path": APP, "action": "ADOPT", "before_sha256": "a" * 64, "after_sha256": "a" * 64, "rationale_fact_ids": [FACT], "unified_diff": "+add factory\n"},
++            {"path": EQ, "action": "ADOPT", "before_sha256": "b" * 64, "after_sha256": "b" * 64, "rationale_fact_ids": [FACT], "unified_diff": "-old\n+new\n"},
++            {"path": FETCHER, "action": "ADOPT", "before_sha256": "c" * 64, "after_sha256": "c" * 64, "rationale_fact_ids": [FACT], "unified_diff": "--- /dev/null\n+++ b/fetcher\n"},
++            {"path": MAIN, "action": "MODIFY", "before_sha256": "d" * 64, "after_sha256": "e" * 64, "rationale_fact_ids": [FACT], "unified_diff": "-Log.d\n"},
++        ]
++
++    def test_review_prompt_marks_adopt_diffs_as_explicitly_authorized(self):
++        payload = review_prompt_payload(self._request(), {}, [], self._targets())
++        matrix = {item["path"]: item for item in payload["controller_authorization"]}
++        self.assertEqual(matrix[APP]["authorization_basis"], "OWNER_EXPLICIT_EXACT_CURRENT_BYTES")
++        self.assertEqual(matrix[FETCHER]["authorization_basis"], "OWNER_EXPLICIT_EXACT_CURRENT_BYTES")
++        joined = " ".join(payload["review_rules"])
++        self.assertIn("cannot be blocked merely as unauthorized", joined)
++        self.assertIn("new-file shape", joined)
++
++    def test_old_free_form_false_review_fails_closed_schema(self):
++        contract = review_response_contract(self._targets(), [FACT])
++        old_payload = {
++            "approved": False,
++            "fact_ids": [],
++            "findings": [{
++                "description": (
++                    "The unified_diff for app/src/main/kotlin/com/music/echo/App.kt includes an "
++                    "addition which is not explicitly authorized in the owner_goal."
++                ),
++                "fact_id": FACT,
++            }],
++        }
++        with self.assertRaises(ProviderProtocolError):
++            _validate_response_contract(old_payload, contract)
++
++    def test_structured_false_adopt_authorization_is_protocol_invalid(self):
++        payload = {
++            "approved": False,
++            "fact_ids": [FACT],
++            "findings": [{
++                "code": "MISSING_INTEGRATION",
++                "path": APP,
++                "description": "EmbeddedArtworkFetcher.Factory() is not explicitly authorized in the owner_goal.",
++                "fact_id": FACT,
++            }],
++        }
++        _validate_response_contract(payload, review_response_contract(self._targets(), [FACT]))
++        with self.assertRaises(ProviderProtocolError):
++            validate_review_response(payload, self._request(), self._targets(), [FACT])
++
++    def test_concrete_adopt_compile_finding_remains_blocking_and_valid(self):
++        payload = {
++            "approved": False,
++            "fact_ids": [FACT],
++            "findings": [{
++                "code": "COMPILE_RISK",
++                "path": APP,
++                "description": "The imported Factory symbol is absent from the supplied target evidence.",
++                "fact_id": FACT,
++            }],
++        }
++        _validate_response_contract(payload, review_response_contract(self._targets(), [FACT]))
++        validate_review_response(payload, self._request(), self._targets(), [FACT])
++
++    def test_approved_review_requires_empty_findings_and_fact_ids(self):
++        payload = {"approved": True, "findings": [], "fact_ids": []}
++        _validate_response_contract(payload, review_response_contract(self._targets(), [FACT]))
++        validate_review_response(payload, self._request(), self._targets(), [FACT])
++
++
++    def test_guarded_baseline_desktop_plan_cannot_use_old_apk_as_build_proof(self):
++        request = self._request()
++        profile = ProjectProfile(
++            project_id="echo-music",
++            project_root="C:/owner",
++            project_type="android-existing",
++            source_roots=["app/src/main/kotlin"],
++            document_paths=[],
++            include_extensions=[".kt"],
++            exclude_globs=[],
++            build_wrapper="gradlew.bat",
++            build_tasks=["assembleArm64FossDebug"],
++            artifact_paths=["app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk"],
++            package_name="iad1tya.echo.music.debug",
++            version_name="5.2.22",
++            version_code="516",
++        )
++        checks = WorkspaceOrchestrator._controller_desktop_checks(
++            request,
++            profile,
++            ["The old APK already exists and therefore the build succeeded: 29F6228C."],
++        )
++        joined = " ".join(checks)
++        self.assertIn("Remove every pre-existing configured artifact", joined)
++        self.assertIn("gradlew.bat assembleArm64FossDebug", joined)
++        self.assertIn("package=iad1tya.echo.music.debug", joined)
++        self.assertNotIn("29F6228C", joined)
++
++    def test_exact_false_review_transaction_is_archived_without_owner_mutation(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            owner = root / "owner"
++            init_repo(owner, {
++                APP: "head app\n",
++                MAIN: "head main\n",
++                EQ: "head eq\n",
++            })
++            (owner / APP).write_text("current app with fetcher factory\n", encoding="utf-8")
++            (owner / MAIN).write_text("current main with diagnostic\n", encoding="utf-8")
++            (owner / EQ).write_text("current eq multichannel\n", encoding="utf-8")
++            (owner / FETCHER).parent.mkdir(parents=True, exist_ok=True)
++            (owner / FETCHER).write_text("current embedded artwork fetcher\n", encoding="utf-8")
++            owner_state = GitRepository(owner).inspect()
++
++            runtime = root / "runtime"
++            config_path = root / "config.json"
++            config_path.write_text(json.dumps({
++                "runtime_root": str(runtime),
++                "providers": [],
++                "routes": {},
++                "apply_verified_state": True,
++                "commit_verified_state": True,
++            }), encoding="utf-8")
++            profile = ProjectProfile(
++                project_id="echo-music",
++                project_root=str(owner),
++                project_type="android-existing",
++                source_roots=["app/src/main/kotlin"],
++                document_paths=[],
++                include_extensions=[".kt"],
++                exclude_globs=[],
++                build_wrapper=None,
++                build_tasks=[],
++                artifact_paths=[],
++            )
++            request = self._request()
++            request = TaskRequest(**{
++                **asdict(request),
++                "required_git_head": owner_state.head,
++                "required_status_sha256": owner_state.status_sha256,
++                "required_file_sha256": {
++                    APP: sha256_file(owner / APP),
++                    MAIN: sha256_file(owner / MAIN),
++                    EQ: sha256_file(owner / EQ),
++                    FETCHER: sha256_file(owner / FETCHER),
++                },
++            })
++            orchestrator = WorkspaceOrchestrator(config_path, router=ProviderRouter([], {}))
++            task_root = runtime / "tasks" / request.task_id
++            task_root.mkdir(parents=True)
++            orchestrator._save_inputs(task_root, profile, request)
++            store = orchestrator._state_store(task_root)
++            state = store.create(request.task_id, request.project_id, task_root)
++            orchestrator._write_run_context(
++                task_root,
++                task_root / "inputs" / "project-profile.json",
++                task_root / "inputs" / "task-request.json",
++            )
++            state.completed_phases = ["UNDERSTAND"]
++            state.current_phase = "DECIDE"
++            state.verdict = Verdict.FAILED_DESKTOP_VERIFICATION.value
++            state.baseline = asdict(owner_state)
++            state.evidence = {"checkpointed_chunks": 49, "fact_count": 207}
++            state.completed_side_effects = []
++
++            decision = {"target_paths": [APP, EQ, FETCHER, MAIN]}
++            atomic_write_json(task_root / "decision" / "decision.json", decision)
++            final_targets = self._targets()
++            review_user = {
++                "owner_goal": request.goal,
++                "owner_adopt_existing_paths": request.adopt_existing_paths,
++                "final_targets": final_targets,
++            }
++            request_raw = {
++                "messages": [
++                    {"role": "system", "content": "old review prompt"},
++                    {"role": "user", "content": json.dumps(review_user)},
++                ]
++            }
++            review_call = task_root / "provider_calls" / "review" / "provider-1-ollama-analysis-review"
++            atomic_write_json(review_call / "request.raw.json", request_raw)
++            expected_findings = [
++                {
++                    "description": "The unified_diff for app/src/main/kotlin/com/music/echo/App.kt includes an addition of 'EmbeddedArtworkFetcher.Factory()' which is not explicitly authorized in the owner_goal.",
++                    "fact_id": FACT,
++                },
++                {
++                    "description": "The unified_diff for app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt shows a new file being added, which is not explicitly authorized in the owner_goal.",
++                    "fact_id": FACT,
++                },
++            ]
++            review = {"approved": False, "fact_ids": [], "findings": expected_findings}
++            atomic_write_json(task_root / "decision" / "review.json", review)
++            atomic_write_json(task_root / "decision" / "review-provider.json", {"provider_id": "old", "model": "old"})
++            review_response = json.dumps(review, ensure_ascii=False, indent=2) + "\n"
++            (review_call / "response-content.txt").parent.mkdir(parents=True, exist_ok=True)
++            (review_call / "response-content.txt").write_text(review_response, encoding="utf-8")
++            candidate_main = task_root / "candidate" / "files" / MAIN
++            candidate_main.parent.mkdir(parents=True, exist_ok=True)
++            candidate_main.write_text("current main without diagnostic\n", encoding="utf-8")
++            failure = {
++                "phase": "DECIDE",
++                "verdict": Verdict.FAILED_DESKTOP_VERIFICATION.value,
++                "code": "DESKTOP_VERIFICATION",
++                "message": "Independent review blocked the candidate.",
++                "details": {"findings": expected_findings},
++            }
++            atomic_write_json(task_root / "failure.json", failure)
++            state.failure = failure
++            store.save(state)
++
++            signature = {
++                "failure_sha256": sha256_file(task_root / "failure.json"),
++                "decision_sha256": sha256_file(task_root / "decision" / "decision.json"),
++                "review_sha256": sha256_file(task_root / "decision" / "review.json"),
++                "review_provider_sha256": sha256_file(task_root / "decision" / "review-provider.json"),
++                "review_request_sha256": sha256_file(review_call / "request.raw.json"),
++                "review_response_sha256": sha256_file(review_call / "response-content.txt"),
++                "candidate_mainactivity_sha256": sha256_file(candidate_main),
++                "fact_id": FACT,
++                "paths": [APP, FETCHER],
++            }
++            before_owner = {path: (owner / path).read_bytes() for path in [APP, MAIN, EQ, FETCHER]}
++            before_state = (task_root / "state.json").read_bytes()
++            wrong_signature = dict(signature)
++            wrong_signature["review_sha256"] = "0" * 64
++            with mock.patch.dict("workspace.orchestrator._GATE4_FALSE_ADOPT_REVIEW_SIGNATURE", wrong_signature, clear=True):
++                with self.assertRaises(ContractError):
++                    orchestrator.prepare_required_target_plan(
++                        request.task_id,
++                        "This mismatched seal must fail without state change.",
++                    )
++            self.assertEqual((task_root / "state.json").read_bytes(), before_state)
++            self.assertTrue((task_root / "decision" / "review.json").is_file())
++            for path, data in before_owner.items():
++                self.assertEqual((owner / path).read_bytes(), data)
++
++            with mock.patch.dict("workspace.orchestrator._GATE4_FALSE_ADOPT_REVIEW_SIGNATURE", signature, clear=True):
++                reopened = orchestrator.prepare_required_target_plan(
++                    request.task_id,
++                    "Archive the exact false owner-ADOPT authorization review and redraw safely.",
++                )
++            self.assertEqual(reopened.current_phase, "DECIDE")
++            self.assertEqual(reopened.verdict, Verdict.PENDING.value)
++            self.assertIsNone(reopened.failure)
++            self.assertEqual(reopened.evidence["checkpointed_chunks"], 49)
++            self.assertEqual(reopened.evidence["fact_count"], 207)
++            receipt = json.loads((task_root / "review_retry_current.json").read_text(encoding="utf-8"))
++            self.assertEqual(receipt["recovery_basis"], "exact-false-owner-adopt-authorization-review-signature")
++            self.assertTrue(Path(receipt["archive_path"]).is_dir())
++            self.assertFalse((task_root / "decision").exists())
++            self.assertFalse((task_root / "candidate").exists())
++            for path, data in before_owner.items():
++                self.assertEqual((owner / path).read_bytes(), data)
++
++    def test_false_adopt_authorization_claim_fails_closed_as_review_protocol(self):
++        # A broad DESKTOP_VERIFICATION recovery is forbidden; only the exact authorization
++        # contradiction is protocol-invalid, while concrete supported findings remain blocking.
++        request = self._request()
++        payload = {
++            "approved": False,
++            "fact_ids": [FACT],
++            "findings": [{
++                "code": "MISSING_INTEGRATION",
++                "path": FETCHER,
++                "description": "The new file is not explicitly authorized.",
++                "fact_id": FACT,
++            }],
++        }
++        with self.assertRaises(ProviderProtocolError):
++            validate_review_response(payload, request, self._targets(), [FACT])
++
++
++if __name__ == "__main__":
++    unittest.main()
