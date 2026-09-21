@@ -1,0 +1,74 @@
+{
+  "default_capability": "general",
+  "aliases": {
+    "qwen3.5": "qwen3.5:9b-q4_K_M",
+    "qwen2.5": "qwen2.5-coder:14b",
+    "qwen2.5-coder": "qwen2.5-coder:14b"
+  },
+  "models": {
+    "qwen3.5:9b-q4_K_M": {
+      "roles": [
+        "general",
+        "investigation",
+        "decision",
+        "evaluation",
+        "review",
+        "documentation"
+      ],
+      "structured_output": true,
+      "thinking_capable": true
+    },
+    "qwen2.5-coder:14b": {
+      "roles": [
+        "planning",
+        "implementation",
+        "code_review",
+        "compiler_analysis"
+      ],
+      "structured_output": true,
+      "thinking_capable": false
+    }
+  },
+  "routes": {
+    "general": [
+      "qwen3.5:9b-q4_K_M",
+      "qwen2.5-coder:14b"
+    ],
+    "investigation": [
+      "qwen3.5:9b-q4_K_M",
+      "qwen2.5-coder:14b"
+    ],
+    "decision": [
+      "qwen3.5:9b-q4_K_M",
+      "qwen2.5-coder:14b"
+    ],
+    "planning": [
+      "qwen2.5-coder:14b",
+      "qwen3.5:9b-q4_K_M"
+    ],
+    "implementation": [
+      "qwen2.5-coder:14b",
+      "qwen3.5:9b-q4_K_M"
+    ],
+    "code_review": [
+      "qwen2.5-coder:14b",
+      "qwen3.5:9b-q4_K_M"
+    ],
+    "compiler_analysis": [
+      "qwen2.5-coder:14b",
+      "qwen3.5:9b-q4_K_M"
+    ],
+    "review": [
+      "qwen3.5:9b-q4_K_M",
+      "qwen2.5-coder:14b"
+    ],
+    "evaluation": [
+      "qwen3.5:9b-q4_K_M",
+      "qwen2.5-coder:14b"
+    ],
+    "documentation": [
+      "qwen3.5:9b-q4_K_M",
+      "qwen2.5-coder:14b"
+    ]
+  }
+}

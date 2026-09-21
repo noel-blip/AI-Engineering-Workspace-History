@@ -1,0 +1,27 @@
+{
+  "schema": "workspace-v7-real-evidence-replay-1",
+  "evidence_date": "2026-08-02",
+  "source_file": "Pasted text(85).txt",
+  "source_sha256": "ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd",
+  "offline_acceptance": {
+    "tests": 292,
+    "status": "PASS"
+  },
+  "local_model_acceptance": "PASS",
+  "installation_acceptance": "PASS",
+  "runtime_preservation": "PASS",
+  "echo_readonly_preflight": "PASS",
+  "unsafe_contract_archived": true,
+  "rejected_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+  "preserved_understand": {
+    "checkpointed_chunks": 49,
+    "fact_count": 207
+  },
+  "final_phase": "DECIDE",
+  "final_verdict": "BLOCKED_PROVIDER_PROTOCOL",
+  "failure_message": "Decision altered or invented owner GOAL_ACHIEVED criteria.",
+  "unknown_goal_item_suffix": "blocks rather than g",
+  "echo_mutated": false,
+  "root_cause": "The exact rejection succeeded, but stale decision.json and DECIDE provider artifacts remained active and were revalidated on immediate resume.",
+  "required_correction": "Archive/remove the complete rejected DECIDE transaction and provide exact prior-rejection recovery before generating a fresh decision."
+}

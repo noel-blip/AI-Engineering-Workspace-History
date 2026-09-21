@@ -1,0 +1,51 @@
+{
+  "runtime_root": "../../runtime",
+  "providers": [
+    {
+      "id": "ollama-analysis-review",
+      "type": "ollama",
+      "base_url": "http://127.0.0.1:11434",
+      "models": {
+        "selection": "qwen2.5-coder:14b",
+        "facts": "qwen2.5-coder:14b",
+        "decision": "qwen2.5-coder:14b",
+        "review": "qwen2.5-coder:14b"
+      },
+      "timeout_seconds": 1200,
+      "high_risk_allowed": true,
+      "allow_sensitive_payload": true,
+      "first_byte_timeout_seconds": 900
+    },
+    {
+      "id": "ollama-implementation",
+      "type": "ollama",
+      "base_url": "http://127.0.0.1:11434",
+      "models": {
+        "implementation": "qwen3.5:9b-q4_K_M"
+      },
+      "timeout_seconds": 1200,
+      "high_risk_allowed": true,
+      "allow_sensitive_payload": true,
+      "first_byte_timeout_seconds": 900
+    }
+  ],
+  "routes": {
+    "selection": [
+      "ollama-analysis-review"
+    ],
+    "facts": [
+      "ollama-analysis-review"
+    ],
+    "decision": [
+      "ollama-analysis-review"
+    ],
+    "implementation": [
+      "ollama-implementation"
+    ],
+    "review": [
+      "ollama-analysis-review"
+    ]
+  },
+  "apply_verified_state": true,
+  "commit_verified_state": true
+}

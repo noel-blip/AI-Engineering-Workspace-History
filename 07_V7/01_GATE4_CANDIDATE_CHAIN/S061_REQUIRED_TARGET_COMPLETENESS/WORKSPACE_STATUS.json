@@ -1,0 +1,203 @@
+{
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "checkpoint_preservation": "49 COMPLETED CHUNKS AND 207 FACTS MUST SURVIVE INSTALLATION BYTE-FOR-BYTE",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "construction_compileall": "PASS",
+  "construction_output_sha256": "b78118ff1b43e09a4ed249a3a69d3f67b7c8fe92146b4866de35ca0a24e10b6f",
+  "construction_test_duration_seconds": 48.004,
+  "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "decision_limits": {
+    "max_selected_facts": 24,
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "max_request_bytes": 14336,
+    "model_visible_fact_fields": [
+      "fact_id",
+      "path",
+      "claim"
+    ],
+    "format_schema_duplicated_in_prompt": false,
+    "think": false,
+    "real_failed_request_bytes": 14851,
+    "real_failed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
+    "corrected_request_bytes": 13295,
+    "corrected_request_sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
+    "remaining_margin_bytes": 1041,
+    "owner_success_criteria_duplicated_in_user_payload": false,
+    "owner_success_criteria_exact_once_in_response_schema": true,
+    "owner_success_criteria_user_payload_copy": false,
+    "owner_success_criteria_closed_schema_copy": true,
+    "boundary_raised": false,
+    "required_target_count": 4,
+    "required_target_fact_count": 4
+  },
+  "decision_protocol": {
+    "blocked_requires_nonempty_blockers": true,
+    "exact_fact_id_enum": true,
+    "exact_status_enum": true,
+    "exact_target_path_enum": true,
+    "ready_requires_empty_blockers": true,
+    "single_exact_error_protocol_repair": true,
+    "typed_nested_arrays": true,
+    "all_owner_required_targets_mandatory": true,
+    "one_required_fact_per_mandatory_target": true,
+    "exact_complete_owner_success_set": true
+  },
+  "fact_chunk_limits": {
+    "records": 80,
+    "source_bytes": 4096
+  },
+  "fact_output_limits": {
+    "max_claim_chars": 360,
+    "max_items_per_chunk": 6,
+    "num_predict": 1024
+  },
+  "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+  "gate4": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
+  "gate4_echo_mutation": false,
+  "gate4_root_cause": "DECIDE_ALLOWED_A_THREE_OF_FOUR_TARGET_SUBSET_AND_REVIEW_VALIDATED_CANDIDATE_AGAINST_THE_INCOMPLETE_PLAN",
+  "goal_achieved_for_release": false,
+  "next_gate": "Run the construction-site owner launcher; auto-discover and quarantine only the incomplete unapproved three-target contract; resume the same task at DECIDE; require all four source targets; stop for independent review.",
+  "offline_acceptance": "CONSTRUCTION_310_OF_310_PASS; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
+  "offline_test_count": 310,
+  "owner_windows_acceptance": "PENDING OWNER RUN OF THIS EXACT SEALED RELEASE",
+  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_FOUR_PIECE_CHECKLIST_REAL_49_CHECKPOINT_COUNT_THROTTLED_WORKER_MESSAGES_AND_SEPARATE_FULL_RAW_EVIDENCE",
+  "provider_deadlines": {
+    "connect_seconds": 30,
+    "first_byte_seconds": 900,
+    "idle_seconds": 400,
+    "wall_seconds": 1200
+  },
+  "real_evidence_replay": "GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json",
+  "reason": "The latest real planner sealed three ADOPT targets and omitted the mandatory MainActivity.kt MODIFY. No approval or Echo mutation occurred.",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-REQUIRED-TARGET-COMPLETENESS-AND-CONSTRUCTION-VIEW-REFINEMENT-CANDIDATE-20260802",
+  "release_status": "GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_CANDIDATE",
+  "runtime_preservation": {
+    "mismatch_restores_previous_installation": true,
+    "relative_path_size_sha256_fingerprint": true,
+    "transactional_backup_copy": true
+  },
+  "schema": "workspace-v7-status-2",
+  "structured_thinking": "DISABLED_TOP_LEVEL_OLLAMA_API_FIELD",
+  "workspace_protocol": "7",
+  "local_acceptance_probe_order": [
+    "qwen2.5 basic decision",
+    "qwen2.5 production decision",
+    "qwen2.5 production facts",
+    "qwen3.5 implementation"
+  ],
+  "local_acceptance_progress": "STREAMED_AND_LOGGED_WITH_EXACT_EXIT_CODE",
+  "local_acceptance_launcher_redirection": "POWERSHELL_COMPATIBLE_2>&1_WITHOUT_CMD_CARETS",
+  "implementation_protocol": {
+    "exact_per_target_path_enum": true,
+    "exact_target_local_fact_id_enum": true,
+    "closed_change_object_keys": true,
+    "controller_materialized_owner_adopt": true,
+    "bounded_numbered_source_excerpts": true,
+    "line_edit_only_existing_modify": true,
+    "controller_sealed_region_hashes": true,
+    "request_max_bytes": 24576,
+    "num_ctx": 8192,
+    "num_predict": 768,
+    "schema_duplicated_in_prompt": false,
+    "length_exhaustion_retryable": false,
+    "create_capability_preserved": true
+  },
+  "contract_semantic_protection": {
+    "exact_diagnostic_line_controller_derived": true,
+    "exact_start_end_line_enum": true,
+    "empty_replacement_only": true,
+    "structural_adjacent_line_widening_rejected": true,
+    "expected_safe_mainactivity_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "owner_success_criteria_exact_enum": true,
+    "final_goal_copied_from_task_request": true,
+    "controller_owned_grouped_device_obligation": true,
+    "contract_validation_requires_manual_observation": true
+  },
+  "contract_rejection": {
+    "exact_rejected_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+    "unapproved_only": true,
+    "pre_execute_only": true,
+    "git_and_target_hash_guarded": true,
+    "rejection_archive_before_removal": true,
+    "preserves_understand_checkpoints_and_facts": true,
+    "reopens_same_task_at_decide": true,
+    "seal_only_loader_for_rejection": true,
+    "full_semantic_loader_for_all_normal_consumers": true,
+    "durable_state_contract_hash_guarded": true,
+    "task_project_and_project_root_identity_guarded": true
+  },
+  "continuity_documentation": {
+    "workspace_gate_1_8_detailed": true,
+    "workspace_file_map": true,
+    "echo_phase_1_10_detailed_mirror": true,
+    "echo_all_1271_file_draft_map": true,
+    "machine_readable_context": true,
+    "echo_repository_write_deferred_until_clean_baseline": true
+  },
+  "post_rejection_recovery": {
+    "exact_rejection_receipt_required": true,
+    "archived_contract_hash_required": true,
+    "git_and_target_bytes_reverified": true,
+    "stale_decide_transaction_quarantined": true,
+    "understand_checkpoints_preserved": 49,
+    "facts_preserved": 207,
+    "idempotent_when_clean": true
+  },
+  "live_workbench": {
+    "launcher_enabled": true,
+    "primary_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
+    "shows_physical_project_actions": true,
+    "raw_test_names_primary": false,
+    "model_names_and_event_counts_primary": false,
+    "full_technical_session_log": true,
+    "jsonl_log_under_runtime_live": true,
+    "truthful_heartbeat_without_fake_percentage": true,
+    "hidden_reasoning_exposed": false,
+    "progress_failure_changes_verdict": false
+  },
+  "gate4_status": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
+  "latest_blocker": "Corrected in construction: the 14,851-byte DECIDE packet duplicated owner success criteria. The exact replay is now 12,981 bytes under the unchanged 14,336-byte boundary.",
+  "next_authorized_action": "Run the construction-site owner launcher; do not approve any generated contract until independent review.",
+  "construction_site_view": {
+    "primary_owner_window": "plain-language physical work stages",
+    "stages": [
+      "safety-rail rehearsal",
+      "local-worker practice",
+      "staged toolbox installation",
+      "read-only app inspection",
+      "failed-draft quarantine",
+      "real planning and safe candidate assembly"
+    ],
+    "shows": [
+      "what is being handled",
+      "what is protected",
+      "what changed",
+      "what did not change",
+      "why work stopped",
+      "what remains"
+    ],
+    "suppresses_from_primary_view": [
+      "individual test names",
+      "model names and stream counters",
+      "raw JSON",
+      "source dumps",
+      "hidden reasoning"
+    ],
+    "full_raw_log": "acceptance-logs/construction-site-<timestamp>.log",
+    "structured_event_log": "runtime/live/baseline-live-<timestamp>.jsonl",
+    "observational_only": true
+  },
+  "latest_owner_result": {
+    "output": "Pasted text(87).txt",
+    "sha256": "d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04",
+    "plan_target_count": 3,
+    "missing_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+    "approval": false,
+    "echo_mutation": false
+  }
+}

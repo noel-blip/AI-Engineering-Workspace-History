@@ -1,0 +1,117 @@
+{
+  "schema": "workspace-v7-gate4-false-adopt-authorization-review-real-evidence-replay-1",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INDEPENDENT-REVIEW-AUTHORIZATION-AND-VERIFICATION-PLAN-CORRECTION-CANDIDATE-20260803",
+  "source_archive": {
+    "name": "G4_REVIEW_BLOCK_EVIDENCE_20260803-210215.zip",
+    "sha256": "db8f9c32adaa634164de90988b6977802263d0b2f12bb71120bfddab25e5f868",
+    "sha256_manifest_entries_verified": 553,
+    "sha256_manifest_errors": 0
+  },
+  "owner_run": {
+    "offline_acceptance": "324/324 PASS",
+    "local_model_acceptance": "PASS",
+    "transactional_install": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_read_only_preflight": "PASS",
+    "stage5_exact_failed_decide_archive": "PASS",
+    "same_task_preserved": true,
+    "understand_attempt": 1,
+    "checkpoint_count": 49,
+    "fact_count": 207,
+    "echo_mutation": false,
+    "approval": false,
+    "side_effects": []
+  },
+  "durable_evidence_seals": {
+    "state_json_sha256": "c5d380368e1b26052e6ea11187bed65bb67f04d5e6401e16c5d486a510ff3621",
+    "failure_json_sha256": "5bfb17b313d27bdfa2d7b77889ff7edc225ffb77c18d2c8ca65a1447ce41019e",
+    "decision_json_sha256": "b87c7e29512f50ba6d540d2e78c50b8f2bf08567f626b63d229a82be6c26f2c9",
+    "review_json_sha256": "dee7105f6f039bb86b1407c5f141ba04b1c11ce399a1037a7b7013a8df09dee5",
+    "review_provider_json_sha256": "addd6a41637c40b9968c28f5d80d3e3d2b76126a02afe2a8261ab315d2aa5df3",
+    "review_request_raw_sha256": "3d534ab52e4fa4245fb133749f987971004a528cae5866dcbf29c64b078e86d9",
+    "review_response_content_sha256": "36596a69528bb410f39e2c55257146daf6fc6c850f4e4aecccdde889cef97f7e",
+    "candidate_mainactivity_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818"
+  },
+  "controller_authorization_proof": {
+    "owner_adopt_existing_paths": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ],
+    "final_target_actions": {
+      "app/src/main/kotlin/com/music/echo/App.kt": "ADOPT",
+      "app/src/main/kotlin/com/music/echo/MainActivity.kt": "MODIFY",
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt": "ADOPT",
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt": "ADOPT"
+    },
+    "exact_target_hashes": {
+      "app/src/main/kotlin/com/music/echo/App.kt": {
+        "before": "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f",
+        "after": "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f"
+      },
+      "app/src/main/kotlin/com/music/echo/MainActivity.kt": {
+        "before": "caf88f43a9f3f3af407c8239094d803d21ce2853b7afd13cda92e169b21c8542",
+        "after": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818"
+      },
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt": {
+        "before": "929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6",
+        "after": "929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6"
+      },
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt": {
+        "before": "60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec",
+        "after": "60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec"
+      }
+    }
+  },
+  "mainactivity_exact_change": {
+    "deleted_lines": 1,
+    "deleted_text": "Log.d(\"EchoMusic\", \"Applied high refresh rate setting: $enableHighRefreshRate\")",
+    "closing_brace_preserved": true,
+    "unrelated_navigation_logic_preserved": true
+  },
+  "false_review": {
+    "approved": false,
+    "fact_ids": [],
+    "findings": [
+      {
+        "path": "app/src/main/kotlin/com/music/echo/App.kt",
+        "claim": "EmbeddedArtworkFetcher.Factory() addition was not explicitly authorized in owner_goal.",
+        "cited_fact_id": "82fac14678daeedc6ef5"
+      },
+      {
+        "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+        "claim": "New file addition was not explicitly authorized in owner_goal.",
+        "cited_fact_id": "82fac14678daeedc6ef5"
+      }
+    ],
+    "why_false": "The same review request explicitly carried both paths in owner_adopt_existing_paths and sealed both final targets as ADOPT with before_sha256 equal to after_sha256. The cited fact described artwork extraction behavior and did not support an authorization claim."
+  },
+  "additional_verification_defect": {
+    "model_desktop_check_used_preexisting_apk_as_success_proof": true,
+    "preexisting_apk_sha256": "29f6228c8805b4124c11fd87f83c2d6e37cd1bafb525679d8ac4086561500f09",
+    "model_device_steps_only": [
+      "launch_activity"
+    ],
+    "correction": "For this guarded reconciliation the controller owns stale-artifact removal, exact Gradle command, fresh artifact identity, four-target hash/scope validation, rollback, and the grouped device plan. The reviewer receives that final controller plan."
+  },
+  "correction": {
+    "closed_review_schema": true,
+    "closed_finding_codes": [
+      "COMPILE_RISK",
+      "FACT_CONTRADICTION",
+      "MISSING_INTEGRATION",
+      "MISSING_VERIFICATION",
+      "PLACEHOLDER_CODE",
+      "UNSAFE_STATE_CHANGE",
+      "UNSUPPORTED_BEHAVIOR"
+    ],
+    "closed_target_paths": true,
+    "closed_supplied_fact_ids": true,
+    "owner_adopt_authorization_controller_owned": true,
+    "one_bounded_semantic_retry_only_for_exact_authorization_contradiction": true,
+    "concrete_supported_findings_remain_blocking": true,
+    "exact_false_transaction_recovery": true,
+    "controller_owned_desktop_and_device_verification_plan": true
+  },
+  "next_owner_run": "Archive only the exact false review transaction, resume the same DECIDE task, regenerate/review/seal the four-target contract, and stop before owner approval."
+}

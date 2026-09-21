@@ -1,0 +1,198 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-2",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
+  "created_utc": "2026-08-02T19:29:45.155557+00:00",
+  "status": "PASS",
+  "execution_environment": "container-linux-construction",
+  "execution_policy": "isolated_module_processes",
+  "aggregate_harness_note": "The aggregate Linux harness stalled after completed modules; every module was rerun and passed independently. Owner Windows acceptance remains required.",
+  "module_count": 22,
+  "tests_run": 319,
+  "duration_seconds": 64.276,
+  "output_path": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "output_sha256": "61db6f7e99f6688978cbd96537e3c1117292699c6ed30bfe10546076570a54e8",
+  "modules": [
+    {
+      "module": "test_adopt_existing.py",
+      "tests": 8,
+      "returncode": 0,
+      "duration_seconds": 0.619,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_build_apk_faults.py",
+      "tests": 21,
+      "returncode": 0,
+      "duration_seconds": 7.283,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_build_device.py",
+      "tests": 14,
+      "returncode": 0,
+      "duration_seconds": 3.563,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_configuration_release_init.py",
+      "tests": 39,
+      "returncode": 0,
+      "duration_seconds": 0.772,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_construction_site.py",
+      "tests": 6,
+      "returncode": 0,
+      "duration_seconds": 0.618,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_device_faults.py",
+      "tests": 38,
+      "returncode": 0,
+      "duration_seconds": 0.821,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_evaluator_bundle.py",
+      "tests": 6,
+      "returncode": 0,
+      "duration_seconds": 0.669,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_file_evidence_boundaries.py",
+      "tests": 19,
+      "returncode": 0,
+      "duration_seconds": 0.671,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_contract_semantics.py",
+      "tests": 15,
+      "returncode": 0,
+      "duration_seconds": 1.572,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_controller_owned_goal.py",
+      "tests": 6,
+      "returncode": 0,
+      "duration_seconds": 2.583,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_implementation_capacity.py",
+      "tests": 10,
+      "returncode": 0,
+      "duration_seconds": 1.621,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_implementation_protocol.py",
+      "tests": 15,
+      "returncode": 0,
+      "duration_seconds": 1.625,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_required_target_completeness.py",
+      "tests": 4,
+      "returncode": 0,
+      "duration_seconds": 0.818,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_git_contract_resume_faults.py",
+      "tests": 13,
+      "returncode": 0,
+      "duration_seconds": 10.657,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_io_contracts.py",
+      "tests": 11,
+      "returncode": 0,
+      "duration_seconds": 0.568,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_live_progress.py",
+      "tests": 7,
+      "returncode": 0,
+      "duration_seconds": 0.568,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_local_acceptance.py",
+      "tests": 3,
+      "returncode": 0,
+      "duration_seconds": 2.174,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_orchestrator_integration.py",
+      "tests": 8,
+      "returncode": 0,
+      "duration_seconds": 3.21,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_process_repository.py",
+      "tests": 11,
+      "returncode": 0,
+      "duration_seconds": 3.587,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_provider_process_faults.py",
+      "tests": 16,
+      "returncode": 0,
+      "duration_seconds": 9.893,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_providers_evidence.py",
+      "tests": 46,
+      "returncode": 0,
+      "duration_seconds": 7.345,
+      "timed_out": false,
+      "status": "PASS"
+    },
+    {
+      "module": "test_self_test_runner.py",
+      "tests": 3,
+      "returncode": 0,
+      "duration_seconds": 3.039,
+      "timed_out": false,
+      "status": "PASS"
+    }
+  ],
+  "real_evidence": {
+    "source": "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json",
+    "owner_log_sha256": "0c0c5954c34d05199f54708e3d344b52c90e3c3a7709cc5e7c05ff5ab3bf3504"
+  },
+  "owner_windows_acceptance": "PENDING_THIS_EXACT_RELEASE",
+  "real_local_model_acceptance": "PENDING_THIS_EXACT_RELEASE"
+}

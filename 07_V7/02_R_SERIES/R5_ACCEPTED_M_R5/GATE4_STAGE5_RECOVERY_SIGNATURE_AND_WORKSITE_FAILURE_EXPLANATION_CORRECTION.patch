@@ -1,0 +1,1167 @@
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json g4_stage5_fix_work/W7/GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json
+--- g4_stage5_fix_base/W7/GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json	1970-01-01 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json	2026-08-02 19:21:14.247144731 +0000
+@@ -0,0 +1,52 @@
++{
++  "schema": "workspace-v7-gate4-stage5-recovery-receipt-location-real-evidence-1",
++  "source": "Owner construction-site raw log from G4_OWNER_CHECKLIST_FIX on 2026-08-03",
++  "source_log_sha256": "0c0c5954c34d05199f54708e3d344b52c90e3c3a7709cc5e7c05ff5ab3bf3504",
++  "task_id": "echo-baseline-reconciliation-20260801-production-facts",
++  "phase": "DECIDE",
++  "understand_attempt": 1,
++  "preserved_checkpoint_count": 49,
++  "preserved_fact_count": 207,
++  "echo_music_mutated": false,
++  "approval_present": false,
++  "completed_side_effects": [],
++  "owner_run": {
++    "offline_acceptance": "PASS_314_OF_314",
++    "local_model_acceptance": "PASS",
++    "transactional_install": "PASS",
++    "runtime_preservation": "PASS",
++    "echo_read_only_preflight": "PASS"
++  },
++  "stage5_failure": {
++    "command": "prepare-required-target-plan",
++    "return_code": 20,
++    "code": "CONTRACT_INVALID",
++    "verdict": "BLOCKED_CONTRACT_INVALID",
++    "message": "Failed-DECIDE recovery evidence is incomplete.",
++    "details": {
++      "first_protocol_error_exists": false,
++      "retry_boundary_error_exists": false
++    }
++  },
++  "durable_retry_signature": {
++    "kind": "request_too_large",
++    "attempt": 2,
++    "request_bytes": 15550,
++    "max_request_bytes": 14336,
++    "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b"
++  },
++  "proven_root_cause": [
++    "The recovery command required two per-attempt files at fixed active paths.",
++    "The preserved task state retained the exact durable attempt-2 boundary signature, but those earlier per-attempt files were not present at the assumed paths.",
++    "The recovery blocked before changing runtime state, which was safe but prevented the same task from resuming."
++  ],
++  "correction": [
++    "Require state.json and failure.json to match byte-for-byte semantically through canonical JSON.",
++    "Accept the exact known attempt-2 request seal as the recovery identity when old per-attempt files are absent.",
++    "Continue accepting and hashing the per-attempt files when they are present.",
++    "Refuse every other request hash, size, attempt, phase, task, Git state, target-byte state, approval state, or side-effect state.",
++    "Archive all active failed DECIDE artifacts that still exist and record which receipts were absent.",
++    "Preserve previous protocol attempts in attempt-summary.json so future boundary failures retain complete history.",
++    "Show the concrete failure reason and protected state in the Construction View instead of a generic stop message."
++  ]
++}
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/INPUT_EVIDENCE_DIGEST.json g4_stage5_fix_work/W7/INPUT_EVIDENCE_DIGEST.json
+--- g4_stage5_fix_base/W7/INPUT_EVIDENCE_DIGEST.json	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/INPUT_EVIDENCE_DIGEST.json	2026-08-02 19:31:36.119167218 +0000
+@@ -461,17 +461,18 @@
+     "echo_modified": false
+   },
+   "construction_offline_acceptance_current": {
+-    "tests": 289,
+-    "modules": 18,
++    "tests": 319,
++    "modules": 22,
+     "status": "PASS",
+-    "output_sha256": "7547a18f423f37aff1b7dda66caa509762635eed13a29e9281ae37e26e5ad8d1"
++    "output_sha256": "61db6f7e99f6688978cbd96537e3c1117292699c6ed30bfe10546076570a54e8",
++    "execution": "isolated module processes in construction environment"
+   },
+   "latest_real_owner_output": {
+-    "name": "Pasted text(85).txt",
+-    "sha256": "ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd",
+-    "result": "292 tests and all acceptance gates passed; exact rejection passed; stale DECIDE reuse blocked safely"
++    "name": "construction-site-20260803-000805.log",
++    "sha256": "0c0c5954c34d05199f54708e3d344b52c90e3c3a7709cc5e7c05ff5ab3bf3504",
++    "result": "314 tests and all acceptance/install/preflight gates passed; Stage 5 blocked because two fixed-path legacy recovery receipts were absent; no Echo mutation"
+   },
+-  "correction": "Controller stamps exact owner goal criteria after raw response preservation; retry hints do not repeat schema-owned values; exact failed DECIDE transaction is archived before redraw.",
++  "correction": "Canonical state/failure identity plus the exact known attempt-2 request seal authorizes one bounded recovery when legacy per-attempt files are absent; wrong signatures block; provider summaries preserve prior errors; worksite prints exact stop reasons.",
+   "gate4_decision_packet_overflow_owner_run": {
+     "name": "Pasted text(86).txt",
+     "sha256": "0a269132b377b96fa829218241b8f98333def7083b2ad68507deb642973e8f70",
+@@ -548,17 +549,18 @@
+     "automatic_incomplete_contract_discovery": true,
+     "manual_contract_hash_required": false
+   },
+-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTROLLER-OWNED-GOAL-CRITERIA-AND-WORKSITE-ACCURACY-CANDIDATE-20260802",
++  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
+   "latest_owner_evidence": {
+-    "source": "Pasted text(88).txt owner output",
++    "source": "construction-site-20260803-000805.log",
+     "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+     "phase": "DECIDE",
+     "understand_attempt": 1,
+     "checkpoint_count": 49,
+     "fact_count": 207,
+-    "first_decision_response_completed": true,
+-    "model_goal_item_count": 1,
+-    "required_goal_item_count": 11,
++    "stage5_code": "CONTRACT_INVALID",
++    "stage5_message": "Failed-DECIDE recovery evidence is incomplete.",
++    "first_protocol_error_exists": false,
++    "retry_boundary_error_exists": false,
+     "retry_request_bytes": 15550,
+     "retry_boundary_bytes": 14336,
+     "retry_excess_bytes": 1214,
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/README.md g4_stage5_fix_work/W7/README.md
+--- g4_stage5_fix_base/W7/README.md	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/README.md	2026-08-02 19:30:03.423163866 +0000
+@@ -1,34 +1,39 @@
+-# AI Engineering Workspace V7 — Gate 4 Controller-Owned Finish Checklist
++# AI Engineering Workspace V7 — Gate 4 Exact Stage-5 Recovery
+ 
+ Local-only, evidence-first engineering controller for Echo Music.
+ 
+-Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTROLLER-OWNED-GOAL-CRITERIA-AND-WORKSITE-ACCURACY-CANDIDATE-20260802`
++Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803`
+ 
+ ## Latest exact owner result
+ 
+-The `G4_FOUR_PIECE_FIX` construction-site run passed all safety rehearsals, both real local-worker acceptance jobs, transactional installation, runtime preservation, Echo read-only inspection, and automatic quarantine of the earlier incomplete three-piece contract. The same durable task resumed at `DECIDE` with UNDERSTAND attempt 1, 49 checkpoints, and 207 facts preserved.
++The `G4_OWNER_CHECKLIST_FIX` owner run passed 314/314 Windows tests, both real local-model acceptance jobs, transactional installation, exact runtime preservation, and Echo Music read-only preflight.
+ 
+-The real planner then streamed a four-target decision response, but its model-authored copy of `goal_achieved_condition` contained only one of the eleven immutable owner completion criteria. Deterministic validation rejected the shortened checklist. The single repair retry was not sent because its request was 15,550 bytes against the unchanged 14,336-byte boundary: the old error text repeated all ten long missing criteria even though those values already existed in the top-level closed schema.
++Stage 5 then blocked before changing the task because the recovery command required two old per-attempt receipts at fixed paths. Both were absent:
+ 
+-No contract, approval, Echo Music mutation, build, phone action, commit, or durable side effect occurred.
++- `first_protocol_error_exists: false`
++- `retry_boundary_error_exists: false`
++- code: `CONTRACT_INVALID`
++- message: `Failed-DECIDE recovery evidence is incomplete.`
++
++The same durable task, UNDERSTAND attempt 1, 49 checkpoints, 207 facts, Git state, and Echo bytes remained preserved. No contract, approval, build, phone action, commit, or side effect occurred.
+ 
+ ## Current correction
+ 
+-The exact owner completion checklist is now controller-owned:
++The recovery boundary now accepts only one of two evidence forms:
++
++1. The original per-attempt protocol-error and retry-boundary files, both validated and hashed.
++2. When those legacy files are absent, the exact durable attempt-2 failure signature:
++   - request SHA-256 `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`;
++   - request bytes 15,550;
++   - maximum bytes 14,336;
++   - attempt 2;
++   - canonical equality between `state.failure` and `failure.json`.
++
++Every different hash, byte count, attempt, phase, task, approval state, side-effect state, Git state, or guarded target hash still blocks without changing anything.
++
++Future provider summaries retain the rejected first response when a later retry hits the request boundary. The Construction View now prints the exact failure reason, evidence flags, protected state, and technical code instead of a generic stop. Validated model events are translated into physical work language rather than exposing model names.
+ 
+-1. Raw model output remains preserved unchanged.
+-2. The controller stamps the exact ordered owner criteria from the sealed response contract before final decision validation.
+-3. A hash-only `controller-normalization.json` receipt records whether the planner omitted or altered the field.
+-4. The saved decision is still compared against the exact task request.
+-5. Protocol-repair prompts use bounded hints and never repeat schema-owned arrays.
+-6. The exact current failed DECIDE attempt is archived before redraw only after task, phase, approval, side-effect, Git, target-byte, first-error, and retry-boundary guards pass.
+-
+-The four mandatory source pieces remain independently enforced:
+-
+-1. `App.kt` — ADOPT exact owner bytes.
+-2. `MainActivity.kt` — MODIFY only the temporary diagnostic line.
+-3. `CustomEqualizerAudioProcessor.kt` — ADOPT exact owner bytes.
+-4. `EmbeddedArtworkFetcher.kt` — ADOPT exact owner bytes.
++The four mandatory source pieces and controller-owned owner checklist remain independently enforced.
+ 
+ ## Exact capacity evidence
+ 
+@@ -54,7 +59,7 @@
+ RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
+ ```
+ 
+-The launcher must archive the exact current failed DECIDE transaction, preserve the same task and UNDERSTAND evidence, redraw the four-piece plan, controller-seal all eleven owner completion criteria, independently review the candidate, and stop at:
++The launcher must recover only the exact sealed 15,550-byte attempt-2 failure, preserve the same task and UNDERSTAND evidence, redraw the four-piece plan, controller-seal all eleven owner completion criteria, independently review the candidate, and stop at:
+ 
+ ```text
+ BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/WORKSPACE_STATUS.json g4_stage5_fix_work/W7/WORKSPACE_STATUS.json
+--- g4_stage5_fix_base/W7/WORKSPACE_STATUS.json	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/WORKSPACE_STATUS.json	2026-08-02 19:29:45.151163205 +0000
+@@ -6,8 +6,8 @@
+     "implementation": "qwen3.5:9b-q4_K_M"
+   },
+   "construction_compileall": "PASS",
+-  "construction_output_sha256": "565d6ff56ee8ccb681c059e2206174099cc194d27a90081c9a31297927b23205",
+-  "construction_test_duration_seconds": 49.858,
++  "construction_output_sha256": "61db6f7e99f6688978cbd96537e3c1117292699c6ed30bfe10546076570a54e8",
++  "construction_test_duration_seconds": 64.276,
+   "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+   "decision_limits": {
+     "max_selected_facts": 24,
+@@ -64,26 +64,26 @@
+     "num_predict": 1024
+   },
+   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+-  "gate4": "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN",
++  "gate4": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
+   "gate4_echo_mutation": false,
+-  "gate4_root_cause": "IMMUTABLE_OWNER_GOAL_CRITERIA_WERE_MODEL_AUTHORED_AND_VERBOSE_REPAIR_REPEATED_SCHEMA_VALUES_UNTIL_REQUEST_OVERFLOW",
++  "gate4_root_cause": "FAILED_DECIDE_RECOVERY_REQUIRED_LEGACY_PER_ATTEMPT_FILES_AT_FIXED_PATHS_DESPITE_EXACT_DURABLE_ATTEMPT2_BOUNDARY_SEAL",
+   "goal_achieved_for_release": false,
+-  "next_gate": "Run the construction-site owner launcher; archive only the exact failed DECIDE transaction; resume same task; controller-stamp exact owner criteria; require all four targets; stop for independent review.",
+-  "offline_acceptance": "CONSTRUCTION_314_OF_314_PASS; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
+-  "offline_test_count": 314,
++  "next_gate": "Run the construction-site launcher; recover only the exact known attempt-2 failure by canonical state/failure identity and request seal; preserve the same task; redraw the four-target contract; stop for independent review.",
++  "offline_acceptance": "CONSTRUCTION_319_OF_319_PASS_ACROSS_22_ISOLATED_MODULES; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
++  "offline_test_count": 319,
+   "owner_windows_acceptance": "PENDING OWNER RUN OF THIS EXACT SEALED RELEASE",
+   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+-  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_CONTROLLER_OWNED_FINISH_CHECKLIST_FOUR_PIECE_CHECKLIST_30_SECOND_HEARTBEATS_AND_SEPARATE_RAW_EVIDENCE",
++  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_EXACT_STAGE_FAILURE_REASON_PROTECTED_STATE_TECHNICAL_CODE_AND_SEPARATE_RAW_EVIDENCE",
+   "provider_deadlines": {
+     "connect_seconds": 30,
+     "first_byte_seconds": 900,
+     "idle_seconds": 400,
+     "wall_seconds": 1200
+   },
+-  "real_evidence_replay": "GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_REAL_EVIDENCE_REPLAY.json",
+-  "reason": "The latest real planner completed a four-piece decision response but copied only one of eleven immutable owner finish criteria; the verbose repair retry then exceeded the request boundary. No Echo mutation occurred.",
+-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTROLLER-OWNED-GOAL-CRITERIA-AND-WORKSITE-ACCURACY-CANDIDATE-20260802",
+-  "release_status": "GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CANDIDATE",
++  "real_evidence_replay": "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json",
++  "reason": "The latest owner run passed all acceptance and preflight stages but Stage 5 blocked because both fixed-path per-attempt recovery receipts were absent. The exact durable attempt-2 request seal remains available and Echo was untouched.",
++  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
++  "release_status": "GATE4_EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CANDIDATE",
+   "runtime_preservation": {
+     "mismatch_restores_previous_installation": true,
+     "relative_path_size_sha256_fingerprint": true,
+@@ -168,7 +168,7 @@
+     "hidden_reasoning_exposed": false,
+     "progress_failure_changes_verdict": false
+   },
+-  "gate4_status": "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN",
++  "gate4_status": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
+   "latest_blocker": {
+     "phase": "DECIDE",
+     "first_response_completed": true,
+@@ -243,5 +243,29 @@
+   },
+   "module_count": 22,
+   "release_file_count": 162,
+-  "manifest_verification": "PASS"
++  "manifest_verification": "PASS",
++  "failed_decide_recovery": {
++    "canonical_state_and_failure_receipt_match_required": true,
++    "exact_attempt": 2,
++    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
++    "exact_request_bytes": 15550,
++    "exact_max_request_bytes": 14336,
++    "legacy_per_attempt_files_hashed_when_present": true,
++    "exact_state_signature_fallback_when_absent": true,
++    "wrong_signature_blocks_without_state_change": true,
++    "git_and_guarded_target_bytes_reverified": true,
++    "approval_and_side_effects_forbidden": true,
++    "preserves_understand": true
++  },
++  "provider_protocol_evidence": {
++    "attempt_summary_preserves_prior_protocol_errors": true,
++    "retry_boundary_record_appended_not_overwritten": true
++  },
++  "construction_site_failure_explanation": {
++    "parses_last_machine_readable_failure": true,
++    "prints_plain_reason": true,
++    "prints_evidence_flags": true,
++    "prints_technical_code": true,
++    "model_names_hidden_from_validated_response_events": true
++  }
+ }
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/docs/CURRENT_OPERATIONAL_HANDOFF.md g4_stage5_fix_work/W7/docs/CURRENT_OPERATIONAL_HANDOFF.md
+--- g4_stage5_fix_base/W7/docs/CURRENT_OPERATIONAL_HANDOFF.md	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/docs/CURRENT_OPERATIONAL_HANDOFF.md	2026-08-02 19:21:31.599145358 +0000
+@@ -3,7 +3,7 @@
+ ## Authoritative status
+ 
+ - Workspace Gates 1–3: closed.
+-- Gate 4: controller-owned goal-criteria correction pending owner run.
++- Gate 4: exact Stage-5 failed-DECIDE recovery correction pending owner run.
+ - Gates 5–8: not started.
+ - Echo Phase 7: closed milestone; verified dirty/untracked bytes still require one safe baseline reconciliation commit.
+ - Echo Phase 8: blocked.
+@@ -22,30 +22,34 @@
+ 
+ ## Latest blocker
+ 
+-The real four-piece DECIDE request was accepted by transport and the local planner completed its response. The planner copied only one of the eleven exact owner `GOAL_ACHIEVED` criteria. Deterministic validation rejected that shortened checklist. The single repair retry then exceeded the request boundary because the full ten-item missing list was copied into the repair prompt despite already existing in the closed schema.
++The owner run passed 314/314 offline tests, both real local workers, transactional installation, runtime preservation, and Echo read-only preflight. Stage 5 then blocked before changing the task because the recovery routine looked for two historical per-attempt receipts at fixed paths and neither file was present.
+ 
+-Exact failed retry:
++The durable task still identifies the exact known failed retry:
+ 
++- attempt: 2
+ - bytes: 15,550
+ - boundary: 14,336
+-- excess: 1,214
+ - SHA-256: `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`
++- task phase: DECIDE
++- approval: none
++- completed side effects: none
++- Echo mutation: none
+ 
+ ## Deterministic correction
+ 
+-- Treat immutable owner completion criteria as controller-owned data.
+-- Preserve raw planner output and record any normalization through a hash-only receipt.
+-- Stamp the exact ordered owner criteria before deterministic validation.
+-- Keep final exact-set validation against the task request.
+-- Never repeat schema-owned arrays in protocol-repair prompts.
+-- Archive the exact current failed DECIDE transaction before retry.
+-- Preserve the same task, 49 checkpoints, 207 facts, Git state, target bytes, backups, and evidence.
+-- Continue enforcing all four exact source targets and one target-local fact per target.
++- Require canonical equality between durable `state.failure` and `failure.json`.
++- Accept the exact known attempt-2 boundary signature when legacy per-attempt files are absent.
++- Continue hashing and archiving the per-attempt files when present.
++- Refuse every different request hash, byte count, boundary, attempt, task phase, approval state, side-effect state, Git state, or guarded target hash.
++- Archive only active failed DECIDE artifacts that still exist and record absent receipts explicitly.
++- Preserve first-attempt protocol errors in `attempt-summary.json` when a retry later exceeds its request boundary.
++- Keep controller-owned owner criteria, deterministic four-target completeness, one target-local fact per target, and final exact-set validation.
++- Preserve the same task, UNDERSTAND attempt 1, 49 checkpoints, 207 facts, Git state, target bytes, backups, and evidence.
+ 
+ ## Owner presentation
+ 
+-The primary console shows the four physical app pieces, the controller-owned finish checklist, concrete planning/assembly/inspection work, accurate safe-stop timing, and approximately 30-second generic heartbeats. Full technical evidence remains separate.
++The primary console shows the physical worksite. On any failed stage it now extracts the final machine-readable blocker and prints the exact plain-language reason, evidence flags, protected state, and technical code. Validated model events are translated into physical work language rather than exposing model names or raw telemetry. Full technical evidence remains separate.
+ 
+ ## Single next authorized action
+ 
+-Run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from a fresh extraction of this release. It must archive only the exact failed DECIDE attempt, redraw the same four-piece task, controller-seal the complete owner finish checklist, and stop at a new owner-approval boundary. Do not approve until the contract and candidate are independently inspected.
++Run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from a fresh extraction of this release. It must recover only the exact sealed 15,550-byte failed retry, preserve the same task and UNDERSTAND evidence, redraw the four-piece plan with controller-owned finish criteria, and stop at a new owner-approval boundary. Do not approve until the contract and candidate are independently inspected.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md g4_stage5_fix_work/W7/docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md
+--- g4_stage5_fix_base/W7/docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md	1970-01-01 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md	2026-08-02 19:22:22.191147188 +0000
+@@ -0,0 +1,119 @@
++# Gate 4 Stage-5 Recovery Signature and Worksite Failure Explanation Correction
++
++Date: 2026-08-03
++Status: candidate pending exact owner run
++Task: `echo-baseline-reconciliation-20260801-production-facts`
++
++## Owner evidence
++
++The owner run of the prior candidate passed:
++
++- 314/314 offline tests;
++- both real local-model acceptance jobs;
++- transactional installation;
++- exact runtime preservation;
++- Echo Music read-only preflight.
++
++Stage 5 then returned `CONTRACT_INVALID` before changing the durable task:
++
++- `first_protocol_error_exists: false`
++- `retry_boundary_error_exists: false`
++- message: `Failed-DECIDE recovery evidence is incomplete.`
++
++The raw owner session log SHA-256 is recorded in
++`GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json`.
++
++## Proven defect
++
++The recovery routine assumed two legacy per-attempt files would still exist at these active paths:
++
++- `provider_calls/decision/protocol-error.json`
++- `provider_calls/decision/retry-2/request-boundary-error.json`
++
++The preserved task no longer had those files at the assumed paths. The routine therefore blocked even though the durable task failure still carried the exact attempt-2 request seal:
++
++- attempt: 2
++- request bytes: 15,550
++- maximum: 14,336
++- SHA-256: `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`
++
++This was a Workspace recovery-boundary defect, not an Echo Music defect.
++
++## Safety reasoning
++
++An attempt-2 request can only be constructed after an attempt-1 deterministic protocol rejection. The exact request SHA-256, request byte count and boundary uniquely identify the already-observed owner-checklist correction retry.
++
++The fallback is therefore limited to that exact signature and additionally requires:
++
++1. Current phase is `DECIDE`.
++2. `UNDERSTAND` is complete and `DECIDE` is incomplete.
++3. No active contract exists.
++4. No owner approval exists.
++5. No completed side effect exists.
++6. Durable `state.failure` and `failure.json` match through canonical JSON.
++7. Failure code is `PROVIDER_PROTOCOL`.
++8. Failure attempt is exactly 2.
++9. Request SHA-256, request bytes and maximum bytes match the known failure exactly.
++10. Git HEAD, branch, index and full status remain equal to the preserved baseline.
++11. All four guarded Echo Music target hashes remain exact.
++
++Any mismatch blocks without archiving, clearing or resuming anything.
++
++## Correction
++
++### Recovery
++
++- Use the legacy per-attempt files when present and hash them into the archive receipt.
++- When both are absent, accept only the exact durable attempt-2 signature above.
++- Record the recovery basis as one of:
++  - `per-attempt-files-and-state-signature`
++  - `per-attempt-files`
++  - `exact-state-boundary-signature`
++- Archive every active failed DECIDE artifact that still exists.
++- Record absent legacy receipts explicitly instead of pretending they were archived.
++- Clear only the exact failed DECIDE state.
++- Preserve the same task, UNDERSTAND attempt, checkpoints, facts, Git state and app bytes.
++
++### Future provider evidence
++
++`attempt-summary.json` now preserves earlier protocol-error records when a later retry exceeds the request boundary. The retry boundary record is appended instead of overwriting the first attempt.
++
++### Owner-facing worksite
++
++The main window now parses the last machine-readable failure object and shows:
++
++- the concrete reason;
++- the evidence flags that failed;
++- what remained protected;
++- the technical blocker code;
++- confirmation that no later stage started.
++
++Validated model events are translated into plain physical-work descriptions. Model names and raw validation telemetry remain in the technical log only.
++
++## Offline acceptance requirements
++
++The correction must prove:
++
++1. The exact current failure recovers when the two old per-attempt files are absent.
++2. A different request SHA-256 blocks with byte-for-byte state preservation.
++3. Recovery with present per-attempt files still works and records their hashes.
++4. The first protocol error remains in `attempt-summary.json` when retry 2 is blocked by size.
++5. Construction View surfaces the exact Stage-5 blocker in plain language.
++6. All previous Workspace safety tests remain green.
++7. Fresh extraction reproduces the complete test result.
++
++## Owner-run success condition
++
++The next owner run must:
++
++1. pass offline and real local-model acceptance;
++2. install transactionally with exact runtime preservation;
++3. pass Echo read-only preflight;
++4. recover only the exact known failed retry;
++5. preserve UNDERSTAND attempt 1, 49 checkpoints and 207 facts;
++6. redraw all four required source targets;
++7. controller-stamp all exact owner finish criteria;
++8. materialize and independently review the candidate;
++9. stop at `READY_FOR_OWNER_APPROVAL` without modifying Echo Music.
++
++No contract may be approved until its exact candidate and sealed line edit are independently reviewed.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/docs/SOURCE_AND_EVIDENCE_REGISTER.md g4_stage5_fix_work/W7/docs/SOURCE_AND_EVIDENCE_REGISTER.md
+--- g4_stage5_fix_base/W7/docs/SOURCE_AND_EVIDENCE_REGISTER.md	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/docs/SOURCE_AND_EVIDENCE_REGISTER.md	2026-08-02 19:22:22.591147202 +0000
+@@ -71,3 +71,6 @@
+ - `GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_REAL_EVIDENCE_REPLAY.json` — exact owner-visible failure shape: first streamed decision shortened the immutable finish checklist; old repair retry 15,550 bytes / SHA-256 `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`; no Echo mutation.
+ - `docs/GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CORRECTION.md` — correction architecture, recovery boundary, presentation rules, and safety invariants.
+ - `tests/test_gate4_controller_owned_goal.py` — raw-response preservation, controller normalization, bounded retry hint, and exact failed-DECIDE archival coverage.
++
++- `GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json` — exact owner Stage-5 failure: both fixed-path recovery receipts absent, return code 20, no Echo mutation, exact durable attempt-2 request seal preserved.
++- `docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md` — bounded recovery fallback, provider-attempt evidence preservation, and exact plain-language failure presentation.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md g4_stage5_fix_work/W7/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md
+--- g4_stage5_fix_base/W7/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md	2026-08-02 19:21:31.599145358 +0000
+@@ -89,3 +89,15 @@
+ - Exact failed retry SHA-256: `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`.
+ - Echo mutation, approval, build, phone action, commit and side effects: none.
+ - Correction: immutable owner finish criteria are controller-stamped after raw response preservation; protocol-repair hints are bounded; exact failed DECIDE evidence is archived before redraw; worksite wording distinguishes first transport from retry preparation.
++
++
++## 2026-08-03 — Stage-5 recovery assumed missing fixed-path receipts
++
++- The owner run passed 314/314 offline tests, both real local-worker acceptance jobs, transactional installation, exact runtime preservation, and Echo read-only preflight.
++- Stage 5 then blocked before any task-state change with `CONTRACT_INVALID`: both `first_protocol_error_exists` and `retry_boundary_error_exists` were false.
++- Root cause: the recovery routine required two old per-attempt files at fixed active paths even though the durable task still carried the exact attempt-2 request-boundary seal.
++- Exact retry identity: 15,550 bytes, 14,336-byte boundary, SHA-256 `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`.
++- Correction: canonical state/failure identity plus the exact known attempt-2 seal can authorize one recovery when old per-attempt files are absent; all other hashes, sizes, attempts, task states, Git states, target bytes, approvals, and side effects still block.
++- Provider attempt summaries now retain both the rejected first response and any retry-boundary record.
++- Construction View now prints the concrete blocker, evidence flags, protected state, and technical code instead of a generic stop.
++- Echo mutation, approval, build, phone action, commit, and durable side effect: none.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/docs/context/current_state.json g4_stage5_fix_work/W7/docs/context/current_state.json
+--- g4_stage5_fix_base/W7/docs/context/current_state.json	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/docs/context/current_state.json	2026-08-02 19:29:45.151163205 +0000
+@@ -6,7 +6,7 @@
+       "1": "CLOSED",
+       "2": "CLOSED",
+       "3": "CLOSED",
+-      "4": "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN",
++      "4": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
+       "5": "NOT_STARTED",
+       "6": "NOT_STARTED",
+       "7": "NOT_STARTED",
+@@ -62,13 +62,32 @@
+       "final_task_exact_set_validation": true,
+       "schema_values_repeated_in_retry_prompt": false
+     },
+-    "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONTROLLER-OWNED-GOAL-CRITERIA-AND-WORKSITE-ACCURACY-CANDIDATE-20260802",
++    "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
+     "construction_acceptance": {
+-      "tests_passed": 314,
+-      "tests_total": 314,
++      "tests_passed": 319,
++      "tests_total": 319,
+       "module_count": 22,
+       "compileall": "PASS",
+-      "release_verify": "PASS"
++      "release_verify": "PENDING_MANIFEST_RESEAL",
++      "owner_windows": "PENDING"
++    },
++    "latest_stage5_failure": {
++      "code": "CONTRACT_INVALID",
++      "message": "Failed-DECIDE recovery evidence is incomplete.",
++      "first_protocol_error_exists": false,
++      "retry_boundary_error_exists": false,
++      "echo_mutation": false,
++      "approval": false,
++      "completed_side_effects": []
++    },
++    "exact_failed_retry_recovery": {
++      "attempt": 2,
++      "request_bytes": 15550,
++      "max_request_bytes": 14336,
++      "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
++      "canonical_state_failure_match_required": true,
++      "per_attempt_files_optional_only_for_this_exact_signature": true,
++      "all_other_signatures_block": true
+     }
+   },
+   "echo": {
+@@ -93,8 +112,8 @@
+     "start Phase 8",
+     "copy Echo draft docs before baseline closure"
+   ],
+-  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-REQUIRED-TARGET-COMPLETENESS-AND-CONSTRUCTION-VIEW-REFINEMENT-CANDIDATE-20260802",
+-  "gate4_status": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
+-  "latest_blocker": "The last real planner sealed only three ADOPT pieces and omitted the mandatory MainActivity.kt diagnostic removal. The contract is unapproved and Echo remains untouched.",
+-  "next_authorized_action": "Run this release to discover and quarantine only the incomplete unapproved plan, then redraw the same task with all four exact targets. Do not approve the resulting contract before independent review."
++  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
++  "gate4_status": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
++  "latest_blocker": "Stage 5 required two old fixed-path per-attempt receipts that were absent, even though the durable state retained the exact known attempt-2 request seal. No task state or Echo file changed.",
++  "next_authorized_action": "Run this release to recover only the exact 15,550-byte attempt-2 failure by its durable seal, redraw the same four-piece task, and stop for independent contract review."
+ }
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/docs/context/gate_matrix.json g4_stage5_fix_work/W7/docs/context/gate_matrix.json
+--- g4_stage5_fix_base/W7/docs/context/gate_matrix.json	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/docs/context/gate_matrix.json	2026-08-02 19:23:00.375148569 +0000
+@@ -50,7 +50,7 @@
+   {
+     "gate": "Gate 4",
+     "title": "Real Echo baseline contract",
+-    "status": "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN",
++    "status": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
+     "objective": "Use the same durable Echo baseline task to gather complete evidence, decide exact targets, materialize a safe candidate and stop before mutation for owner review.",
+     "principal_files": [
+       "workspace/evidence.py",
+@@ -65,7 +65,9 @@
+       "tests/test_gate4_required_target_completeness.py",
+       "docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md",
+       "tests/test_gate4_controller_owned_goal.py",
+-      "docs/GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CORRECTION.md"
++      "docs/GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CORRECTION.md",
++      "docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md",
++      "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json"
+     ]
+   },
+   {
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/tests/test_configuration_release_init.py g4_stage5_fix_work/W7/tests/test_configuration_release_init.py
+--- g4_stage5_fix_base/W7/tests/test_configuration_release_init.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/tests/test_configuration_release_init.py	2026-08-02 19:30:27.795164747 +0000
+@@ -441,6 +441,9 @@
+             "GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json",
+             "docs/GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CORRECTION.md",
+             "GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_REAL_EVIDENCE_REPLAY.json",
++            "docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md",
++            "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json",
++            "GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch",
+             "tests/test_gate4_controller_owned_goal.py",
+             "docs/context/current_state.json",
+             "docs/context/gate_matrix.json",
+@@ -466,7 +469,7 @@
+         missing = [item for item in required if not (release_root / item).is_file()]
+         self.assertEqual(missing, [])
+         current = json.loads((release_root / "docs/context/current_state.json").read_text())
+-        self.assertEqual(current["workspace"]["gates"]["4"], "CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_PENDING_OWNER_RUN")
++        self.assertEqual(current["workspace"]["gates"]["4"], "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN")
+         echo_map = json.loads((release_root / "docs/echo-draft/context/file_map.json").read_text())
+         self.assertGreaterEqual(len(echo_map), 1200)
+ 
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/tests/test_construction_site.py g4_stage5_fix_work/W7/tests/test_construction_site.py
+--- g4_stage5_fix_base/W7/tests/test_construction_site.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/tests/test_construction_site.py	2026-08-02 19:20:04.395142205 +0000
+@@ -3,7 +3,7 @@
+ import unittest
+ from pathlib import Path
+ 
+-from workspace.construction_site import _friendly_line
++from workspace.construction_site import _friendly_line, _last_failure_payload, _plain_failure_lines
+ 
+ 
+ class ConstructionSiteTests(unittest.TestCase):
+@@ -41,6 +41,35 @@
+         self.assertIn("Technical session log", session)
+         self.assertIn("now - last_visible >= 30.0", session)
+ 
++
++    def test_stage_failure_parser_surfaces_the_exact_recovery_blocker(self):
++        raw = """
++noise before
++{
++  "code": "CONTRACT_INVALID",
++  "details": {
++    "first_protocol_error_exists": false,
++    "retry_boundary_error_exists": false
++  },
++  "message": "Failed-DECIDE recovery evidence is incomplete.",
++  "success": false,
++  "verdict": "BLOCKED_CONTRACT_INVALID"
++}
++"""
++        payload = _last_failure_payload(raw)
++        self.assertEqual(payload["code"], "CONTRACT_INVALID")
++        lines = _plain_failure_lines("recovery", payload)
++        joined = "\n".join(lines)
++        self.assertIn("old planning receipts", joined)
++        self.assertIn("Nothing was archived or cleared", joined)
++        self.assertIn("first_protocol_error_exists=False", joined)
++        self.assertIn("Technical blocker: CONTRACT_INVALID", joined)
++
++    def test_live_worksite_translates_validated_model_response_without_model_name(self):
++        source = (Path(__file__).resolve().parents[1] / "workspace" / "live_progress.py").read_text(encoding="utf-8")
++        self.assertIn('if action_key == "validated response"', source)
++        self.assertIn("structured draft passed the first safety check", source)
++
+     def test_retry_capacity_stop_is_described_after_first_draft(self):
+         source = (Path(__file__).resolve().parents[1] / "workspace" / "live_progress.py").read_text(encoding="utf-8")
+         self.assertIn("while preparing the single correction retry", source)
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/tests/test_gate4_controller_owned_goal.py g4_stage5_fix_work/W7/tests/test_gate4_controller_owned_goal.py
+--- g4_stage5_fix_base/W7/tests/test_gate4_controller_owned_goal.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/tests/test_gate4_controller_owned_goal.py	2026-08-02 19:20:23.847142908 +0000
+@@ -4,10 +4,12 @@
+ import tempfile
+ import threading
+ import unittest
++from unittest import mock
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ from pathlib import Path
+ 
+ from workspace.constants import DEFAULT_DECISION_REQUEST_MAX_BYTES
++from workspace.errors import ContractError, ProviderProtocolError
+ from workspace.io_utils import atomic_write_json, canonical_json_bytes, sha256_bytes
+ from workspace.models import Fact, ProjectProfile, TaskRequest, Verdict
+ from workspace.orchestrator import WorkspaceOrchestrator, _SUPPORTED_DEVICE_ACTIONS
+@@ -187,6 +189,62 @@
+             server.shutdown()
+             server.server_close()
+ 
++
++    def test_retry_boundary_summary_preserves_the_first_protocol_error(self):
++        first = {
++            "status": "READY_FOR_IMPLEMENTATION",
++            "target_paths": ["a.txt"],
++            "approved_paths": ["a.txt"],
++            "risks": [],
++            "desktop_checks": ["Build."],
++            "device_steps": [],
++            "documentation_targets": [],
++            "goal_achieved_condition": ["done"],
++            "fact_ids": ["f-a"],
++            "blockers": [],
++        }
++        server = self._server([first])
++        try:
++            provider = OllamaProvider(
++                "local",
++                f"http://127.0.0.1:{server.server_port}",
++                {"decision": "fixture-model"},
++                high_risk_allowed=True,
++                allow_sensitive_payload=True,
++            )
++            with tempfile.TemporaryDirectory() as temp:
++                call_dir = Path(temp)
++                with mock.patch("workspace.providers.DEFAULT_DECISION_REQUEST_MAX_BYTES", 4096), mock.patch(
++                    "workspace.providers._compact_protocol_repair_hint", return_value="x" * 5000
++                ):
++                    with self.assertRaises(ProviderProtocolError):
++                        provider.call_json(
++                            purpose="decision",
++                            system_prompt="strict",
++                            user_payload={"facts": []},
++                            response_contract=decision_response_contract(
++                                ["f-a", "f-b"],
++                                ["a.txt", "b.txt"],
++                                [],
++                                ["launch_activity"],
++                                ["done"],
++                                ["a.txt", "b.txt"],
++                                ["f-a", "f-b"],
++                            ),
++                            call_dir=call_dir,
++                        )
++                summary = json.loads((call_dir / "attempt-summary.json").read_text(encoding="utf-8"))
++                self.assertEqual(summary["status"], "BLOCKED_PROVIDER_PROTOCOL")
++                self.assertEqual(len(summary["attempts"]), 2)
++                self.assertEqual(summary["attempts"][0]["attempt"], 1)
++                self.assertEqual(summary["attempts"][1]["attempt"], 2)
++                self.assertEqual(summary["attempts"][1]["kind"], "request_too_large")
++                self.assertTrue((call_dir / "protocol-error.json").is_file())
++                self.assertTrue((call_dir / "retry-2" / "request-boundary-error.json").is_file())
++        finally:
++            server.shutdown()
++            server.server_close()
++
+     def test_exact_failed_decide_transaction_is_archived_before_redraw(self):
+         with tempfile.TemporaryDirectory() as temp:
+             root = Path(temp)
+@@ -220,7 +278,7 @@
+                 "status": "BLOCKED_PROVIDER_PROTOCOL",
+                 "kind": "request_too_large",
+                 "attempt": 2,
+-                "request_sha256": "e" * 64,
++                "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+                 "request_bytes": 15550,
+                 "max_request_bytes": 14336,
+             })
+@@ -237,7 +295,13 @@
+                 "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+                 "code": "PROVIDER_PROTOCOL",
+                 "message": "Provider request exceeds the configured byte boundary.",
+-                "details": {"kind": "request_too_large", "attempt": 2},
++                "details": {
++                    "kind": "request_too_large",
++                    "attempt": 2,
++                    "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
++                    "request_bytes": 15550,
++                    "max_request_bytes": 14336,
++                },
+             }
+             atomic_write_json(task_root / "failure.json", state.failure)
+             orchestrator._state_store(task_root).save(state)
+@@ -257,9 +321,126 @@
+             receipt = json.loads((task_root / "decision_retry_current.json").read_text(encoding="utf-8"))
+             self.assertEqual(receipt["retry_request_bytes"], 15550)
+             self.assertEqual(receipt["retry_request_max_bytes"], 14336)
++            self.assertEqual(receipt["recovery_basis"], "per-attempt-files-and-state-signature")
+             self.assertTrue(Path(receipt["archive_path"]).is_dir())
+             self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
+ 
+ 
++    def test_exact_failed_decide_recovers_from_durable_state_signature_when_old_attempt_files_are_absent(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            fixture = integration_fixture.OrchestratorIntegrationTests()
++            owner, config, profile_path, request_path, runtime, provider, router = fixture._fixture(root, adopt=True)
++            request_data = json.loads(request_path.read_text(encoding="utf-8"))
++            owner_state = GitRepository(owner).inspect()
++            request_data["goal"] = "Reconcile the exact current dirty fixture baseline into one verified clean Git commit."
++            request_data["required_git_head"] = owner_state.head
++            request_data["required_status_sha256"] = owner_state.status_sha256
++            request_data["required_file_sha256"]["app.txt"] = sha256_bytes((owner / "app.txt").read_bytes())
++            request_path.write_text(json.dumps(request_data), encoding="utf-8")
++
++            orchestrator = WorkspaceOrchestrator(config, router=router)
++            state = orchestrator.start(profile_path, request_path)
++            task_root = Path(state.task_root)
++            for relative in ["contract", "candidate", "decision", "provider_calls/decision"]:
++                path = task_root / relative
++                if path.is_dir():
++                    import shutil
++                    shutil.rmtree(path)
++                elif path.exists():
++                    path.unlink()
++            state.completed_phases = ["UNDERSTAND"]
++            state.current_phase = "DECIDE"
++            state.verdict = "BLOCKED_PROVIDER_PROTOCOL"
++            state.contract_path = None
++            state.contract_sha256 = None
++            state.approval_path = None
++            state.completed_side_effects = []
++            state.decision = {}
++            state.failure = {
++                "phase": "DECIDE",
++                "verdict": "BLOCKED_PROVIDER_PROTOCOL",
++                "code": "PROVIDER_PROTOCOL",
++                "message": "Provider request exceeds the configured byte boundary.",
++                "details": {
++                    "status": "BLOCKED_PROVIDER_PROTOCOL",
++                    "kind": "request_too_large",
++                    "attempt": 2,
++                    "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
++                    "request_bytes": 15550,
++                    "max_request_bytes": 14336,
++                },
++            }
++            atomic_write_json(task_root / "failure.json", state.failure)
++            orchestrator._state_store(task_root).save(state)
++            checkpoints = state.evidence["checkpointed_chunks"]
++            facts = state.evidence["fact_count"]
++
++            reopened = orchestrator.prepare_required_target_plan(
++                state.task_id,
++                "Archive the exact owner-checklist retry identified by its durable request seal.",
++            )
++            self.assertEqual(reopened.current_phase, "DECIDE")
++            self.assertEqual(reopened.verdict, Verdict.PENDING.value)
++            self.assertIsNone(reopened.failure)
++            self.assertEqual(reopened.evidence["checkpointed_chunks"], checkpoints)
++            self.assertEqual(reopened.evidence["fact_count"], facts)
++            receipt = json.loads((task_root / "decision_retry_current.json").read_text(encoding="utf-8"))
++            self.assertEqual(receipt["recovery_basis"], "exact-state-boundary-signature")
++            self.assertFalse(receipt["first_protocol_error_present"])
++            self.assertFalse(receipt["retry_boundary_error_present"])
++            self.assertEqual(receipt["retry_request_sha256"], "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b")
++            self.assertTrue(Path(receipt["archive_path"]).is_dir())
++            self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
++
++    def test_missing_attempt_files_with_wrong_state_signature_fail_closed(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            fixture = integration_fixture.OrchestratorIntegrationTests()
++            owner, config, profile_path, request_path, runtime, provider, router = fixture._fixture(root, adopt=True)
++            request_data = json.loads(request_path.read_text(encoding="utf-8"))
++            owner_state = GitRepository(owner).inspect()
++            request_data["required_git_head"] = owner_state.head
++            request_data["required_status_sha256"] = owner_state.status_sha256
++            request_data["required_file_sha256"]["app.txt"] = sha256_bytes((owner / "app.txt").read_bytes())
++            request_path.write_text(json.dumps(request_data), encoding="utf-8")
++            orchestrator = WorkspaceOrchestrator(config, router=router)
++            state = orchestrator.start(profile_path, request_path)
++            task_root = Path(state.task_root)
++            for relative in ["contract", "candidate", "decision", "provider_calls/decision"]:
++                path = task_root / relative
++                if path.is_dir():
++                    import shutil
++                    shutil.rmtree(path)
++                elif path.exists():
++                    path.unlink()
++            state.completed_phases = ["UNDERSTAND"]
++            state.current_phase = "DECIDE"
++            state.verdict = "BLOCKED_PROVIDER_PROTOCOL"
++            state.contract_path = None
++            state.contract_sha256 = None
++            state.completed_side_effects = []
++            state.failure = {
++                "phase": "DECIDE",
++                "verdict": "BLOCKED_PROVIDER_PROTOCOL",
++                "code": "PROVIDER_PROTOCOL",
++                "message": "Provider request exceeds the configured byte boundary.",
++                "details": {
++                    "kind": "request_too_large",
++                    "attempt": 2,
++                    "request_sha256": "0" * 64,
++                    "request_bytes": 15550,
++                    "max_request_bytes": 14336,
++                },
++            }
++            atomic_write_json(task_root / "failure.json", state.failure)
++            orchestrator._state_store(task_root).save(state)
++            before = (task_root / "state.json").read_bytes()
++            with self.assertRaises(ContractError):
++                orchestrator.prepare_required_target_plan(state.task_id, "Wrong seal must block.")
++            self.assertEqual((task_root / "state.json").read_bytes(), before)
++            self.assertEqual((owner / "app.txt").read_text(encoding="utf-8"), "before\n")
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/workspace/construction_site.py g4_stage5_fix_work/W7/workspace/construction_site.py
+--- g4_stage5_fix_base/W7/workspace/construction_site.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/workspace/construction_site.py	2026-08-02 19:19:14.903140415 +0000
+@@ -8,6 +8,7 @@
+ 
+ from __future__ import annotations
+ 
++import json
+ import locale
+ import os
+ import queue
+@@ -113,6 +114,68 @@
+     return None
+ 
+ 
++def _last_failure_payload(text: str) -> Optional[dict]:
++    """Return the last machine-readable failure object from one stage output."""
++
++    decoder = json.JSONDecoder()
++    candidates: list[dict] = []
++    for index, character in enumerate(text):
++        if character != "{":
++            continue
++        try:
++            value, _ = decoder.raw_decode(text[index:])
++        except (json.JSONDecodeError, TypeError):
++            continue
++        if isinstance(value, dict) and (
++            value.get("success") is False
++            or value.get("code")
++            or str(value.get("verdict", "")).startswith("BLOCKED")
++        ):
++            candidates.append(value)
++    return candidates[-1] if candidates else None
++
++
++def _plain_failure_lines(kind: str, payload: Optional[dict]) -> list[str]:
++    if not payload:
++        return [
++            "    [SAFE STOP] This stage returned a failure without a readable summary.",
++            "    The exact raw output is preserved in the technical session log.",
++            "    No later stage was allowed to start.",
++        ]
++
++    code = str(payload.get("code", "UNKNOWN_BLOCKER"))
++    message = str(payload.get("message", "The stage did not pass.")).strip()
++    details = payload.get("details", {}) if isinstance(payload.get("details"), dict) else {}
++    lines = ["    [SAFE STOP] " + message]
++    if kind == "recovery" and message == "Failed-DECIDE recovery evidence is incomplete.":
++        lines = [
++            "    [SAFE STOP] The cleanup gate looked for two old planning receipts at fixed paths,",
++            "    but those per-attempt files were not present in the preserved task folder.",
++            "    Nothing was archived or cleared; the app and completed inspection stayed untouched.",
++        ]
++    elif kind == "recovery" and "owner-checklist retry failure" in message:
++        lines = [
++            "    [SAFE STOP] The cleanup gate could not prove that this is the exact failed owner-checklist retry.",
++            "    Nothing was archived or cleared; the app and completed inspection stayed untouched.",
++        ]
++    if details:
++        readable = []
++        for key in (
++            "first_protocol_error_exists",
++            "retry_boundary_error_exists",
++            "request_bytes",
++            "max_request_bytes",
++            "request_sha256",
++        ):
++            if key in details:
++                readable.append(f"{key}={details[key]}")
++        if readable:
++            lines.append("    Evidence: " + "; ".join(readable))
++    lines.append(f"    Technical blocker: {code}")
++    lines.append("    No later stage was allowed to start.")
++    return lines
++
++
+ def _run_command(
+     *,
+     title: str,
+@@ -159,6 +222,7 @@
+     started = time.monotonic()
+     last_visible = started
+     seen: set[str] = set()
++    captured: list[str] = []
+     reader_done = False
+ 
+     while not reader_done or process.poll() is None or not output_queue.empty():
+@@ -169,6 +233,7 @@
+         if item is None:
+             reader_done = True
+         elif item:
++            captured.append(item)
+             raw_log.write(item)
+             raw_log.flush()
+             friendly = _friendly_line(kind, item, seen)
+@@ -186,8 +251,9 @@
+     raw_log.flush()
+     if returncode not in set(int(item) for item in allowed_returncodes):
+         print()
+-        print("    WORK STOPPED SAFELY.")
+-        print("    The current stage did not pass, so no later stage was allowed to start.")
++        payload = _last_failure_payload("".join(captured))
++        for line in _plain_failure_lines(kind, payload):
++            print(line)
+     return returncode
+ 
+ 
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/workspace/live_progress.py g4_stage5_fix_work/W7/workspace/live_progress.py
+--- g4_stage5_fix_base/W7/workspace/live_progress.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/workspace/live_progress.py	2026-08-02 19:19:23.983140744 +0000
+@@ -207,6 +207,29 @@
+             lines.append("The first draft was rejected, so one strictly bounded correction attempt is running.")
+         return lines
+ 
++    if action_key == "validated response":
++        purpose = str(data.get("purpose", "work")).casefold()
++        descriptions = {
++            "decision": "The planner finished the repair map, and its structured draft passed the first safety check.",
++            "implementation": "The repair worker finished the bounded edit draft, and its structure passed the first safety check.",
++            "review": "The second inspector finished its report, and the report structure passed the safety check.",
++            "facts": "The evidence reader finished this page without dropping the required records.",
++            "selection": "The evidence reader finished selecting the smallest relevant file set.",
++        }
++        lines.append(descriptions.get(purpose, "The local worker finished its structured assignment successfully."))
++        return lines
++
++    if action_key == "response rejected":
++        purpose = str(data.get("purpose", "work")).casefold()
++        descriptions = {
++            "decision": "The planner's first draft did not satisfy the locked repair checklist.",
++            "implementation": "The bounded edit draft did not satisfy the exact file-and-line contract.",
++            "review": "The inspector report did not satisfy the independent-review contract.",
++        }
++        lines.append(descriptions.get(purpose, "The local worker's first draft did not pass deterministic validation."))
++        lines.append("The rejected draft is preserved as evidence before any bounded correction attempt.")
++        return lines
++
+     if action_key == "connection established":
+         lines.append("The local worker is connected and actively working on this laptop.")
+         return lines
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/workspace/orchestrator.py g4_stage5_fix_work/W7/workspace/orchestrator.py
+--- g4_stage5_fix_base/W7/workspace/orchestrator.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/workspace/orchestrator.py	2026-08-02 19:18:34.895138969 +0000
+@@ -112,6 +112,10 @@
+ from .state_store import StateStore
+ from .live_progress import event as live_event
+ 
++_GATE4_OWNER_CHECKLIST_RETRY_SHA256 = "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b"
++_GATE4_OWNER_CHECKLIST_RETRY_BYTES = 15550
++_GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES = 14336
++
+ _SUPPORTED_DEVICE_ACTIONS = {
+     "launch_activity",
+     "wait",
+@@ -599,32 +603,68 @@
+         decision_calls = task_root / "provider_calls" / "decision"
+         first_error_path = decision_calls / "protocol-error.json"
+         retry_boundary_path = decision_calls / "retry-2" / "request-boundary-error.json"
+-        if not first_error_path.is_file() or not retry_boundary_path.is_file():
++        failure_path = task_root / "failure.json"
++        if not failure_path.is_file():
++            raise ContractError("Failed-DECIDE recovery requires the durable failure receipt.")
++        durable_failure = load_json(failure_path)
++        if not isinstance(durable_failure, Mapping) or canonical_json_bytes(durable_failure) != canonical_json_bytes(state.failure):
++            raise ContractError("Failed-DECIDE recovery state and durable failure receipt do not match exactly.")
++
++        state_boundary = state.failure.get("details", {})
++        if not isinstance(state_boundary, Mapping):
++            state_boundary = {}
++        exact_state_signature = (
++            state_boundary.get("kind") == "request_too_large"
++            and int(state_boundary.get("attempt", 0) or 0) == 2
++            and str(state_boundary.get("request_sha256", "")).casefold()
++                == _GATE4_OWNER_CHECKLIST_RETRY_SHA256
++            and int(state_boundary.get("request_bytes", 0) or 0)
++                == _GATE4_OWNER_CHECKLIST_RETRY_BYTES
++            and int(state_boundary.get("max_request_bytes", 0) or 0)
++                == _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES
++        )
++
++        first_error = load_json(first_error_path) if first_error_path.is_file() else None
++        retry_boundary = load_json(retry_boundary_path) if retry_boundary_path.is_file() else None
++        first_message = str(first_error.get("message", "")) if isinstance(first_error, Mapping) else ""
++        file_evidence_matches = (
++            isinstance(first_error, Mapping)
++            and "goal_achieved_condition" in first_message
++            and "controller-required" in first_message
++            and isinstance(retry_boundary, Mapping)
++            and retry_boundary.get("kind") == "request_too_large"
++            and int(retry_boundary.get("attempt", 0) or 0) == 2
++            and str(retry_boundary.get("request_sha256", "")).casefold()
++                == _GATE4_OWNER_CHECKLIST_RETRY_SHA256
++            and int(retry_boundary.get("request_bytes", 0) or 0)
++                == _GATE4_OWNER_CHECKLIST_RETRY_BYTES
++            and int(retry_boundary.get("max_request_bytes", 0) or 0)
++                == _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES
++        )
++        if not file_evidence_matches and not exact_state_signature:
+             raise ContractError(
+-                "Failed-DECIDE recovery evidence is incomplete.",
++                "Failed-DECIDE recovery does not match the exact owner-checklist retry failure.",
+                 details={
+                     "first_protocol_error_exists": first_error_path.is_file(),
+                     "retry_boundary_error_exists": retry_boundary_path.is_file(),
++                    "state_boundary": dict(state_boundary),
++                    "required_request_sha256": _GATE4_OWNER_CHECKLIST_RETRY_SHA256,
++                    "required_request_bytes": _GATE4_OWNER_CHECKLIST_RETRY_BYTES,
++                    "required_max_request_bytes": _GATE4_OWNER_CHECKLIST_RETRY_MAX_BYTES,
+                 },
+             )
+-        first_error = load_json(first_error_path)
+-        retry_boundary = load_json(retry_boundary_path)
+-        first_message = str(first_error.get("message", "")) if isinstance(first_error, Mapping) else ""
+-        if "goal_achieved_condition" not in first_message or "controller-required" not in first_message:
+-            raise ContractError(
+-                "Failed-DECIDE recovery does not match the exact incomplete owner-checklist failure.",
+-                details={"first_protocol_message": first_message},
+-            )
+-        if (
+-            not isinstance(retry_boundary, Mapping)
+-            or retry_boundary.get("kind") != "request_too_large"
+-            or int(retry_boundary.get("request_bytes", 0) or 0)
+-                <= int(retry_boundary.get("max_request_bytes", 0) or 0)
+-        ):
+-            raise ContractError(
+-                "Failed-DECIDE recovery does not match the exact oversized protocol-repair retry.",
+-                details={"retry_boundary": retry_boundary},
+-            )
++
++        # A retry with attempt=2 can only be constructed after an attempt-1 deterministic
++        # protocol rejection. The exact request seal above identifies the real owner-checklist
++        # retry even when the old per-attempt files were not retained by the earlier release.
++        recovery_basis = (
++            "per-attempt-files-and-state-signature"
++            if file_evidence_matches and exact_state_signature
++            else "per-attempt-files"
++            if file_evidence_matches
++            else "exact-state-boundary-signature"
++        )
++        retry_boundary_record = dict(retry_boundary) if isinstance(retry_boundary, Mapping) else dict(state_boundary)
+ 
+         owner_root = Path(profile.project_root).resolve()
+         owner_state = GitRepository(owner_root).inspect()
+@@ -654,7 +694,7 @@
+         archive_root = task_root / "decision_retry_archives"
+         archive_root.mkdir(parents=True, exist_ok=True)
+         sequence = len([item for item in archive_root.iterdir() if item.is_dir() and item.name.startswith("retry-")]) + 1
+-        boundary_sha = str(retry_boundary.get("request_sha256", ""))
++        boundary_sha = str(retry_boundary_record.get("request_sha256", ""))
+         suffix = boundary_sha[:12] if boundary_sha else f"attempt-{state.phase_attempts.get(Phase.DECIDE.value, 0)}"
+         archive = archive_root / f"retry-{sequence:03d}-{suffix}"
+         if archive.exists():
+@@ -698,11 +738,15 @@
+             "owner_git_head": owner_state.head,
+             "owner_status_sha256": owner_state.status_sha256,
+             "owner_index_sha256": owner_state.index_sha256,
+-            "first_protocol_error_sha256": sha256_file(first_error_path),
+-            "retry_boundary_error_sha256": sha256_file(retry_boundary_path),
++            "recovery_basis": recovery_basis,
++            "first_protocol_error_present": first_error_path.is_file(),
++            "retry_boundary_error_present": retry_boundary_path.is_file(),
++            "first_protocol_error_sha256": sha256_file(first_error_path) if first_error_path.is_file() else None,
++            "retry_boundary_error_sha256": sha256_file(retry_boundary_path) if retry_boundary_path.is_file() else None,
++            "durable_failure_sha256": sha256_file(failure_path),
+             "retry_request_sha256": boundary_sha or None,
+-            "retry_request_bytes": int(retry_boundary.get("request_bytes", 0) or 0),
+-            "retry_request_max_bytes": int(retry_boundary.get("max_request_bytes", 0) or 0),
++            "retry_request_bytes": int(retry_boundary_record.get("request_bytes", 0) or 0),
++            "retry_request_max_bytes": int(retry_boundary_record.get("max_request_bytes", 0) or 0),
+             "preserved_understand_checkpoint_count": int(state.evidence.get("checkpointed_chunks", 0)),
+             "preserved_fact_count": int(state.evidence.get("fact_count", 0)),
+             "copied_active_items": copied,
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.patch' '--exclude=workspace_file_map.json' '--exclude=source_index.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' g4_stage5_fix_base/W7/workspace/providers.py g4_stage5_fix_work/W7/workspace/providers.py
+--- g4_stage5_fix_base/W7/workspace/providers.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_stage5_fix_work/W7/workspace/providers.py	2026-08-02 19:18:47.207139414 +0000
+@@ -925,7 +925,10 @@
+                     "max_request_bytes": decision_boundary,
+                 }
+                 atomic_write_json(attempt_dir / "request-boundary-error.json", boundary_record)
+-                atomic_write_json(call_dir / "attempt-summary.json", {"attempts": [boundary_record], "status": "BLOCKED_PROVIDER_PROTOCOL"})
++                atomic_write_json(
++                    call_dir / "attempt-summary.json",
++                    {"attempts": [*attempts, boundary_record], "status": "BLOCKED_PROVIDER_PROTOCOL"},
++                )
+                 raise ProviderProtocolError(
+                     "Provider request exceeds the configured byte boundary.",
+                     details=boundary_record,
+@@ -1187,6 +1190,10 @@
+             }
+             attempts.append(error_record)
+             atomic_write_json(attempt_dir / "protocol-error.json", error_record)
++            atomic_write_json(
++                call_dir / "attempt-summary.json",
++                {"attempts": attempts, "status": "RETRYING_PROVIDER_PROTOCOL"},
++            )
+             live_event(
+                 "LOCAL MODEL",
+                 "response rejected",

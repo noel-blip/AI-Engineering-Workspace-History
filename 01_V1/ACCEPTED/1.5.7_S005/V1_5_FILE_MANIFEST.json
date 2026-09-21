@@ -1,0 +1,49 @@
+{
+  "release": "AI Engineering Workspace v1.5 Desktop Lifecycle Hardening",
+  "files": {
+    "main.py": {
+      "sha256": "E606D0100D6954C063595D6CC98E0C040469BD723755E318013C220E6BB9F635",
+      "size_bytes": 15522
+    },
+    "core/execution_engine.py": {
+      "sha256": "16B77EE9CBE3C3837FC2B189B0D492B130403966427A2E8653A8A2966BD2D03F",
+      "size_bytes": 46464
+    },
+    "engines/code_review_engine.py": {
+      "sha256": "3050221D4C3ADC949DFD7267EF33CDD9761DEA6078A285FA3CEAF5A6E88BED7B",
+      "size_bytes": 19402
+    },
+    "engines/implementation_engine.py": {
+      "sha256": "B68BAD9E69899151DE74515774771F141091776E7481C1C1A6633C6AD8A2BAB9",
+      "size_bytes": 23675
+    },
+    "engines/verification_engine.py": {
+      "sha256": "B4EA079AB7262FE70CA55C4676429B12E798A71EC46C1A40BCDA296C553E875D",
+      "size_bytes": 24885
+    },
+    "engines/evaluation_engine.py": {
+      "sha256": "3DD09C1D33416CC02DF3BE4129699D92755C28D31B763E05CFDA9BF337E616FA",
+      "size_bytes": 33463
+    },
+    "engines/learning_engine.py": {
+      "sha256": "DDCD7E6BBCD64E9BE5219BE6C93A8E3B959B230B5BABF151232E0D9CCCF2A3F4",
+      "size_bytes": 79960
+    },
+    "support/build_task_resolver.py": {
+      "sha256": "8634DE0C454032B9D418688E3FFCC7FD695CDCAAA2045315EC17BC0593CF0162",
+      "size_bytes": 8096
+    },
+    "support/git_engine.py": {
+      "sha256": "E80B82E535B74FD7AEC207B7665B8BC40A73354B053AFE986CFDC3808E9C2EE0",
+      "size_bytes": 12969
+    },
+    "workspace_acceptance_test.py": {
+      "sha256": "B6D7A048CD187BC659721E49A612B6E58C38307BF06A345524BFE8E55405DF7A",
+      "size_bytes": 17538
+    },
+    "V1_5_APPLY_AND_TEST.txt": {
+      "sha256": "39FE4CA0CC4FC359FC4B0BE02CEA0902C02F8BFA866A6BC91B4398F3A55B7A4B",
+      "size_bytes": 1241
+    }
+  }
+}

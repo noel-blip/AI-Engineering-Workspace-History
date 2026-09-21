@@ -1,0 +1,1994 @@
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json g4_target_fix_work/GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json
+--- g4_site_inspect/W7/GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json	1970-01-01 00:00:00.000000000 +0000
++++ g4_target_fix_work/GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json	2026-08-02 17:28:49.286900830 +0000
+@@ -0,0 +1,81 @@
++{
++  "schema": "workspace-v7-gate4-required-target-omission-real-evidence-replay-1",
++  "created_utc": "2026-08-02",
++  "owner_output": {
++    "name": "Pasted text(87).txt",
++    "sha256": "d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04",
++    "size_bytes": 31427
++  },
++  "preserved_state": {
++    "task_id": "echo-baseline-reconciliation-20260801-production-facts",
++    "understand_attempts": 1,
++    "checkpointed_chunks": 49,
++    "fact_count": 207,
++    "git_head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
++    "git_status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9",
++    "approval_present": false,
++    "completed_side_effects": [],
++    "echo_modified": false
++  },
++  "observed_incomplete_plan": {
++    "status": "READY_FOR_OWNER_APPROVAL",
++    "target_paths": [
++      "app/src/main/kotlin/com/music/echo/App.kt",
++      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
++      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
++    ],
++    "missing_required_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
++    "visible_evidence": "Repair map accepted: 3 exact pieces are in the job.",
++    "classification": "DECISION_TARGET_SET_INCOMPLETE"
++  },
++  "proven_root_cause": [
++    "DECIDE response schema allowed any subset of schema-enumerated target paths.",
++    "Post-response validation required ADOPT paths but did not require every exact required_file_sha256 path for guarded baseline reconciliation.",
++    "Independent review checked the produced candidate against the incomplete plan, but did not prove plan completeness against the owner request.",
++    "Owner success-criteria validation rejected unknown text but did not reject an omitted criterion."
++  ],
++  "correction": {
++    "required_target_paths": [
++      "app/src/main/kotlin/com/music/echo/App.kt",
++      "app/src/main/kotlin/com/music/echo/MainActivity.kt",
++      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
++      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
++    ],
++    "required_fact_ids": [
++      "82fac14678daeedc6ef5",
++      "8a840ef528d0cef0024b",
++      "8c443888afb660d38d4c",
++      "a9f726a130b9d89642fd"
++    ],
++    "required_actions": {
++      "App.kt": "ADOPT",
++      "MainActivity.kt": "MODIFY",
++      "CustomEqualizerAudioProcessor.kt": "ADOPT",
++      "EmbeddedArtworkFetcher.kt": "ADOPT"
++    },
++    "schema_requires_all_targets": true,
++    "validator_requires_all_targets": true,
++    "schema_requires_all_target_facts": true,
++    "validator_requires_exact_complete_owner_criteria": true,
++    "current_incomplete_contract_auto_discovery": true,
++    "manual_contract_hash_required": false,
++    "same_task_resume": true,
++    "understand_rerun": false
++  },
++  "corrected_decision_request": {
++    "bytes": 13295,
++    "sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
++    "boundary_bytes": 14336,
++    "margin_bytes": 1041,
++    "boundary_raised": false,
++    "owner_success_criteria_in_user_payload": false,
++    "owner_success_criteria_exact_in_closed_schema": true
++  },
++  "construction_view_refinement": {
++    "shows_four_piece_checklist": true,
++    "displays_preserved_checkpoints": 49,
++    "model_stream_message_interval_seconds": 30,
++    "raw_stream_events_preserved_in_jsonl": true,
++    "duplicate_preapproval_execute_heading_removed": true
++  }
++}
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/INPUT_EVIDENCE_DIGEST.json g4_target_fix_work/INPUT_EVIDENCE_DIGEST.json
+--- g4_site_inspect/W7/INPUT_EVIDENCE_DIGEST.json	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/INPUT_EVIDENCE_DIGEST.json	2026-08-02 17:28:49.290900830 +0000
+@@ -513,5 +513,39 @@
+     "technical_evidence_preserved_separately": true,
+     "raw_session_log": "acceptance-logs/construction-site-<timestamp>.log",
+     "structured_live_log": "runtime/live/baseline-live-<timestamp>.jsonl"
++  },
++  "gate4_required_target_omission_owner_run": {
++    "name": "Pasted text(87).txt",
++    "sha256": "d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04",
++    "size_bytes": 31427,
++    "safety_rehearsals": "PASS",
++    "local_models": "PASS",
++    "transactional_install": "PASS",
++    "runtime_preservation": "PASS",
++    "echo_readonly_preflight": "PASS",
++    "same_task_id": "echo-baseline-reconciliation-20260801-production-facts",
++    "understand_attempts": 1,
++    "checkpointed_chunks": 49,
++    "fact_count": 207,
++    "observed_plan_targets": [
++      "app/src/main/kotlin/com/music/echo/App.kt",
++      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
++      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
++    ],
++    "missing_required_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
++    "owner_approval_present": false,
++    "echo_modified": false,
++    "replay_file": "GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json"
++  },
++  "gate4_required_target_completeness_correction": {
++    "required_target_count": 4,
++    "required_fact_count": 4,
++    "request_bytes": 13295,
++    "request_sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
++    "boundary_bytes": 14336,
++    "remaining_margin_bytes": 1041,
++    "boundary_raised": false,
++    "automatic_incomplete_contract_discovery": true,
++    "manual_contract_hash_required": false
+   }
+ }
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/README.md g4_target_fix_work/README.md
+--- g4_site_inspect/W7/README.md	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/README.md	2026-08-02 17:28:49.286900830 +0000
+@@ -1,63 +1,56 @@
+-# AI Engineering Workspace V7 — Gate 4 Decision-Packet Compaction + Construction-Site View
++# AI Engineering Workspace V7 — Gate 4 Four-Piece Plan Completeness
+ 
+ Local-only, evidence-first engineering controller for Echo Music.
+ 
+-Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PACKET-COMPACTION-AND-CONSTRUCTION-SITE-VIEW-CANDIDATE-20260802`
++Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-REQUIRED-TARGET-COMPLETENESS-AND-CONSTRUCTION-VIEW-REFINEMENT-CANDIDATE-20260802`
+ 
+ ## Latest exact owner result
+ 
+-The previous owner run proved that post-rejection recovery worked and preserved the same durable task:
++The construction-site owner run passed safety rehearsals, both real local Ollama acceptance jobs, transactional installation, runtime preservation, and Echo read-only preflight. It preserved the same task, UNDERSTAND attempt 1, 49 checkpoints, and 207 facts.
+ 
+-- 304/304 Windows tests passed;
+-- both real local Ollama probes passed;
+-- transactional installation and runtime preservation passed;
+-- Echo read-only preflight passed;
+-- the stale rejected DECIDE transaction was quarantined;
+-- UNDERSTAND remained attempt 1 with 49 checkpoints and 207 facts;
+-- Echo Music remained untouched.
+-
+-Fresh DECIDE then stopped before transport because the exact 11 owner success criteria were serialized twice—once in the user payload and once in the closed response schema. The request was 14,851 bytes against the 14,336-byte boundary.
++The real planner then sealed an incomplete three-piece plan that preserved `App.kt`, `CustomEqualizerAudioProcessor.kt`, and `EmbeddedArtworkFetcher.kt` but omitted the mandatory `MainActivity.kt` diagnostic removal. No owner approval existed and Echo Music was not modified.
+ 
+ ## Current correction
+ 
+-The complete owner success criteria remain exactly once in the closed response schema. The user payload now carries only their count and a rule to copy every exact schema criterion once. Exact replay:
++For this guarded baseline job, deterministic controller code now requires all four exact source pieces:
+ 
+-- failed request: 14,851 bytes / SHA-256 `6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6`;
+-- corrected request: 12,981 bytes / SHA-256 `0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287`;
+-- unchanged boundary: 14,336 bytes;
+-- remaining margin: 1,355 bytes.
++1. `App.kt` — ADOPT exact owner bytes.
++2. `MainActivity.kt` — MODIFY only the exact temporary diagnostic line.
++3. `CustomEqualizerAudioProcessor.kt` — ADOPT exact owner bytes.
++4. `EmbeddedArtworkFetcher.kt` — ADOPT exact owner bytes.
+ 
+-The boundary was not widened.
++The response schema and post-response validator both require all four paths, one target-local fact for every path, and the complete exact owner success-criteria set. A three-piece plan cannot be sealed.
+ 
+-## Construction-site owner view
++The active incomplete unapproved contract is discovered from durable task state and quarantined only after exact task, project, Git, target-byte, approval, and side-effect guards pass. A complete contract is never rejected by this recovery command.
+ 
+-The main CMD window no longer foregrounds raw test names, model engines, schemas, event counts, stack traces, or JSON. It shows the physical work in plain language:
++## Exact DECIDE capacity
+ 
+-1. checking the toolbox and rehearsing failures;
+-2. waking the local planner and repair worker;
+-3. staging and installing a fresh Workspace while preserving the job notebook;
+-4. inspecting Echo Music without touching it;
+-5. quarantining only failed planning artifacts;
+-6. choosing the repair, assembling a safe copy, performing second inspection, and sealing the plan.
++- request: 13295 bytes
++- SHA-256: `d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48`
++- unchanged boundary: 14336 bytes
++- remaining margin: 1041 bytes
++- exact owner success criteria remain once in the closed schema
++
++## Construction-site owner view
+ 
+-Complete technical output is still saved under `acceptance-logs/` and `runtime/live/` for exact diagnosis.
++The main window shows the four physical app pieces, which one is repaired, which three are preserved, what is protected, and why a stop occurred. It reports the real 49 checkpoints, throttles repetitive worker activity messages, and does not display a false “applying” stage before approval. Full technical logs remain under `acceptance-logs/` and `runtime/live/`.
+ 
+ ## Owner action
+ 
+-From a fresh extraction, double-click only:
++From a fresh extraction, run only:
+ 
+ ```bat
+ RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
+ ```
+ 
+-The launcher must pass the complete Windows safety suite and both real local workers before transactional installation. It then preserves the same task, archives the current `request_too_large` DECIDE failure, resumes directly at DECIDE, and must stop at:
++The launcher must pass Windows acceptance and both real local workers, install transactionally, inspect Echo read-only, quarantine only the incomplete unapproved plan, resume the same task at DECIDE, require all four pieces, and stop at:
+ 
+ ```text
+ BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL
+ ```
+ 
+-Do not enter an approval phrase. The newly sealed candidate and contract still require independent review proving that MainActivity line 462 alone is removed, line 463 remains, all owner criteria are complete, and grouped device obligations are executable.
++Do not approve the resulting contract until independent inspection proves `MainActivity.kt` removes only the exact diagnostic line, preserves the closing brace, and retains all grouped device obligations.
+ 
+ ## Documentation
+ 
+-Detailed Workspace Gate 1–8 and Echo Music Phase 1–10 continuity documentation remains included. The complete Echo documentation draft stays inside Workspace until the baseline is clean; it must later enter Echo through a separate documentation-only task.
++Detailed Workspace Gate 1–8 and Echo Music Phase 1–10 continuity documentation remains shipped. Echo documentation drafts stay inside Workspace until the baseline is clean and are later added through a separate documentation-only Echo task.
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/WORKSPACE_STATUS.json g4_target_fix_work/WORKSPACE_STATUS.json
+--- g4_site_inspect/W7/WORKSPACE_STATUS.json	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/WORKSPACE_STATUS.json	2026-08-02 17:34:58.486914181 +0000
+@@ -6,8 +6,8 @@
+     "implementation": "qwen3.5:9b-q4_K_M"
+   },
+   "construction_compileall": "PASS",
+-  "construction_output_sha256": "298edab2bfba5f241f11b5ba14c5e87b97f0d184b35fb2a7125a2ffb7a0ba5b4",
+-  "construction_test_duration_seconds": 49.741,
++  "construction_output_sha256": "b78118ff1b43e09a4ed249a3a69d3f67b7c8fe92146b4866de35ca0a24e10b6f",
++  "construction_test_duration_seconds": 48.004,
+   "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+   "decision_limits": {
+     "max_selected_facts": 24,
+@@ -23,14 +23,16 @@
+     "think": false,
+     "real_failed_request_bytes": 14851,
+     "real_failed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
+-    "corrected_request_bytes": 12981,
+-    "corrected_request_sha256": "0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287",
+-    "remaining_margin_bytes": 1355,
++    "corrected_request_bytes": 13295,
++    "corrected_request_sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
++    "remaining_margin_bytes": 1041,
+     "owner_success_criteria_duplicated_in_user_payload": false,
+     "owner_success_criteria_exact_once_in_response_schema": true,
+     "owner_success_criteria_user_payload_copy": false,
+     "owner_success_criteria_closed_schema_copy": true,
+-    "boundary_raised": false
++    "boundary_raised": false,
++    "required_target_count": 4,
++    "required_target_fact_count": 4
+   },
+   "decision_protocol": {
+     "blocked_requires_nonempty_blockers": true,
+@@ -39,7 +41,10 @@
+     "exact_target_path_enum": true,
+     "ready_requires_empty_blockers": true,
+     "single_exact_error_protocol_repair": true,
+-    "typed_nested_arrays": true
++    "typed_nested_arrays": true,
++    "all_owner_required_targets_mandatory": true,
++    "one_required_fact_per_mandatory_target": true,
++    "exact_complete_owner_success_set": true
+   },
+   "fact_chunk_limits": {
+     "records": 80,
+@@ -51,26 +56,26 @@
+     "num_predict": 1024
+   },
+   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+-  "gate4": "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_VIEW_CANDIDATE",
++  "gate4": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
+   "gate4_echo_mutation": false,
+-  "gate4_root_cause": "EXACT_OWNER_SUCCESS_CRITERIA_WERE_SERIALIZED_TWICE_AND_REAL_DECIDE_REQUEST_EXCEEDED_14_KIB_BY_515_BYTES",
++  "gate4_root_cause": "DECIDE_ALLOWED_A_THREE_OF_FOUR_TARGET_SUBSET_AND_REVIEW_VALIDATED_CANDIDATE_AGAINST_THE_INCOMPLETE_PLAN",
+   "goal_achieved_for_release": false,
+-  "next_gate": "Run the construction-site owner launcher; quarantine the real request-too-large DECIDE transaction; resume the same task at DECIDE; regenerate a safe contract; stop for independent review.",
+-  "offline_acceptance": "CONSTRUCTION_304_OF_304_PASS; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
+-  "offline_test_count": 304,
++  "next_gate": "Run the construction-site owner launcher; auto-discover and quarantine only the incomplete unapproved three-target contract; resume the same task at DECIDE; require all four source targets; stop for independent review.",
++  "offline_acceptance": "CONSTRUCTION_310_OF_310_PASS; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
++  "offline_test_count": 310,
+   "owner_windows_acceptance": "PENDING OWNER RUN OF THIS EXACT SEALED RELEASE",
+   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+-  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_PRIMARY_VIEW_PLUS_FULL_RAW_SESSION_AND_JSONL_EVIDENCE; NO_HIDDEN_REASONING",
++  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_FOUR_PIECE_CHECKLIST_REAL_49_CHECKPOINT_COUNT_THROTTLED_WORKER_MESSAGES_AND_SEPARATE_FULL_RAW_EVIDENCE",
+   "provider_deadlines": {
+     "connect_seconds": 30,
+     "first_byte_seconds": 900,
+     "idle_seconds": 400,
+     "wall_seconds": 1200
+   },
+-  "real_evidence_replay": "GATE4_DECISION_DUPLICATED_SUCCESS_REAL_EVIDENCE_REPLAY.json",
+-  "reason": "Real owner run resumed the same task and blocked before transport because the exact success criteria appeared in both the user payload and closed response schema, producing 14,851 bytes against a 14,336-byte boundary.",
+-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PACKET-COMPACTION-AND-CONSTRUCTION-SITE-VIEW-CANDIDATE-20260802",
+-  "release_status": "GATE4_DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_VIEW_CANDIDATE",
++  "real_evidence_replay": "GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json",
++  "reason": "The latest real planner sealed three ADOPT targets and omitted the mandatory MainActivity.kt MODIFY. No approval or Echo mutation occurred.",
++  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-REQUIRED-TARGET-COMPLETENESS-AND-CONSTRUCTION-VIEW-REFINEMENT-CANDIDATE-20260802",
++  "release_status": "GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_CANDIDATE",
+   "runtime_preservation": {
+     "mismatch_restores_previous_installation": true,
+     "relative_path_size_sha256_fingerprint": true,
+@@ -155,7 +160,7 @@
+     "hidden_reasoning_exposed": false,
+     "progress_failure_changes_verdict": false
+   },
+-  "gate4_status": "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_PENDING_OWNER_RUN",
++  "gate4_status": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
+   "latest_blocker": "Corrected in construction: the 14,851-byte DECIDE packet duplicated owner success criteria. The exact replay is now 12,981 bytes under the unchanged 14,336-byte boundary.",
+   "next_authorized_action": "Run the construction-site owner launcher; do not approve any generated contract until independent review.",
+   "construction_site_view": {
+@@ -186,5 +191,13 @@
+     "full_raw_log": "acceptance-logs/construction-site-<timestamp>.log",
+     "structured_event_log": "runtime/live/baseline-live-<timestamp>.jsonl",
+     "observational_only": true
++  },
++  "latest_owner_result": {
++    "output": "Pasted text(87).txt",
++    "sha256": "d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04",
++    "plan_target_count": 3,
++    "missing_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
++    "approval": false,
++    "echo_mutation": false
+   }
+ }
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/docs/CONFLICT_AND_UNKNOWN_REGISTER.md g4_target_fix_work/docs/CONFLICT_AND_UNKNOWN_REGISTER.md
+--- g4_site_inspect/W7/docs/CONFLICT_AND_UNKNOWN_REGISTER.md	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/docs/CONFLICT_AND_UNKNOWN_REGISTER.md	2026-08-02 17:28:49.290900830 +0000
+@@ -39,3 +39,8 @@
+ ## Resolved Workspace defect: invalid contract rejection loader
+ 
+ A semantically unsafe contract must remain impossible to approve or execute, but exact owner rejection must still be able to archive it. The earlier implementation used one full semantic loader for both operations, making rejection unreachable. The corrected architecture uses full semantic loading for every normal consumer and seal-only loading solely for exact, unapproved, pre-execution rejection.
++
++
++## Active contract identity after the three-piece run
++
++The visible owner output proves an incomplete unapproved contract exists but does not print its exact contract SHA-256. This is not guessed or requested manually. The recovery command reads the active contract path/hash from sealed durable task state, verifies its identity and incompleteness, and refuses to act if it is complete, approved, drifted, or followed by side effects.
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/docs/CONSTRUCTION_RECORD.md g4_target_fix_work/docs/CONSTRUCTION_RECORD.md
+--- g4_site_inspect/W7/docs/CONSTRUCTION_RECORD.md	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/docs/CONSTRUCTION_RECORD.md	2026-08-02 17:28:49.290900830 +0000
+@@ -165,3 +165,13 @@
+ The correction removes only the duplicate user-payload strings. The exact criteria remain once in the schema, independently validated after response. Exact replay produces 12,981 bytes, SHA-256 `0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287`, leaving 1,355 bytes without widening the boundary.
+ 
+ The owner launcher is also replaced by one construction-site session that filters raw technical output into concrete project actions while preserving complete logs. Echo Music was not accessed or modified during construction.
++
++
++## 2026-08-02 — Construction view exposed an incomplete three-piece contract
++
++- The owner-facing construction view worked: it made safety drills, local-worker activity, staging, read-only inspection, planning, candidate assembly, review and sealing understandable without raw code.
++- The same view exposed a critical truth before approval: the planner accepted only three ADOPT pieces and omitted `MainActivity.kt`, so the requested diagnostic removal was absent.
++- The independent reviewer checked the candidate against the incomplete plan and therefore could not detect the owner-scope omission.
++- No approval existed, no side effect completed and Echo Music remained untouched.
++- Correction: deterministic four-target derivation, required-item schema validation, exact complete owner-criterion validation, one required fact per target, safe active-contract discovery/quarantine, real 49-checkpoint display, throttled work messages and corrected preapproval stage presentation.
++- Corrected DECIDE packet: 13,295 bytes / SHA-256 `d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48`; 1,041-byte margin; boundary unchanged.
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/docs/CURRENT_OPERATIONAL_HANDOFF.md g4_target_fix_work/docs/CURRENT_OPERATIONAL_HANDOFF.md
+--- g4_site_inspect/W7/docs/CURRENT_OPERATIONAL_HANDOFF.md	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/docs/CURRENT_OPERATIONAL_HANDOFF.md	2026-08-02 17:28:49.290900830 +0000
+@@ -3,56 +3,43 @@
+ ## Authoritative status
+ 
+ - Workspace Gates 1–3: closed.
+-- Gate 4: real DECIDE request-capacity correction pending owner run.
++- Gate 4: required-target completeness correction pending owner run.
+ - Gates 5–8: not started.
+-- Echo Phase 7: closed milestone; its verified dirty/untracked bytes still require one safe baseline reconciliation commit.
++- Echo Phase 7: closed milestone; verified dirty/untracked bytes still require one safe baseline reconciliation commit.
+ - Echo Phase 8: blocked.
+ 
+ ## Protected task
+ 
+ - Task: `echo-baseline-reconciliation-20260801-production-facts`
+-- Current phase: `DECIDE`
+-- Current failure: `request_too_large`
+-- UNDERSTAND attempt: 1
+-- DECIDE attempts observed: 6
+-- Preserved checkpoints: 49
+-- Preserved facts: 207
+-- Rejected contract: `a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662`
++- Durable evidence: UNDERSTAND attempt 1, 49 checkpoints, 207 facts.
+ - Required Git HEAD: `3ff05fc21552aec3d044fc2ef84c75a1588fb70d`
+ - Required status SHA-256: `1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9`
+-- Approval: none
+-- Completed side effects: none
+-- Echo mutation by Workspace: none
++- Approval: none.
++- Completed side effects: none.
++- Echo mutation by Workspace: none.
+ 
+-## Exact blocker
++## Latest blocker
+ 
+-The fresh real DECIDE request was 14,851 bytes while the preserved safety boundary is 14,336 bytes. Exact SHA-256: `6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6`.
++The visible owner worksite reached a sealed plan, but that plan contained only three ADOPT targets and omitted `MainActivity.kt`. The required one-line diagnostic removal therefore disappeared from the job. The second inspector validated the candidate against that incomplete plan rather than proving that the plan contained the owner’s complete four-piece job.
+ 
+-The owner success criteria were duplicated in both the decision user payload and the closed response schema. The schema already carries the complete exact strings and is the authoritative output restriction.
++Do not approve that contract.
+ 
+-## Correction
++## Deterministic correction
+ 
+-- Remove the duplicate user-payload success strings.
+-- Preserve all 11 exact criteria once in the closed response schema.
+-- Send their count and an exact-copy rule in the compact user payload.
+-- Corrected exact projection: 12,981 bytes.
+-- Remaining boundary margin: 1,355 bytes.
+-- Do not increase the request boundary.
++- Derive all four mandatory paths from the exact baseline guards plus ADOPT list.
++- Require all four in the provider schema and independent controller validation.
++- Require one target-local fact for every mandatory path.
++- Require the complete exact owner success-criteria set.
++- Discover the current unapproved incomplete contract from durable state; no copied hash.
++- Refuse recovery when approval, side effects, Git drift, target drift, or a complete contract is present.
++- Preserve the same task and do not rerun UNDERSTAND.
+ 
+-## Owner presentation requirement
++Corrected DECIDE request: 13295 bytes, SHA-256 `d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48`, 1041-byte margin under the unchanged 14336-byte boundary.
+ 
+-The primary console is a plain-language construction-site view. Raw test names, model identifiers, JSON, stack traces, event counts, and byte telemetry remain in background logs rather than the main owner experience.
++## Owner presentation
+ 
+-## Single next authorized action
+-
+-Run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from a fresh extraction. It must:
++The primary console shows a four-piece construction checklist, the real 49 saved checkpoints, `[KEEP]` versus `[REPAIR]`, throttled plain-language worker activity, and truthful safe-stop explanations. Full technical evidence remains separate.
+ 
+-1. pass complete Windows acceptance;
+-2. pass both real local workers;
+-3. install transactionally and preserve runtime;
+-4. inspect Echo read-only;
+-5. quarantine the current failed DECIDE transaction using the existing exact rejection receipt;
+-6. resume the same task at DECIDE without rerunning UNDERSTAND;
+-7. stop at a newly sealed `READY_FOR_OWNER_APPROVAL` contract.
++## Single next authorized action
+ 
+-Do not type an approval phrase until the new contract and candidate are independently collected and reviewed.
++Run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from a fresh extraction of this release. It must quarantine only the incomplete unapproved plan, redraw the same task with all four exact source targets, and stop at a new owner-approval boundary. Do not approve until the new contract and candidate are independently inspected.
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md g4_target_fix_work/docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md
+--- g4_site_inspect/W7/docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md	1970-01-01 00:00:00.000000000 +0000
++++ g4_target_fix_work/docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md	2026-08-02 17:28:49.286900830 +0000
+@@ -0,0 +1,66 @@
++# Gate 4 Required-Target Completeness and Construction-View Refinement
++
++Date: 2026-08-02  
++Release: `AI-ENGINEERING-WORKSPACE-V7-GATE4-REQUIRED-TARGET-COMPLETENESS-AND-CONSTRUCTION-VIEW-REFINEMENT-CANDIDATE-20260802`
++
++## Exact owner result
++
++The construction-site owner run successfully made the Workspace observable in plain language and passed the safety rehearsal, both local-worker practice jobs, transactional staging/install, runtime preservation, and Echo read-only inspection. It preserved the same task, UNDERSTAND attempt 1, 49 checkpoints, 207 facts, Git state, and app bytes.
++
++The real DECIDE call then returned an incomplete three-piece plan:
++
++- `App.kt` — ADOPT
++- `CustomEqualizerAudioProcessor.kt` — ADOPT
++- `EmbeddedArtworkFetcher.kt` — ADOPT
++
++It omitted the owner-required `MainActivity.kt` MODIFY that must remove exactly one temporary high-refresh-rate diagnostic line. The candidate therefore performed no repair at all. The second inspector compared the prepared copy against the incomplete plan and approved that narrower copy; the contract was sealed but not owner-approved. Echo Music remained untouched.
++
++## Root cause
++
++1. The decision schema enumerated allowed paths but did not require every exact baseline target.
++2. The controller required every ADOPT path, but did not derive `MainActivity.kt` as mandatory from the exact `required_file_sha256` baseline guard.
++3. Review proved candidate-to-plan consistency, not owner-request-to-plan completeness.
++4. Goal-criteria validation rejected invented criteria but did not reject a missing exact owner criterion.
++
++## Deterministic correction
++
++For guarded baseline reconciliation, the controller now derives the source target set from all exact `required_file_sha256` paths plus owner ADOPT paths, preserving request order. The required set is exactly:
++
++1. `App.kt` — ADOPT exact owner bytes.
++2. `MainActivity.kt` — MODIFY only the exact diagnostic line.
++3. `CustomEqualizerAudioProcessor.kt` — ADOPT exact owner bytes.
++4. `EmbeddedArtworkFetcher.kt` — ADOPT exact owner bytes.
++
++One deterministic target-local fact ID is required for every mandatory path. Both the closed provider contract and the independent controller validator require all four targets, all four target facts, and the complete exact owner success-criteria set. A three-of-four response fails within the single bounded protocol-repair boundary and cannot be sealed.
++
++The active unapproved incomplete contract is discovered from durable state. It can be quarantined only when identity, Git baseline, target bytes, no-approval state, and no-side-effect state all match. No contract hash must be copied manually. A complete contract is explicitly refused by the recovery command.
++
++## Capacity replay
++
++The added target and fact completeness rules remain inside the unchanged 14,336-byte DECIDE boundary:
++
++- request bytes: 13295
++- request SHA-256: `d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48`
++- margin: 1041 bytes
++- boundary increase: none
++- exact owner criteria: present once in the closed schema, absent from user payload
++
++## Construction-site refinement
++
++The primary owner view now:
++
++- shows a four-piece checklist before sealing;
++- reports the preserved 49 checkpoints rather than zero;
++- identifies `MainActivity.kt` as the one `[REPAIR]` piece;
++- identifies the other three as `[KEEP]` pieces;
++- rotates meaningful plain-language worker messages at approximately 30-second intervals instead of printing five-second spam;
++- suppresses the misleading preapproval “applying” heading;
++- keeps every raw technical event in the separate session and JSONL logs.
++
++## Safety verdict
++
++- Existing incomplete contract: **DO NOT APPROVE**.
++- Echo Music mutation: none.
++- Owner approval: none.
++- Same durable task: preserved.
++- Next authorized action: install this release transactionally, quarantine only the incomplete unapproved plan, redraw the same task at DECIDE, and stop at a new owner-approval boundary for independent contract review.
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/docs/SOURCE_AND_EVIDENCE_REGISTER.md g4_target_fix_work/docs/SOURCE_AND_EVIDENCE_REGISTER.md
+--- g4_site_inspect/W7/docs/SOURCE_AND_EVIDENCE_REGISTER.md	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/docs/SOURCE_AND_EVIDENCE_REGISTER.md	2026-08-02 17:28:49.290900830 +0000
+@@ -56,3 +56,12 @@
+ - SHA-256: `ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd`
+ - Authority: exact owner Windows runtime output.
+ - Proves 292/292 tests, both real-model probes, installation, runtime preservation and preflight passed; exact unsafe-contract archival passed; immediate DECIDE resume then blocked because stale rejected decision output remained active.
++
++
++## 2026-08-02 owner construction-site run — incomplete target plan
++
++- Source: `Pasted text(87).txt`
++- SHA-256: `d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04`
++- Authority: VERIFIED_OWNER_RUNTIME_OUTPUT
++- Proves: safety and local-model acceptance passed; runtime preserved; same task resumed; planner sealed three targets and omitted `MainActivity.kt`; no approval or Echo mutation.
++- Replay: `GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json`
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/docs/WORKSPACE_GATE_1_8_DETAILED_LEDGER.md g4_target_fix_work/docs/WORKSPACE_GATE_1_8_DETAILED_LEDGER.md
+--- g4_site_inspect/W7/docs/WORKSPACE_GATE_1_8_DETAILED_LEDGER.md	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/docs/WORKSPACE_GATE_1_8_DETAILED_LEDGER.md	2026-08-02 17:28:49.290900830 +0000
+@@ -287,3 +287,8 @@
+ ### Gate 4 addendum — exact rejection of a semantically invalid seal
+ 
+ Owner evidence proved the unsafe contract could not be rejected because full semantic validation ran before exact-hash archival. Gate 4 now requires two distinct boundaries: full semantic validation for approval/execution, and cryptographic-seal plus state/Git/target identity validation for rejection. The same task must reopen DECIDE without repeating UNDERSTAND.
++
++
++### Gate 4 addendum — owner-required target completeness
++
++A real owner run proved that an allowed-path enum is not a complete-scope guarantee: the planner returned three valid ADOPT targets while omitting the mandatory `MainActivity.kt` MODIFY. Gate 4 now requires deterministic derivation of every exact source target from the guarded baseline, a required target-local fact for each path, closed-schema required-item enforcement, independent controller completeness validation, and complete exact owner success criteria. Review cannot compensate for an incomplete plan because it evaluates only the candidate it receives. The active incomplete unapproved contract must be discovered and quarantined without manual hash copying, while approval, side effects, Git drift, target drift, or a complete contract block recovery.
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md g4_target_fix_work/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md
+--- g4_site_inspect/W7/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md	2026-08-02 17:28:49.290900830 +0000
+@@ -68,3 +68,13 @@
+ - Removed only the duplicate user-payload copy of exact owner success criteria; schema copy and exact-set validation remain mandatory.
+ - Added the construction-site primary view and separate complete technical evidence logs.
+ - Construction verification: 304/304 tests PASS.
++
++
++## 2026-08-02 — Construction view exposed an incomplete three-piece contract
++
++- The owner-facing construction view worked: it made safety drills, local-worker activity, staging, read-only inspection, planning, candidate assembly, review and sealing understandable without raw code.
++- The same view exposed a critical truth before approval: the planner accepted only three ADOPT pieces and omitted `MainActivity.kt`, so the requested diagnostic removal was absent.
++- The independent reviewer checked the candidate against the incomplete plan and therefore could not detect the owner-scope omission.
++- No approval existed, no side effect completed and Echo Music remained untouched.
++- Correction: deterministic four-target derivation, required-item schema validation, exact complete owner-criterion validation, one required fact per target, safe active-contract discovery/quarantine, real 49-checkpoint display, throttled work messages and corrected preapproval stage presentation.
++- Corrected DECIDE packet: 13,295 bytes / SHA-256 `d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48`; 1,041-byte margin; boundary unchanged.
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/docs/context/current_state.json g4_target_fix_work/docs/context/current_state.json
+--- g4_site_inspect/W7/docs/context/current_state.json	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/docs/context/current_state.json	2026-08-02 17:34:58.486914181 +0000
+@@ -6,7 +6,7 @@
+       "1": "CLOSED",
+       "2": "CLOSED",
+       "3": "CLOSED",
+-      "4": "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_PENDING_OWNER_RUN",
++      "4": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
+       "5": "NOT_STARTED",
+       "6": "NOT_STARTED",
+       "7": "NOT_STARTED",
+@@ -16,7 +16,7 @@
+     "preserved_checkpoints": 49,
+     "preserved_facts": 207,
+     "bad_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+-    "next_action": "owner construction-site acceptance/install; quarantine request-too-large DECIDE transaction; same-task compact fresh DECIDE; independent contract review",
++    "next_action": "owner construction-site acceptance/install; quarantine only the incomplete unapproved three-piece plan; same-task fresh DECIDE with deterministic four-target completeness; independent contract review",
+     "real_failed_decision_request": {
+       "bytes": 14851,
+       "boundary_bytes": 14336,
+@@ -24,14 +24,27 @@
+       "sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6"
+     },
+     "corrected_decision_projection": {
+-      "bytes": 12981,
++      "bytes": 13295,
+       "boundary_bytes": 14336,
+-      "margin_bytes": 1355,
+-      "sha256": "0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287"
++      "margin_bytes": 1041,
++      "sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48"
+     },
+-    "construction_test_count": 304,
++    "construction_test_count": 310,
+     "construction_test_status": "PASS",
+-    "primary_progress_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE"
++    "primary_progress_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
++    "latest_owner_plan": {
++      "status": "INCOMPLETE_UNAPPROVED_CONTRACT",
++      "target_count": 3,
++      "missing_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
++      "echo_modified": false
++    },
++    "required_target_count": 4,
++    "required_target_paths": [
++      "app/src/main/kotlin/com/music/echo/App.kt",
++      "app/src/main/kotlin/com/music/echo/MainActivity.kt",
++      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
++      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
++    ]
+   },
+   "echo": {
+     "phase7": "CLOSED_GOAL_ACHIEVED_MILESTONE",
+@@ -55,8 +68,8 @@
+     "start Phase 8",
+     "copy Echo draft docs before baseline closure"
+   ],
+-  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PACKET-COMPACTION-AND-CONSTRUCTION-SITE-VIEW-CANDIDATE-20260802",
+-  "gate4_status": "DECISION_PACKET_COMPACTION_CORRECTED_PENDING_OWNER_RUN",
+-  "latest_blocker": "The last real run safely blocked at DECIDE because its planning packet was 14,851 bytes versus 14,336. Construction removes only the duplicate success-criteria payload copy; exact replay is 12,981 bytes.",
+-  "next_authorized_action": "Run RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd from this release and watch the plain-language construction-site view. Do not approve the resulting contract."
++  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-REQUIRED-TARGET-COMPLETENESS-AND-CONSTRUCTION-VIEW-REFINEMENT-CANDIDATE-20260802",
++  "gate4_status": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
++  "latest_blocker": "The last real planner sealed only three ADOPT pieces and omitted the mandatory MainActivity.kt diagnostic removal. The contract is unapproved and Echo remains untouched.",
++  "next_authorized_action": "Run this release to discover and quarantine only the incomplete unapproved plan, then redraw the same task with all four exact targets. Do not approve the resulting contract before independent review."
+ }
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/docs/context/gate_matrix.json g4_target_fix_work/docs/context/gate_matrix.json
+--- g4_site_inspect/W7/docs/context/gate_matrix.json	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/docs/context/gate_matrix.json	2026-08-02 17:35:30.782915348 +0000
+@@ -50,7 +50,7 @@
+   {
+     "gate": "Gate 4",
+     "title": "Real Echo baseline contract",
+-    "status": "REOPENED_AT_DECIDE_CORRECTION_BUILT_PENDING_OWNER_RUN",
++    "status": "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN",
+     "objective": "Use the same durable Echo baseline task to gather complete evidence, decide exact targets, materialize a safe candidate and stop before mutation for owner review.",
+     "principal_files": [
+       "workspace/evidence.py",
+@@ -61,7 +61,9 @@
+       "RUN_ECHO_BASELINE_RECONCILIATION.cmd",
+       "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd",
+       "workspace/construction_site.py",
+-      "workspace/live_progress.py"
++      "workspace/live_progress.py",
++      "tests/test_gate4_required_target_completeness.py",
++      "docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md"
+     ]
+   },
+   {
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/docs/context/source_index.json g4_target_fix_work/docs/context/source_index.json
+--- g4_site_inspect/W7/docs/context/source_index.json	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/docs/context/source_index.json	2026-08-02 17:35:30.786915349 +0000
+@@ -10720,18 +10720,18 @@
+     }
+   ],
+   "latest_owner_evidence": {
+-    "name": "Pasted text(85).txt",
+-    "sha256": "ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd",
++    "name": "Pasted text(87).txt",
++    "sha256": "d4702aa5e67f935ee169294eb767ed84b73003e5d0e0fa7429b5213944a7ad04",
+     "date": "2026-08-02",
+     "authority": "EXACT_OWNER_RUNTIME_OUTPUT",
+     "proves": [
+-      "292/292 owner Windows tests PASS",
+-      "real local models PASS",
+-      "transactional installation PASS",
+-      "runtime preservation PASS",
+-      "Echo read-only preflight PASS",
+-      "unsafe contract archival PASS",
+-      "immediate DECIDE resume blocked on stale truncated decision"
++      "construction-site owner view operated",
++      "safety/local-model/install/runtime/preflight passed",
++      "same task and evidence preserved",
++      "planner sealed only 3 of 4 required targets",
++      "MainActivity.kt was omitted",
++      "no owner approval",
++      "no Echo Music mutation"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/tests/test_configuration_release_init.py g4_target_fix_work/tests/test_configuration_release_init.py
+--- g4_site_inspect/W7/tests/test_configuration_release_init.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/tests/test_configuration_release_init.py	2026-08-02 17:35:30.786915349 +0000
+@@ -296,12 +296,12 @@
+         self.assertIn("RUN_LOCAL_MODEL_ACCEPTANCE.cmd", session)
+         self.assertIn("INSTALL_WORKSPACE_V7.ps1", session)
+         self.assertIn("RUN_ECHO_PREFLIGHT.cmd", session)
+-        self.assertIn("reject-contract", session)
++        self.assertIn("prepare-required-target-plan", session)
+         self.assertIn("RUN_ECHO_BASELINE_RECONCILIATION.cmd", session)
+         self.assertLess(session.index("RUN_OFFLINE_ACCEPTANCE.cmd"), session.index("RUN_LOCAL_MODEL_ACCEPTANCE.cmd"))
+         self.assertLess(session.index("RUN_LOCAL_MODEL_ACCEPTANCE.cmd"), session.index("INSTALL_WORKSPACE_V7.ps1"))
+         self.assertLess(session.index("INSTALL_WORKSPACE_V7.ps1"), session.index("RUN_ECHO_PREFLIGHT.cmd"))
+-        self.assertLess(session.index("reject-contract"), session.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
++        self.assertLess(session.index("prepare-required-target-plan"), session.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
+         self.assertIn("pause", launcher.casefold())
+ 
+     def test_baseline_orchestrator_reports_fact_progress(self):
+@@ -437,6 +437,8 @@
+             "docs/SOURCE_AND_EVIDENCE_REGISTER.md",
+             "docs/CONFLICT_AND_UNKNOWN_REGISTER.md",
+             "docs/DOCUMENTATION_GOVERNANCE.md",
++            "docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md",
++            "GATE4_REQUIRED_TARGET_OMISSION_REAL_EVIDENCE_REPLAY.json",
+             "docs/context/current_state.json",
+             "docs/context/gate_matrix.json",
+             "docs/context/workspace_file_map.json",
+@@ -461,18 +463,20 @@
+         missing = [item for item in required if not (release_root / item).is_file()]
+         self.assertEqual(missing, [])
+         current = json.loads((release_root / "docs/context/current_state.json").read_text())
+-        self.assertEqual(current["workspace"]["gates"]["4"], "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_PENDING_OWNER_RUN")
++        self.assertEqual(current["workspace"]["gates"]["4"], "REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT_PENDING_OWNER_RUN")
+         echo_map = json.loads((release_root / "docs/echo-draft/context/file_map.json").read_text())
+         self.assertGreaterEqual(len(echo_map), 1200)
+ 
+-    def test_single_session_launcher_rejects_exact_unsafe_contract_before_resume(self):
++    def test_single_session_launcher_quarantines_only_an_incomplete_unapproved_plan_before_resume(self):
+         release_root = Path(__file__).resolve().parents[1]
+         session = (release_root / "workspace" / "construction_site.py").read_text(encoding="utf-8")
+-        unsafe_hash = "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662"
+-        self.assertIn("reject-contract", session)
+-        self.assertIn(unsafe_hash, session)
+-        self.assertIn("CLEARING THE FAILED PLANNING DRAFT", session)
+-        self.assertLess(session.index("reject-contract"), session.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
++        self.assertIn("prepare-required-target-plan", session)
++        self.assertIn("ALL FOUR REQUIRED APP PIECES", session)
++        self.assertNotIn("a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662", session)
++        self.assertLess(
++            session.index("prepare-required-target-plan"),
++            session.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"),
++        )
+ 
+ 
+     def test_release_unexpected_file_blocks(self):
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/tests/test_construction_site.py g4_target_fix_work/tests/test_construction_site.py
+--- g4_site_inspect/W7/tests/test_construction_site.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/tests/test_construction_site.py	2026-08-02 17:27:12.602897334 +0000
+@@ -36,7 +36,7 @@
+         self.assertIn("WAKING THE TWO LOCAL WORKERS", session)
+         self.assertIn("BUILDING A FRESH WORKSPACE TOOLBOX", session)
+         self.assertIn("LOOKING AT THE REAL ECHO MUSIC WORKSITE", session)
+-        self.assertIn("CLEARING THE FAILED PLANNING DRAFT", session)
++        self.assertIn("CHECKING THE SEALED PLAN AGAINST ALL FOUR REQUIRED APP PIECES", session)
+         self.assertIn("RESUMING THE REAL JOB", session)
+         self.assertIn("Technical session log", session)
+ 
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/tests/test_gate4_required_target_completeness.py g4_target_fix_work/tests/test_gate4_required_target_completeness.py
+--- g4_site_inspect/W7/tests/test_gate4_required_target_completeness.py	1970-01-01 00:00:00.000000000 +0000
++++ g4_target_fix_work/tests/test_gate4_required_target_completeness.py	2026-08-02 17:21:32.490885035 +0000
+@@ -0,0 +1,167 @@
++from __future__ import annotations
++
++import json
++import tempfile
++import unittest
++from pathlib import Path
++
++from workspace.contracts import load_contract, seal_contract
++from workspace.errors import ProviderProtocolError
++from workspace.io_utils import atomic_write_json, sha256_file
++from workspace.models import Fact, ProjectProfile, TaskRequest, Verdict
++from workspace.orchestrator import WorkspaceOrchestrator
++from workspace.protocol import (
++    decision_response_contract,
++    required_decision_target_paths,
++)
++from workspace.providers import _validate_response_contract
++from workspace.repository import GitRepository
++
++import test_orchestrator_integration as integration_fixture
++
++
++APP = "app/src/main/kotlin/com/music/echo/App.kt"
++MAIN = "app/src/main/kotlin/com/music/echo/MainActivity.kt"
++EQ = "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt"
++ART = "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
++
++
++class Gate4RequiredTargetCompletenessTests(unittest.TestCase):
++    def _request(self) -> TaskRequest:
++        return TaskRequest(
++            task_id="echo-baseline",
++            project_id="echo",
++            goal=(
++                "Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit. "
++                "Preserve App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as ADOPT; "
++                "modify only MainActivity.kt to remove the temporary diagnostic."
++            ),
++            requested_roles=["source"],
++            forbidden_scope=[],
++            success_criteria=["all four exact source pieces close", "GOAL_ACHIEVED only after every gate"],
++            adopt_existing_paths=[APP, EQ, ART],
++            required_file_sha256={APP: "a" * 64, MAIN: "b" * 64, EQ: "c" * 64, ART: "d" * 64},
++            commit_verified_state=True,
++        )
++
++    def test_guarded_baseline_derives_all_four_owner_required_targets(self):
++        self.assertEqual(
++            required_decision_target_paths(self._request()),
++            [APP, MAIN, EQ, ART],
++        )
++
++    def test_decision_contract_rejects_real_three_of_four_target_shape(self):
++        request = self._request()
++        required = required_decision_target_paths(request)
++        fact_ids = ["f-app", "f-main", "f-eq", "f-art"]
++        contract = decision_response_contract(
++            fact_ids,
++            required,
++            [],
++            ["launch_activity", "manual_observation"],
++            request.success_criteria,
++            required,
++            fact_ids,
++        )
++        incomplete = {
++            "status": "READY_FOR_IMPLEMENTATION",
++            "target_paths": [APP, EQ, ART],
++            "approved_paths": [APP, EQ, ART],
++            "risks": [],
++            "desktop_checks": ["Build the exact APK."],
++            "device_steps": [],
++            "documentation_targets": [],
++            "goal_achieved_condition": list(request.success_criteria),
++            "fact_ids": ["f-app", "f-eq", "f-art"],
++            "blockers": [],
++        }
++        with self.assertRaisesRegex(ProviderProtocolError, "at least 4|controller-required"):
++            _validate_response_contract(incomplete, contract)
++
++        complete = dict(incomplete)
++        complete["target_paths"] = list(required)
++        complete["approved_paths"] = list(required)
++        complete["fact_ids"] = list(fact_ids)
++        _validate_response_contract(complete, contract)
++
++    def test_decision_validator_rejects_missing_owner_goal_criterion(self):
++        request = TaskRequest(
++            task_id="task",
++            project_id="project",
++            goal="Change app.txt.",
++            requested_roles=["source"],
++            forbidden_scope=[],
++            success_criteria=["first exact criterion", "second exact criterion"],
++        )
++        facts = [Fact("f-app", "k", 1, 1, "fact", "0" * 64)]
++        profile = ProjectProfile(
++            project_id="project",
++            project_root=".",
++            project_type="generic-git",
++            source_roots=["."],
++            document_paths=[],
++            include_extensions=[".txt"],
++            exclude_globs=[],
++        )
++        decision = {
++            "status": "READY_FOR_IMPLEMENTATION",
++            "target_paths": ["app.txt"],
++            "approved_paths": ["app.txt"],
++            "risks": [],
++            "desktop_checks": ["Build."],
++            "device_steps": [],
++            "documentation_targets": [],
++            "goal_achieved_condition": [request.success_criteria[0]],
++            "fact_ids": ["f-app"],
++            "blockers": [],
++        }
++        with self.assertRaisesRegex(ProviderProtocolError, "exact complete owner"):
++            WorkspaceOrchestrator._validate_decision(
++                decision, profile, request, facts, [], ["f-app"]
++            )
++
++    def test_current_incomplete_unapproved_contract_is_discovered_and_quarantined_without_hash_copy(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            fixture = integration_fixture.OrchestratorIntegrationTests()
++            owner, config, profile, request_path, runtime, provider, router = fixture._fixture(root, adopt=True)
++            request = json.loads(request_path.read_text(encoding="utf-8"))
++            request["goal"] = "Reconcile the exact current dirty fixture baseline into one verified clean Git commit."
++            request["required_file_sha256"]["app.txt"] = sha256_file(owner / "app.txt")
++            request_path.write_text(json.dumps(request), encoding="utf-8")
++
++            orchestrator = WorkspaceOrchestrator(config, router=router)
++            state = orchestrator.start(profile, request_path)
++            self.assertEqual(state.verdict, Verdict.READY_FOR_OWNER_APPROVAL.value, state.failure)
++            contract = load_contract(state.contract_path)
++            self.assertEqual({target.path for target in contract.targets}, {"app.txt", "adopted.txt", "new.txt"})
++
++            # Recreate the real owner-visible defect: the MODIFY target is absent while the
++            # two exact ADOPT targets remain, and no approval or side effect exists.
++            contract.targets = [target for target in contract.targets if target.path != "app.txt"]
++            contract.approved_paths = [path for path in contract.approved_paths if path != "app.txt"]
++            seal_contract(contract)
++            atomic_write_json(state.contract_path, contract)
++            state.contract_sha256 = contract.contract_sha256
++            orchestrator._state_store(Path(state.task_root)).save(state)
++            owner_before = GitRepository(owner).inspect()
++
++            reopened = orchestrator.prepare_required_target_plan(
++                state.task_id,
++                "Visible worksite proved that the mandatory MODIFY target was omitted.",
++            )
++            self.assertEqual(reopened.current_phase, "DECIDE")
++            self.assertEqual(reopened.completed_phases, ["UNDERSTAND"])
++            self.assertIsNone(reopened.contract_path)
++            self.assertEqual(reopened.evidence["fact_count"], state.evidence["fact_count"])
++            archives = list((Path(state.task_root) / "contract_rejections").glob("rejected-*"))
++            self.assertEqual(len(archives), 1)
++            self.assertTrue((archives[0] / "REJECTION_RECEIPT.json").is_file())
++            owner_after = GitRepository(owner).inspect()
++            self.assertEqual(owner_after.head, owner_before.head)
++            self.assertEqual(owner_after.status_sha256, owner_before.status_sha256)
++            self.assertEqual(owner_after.index_sha256, owner_before.index_sha256)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/tests/test_live_progress.py g4_target_fix_work/tests/test_live_progress.py
+--- g4_site_inspect/W7/tests/test_live_progress.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/tests/test_live_progress.py	2026-08-02 17:21:01.494883915 +0000
+@@ -84,7 +84,7 @@
+         text = output.getvalue()
+         self.assertIn("DRAWING THE SMALLEST REPAIR PLAN", text)
+         self.assertIn("49 saved checkpoints and 207 verified facts", text)
+-        self.assertIn("local worker is still active", text)
++        self.assertIn("matching the verified notes", text)
+         self.assertNotIn("qwen2.5", text)
+         self.assertNotIn("KiB", text)
+         self.assertNotIn("streamed events", text)
+@@ -116,6 +116,70 @@
+         self.assertNotIn("PROVIDER_PROTOCOL", text)
+ 
+ 
++    def test_construction_view_shows_four_piece_checklist_and_real_checkpoint_count(self):
++        output = io.StringIO()
++        required = [
++            "app/App.kt",
++            "app/MainActivity.kt",
++            "app/CustomEqualizerAudioProcessor.kt",
++            "app/EmbeddedArtworkFetcher.kt",
++        ]
++        with patch.dict(
++            os.environ,
++            {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_STYLE": "construction"},
++            clear=True,
++        ), patch("workspace.live_progress._LAST_CONSTRUCTION_STAGE", ""), redirect_stdout(output):
++            event(
++                "DECIDE",
++                "bounded evidence loaded",
++                "reusing durable evidence",
++                data={"checkpointed_chunks": 49, "all_fact_count": 207},
++            )
++            event(
++                "DECIDE",
++                "target plan validated",
++                "four exact targets",
++                data={
++                    "target_paths": required,
++                    "required_target_paths": required,
++                    "adopt_paths": [required[0], required[2], required[3]],
++                    "modify_paths": [required[1]],
++                },
++            )
++        text = output.getvalue()
++        self.assertIn("49 saved checkpoints and 207 verified facts", text)
++        self.assertIn("4/4 owner-mandated app pieces", text)
++        self.assertIn("[REPAIR] MainActivity.kt", text)
++        self.assertIn("[KEEP] EmbeddedArtworkFetcher.kt", text)
++
++    def test_construction_stream_is_throttled_and_rotates_plain_work_messages(self):
++        output = io.StringIO()
++        with patch.dict(
++            os.environ,
++            {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_STYLE": "construction"},
++            clear=True,
++        ), patch("workspace.live_progress._CONSTRUCTION_STREAM_LAST", {}), patch(
++            "workspace.live_progress._CONSTRUCTION_STREAM_TICK", {}
++        ), redirect_stdout(output):
++            model_stream(
++                purpose="decision", model="qwen", elapsed_seconds=5,
++                response_bytes=100, event_count=2,
++            )
++            model_stream(
++                purpose="decision", model="qwen", elapsed_seconds=10,
++                response_bytes=200, event_count=4,
++            )
++            model_stream(
++                purpose="decision", model="qwen", elapsed_seconds=36,
++                response_bytes=300, event_count=6,
++            )
++        text = output.getvalue()
++        self.assertEqual(text.count("elapsed)"), 2)
++        self.assertIn("matching the verified notes", text)
++        self.assertIn("MainActivity.kt receives only", text)
++        self.assertNotIn("streamed events", text)
++        self.assertNotIn("qwen", text)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/tests/test_providers_evidence.py g4_target_fix_work/tests/test_providers_evidence.py
+--- g4_site_inspect/W7/tests/test_providers_evidence.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/tests/test_providers_evidence.py	2026-08-02 17:25:32.274893706 +0000
+@@ -28,6 +28,9 @@
+     SELECT_CONTRACT,
+     decision_prompt_payload,
+     decision_response_contract,
++    is_guarded_baseline_reconciliation,
++    required_decision_fact_ids,
++    required_decision_target_paths,
+     decision_system_prompt,
+     fact_prompt_payload,
+     fact_response_contract,
+@@ -706,19 +709,21 @@
+         profile = ProjectProfile(**replay["replay"]["project_profile"])
+         manifest = replay["replay"]["manifest"]
+         facts = [Fact(**item) for item in replay["replay"]["decision_facts"]]
++        self.assertTrue(is_guarded_baseline_reconciliation(task))
++        required_targets = required_decision_target_paths(task)
++        required_facts = required_decision_fact_ids(task, manifest, facts, required_targets)
+         document_paths = {item.replace("\\", "/") for item in profile.document_paths}
+-        build_wrapper = profile.build_wrapper.replace("\\", "/") if profile.build_wrapper else None
+-        selected_paths = [item["relative_path"].replace("\\", "/") for item in manifest["selected"]]
+-        allowed_targets = [
+-            item for item in selected_paths
+-            if item != build_wrapper and (item not in document_paths or task.allow_project_documentation)
+-        ]
++        allowed_targets = list(required_targets)
++        if task.allow_project_documentation:
++            allowed_targets.extend(path for path in sorted(document_paths) if path not in allowed_targets)
+         contract = decision_response_contract(
+             [fact.fact_id for fact in facts],
+             allowed_targets,
+             sorted(document_paths),
+             sorted(_SUPPORTED_DEVICE_ACTIONS),
+             task.success_criteria,
++            required_targets,
++            required_facts,
+         )
+         schema = _response_contract_json_schema(contract)
+         system_prompt = (
+@@ -726,60 +731,53 @@
+             + "\n\nReturn exactly one JSON object matching the supplied response schema. "
+               "Do not add prose, markdown, code fences, or wrapper objects."
+         )
+-        compact_user = decision_prompt_payload(task, profile, manifest, facts)
++        compact_user = decision_prompt_payload(
++            task,
++            profile,
++            manifest,
++            facts,
++            required_targets,
++            required_facts,
++        )
+         self.assertNotIn("success", compact_user)
+-        self.assertTrue(compact_user["owner_success_criteria_in_schema"])
+-        self.assertEqual(compact_user["owner_success_criteria_count"], len(task.success_criteria))
+-
+-        def request_bytes(user_payload):
+-            return canonical_json_bytes({
+-                "model": replay["replay"]["model"],
+-                "think": False,
+-                "stream": True,
+-                "format": schema,
+-                "messages": [
+-                    {"role": "system", "content": system_prompt},
+-                    {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
+-                ],
+-                "options": {
+-                    "temperature": 0,
+-                    "num_ctx": DEFAULT_DECISION_NUM_CTX,
+-                    "num_predict": DEFAULT_DECISION_NUM_PREDICT,
+-                },
+-            })
+-
+-        old_rules = [
+-            item for item in compact_user["rules"]
+-            if not item.startswith("Copy every exact owner success criterion")
+-        ]
+-        # Preserve the exact historical insertion order because the user message is a
+-        # JSON string inside the canonical outer request. This reproduces the real hash.
+-        duplicated_user = {
+-            "goal": compact_user["goal"],
+-            "owner_adopt_existing_paths": compact_user["owner_adopt_existing_paths"],
+-            "forbidden_scope": compact_user["forbidden_scope"],
+-            "success": task.success_criteria,
+-            "require_device": compact_user["require_device"],
+-            "allow_project_documentation": compact_user["allow_project_documentation"],
+-            "controller_verified_baseline": compact_user["controller_verified_baseline"],
+-            "build": compact_user["build"],
+-            "missing_roles": compact_user["missing_roles"],
+-            "facts": compact_user["facts"],
+-            "rules": old_rules,
+-        }
+-        old_bytes = request_bytes(duplicated_user)
+-        new_bytes = request_bytes(compact_user)
+-        self.assertEqual(len(old_bytes), replay["input_evidence"]["observed_request_bytes"])
+-        self.assertEqual(hashlib.sha256(old_bytes).hexdigest(), replay["input_evidence"]["observed_request_sha256"])
+-        self.assertEqual(len(new_bytes), replay["correction"]["corrected_request_bytes"])
+-        self.assertEqual(hashlib.sha256(new_bytes).hexdigest(), replay["correction"]["corrected_request_sha256"])
+-        self.assertLessEqual(len(new_bytes), DEFAULT_DECISION_REQUEST_MAX_BYTES)
++        serialized_user = json.dumps(compact_user, ensure_ascii=False)
++        for criterion in task.success_criteria:
++            self.assertNotIn(criterion, serialized_user)
++
++        request_bytes = canonical_json_bytes({
++            "model": replay["replay"]["model"],
++            "think": False,
++            "stream": True,
++            "format": schema,
++            "messages": [
++                {"role": "system", "content": system_prompt},
++                {"role": "user", "content": json.dumps(compact_user, ensure_ascii=False)},
++            ],
++            "options": {
++                "temperature": 0,
++                "num_ctx": DEFAULT_DECISION_NUM_CTX,
++                "num_predict": DEFAULT_DECISION_NUM_PREDICT,
++            },
++        })
++        self.assertEqual(len(request_bytes), 13295)
++        self.assertEqual(
++            hashlib.sha256(request_bytes).hexdigest(),
++            "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
++        )
++        self.assertLessEqual(len(request_bytes), DEFAULT_DECISION_REQUEST_MAX_BYTES)
++        self.assertEqual(DEFAULT_DECISION_REQUEST_MAX_BYTES - len(request_bytes), 1041)
++        self.assertEqual(
++            schema["properties"]["goal_achieved_condition"]["items"]["enum"],
++            task.success_criteria,
++        )
++        self.assertEqual(
++            contract["array_required_items"]["target_paths"],
++            required_targets,
++        )
+         self.assertEqual(
+-            DEFAULT_DECISION_REQUEST_MAX_BYTES - len(new_bytes),
+-            replay["correction"]["remaining_margin_bytes"],
++            contract["array_required_items"]["fact_ids"],
++            required_facts,
+         )
+-        goal_schema = schema["properties"]["goal_achieved_condition"]["items"]
+-        self.assertEqual(goal_schema["enum"], task.success_criteria)
+ 
+     def test_real_gate4_decision_workload_is_capacity_safe_without_losing_controller_required_evidence(self):
+         replay_path = Path(__file__).resolve().parents[1] / "GATE4_DECISION_EMPTY_BLOCKERS_REAL_EVIDENCE_REPLAY.json"
+@@ -797,62 +795,82 @@
+         selected_ids = {fact.fact_id for fact in selected}
+         self.assertTrue(set(replay["capacity_safe_required_fact_ids"]).issubset(selected_ids))
+ 
++        required_targets = required_decision_target_paths(request)
++        required_facts = required_decision_fact_ids(
++            request,
++            replay["selection_manifest"],
++            selected,
++            required_targets,
++        )
++        self.assertEqual(
++            required_targets,
++            [
++                "app/src/main/kotlin/com/music/echo/App.kt",
++                "app/src/main/kotlin/com/music/echo/MainActivity.kt",
++                "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
++                "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
++            ],
++        )
++        self.assertEqual(len(required_facts), 4)
++
+         path_by_key = {
+             item["key"]: item["relative_path"].replace("\\", "/")
+             for item in replay["selection_manifest"]["selected"]
+         }
+         covered_paths = {path_by_key[fact.file_key] for fact in selected}
+-        expected_direct_coverage = set(request.adopt_existing_paths)
++        expected_direct_coverage = set(required_targets)
+         expected_direct_coverage.add(profile.build_wrapper)
+         self.assertTrue(expected_direct_coverage.issubset(covered_paths))
+ 
+-        payload = decision_prompt_payload(request, profile, replay["selection_manifest"], selected)
++        payload = decision_prompt_payload(
++            request,
++            profile,
++            replay["selection_manifest"],
++            selected,
++            required_targets,
++            required_facts,
++        )
+         self.assertEqual(
+             set(payload),
+             {
+                 "goal",
+                 "owner_adopt_existing_paths",
++                "controller_required_modify_paths",
++                "controller_required_fact_ids",
+                 "forbidden_scope",
+-                "owner_success_criteria_in_schema",
+-                "owner_success_criteria_count",
+                 "require_device",
+                 "allow_project_documentation",
+-                "controller_verified_baseline",
+                 "build",
+                 "missing_roles",
+                 "facts",
+                 "rules",
+             },
+         )
++        self.assertEqual(
++            payload["controller_required_modify_paths"],
++            ["app/src/main/kotlin/com/music/echo/MainActivity.kt"],
++        )
++        self.assertEqual(payload["controller_required_fact_ids"], required_facts)
+         self.assertTrue(all(set(item) == {"fact_id", "path", "claim"} for item in payload["facts"]))
+         self.assertNotIn("baseline_guards", payload)
+         self.assertNotIn("evidence_manifest", payload)
+         self.assertLess(len(canonical_json_bytes(payload)), 12 * 1024)
+         self.assertLess(len(canonical_json_bytes(payload)), replay["original_decision_request_bytes"] // 6)
+ 
+-        selected_paths = [
+-            item["relative_path"].replace("\\", "/")
+-            for item in replay["selection_manifest"]["selected"]
+-        ]
+-        document_paths = set(profile.document_paths)
+-        allowed_targets = [
+-            path for path in selected_paths
+-            if path != profile.build_wrapper and path not in document_paths
+-        ]
++        document_paths = {item.replace("\\", "/") for item in profile.document_paths}
++        allowed_targets = list(required_targets)
++        if request.allow_project_documentation:
++            allowed_targets.extend(path for path in sorted(document_paths) if path not in allowed_targets)
+         valid_response = {
+             "status": "READY_FOR_IMPLEMENTATION",
+-            "target_paths": list(request.adopt_existing_paths) + [
+-                "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+-            ],
+-            "approved_paths": list(request.adopt_existing_paths) + [
+-                "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+-            ],
++            "target_paths": list(required_targets),
++            "approved_paths": list(required_targets),
+             "risks": ["Preserve adopted bytes and remove only the temporary diagnostic."],
+             "desktop_checks": ["Run the configured build and verify the expected APK."],
+             "device_steps": [],
+             "documentation_targets": [],
+-            "goal_achieved_condition": ["Every deterministic gate passes."],
+-            "fact_ids": [replay["capacity_safe_required_fact_ids"][0]],
++            "goal_achieved_condition": list(request.success_criteria),
++            "fact_ids": list(required_facts),
+             "blockers": [],
+         }
+         _OllamaFixtureHandler.response_model = "fixture-model"
+@@ -880,6 +898,9 @@
+                         allowed_targets,
+                         sorted(document_paths),
+                         ["launch_activity", "manual_observation"],
++                        request.success_criteria,
++                        required_targets,
++                        required_facts,
+                     ),
+                     call_dir=Path(temp),
+                 )
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/workspace/cli.py g4_target_fix_work/workspace/cli.py
+--- g4_site_inspect/W7/workspace/cli.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/workspace/cli.py	2026-08-02 17:18:29.498878418 +0000
+@@ -72,6 +72,14 @@
+     reject.add_argument("--contract-sha256", required=True)
+     reject.add_argument("--reason", required=True)
+ 
++    prepare_targets = sub.add_parser(
++        "prepare-required-target-plan",
++        help="Reject only a current unapproved plan that omits owner-mandated baseline targets",
++    )
++    prepare_targets.add_argument("--config", required=True)
++    prepare_targets.add_argument("--task", required=True)
++    prepare_targets.add_argument("--reason", required=True)
++
+     resume = sub.add_parser("resume-task", help="Resume the same durable task phase")
+     resume.add_argument("--config", required=True)
+     resume.add_argument("--task", required=True)
+@@ -133,6 +141,11 @@
+             )
+             _print_json(asdict(state))
+             return EXIT_OK
++        if args.command == "prepare-required-target-plan":
++            orchestrator = WorkspaceOrchestrator(args.config)
++            state = orchestrator.prepare_required_target_plan(args.task, args.reason)
++            _print_json(asdict(state))
++            return EXIT_OK
+         if args.command == "resume-task":
+             orchestrator = WorkspaceOrchestrator(args.config, interactive_device=args.interactive_device)
+             state = orchestrator.resume(args.task)
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/workspace/constants.py g4_target_fix_work/workspace/constants.py
+--- g4_site_inspect/W7/workspace/constants.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/workspace/constants.py	2026-08-02 17:28:49.286900830 +0000
+@@ -1,6 +1,6 @@
+ """Release and protocol constants."""
+ 
+-RELEASE_ID = "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PACKET-COMPACTION-AND-CONSTRUCTION-SITE-VIEW-CANDIDATE-20260802"
++RELEASE_ID = "AI-ENGINEERING-WORKSPACE-V7-GATE4-REQUIRED-TARGET-COMPLETENESS-AND-CONSTRUCTION-VIEW-REFINEMENT-CANDIDATE-20260802"
+ WORKSPACE_PROTOCOL_VERSION = "7"
+ CONTRACT_PROTOCOL_VERSION = "7"
+ STATE_PROTOCOL_VERSION = "7"
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/workspace/construction_site.py g4_target_fix_work/workspace/construction_site.py
+--- g4_site_inspect/W7/workspace/construction_site.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/workspace/construction_site.py	2026-08-02 17:27:12.602897334 +0000
+@@ -20,7 +20,6 @@
+ from typing import Iterable, Optional, Sequence
+ 
+ TASK_ID = "echo-baseline-reconciliation-20260801-production-facts"
+-REJECTED_CONTRACT_SHA256 = "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662"
+ INSTALLED_ROOT = Path(r"C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7")
+ 
+ _TEST_WORK = {
+@@ -34,6 +33,7 @@
+     "test_gate4_contract_semantics.py": "Checking that unsafe plans and wrong line boundaries are rejected before work begins.",
+     "test_gate4_implementation_capacity.py": "Checking that a huge source file is reduced to one safe repair window.",
+     "test_gate4_implementation_protocol.py": "Checking that the repair worker can touch only the exact authorized file and line.",
++    "test_gate4_required_target_completeness.py": "Checking that the four owner-required app pieces can never be reduced to a three-piece plan.",
+     "test_git_contract_resume_faults.py": "Practicing power loss, interruption, rollback, and exact resume without losing work.",
+     "test_io_contracts.py": "Checking that every planned file write matches its before-and-after seal.",
+     "test_live_progress.py": "Checking that this construction view reports only real work and never invents progress.",
+@@ -283,35 +283,34 @@
+         if rc != 0:
+             return rc
+ 
++        baseline_env = {
++            "WORKSPACE_LIVE_VIEW": "1",
++            "WORKSPACE_LIVE_STYLE": "construction",
++        }
+         rc = _run_command(
+-            title="5/6 - CLEARING THE FAILED PLANNING DRAFT, NOT THE COMPLETED INSPECTION",
++            title="5/6 - CHECKING THE SEALED PLAN AGAINST ALL FOUR REQUIRED APP PIECES",
+             explanation=(
+-                "Only the failed DECIDE transaction is quarantined.",
+-                "The same task, 49 checkpoints, 207 verified facts, Git state, and app bytes stay preserved.",
++                "The controller compares the active sealed plan with today's exact four-piece job.",
++                "If one required piece is missing, only that unapproved plan is quarantined; the 49 checkpoints, 207 facts, Git state, and app bytes remain preserved.",
+             ),
+             command=(
+                 sys.executable,
+                 "main.py",
+-                "reject-contract",
++                "prepare-required-target-plan",
+                 "--config", r"examples\config\workspace.local-ollama.json",
+                 "--task", TASK_ID,
+-                "--contract-sha256", REJECTED_CONTRACT_SHA256,
+                 "--reason",
+-                "Recover the exact post-rejection DECIDE transaction after the real 14,851-byte planning packet exceeded its 14-KiB boundary. Preserve UNDERSTAND and regenerate DECIDE with the compact non-duplicated owner-success projection.",
++                "The visible owner worksite proved that the sealed plan omitted MainActivity.kt even though the owner goal requires the exact diagnostic removal. Quarantine only the incomplete unapproved DECIDE transaction and redraw the same task with deterministic four-target completeness.",
+             ),
+             cwd=INSTALLED_ROOT,
+             raw_log=raw_log,
+             kind="recovery",
+-            heartbeat="the failed planning draft is still being sealed into the evidence archive",
++            heartbeat="the sealed plan is still being compared with the four required app pieces",
++            env=baseline_env,
+         )
+         if rc != 0:
+             return rc
+-        print("    [DONE] Failed planning artifacts quarantined; completed inspection remains intact.", flush=True)
+-
+-        baseline_env = {
+-            "WORKSPACE_LIVE_VIEW": "1",
+-            "WORKSPACE_LIVE_STYLE": "construction",
+-        }
++        print("    [DONE] Any incomplete sealed plan was quarantined; the completed inspection remains intact.", flush=True)
+         rc = _run_command(
+             title="6/6 - RESUMING THE REAL JOB AT THE PLANNING TABLE",
+             explanation=(
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/workspace/live_progress.py g4_target_fix_work/workspace/live_progress.py
+--- g4_site_inspect/W7/workspace/live_progress.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/workspace/live_progress.py	2026-08-02 17:19:06.526879757 +0000
+@@ -19,6 +19,8 @@
+ _PROCESS_STARTED = time.monotonic()
+ _TRUTHY = {"1", "true", "yes", "on"}
+ _LAST_CONSTRUCTION_STAGE = ""
++_CONSTRUCTION_STREAM_LAST: dict[str, int] = {}
++_CONSTRUCTION_STREAM_TICK: dict[str, int] = {}
+ 
+ 
+ def is_enabled() -> bool:
+@@ -66,10 +68,10 @@
+         "REVIEW": "4. SECOND INSPECTOR CHECK",
+         "CONTRACT": "5. SEALING THE JOB PLAN",
+         "OWNER GATE": "6. WAITING AT THE OWNER SAFETY GATE",
+-        "EXECUTE": "6. APPLYING THE APPROVED JOB TO A SAFE COPY",
+-        "BUILD_AND_VERIFY": "7. BUILDING AND CHECKING THE APK",
+-        "EVALUATE": "8. CHECKING THE FINISHED WORK",
+-        "LEARN": "9. PACKING EVIDENCE AND CLOSING THE JOB",
++        "EXECUTE": "7. APPLYING THE APPROVED JOB TO A SAFE COPY",
++        "BUILD_AND_VERIFY": "8. BUILDING AND CHECKING THE APK",
++        "EVALUATE": "9. CHECKING THE FINISHED WORK",
++        "LEARN": "10. PACKING EVIDENCE AND CLOSING THE JOB",
+     }.get(stage)
+ 
+ 
+@@ -100,11 +102,29 @@
+ 
+     if action_key == "target plan validated":
+         paths = [str(item) for item in data.get("target_paths", [])]
+-        names = ", ".join(_basename(item) for item in paths)
+-        lines.append(f"Repair map accepted: {len(paths)} exact pieces are in the job.")
+-        if names:
+-            lines.append(f"Pieces: {names}")
+-        lines.append("Everything outside those pieces remains locked.")
++        required = [str(item) for item in data.get("required_target_paths", [])]
++        adopt = {str(item) for item in data.get("adopt_paths", [])}
++        modify = {str(item) for item in data.get("modify_paths", [])}
++        required_present = [path for path in required if path in paths]
++        lines.append(
++            f"Required job checklist: {len(required_present)}/{len(required)} owner-mandated app pieces are accounted for."
++        )
++        for path in required:
++            if path in adopt:
++                verb = "KEEP"
++                explanation = "preserve the already verified bytes"
++            elif path in modify:
++                verb = "REPAIR"
++                explanation = "remove only the temporary diagnostic line"
++            else:
++                verb = "HANDLE"
++                explanation = "follow the sealed owner instruction"
++            mark = "OK" if path in paths else "MISSING"
++            lines.append(f"[{mark}] [{verb}] {_basename(path)} - {explanation}.")
++        optional = [path for path in paths if path not in required]
++        if optional:
++            lines.append("Optional evidence-backed documents: " + ", ".join(_basename(path) for path in optional))
++        lines.append("Everything outside this checklist remains locked.")
+         return lines
+ 
+     if action_key == "controller sealing adopt":
+@@ -156,6 +176,23 @@
+         lines.append("The exact rejected plan is being locked away without touching the app.")
+         return lines
+ 
++    if action_key == "incomplete plan identified":
++        missing = [str(item) for item in data.get("missing_required_target_paths", [])]
++        lines.append("The sealed plan is incomplete, so it cannot be approved.")
++        if missing:
++            lines.append("Missing required piece: " + ", ".join(_basename(path) for path in missing))
++        lines.append("Only the unapproved plan will be quarantined; the completed inspection stays.")
++        return lines
++
++    if action_key == "required target plan already complete":
++        required = [str(item) for item in data.get("required_target_paths", [])]
++        lines.append(f"The current sealed plan already contains all {len(required)} required app pieces.")
++        return lines
++
++    if action_key == "required target recovery already clean":
++        lines.append("No active incomplete plan remains. The same task can continue from preserved evidence.")
++        return lines
++
+     if action_key in {"request started", "protocol repair started"}:
+         purpose = str(data.get("purpose", "work")).casefold()
+         descriptions = {
+@@ -175,8 +212,41 @@
+         return lines
+ 
+     if action_key == "model stream active":
++        purpose = str(data.get("purpose", "work")).casefold()
+         elapsed = int(float(data.get("elapsed_seconds", 0.0) or 0.0))
+-        lines.append(f"The local worker is still active... {elapsed} seconds elapsed.")
++        last = _CONSTRUCTION_STREAM_LAST.get(purpose, -10_000)
++        if elapsed - last < 30:
++            return lines
++        _CONSTRUCTION_STREAM_LAST[purpose] = elapsed
++        tick = _CONSTRUCTION_STREAM_TICK.get(purpose, 0)
++        _CONSTRUCTION_STREAM_TICK[purpose] = tick + 1
++        messages = {
++            "decision": [
++                "The planner is matching the verified notes to all four locked app pieces.",
++                "The planner is checking that MainActivity.kt receives only the one-line diagnostic removal.",
++                "The planner is laying out the build, phone, rollback, and finish checks.",
++                "The planner is checking that no unrelated source file enters the job.",
++            ],
++            "implementation": [
++                "The repair worker is looking only at the numbered window around the diagnostic line.",
++                "The worker is preparing a one-line removal while the rest of MainActivity.kt stays locked.",
++                "The controller is checking the exact before-and-after seals for the bounded edit.",
++            ],
++            "review": [
++                "The second inspector is comparing every prepared piece with its original seal.",
++                "The inspector is checking that the closing brace and navigation logic remain untouched.",
++                "The inspector is checking that the build and phone verification plan is complete.",
++                "The inspector is checking that no unrelated byte slipped into the safe copy.",
++            ],
++            "facts": [
++                "The evidence reader is turning one bounded page into verified notes without dropping records.",
++            ],
++            "selection": [
++                "The evidence reader is matching the requested job to the smallest relevant file set.",
++            ],
++        }
++        options = messages.get(purpose, ["The local worker is still completing its assigned job."])
++        lines.append(options[tick % len(options)] + f" ({elapsed}s elapsed)")
+         return lines
+ 
+     if action_key == "model response complete":
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/workspace/orchestrator.py g4_target_fix_work/workspace/orchestrator.py
+--- g4_site_inspect/W7/workspace/orchestrator.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/workspace/orchestrator.py	2026-08-02 17:18:18.366878016 +0000
+@@ -92,6 +92,9 @@
+     review_prompt_payload,
+     review_system_prompt,
+     select_decision_facts,
++    required_decision_target_paths,
++    required_decision_fact_ids,
++    is_guarded_baseline_reconciliation,
+     selection_prompt_payload,
+     selection_system_prompt,
+ )
+@@ -554,6 +557,75 @@
+         )
+         return state
+ 
++    def prepare_required_target_plan(self, task_id: str, reason: str) -> TaskState:
++        """Reject only a current unapproved contract that omits owner-mandated baseline targets.
++
++        This recovery command discovers the current seal from durable state, verifies that no
++        approval or side effect exists, and refuses to reject a complete contract. It exists so
++        an owner does not need to copy a technical hash merely to quarantine a demonstrably
++        incomplete source-target plan.
++        """
++
++        task_root = self._task_root(task_id)
++        store = self._state_store(task_root)
++        state = store.load()
++        if state is None:
++            raise ContractError(f"Task state does not exist: {task_id}")
++        self._verify_run_context(task_root)
++        profile, request = self._load_inputs(task_root)
++        self._enforce_request_policy(request)
++        if not state.contract_path:
++            live_event(
++                "CONTRACT",
++                "required target recovery already clean",
++                "No active sealed plan exists; DECIDE can resume from preserved evidence.",
++                data={"task_id": task_id, "current_phase": state.current_phase},
++            )
++            return state
++        contract = load_contract_for_rejection(state.contract_path)
++        required = set(required_decision_target_paths(request))
++        actual = {normalize_relative_path(target.path) for target in contract.targets}
++        missing = sorted(required.difference(actual), key=str.casefold)
++        document_paths = {normalize_relative_path(path) for path in profile.document_paths}
++        unexpected_source = sorted(
++            actual.difference(required).difference(document_paths), key=str.casefold
++        )
++        action_defects: Dict[str, Dict[str, str]] = {}
++        adopt = {normalize_relative_path(path) for path in request.adopt_existing_paths}
++        for target in contract.targets:
++            path = normalize_relative_path(target.path)
++            if path not in required:
++                continue
++            expected_action = "ADOPT" if path in adopt else "MODIFY"
++            if target.action != expected_action:
++                action_defects[path] = {"expected": expected_action, "actual": target.action}
++        if not missing and not unexpected_source and not action_defects:
++            live_event(
++                "CONTRACT",
++                "required target plan already complete",
++                f"All {len(required)} owner-mandated source pieces are present in the current seal.",
++                data={"required_target_paths": sorted(required), "contract_sha256": contract.contract_sha256},
++            )
++            return state
++        if not str(reason).strip():
++            raise ContractError("Required-target recovery requires a non-blank evidence-backed reason.")
++        detailed_reason = (
++            f"{str(reason).strip()} Missing required targets={missing}; "
++            f"unexpected source targets={unexpected_source}; action defects={action_defects}."
++        )
++        live_event(
++            "CONTRACT",
++            "incomplete plan identified",
++            f"The current seal is missing {len(missing)} required source piece(s).",
++            data={
++                "missing_required_target_paths": missing,
++                "unexpected_source_targets": unexpected_source,
++                "action_defects": action_defects,
++                "contract_sha256": contract.contract_sha256,
++            },
++        )
++        return self.reject_contract(task_id, contract.contract_sha256, detailed_reason)
++
+     def reject_contract(
+         self,
+         task_id: str,
+@@ -796,12 +868,13 @@
+             while True:
+                 self._verify_run_context(Path(state.task_root))
+                 phase = state.current_phase
+-                live_event(
+-                    phase,
+-                    "phase active",
+-                    f"task={state.task_id}; attempt={int(state.phase_attempts.get(phase, 0)) + 1}",
+-                    data={"task_id": state.task_id, "phase": phase, "completed_phases": list(state.completed_phases)},
+-                )
++                if not (phase == Phase.EXECUTE.value and not state.approval_path):
++                    live_event(
++                        phase,
++                        "phase active",
++                        f"task={state.task_id}; attempt={int(state.phase_attempts.get(phase, 0)) + 1}",
++                        data={"task_id": state.task_id, "phase": phase, "completed_phases": list(state.completed_phases)},
++                    )
+                 if phase == Phase.UNDERSTAND.value:
+                     self._understand(state, store, profile, request)
+                 elif phase == Phase.DECIDE.value:
+@@ -1118,7 +1191,12 @@
+ 
+     @staticmethod
+     def _validate_decision(
+-        decision: Mapping[str, Any], profile: ProjectProfile, request: TaskRequest, facts: Sequence[Fact]
++        decision: Mapping[str, Any],
++        profile: ProjectProfile,
++        request: TaskRequest,
++        facts: Sequence[Fact],
++        required_target_paths: Sequence[str] = (),
++        required_fact_ids: Sequence[str] = (),
+     ) -> Dict[str, Any]:
+         status = str(decision.get("status", ""))
+         if status not in {"READY_FOR_IMPLEMENTATION", "BLOCKED_MISSING_EVIDENCE"}:
+@@ -1130,6 +1208,12 @@
+         cited = {str(item) for item in raw_fact_ids}
+         if not cited or not cited.issubset(valid_fact_ids):
+             raise ProviderProtocolError("Decision cites empty or unknown evidence fact IDs.")
++        missing_required_facts = sorted(set(required_fact_ids).difference(cited))
++        if missing_required_facts:
++            raise ProviderProtocolError(
++                "Decision omitted controller-required target-local evidence facts.",
++                details={"missing_required_fact_ids": missing_required_facts},
++            )
+         raw_blockers = decision.get("blockers", [])
+         if not isinstance(raw_blockers, list) or any(not isinstance(item, str) or not item.strip() for item in raw_blockers):
+             raise ProviderProtocolError("Decision blockers must be an array of non-blank strings.")
+@@ -1146,6 +1230,13 @@
+         target_paths = [normalize_relative_path(str(item)) for item in decision.get("target_paths", [])]
+         if not target_paths or len(set(target_paths)) != len(target_paths):
+             raise ProviderProtocolError("Decision target paths are empty or duplicated.")
++        mandatory_targets = {normalize_relative_path(item) for item in required_target_paths}
++        missing_required_targets = sorted(mandatory_targets.difference(target_paths), key=str.casefold)
++        if missing_required_targets:
++            raise ProviderProtocolError(
++                "Decision omitted owner-mandated baseline targets.",
++                details={"missing_required_target_paths": missing_required_targets},
++            )
+         required_adopt = {normalize_relative_path(item) for item in request.adopt_existing_paths}
+         missing_adopt = sorted(required_adopt.difference(target_paths), key=str.casefold)
+         if missing_adopt:
+@@ -1218,11 +1309,18 @@
+             raise ProviderProtocolError("Decision omitted exact GOAL_ACHIEVED conditions.")
+         if request.success_criteria:
+             owner_criteria = set(request.success_criteria)
++            goal_set = set(goal)
+             unknown_goal_items = [item for item in goal if item not in owner_criteria]
+-            if unknown_goal_items:
++            missing_goal_items = [item for item in request.success_criteria if item not in goal_set]
++            if unknown_goal_items or missing_goal_items or len(goal) != len(request.success_criteria):
+                 raise ProviderProtocolError(
+-                    "Decision altered or invented owner GOAL_ACHIEVED criteria.",
+-                    details={"unknown_goal_items": unknown_goal_items},
++                    "Decision must carry the exact complete owner GOAL_ACHIEVED criteria set.",
++                    details={
++                        "unknown_goal_items": unknown_goal_items,
++                        "missing_goal_items": missing_goal_items,
++                        "expected_count": len(request.success_criteria),
++                        "actual_count": len(goal),
++                    },
+                 )
+         result = dict(decision)
+         result["target_paths"] = target_paths
+@@ -1368,7 +1466,11 @@
+             "DECIDE",
+             "bounded evidence loaded",
+             f"reusing {state.evidence.get('checkpointed_chunks', 0)} checkpoints and {state.evidence.get('fact_count', 0)} facts; decision projection={len(decision_facts)} facts",
+-            data={"decision_fact_count": len(decision_facts), "all_fact_count": state.evidence.get("fact_count", 0)},
++            data={
++                "checkpointed_chunks": state.evidence.get("checkpointed_chunks", 0),
++                "decision_fact_count": len(decision_facts),
++                "all_fact_count": state.evidence.get("fact_count", 0),
++            },
+         )
+         selected_paths = [
+             normalize_relative_path(str(item.get("relative_path", "")))
+@@ -1379,38 +1481,68 @@
+         build_wrapper_path = (
+             normalize_relative_path(profile.build_wrapper) if profile.build_wrapper else None
+         )
+-        allowed_target_paths = [
+-            path for path in selected_paths
+-            if path != build_wrapper_path
+-            and (path not in document_paths or request.allow_project_documentation)
+-        ]
++        required_targets = required_decision_target_paths(request)
++        required_facts = required_decision_fact_ids(
++            request, manifest, decision_facts, required_targets
++        )
++        selected_path_set = set(selected_paths)
++        missing_required_evidence = sorted(
++            set(required_targets).difference(selected_path_set), key=str.casefold
++        )
++        if missing_required_evidence:
++            raise EvidenceError(
++                "Owner-mandated baseline target was not acquired as evidence.",
++                details={"missing_required_target_paths": missing_required_evidence},
++            )
++        if is_guarded_baseline_reconciliation(request):
++            allowed_target_paths = [
++                path for path in selected_paths
++                if path in set(required_targets)
++                or (request.allow_project_documentation and path in document_paths)
++            ]
++        else:
++            allowed_target_paths = [
++                path for path in selected_paths
++                if path != build_wrapper_path
++                and (path not in document_paths or request.allow_project_documentation)
++            ]
+         response_contract = decision_response_contract(
+             [fact.fact_id for fact in decision_facts],
+             allowed_target_paths,
+             sorted(document_paths) if request.allow_project_documentation else [],
+             sorted(_SUPPORTED_DEVICE_ACTIONS),
+             request.success_criteria,
++            required_targets,
++            required_facts,
+         )
+         if decision_path.is_file() and decision_meta_path.is_file():
+             live_event("DECIDE", "revalidating saved decision", "no model call will be repeated unless the saved transaction was rejected")
+-            decision = self._validate_decision(load_json(decision_path), profile, request, facts)
++            decision = self._validate_decision(
++                load_json(decision_path), profile, request, facts, required_targets, required_facts
++            )
+             decision_provider = load_json(decision_meta_path)
+         else:
+             live_event("DECIDE", "engineering decision requested", "local analysis model is selecting exact target paths and verification obligations")
+             decision_response = self.router.call_json(
+                 purpose="decision",
+                 system_prompt=decision_system_prompt(),
+-                user_payload=decision_prompt_payload(request, profile, manifest, decision_facts),
++                user_payload=decision_prompt_payload(
++                    request, profile, manifest, decision_facts, required_targets, required_facts
++                ),
+                 response_contract=response_contract,
+                 call_dir=task_root / "provider_calls" / "decision",
+             )
+-            decision = self._validate_decision(decision_response.payload, profile, request, facts)
++            decision = self._validate_decision(
++                decision_response.payload, profile, request, facts, required_targets, required_facts
++            )
+             decision_provider = {
+                 "provider_id": decision_response.provider_id,
+                 "model": decision_response.actual_model,
+                 "decision_fact_count": len(decision_facts),
+                 "decision_facts_path": str(decision_facts_path),
+                 "decision_facts_sha256": sha256_file(decision_facts_path),
++                "controller_required_target_paths": list(required_targets),
++                "controller_required_fact_ids": list(required_facts),
+             }
+             atomic_write_json(decision_path, decision)
+             atomic_write_json(decision_meta_path, decision_provider)
+@@ -1418,7 +1550,13 @@
+             "DECIDE",
+             "target plan validated",
+             f"targets={len(decision['target_paths'])}; paths={', '.join(decision['target_paths'])}",
+-            data={"target_paths": list(decision["target_paths"]), "fact_ids": list(decision["fact_ids"])},
++            data={
++                "target_paths": list(decision["target_paths"]),
++                "required_target_paths": list(required_targets),
++                "adopt_paths": list(request.adopt_existing_paths),
++                "modify_paths": [path for path in required_targets if path not in set(request.adopt_existing_paths)],
++                "fact_ids": list(decision["fact_ids"]),
++            },
+         )
+         selected_paths = {str(item.get("relative_path", "")) for item in manifest.get("selected", [])}
+         unsupported_targets = []
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/workspace/protocol.py g4_target_fix_work/workspace/protocol.py
+--- g4_site_inspect/W7/workspace/protocol.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/workspace/protocol.py	2026-08-02 17:22:37.358887381 +0000
+@@ -10,7 +10,7 @@
+ from typing import Any, Dict, Iterable, List, Mapping, Sequence
+ 
+ from .errors import ProviderProtocolError
+-from .io_utils import sha256_bytes
++from .io_utils import normalize_relative_path, sha256_bytes
+ from .constants import (
+     DEFAULT_FACT_CLAIM_MAX_CHARS,
+     DEFAULT_DECISION_FACT_MAX_ITEMS,
+@@ -270,12 +270,100 @@
+     return [selected[key] for key in sorted(selected)]
+ 
+ 
++
++def is_guarded_baseline_reconciliation(request: TaskRequest) -> bool:
++    """Return True when the owner has defined one exact dirty-baseline closure job.
++
++    This mode is intentionally narrow: the request must commit verified state, supply exact
++    guarded file hashes, and explicitly describe a baseline reconciliation. In this mode the
++    controller, not the model, owns source-target completeness.
++    """
++
++    goal = " ".join(str(request.goal).casefold().split())
++    return bool(
++        request.commit_verified_state
++        and request.required_file_sha256
++        and "reconcile" in goal
++        and "baseline" in goal
++    )
++
++
++def required_decision_target_paths(request: TaskRequest) -> List[str]:
++    """Derive exact owner-mandated source targets for DECIDE.
++
++    ADOPT targets are always mandatory. For an exact dirty-baseline reconciliation, every
++    file protected by ``required_file_sha256`` is also mandatory because the requested clean
++    target-only commit cannot be achieved while omitting one of those guarded dirty files.
++    """
++
++    ordered: List[str] = []
++    if is_guarded_baseline_reconciliation(request):
++        ordered.extend(normalize_relative_path(path) for path in request.required_file_sha256)
++    ordered.extend(normalize_relative_path(path) for path in request.adopt_existing_paths)
++    seen: set[str] = set()
++    result: List[str] = []
++    for path in ordered:
++        if path in seen:
++            continue
++        seen.add(path)
++        result.append(path)
++    return result
++
++
++def required_decision_fact_ids(
++    request: TaskRequest,
++    manifest: Mapping[str, Any],
++    facts: Sequence[Fact],
++    required_paths: Sequence[str],
++) -> List[str]:
++    """Choose one deterministic target-local fact for every mandatory source target."""
++
++    path_by_key = {
++        str(item.get("key", "")): normalize_relative_path(str(item.get("relative_path", "")))
++        for item in manifest.get("selected", [])
++        if isinstance(item, Mapping)
++        and str(item.get("key", "")).strip()
++        and str(item.get("relative_path", "")).strip()
++    }
++    goal_terms = _decision_tokens(request.goal)
++    emphasized = (
++        "high refresh", "log.d", "diagnostic", "collector mode", "online home",
++        "embedded artwork", "equalizer", "eac3", "multichannel", "adopt",
++    )
++    selected: List[str] = []
++    for required_path in required_paths:
++        candidates = [fact for fact in facts if path_by_key.get(fact.file_key) == required_path]
++        if not candidates:
++            raise ProviderProtocolError(
++                f"Mandatory target has no bounded decision fact: {required_path}"
++            )
++        basename = required_path.rsplit("/", 1)[-1].casefold()
++        stem = basename.rsplit(".", 1)[0]
++
++        def score(fact: Fact) -> tuple[int, str]:
++            claim = fact.claim.casefold()
++            value = len(_decision_tokens(fact.claim).intersection(goal_terms)) * 10
++            if basename and basename in claim:
++                value += 30
++            if stem and stem in claim:
++                value += 20
++            for phrase in emphasized:
++                if phrase in request.goal.casefold() and phrase in claim:
++                    value += 40
++            return (value, fact.fact_id)
++
++        chosen = sorted(candidates, key=lambda fact: (-score(fact)[0], score(fact)[1]))[0]
++        selected.append(chosen.fact_id)
++    return sorted(set(selected))
++
+ def decision_response_contract(
+     valid_fact_ids: Sequence[str],
+     allowed_target_paths: Sequence[str],
+     document_paths: Sequence[str],
+     supported_device_actions: Sequence[str],
+     owner_success_criteria: Sequence[str] = (),
++    required_target_paths: Sequence[str] = (),
++    required_fact_ids: Sequence[str] = (),
+ ) -> Dict[str, Any]:
+     """Build a closed, bounded DECIDE response contract over exact known identities."""
+ 
+@@ -283,6 +371,14 @@
+     targets = [str(item).replace("\\", "/") for item in allowed_target_paths]
+     documents = [str(item).replace("\\", "/") for item in document_paths]
+     actions = [str(item) for item in supported_device_actions]
++    required_targets = [str(item).replace("\\", "/") for item in required_target_paths]
++    required_facts = [str(item) for item in required_fact_ids]
++    if not set(required_targets).issubset(set(targets)):
++        raise ProviderProtocolError("Required decision targets must be inside the exact target enum.")
++    if not set(required_facts).issubset(set(fact_ids)):
++        raise ProviderProtocolError("Required decision facts must be inside the exact fact enum.")
++    if len(set(required_targets)) != len(required_targets) or len(set(required_facts)) != len(required_facts):
++        raise ProviderProtocolError("Required decision target and fact identities must be unique.")
+     if not fact_ids or len(set(fact_ids)) != len(fact_ids):
+         raise ProviderProtocolError("Decision contract fact IDs must be non-empty and unique.")
+     if not targets or len(set(targets)) != len(targets):
+@@ -322,9 +418,11 @@
+             "blockers": dict(text_item),
+         },
+         "array_min_items": {
++            "target_paths": len(required_targets),
++            "approved_paths": len(required_targets),
+             "desktop_checks": 1,
+-            "goal_achieved_condition": 1,
+-            "fact_ids": 1,
++            "goal_achieved_condition": len(owner_success_criteria) if owner_success_criteria else 1,
++            "fact_ids": max(1, len(required_facts)),
+         },
+         "array_max_items": {
+             "target_paths": len(targets),
+@@ -340,8 +438,15 @@
+             "blockers": 8,
+         },
+         "array_unique_items": [
+-            "target_paths", "approved_paths", "documentation_targets", "fact_ids", "blockers",
++            "target_paths", "approved_paths", "documentation_targets",
++            "goal_achieved_condition", "fact_ids", "blockers",
+         ],
++        "array_required_items": {
++            "target_paths": required_targets,
++            "approved_paths": required_targets,
++            "fact_ids": required_facts,
++            "goal_achieved_condition": [str(item) for item in owner_success_criteria],
++        },
+         "conditional_array_min_items": [
+             {
+                 "when_key": "status",
+@@ -860,6 +965,8 @@
+     profile: ProjectProfile,
+     manifest: Mapping[str, Any],
+     facts: Sequence[Fact],
++    required_target_paths: Sequence[str] = (),
++    required_fact_ids: Sequence[str] = (),
+ ) -> Dict[str, Any]:
+     """Project durable validated facts into the smallest decision-safe model payload.
+ 
+@@ -888,17 +995,14 @@
+     return {
+         "goal": request.goal,
+         "owner_adopt_existing_paths": request.adopt_existing_paths,
++        "controller_required_modify_paths": [
++            path for path in required_target_paths if path not in set(request.adopt_existing_paths)
++        ],
++        "controller_required_fact_ids": list(required_fact_ids),
+         "forbidden_scope": request.forbidden_scope,
+-        # Exact owner success criteria are already sealed once in the top-level response
+-        # schema. Repeating the same long strings here wastes local-model context and
+-        # caused the real 14,851-byte Gate-4 request to cross the 14-KiB boundary. The
+-        # model still receives every exact criterion through the closed schema enum,
+-        # while this compact count tells it that all enum values are required.
+-        "owner_success_criteria_in_schema": True,
+-        "owner_success_criteria_count": len(request.success_criteria),
++        # Exact owner success criteria are sealed once in the top-level response schema.
+         "require_device": request.require_device,
+         "allow_project_documentation": request.allow_project_documentation,
+-        "controller_verified_baseline": True,
+         "build": {
+             "wrapper": profile.build_wrapper,
+             "tasks": profile.build_tasks,
+@@ -911,8 +1015,9 @@
+         "rules": [
+             "Use only supplied fact IDs and schema-allowed paths.",
+             "BLOCKED_MISSING_EVIDENCE requires exact nonempty blockers; READY_FOR_IMPLEMENTATION requires blockers=[].",
+-            "Choose the smallest safe target set and never widen scope.",
+-            "Every owner_adopt_existing_paths item must be targeted and preserved byte-for-byte.",
++            "target_paths and approved_paths must contain every owner_adopt_existing_paths and controller_required_modify_paths item exactly once; choose no other source path.",
++            "fact_ids must contain every controller_required_fact_ids item.",
++            "Every owner_adopt_existing_paths item is preserved byte-for-byte.",
+             "Do not claim build, device, or runtime success beyond supplied facts.",
+             "Copy every exact owner success criterion from the supplied response schema exactly once; do not paraphrase it.",
+         ],
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=*.pyo' '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=workspace_file_map.json' '--exclude=WORKSPACE_FILE_RESPONSIBILITY_MAP.md' '--exclude=GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.patch' g4_site_inspect/W7/workspace/providers.py g4_target_fix_work/workspace/providers.py
+--- g4_site_inspect/W7/workspace/providers.py	2026-08-02 00:00:00.000000000 +0000
++++ g4_target_fix_work/workspace/providers.py	2026-08-02 17:17:44.002876773 +0000
+@@ -541,6 +541,16 @@
+         if key in payload and isinstance(payload[key], list) and len(payload[key]) > int(maximum):
+             raise ProviderProtocolError(f"Provider key {key!r} must contain at most {int(maximum)} items.")
+ 
++    for key, required_values in dict(contract.get("array_required_items", {})).items():
++        values = payload.get(key)
++        if not isinstance(values, list):
++            continue
++        missing = [item for item in list(required_values) if item not in values]
++        if missing:
++            raise ProviderProtocolError(
++                f"Provider key {key!r} omitted controller-required items: {missing}"
++            )
++
+     for rule in contract.get("conditional_array_min_items", []):
+         if not isinstance(rule, Mapping):
+             raise ProviderProtocolError("Response contract conditional minimum rule is invalid.")

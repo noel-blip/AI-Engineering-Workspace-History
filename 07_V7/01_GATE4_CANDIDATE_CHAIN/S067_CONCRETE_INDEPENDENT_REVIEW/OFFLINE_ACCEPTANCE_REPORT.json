@@ -1,0 +1,209 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-2",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-CONCRETE-INDEPENDENT-REVIEW-CORRECTION-CANDIDATE-20260803",
+  "candidate": "GATE4_CONCRETE_INDEPENDENT_REVIEW_CORRECTION",
+  "compileall": "PASS",
+  "test_count": 337,
+  "module_count": 23,
+  "module_results": [
+    {
+      "module": "test_adopt_existing.py",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_build_apk_faults.py",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_build_device.py",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_configuration_release_init.py",
+      "tests": 39,
+      "passed": 39,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_construction_site.py",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_device_faults.py",
+      "tests": 38,
+      "passed": 38,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_evaluator_bundle.py",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_file_evidence_boundaries.py",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_contract_semantics.py",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_controller_owned_goal.py",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_implementation_capacity.py",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_implementation_protocol.py",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_required_target_completeness.py",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_review_authorization.py",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_git_contract_resume_faults.py",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_io_contracts.py",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_live_progress.py",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_local_acceptance.py",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_orchestrator_integration.py",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_process_repository.py",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_provider_process_faults.py",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_providers_evidence.py",
+      "tests": 46,
+      "passed": 46,
+      "failed": 0,
+      "status": "PASS"
+    },
+    {
+      "module": "test_self_test_runner.py",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "status": "PASS"
+    }
+  ],
+  "focused_gate4_tests": {
+    "module": "test_gate4_review_authorization.py",
+    "tests": 11,
+    "passed": 11,
+    "failed": 0,
+    "coverage": [
+      "closed review response protocol",
+      "explicit owner ADOPT authorization matrix",
+      "authorization contradiction fails as protocol",
+      "exact speculative owner-ADOPT risk fails as typed protocol",
+      "concrete compile and unsafe-state findings remain blocking",
+      "approved review requires empty findings/fact_ids",
+      "exact false-authorization transaction recovery",
+      "exact speculative-review transaction recovery",
+      "wrong candidate seal fails without state change",
+      "pre-existing APK cannot prove guarded build success"
+    ]
+  },
+  "real_failure_replay": {
+    "file": "GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json",
+    "source_session_log": "construction-site-20260803-215431.log",
+    "exact_code": "UNSAFE_STATE_CHANGE",
+    "exact_path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+    "exact_fact_id": "82fac14678daeedc6ef5",
+    "hypothetical_markers": [
+      "could",
+      "potentially",
+      "if not"
+    ]
+  },
+  "construction_execution": {
+    "mode": "23 isolated unittest modules plus compileall",
+    "status": "PASS",
+    "note": "Every module was executed independently with explicit process boundaries; all 337 tests passed. The exact Windows owner acceptance and real local-model probes remain pending for this release."
+  },
+  "real_local_model_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
+  "windows_owner_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
+  "status": "PASS_CONSTRUCTION_OWNER_WINDOWS_REQUIRED"
+}

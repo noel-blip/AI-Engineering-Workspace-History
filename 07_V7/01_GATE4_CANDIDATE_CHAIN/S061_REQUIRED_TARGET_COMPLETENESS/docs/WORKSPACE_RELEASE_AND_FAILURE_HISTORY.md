@@ -1,0 +1,80 @@
+# Workspace Release and Failure History
+
+This ledger preserves why V7 exists and why earlier candidates must not be reactivated. Exact ZIP/folder inventories remain in `context/source_index.json`.
+
+## Foundation and early Agent generations
+
+- Early local Agent versions established source discovery and model collaboration but lacked the complete deterministic six-phase safety envelope.
+- V6 evidence-first releases hardened read-only analysis, request boundaries and controlled installation.
+- Repeated parser/installer/source-inventory failures proved that Workspace defects must be fixed in Workspace rather than bypassed in Echo.
+
+## V7 consolidation
+
+- Local-only Ollama architecture was selected; External routing/cloud-provider experiments were rejected.
+- Transactional installer, release manifest, offline acceptance, project profile and baseline/Phase-8 request surfaces were consolidated.
+- Gate 2 certified the core deterministic boundaries.
+- Gate 3 corrected Windows owner execution and long-running streaming transport.
+
+## Gate-4 correction chain
+
+The correction reports already shipped under `docs/GATE4_*.md` are retained as immutable chronological evidence. They cover selection, evidence expansion, fact schemas, record density, CRLF accounting, semantic repair, `think:false`, model switching, PowerShell redirection, decision capacity, implementation path closure and implementation context exhaustion.
+
+## Current contract semantic correction
+
+Independent review of contract `a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662` proved:
+
+- target-002 deleted MainActivity.kt lines 462–463;
+- the required closing brace at line 463 was lost;
+- the after hash matched that destructive output;
+- the goal list contained a truncated duplicate;
+- device obligations were represented only by launch.
+
+The owner did not approve. Echo was not modified. This release adds exact contract rejection, exact diagnostic-line schema, exact owner criteria, controller-owned grouped device obligations and regression tests.
+
+## 2026-08-02 — Semantically invalid contract could not reach exact rejection
+
+- **Evidence:** owner acceptance, local models, installation, runtime preservation and Echo preflight passed; `reject-contract` then returned `CONTRACT_INVALID`.
+- **Root cause:** rejection called the full semantic contract loader, which correctly rejected the bad device plan before the rejection routine could verify its exact seal and archive it.
+- **Correction:** a seal-only loader is restricted to exact unapproved rejection; normal approval/execution paths retain full semantic validation. Durable-state/task/project/root identity checks were added.
+- **Echo mutation:** none.
+- **Task preservation:** same task, 49 checkpoints and 207 facts remain protected.
+
+
+## Gate 4 post-rejection stale DECIDE reuse — 2026-08-02
+
+- Acceptance: 292/292 PASS; both local models PASS; installation/runtime/preflight PASS.
+- Exact unsafe contract archival: PASS.
+- Immediate resume: BLOCKED_PROVIDER_PROTOCOL.
+- Root cause: rejected `decision.json` and related DECIDE artifacts remained active and were
+  revalidated instead of regenerating the decision.
+- Echo mutation: none.
+- Correction: full DECIDE transaction archival/removal, exact prior-rejection recovery, and
+  truthful Live Workbench observability.
+
+## 2026-08-02 — Decision packet duplication and owner-view correction
+
+- Real result before correction: owner acceptance/install/recovery passed; fresh DECIDE blocked before model transport at 14,851 bytes versus 14,336.
+- Exact cause: all 11 owner success strings appeared in both user payload and response schema.
+- Correction: retain exact strings once in schema; user payload carries count and exact-copy rule.
+- Corrected replay: 12,981 bytes; 1,355-byte margin; boundary unchanged.
+- Owner-experience correction: one plain-language construction-site session now describes the physical work while complete technical output remains logged.
+- Echo mutation: none.
+- Same-task preservation: required.
+
+## Gate 4 decision-packet compaction and construction-site owner view
+
+- Owner run passed 298 tests, both local models, transactional installation, runtime preservation and read-only preflight, then safely blocked before provider transport at 14,851 bytes versus 14,336.
+- Exact evidence SHA-256: `0a269132b377b96fa829218241b8f98333def7083b2ad68507deb642973e8f70`.
+- Removed only the duplicate user-payload copy of exact owner success criteria; schema copy and exact-set validation remain mandatory.
+- Added the construction-site primary view and separate complete technical evidence logs.
+- Construction verification: 304/304 tests PASS.
+
+
+## 2026-08-02 — Construction view exposed an incomplete three-piece contract
+
+- The owner-facing construction view worked: it made safety drills, local-worker activity, staging, read-only inspection, planning, candidate assembly, review and sealing understandable without raw code.
+- The same view exposed a critical truth before approval: the planner accepted only three ADOPT pieces and omitted `MainActivity.kt`, so the requested diagnostic removal was absent.
+- The independent reviewer checked the candidate against the incomplete plan and therefore could not detect the owner-scope omission.
+- No approval existed, no side effect completed and Echo Music remained untouched.
+- Correction: deterministic four-target derivation, required-item schema validation, exact complete owner-criterion validation, one required fact per target, safe active-contract discovery/quarantine, real 49-checkpoint display, throttled work messages and corrected preapproval stage presentation.
+- Corrected DECIDE packet: 13,295 bytes / SHA-256 `d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48`; 1,041-byte margin; boundary unchanged.

@@ -1,0 +1,20 @@
+{
+  "release": "v3.4.2-DAISY34",
+  "computer_name": "DAISY34",
+  "username": "91939",
+  "windows_version_prefix": "10.0.26200",
+  "python_version": "3.12.10",
+  "python_executable": "C:\\Users\\91939\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+  "java_home": "C:\\Program Files\\Android\\Android Studio\\jbr",
+  "workspace_base": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent",
+  "target_agent": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent",
+  "echo_repository": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
+  "main_activity": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main\\app\\src\\main\\kotlin\\com\\music\\echo\\MainActivity.kt",
+  "main_activity_sha256": "87A8F98F7D32CAC76040217C9653C6A7E1BAA2C608C2698A6BBE130302FD39E3",
+  "runtime_logcat": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260718-123147-048270-UTC-logcat.txt",
+  "runtime_logcat_sha256": "F82725C263DA4B919752CEB6460741C02304F1AE2447586A2069D16508D898B1",
+  "runtime_logcat_size": 30011498,
+  "cmd_code_page_before_installer": 437,
+  "python_default_stdout_encoding": "cp1252",
+  "installer_forces_utf8": true
+}

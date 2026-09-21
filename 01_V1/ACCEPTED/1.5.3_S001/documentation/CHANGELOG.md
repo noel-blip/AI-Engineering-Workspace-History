@@ -1,0 +1,283 @@
+# AI Engineering Workspace — Changelog
+
+## Purpose
+
+This document records engineering milestones. A version represents a meaningful capability or architectural milestone, not every minor edit.
+
+---
+
+## v0.1 — Local Foundation
+
+**Objective:** Establish a local Python workspace.
+
+**Implemented:**
+
+- Initial Python project structure
+- Configuration loading
+- Open WebUI investigation
+
+**Verified:**
+
+- Open WebUI exposes usable REST APIs.
+
+**Outcome:**
+
+Browser automation was unnecessary.
+
+---
+
+## v0.2 — Authentication
+
+**Implemented:**
+
+- `POST /api/v1/auths/signin`
+- JWT Bearer token handling
+
+**Verified:**
+
+- Authentication returned HTTP 200 and a usable token.
+
+**Outcome:**
+
+The workspace could access protected Open WebUI endpoints.
+
+---
+
+## v0.3 — AI Communication
+
+**Implemented:**
+
+- Chat-completions request flow
+- OpenAI-compatible payload
+- Streaming requests
+
+**Verified:**
+
+- Local Qwen responded successfully.
+
+---
+
+## v0.4 — Clean Streaming
+
+**Implemented:**
+
+- SSE parsing
+- `choices[0].delta.content` extraction
+- Clean streamed output
+
+**Outcome:**
+
+Transport-level JSON was hidden from the user.
+
+---
+
+## v0.5 — Session Conversation Memory
+
+**Implemented:**
+
+- In-session message history
+- Multi-turn Qwen conversations
+
+**Outcome:**
+
+The agent could remember information during one run.
+
+---
+
+## v0.6 — Project Selection and Persistence
+
+**Implemented:**
+
+- Project-folder selection
+- `last_project.txt`
+- Reuse of the previous project
+
+**Verified:**
+
+- The Echo Music root reopened automatically.
+
+---
+
+## v0.7 — Project Context and Source Access
+
+**Implemented:**
+
+- `project_loader.py`
+- `source_finder.py`
+- `investigation_engine.py`
+- Recursive documentation discovery
+- Recursive source scanning
+- File reading
+- Evidence-context construction
+
+**Verified:**
+
+- `PROJECT_STATE.md` and `CHANGELOG.md` were discovered inside nested Echo Music folders.
+- `MainActivity.kt` was located and read.
+
+---
+
+## v0.8 — Evidence-Aware Engineering Requests
+
+**Implemented:**
+
+- Investigation before model response
+- Relevant-file collection
+- Evidence context sent to Qwen
+- Structured investigation summary
+
+**Verified:**
+
+- Qwen answered using `MainActivity.kt` and other selected files.
+
+**Known weakness:**
+
+- File selection remained primarily filename-based.
+- Qwen could still introduce unsupported assumptions.
+
+---
+
+## v0.9 — Structured Prompting and Multi-Line Input
+
+**Implemented:**
+
+- Structured sections:
+  - Project context
+  - Investigation summary
+  - Source evidence
+  - Engineering task
+  - Evidence rules
+- Multi-line request input using `END`
+- Guardrail against modifying code unless explicitly requested
+
+**Verified:**
+
+- Multi-line investigation briefs were accepted in Windows CMD.
+- Evidence-aware playback investigation completed successfully.
+
+**Known weakness:**
+
+- Evidence retrieval can select semantically weak filename matches.
+- The active workflow remains an investigation/chat workflow.
+
+---
+
+## v1.0 Foundation — Modular Engineering Workspace
+
+**Status:** In progress
+
+**Implemented but not integrated:**
+
+- `orchestrator.py`
+- `engineering_analysis.py`
+- `planning_engine.py`
+- `review_engine.py`
+
+**Architecture completed:**
+
+- Six-phase lifecycle
+- Risk-based review
+- Approval gate
+- Small verified changes
+- Change Engine concept
+- Engineering Artifact abstraction
+- Workspace and target-project documentation separation
+- Documentation synchronization requirement
+
+**Documentation completed:**
+
+- `VISION.md`
+- `WORKSPACE_SPECIFICATION.md`
+- `PROJECT_STATE.md`
+- `CHANGELOG.md`
+- `KNOWLEDGE_BASE.md`
+- `INVESTIGATION_LOG.md`
+
+**Engineering impact:**
+
+The project changed from a source-code investigation assistant into a planned AI Engineering Workspace that manages the entire engineering ecosystem.
+
+---
+
+## Current Milestone
+
+Integrate the existing engines into a working:
+
+```text
+UNDERSTAND
+    ↓
+DECIDE
+    ↓
+RISK REVIEW
+    ↓
+APPROVAL / STOP
+```
+
+No execution engine should be added until this vertical slice is verified.
+
+---
+
+## Next Milestones
+
+- Generic Engineering Artifact model
+- Artifact Discovery Engine
+- Change Engine
+- Build Engine
+- Verification Engine
+- Evaluation Engine
+- Learning Engine
+- Documentation synchronization
+- Autonomous engineering loop
+- Echo Music engineering through the workspace
+
+<!-- AI_WORKSPACE_MANAGED_START:CYCLE_20260715_211552_UTC_CHANGELOG -->
+# Milestone — AI Engineering Workspace v1.4 — Six-Phase Lifecycle Integrated
+
+Completed on 2026-07-15 UTC.
+
+Cycle `CYCLE_20260715_211552_UTC` completed with Evaluation verdict `GOAL_ACHIEVED`. The first five lifecycle phases are integrated and verified. The Learning Engine is now being tested against an isolated copy of all permanent documentation.
+
+Verified completed work:
+- P1 / UNDERSTAND: Completed UNDERSTAND. Evidence: Investigation and evidence collection verified.
+- P2 / DECIDE: Completed DECIDE. Evidence: Analysis, planning, review, and approval verified.
+- P3 / EXECUTE: Completed EXECUTE. Evidence: Git checkpoint and atomic modification verified.
+- P4 / BUILD_VERIFY: Completed BUILD_VERIFY. Evidence: Source hash, Gradle build, APK hash, archive integrity, manifest, and dex verified.
+- P5 / EVALUATE: Completed EVALUATE. Evidence: Qwen evaluation returned GOAL_ACHIEVED in one validated attempt.
+
+Scope and limitations:
+- Phone and runtime behavior were not verified by this desktop-only evidence set.
+
+Engineering impact: the workspace can preserve a verified cycle in permanent documentation after evaluation, with deterministic policy validation, recoverable backups, transactional writes, document hash verification, and an engineering learning report.
+<!-- AI_WORKSPACE_MANAGED_END:CYCLE_20260715_211552_UTC_CHANGELOG -->
+
+---
+
+# v1.5.3 — Evidence Integrity Hardening
+
+**Date:** 2026-07-17
+
+### Changed
+
+- Replaced filename-order investigation with hybrid semantic evidence ranking.
+- Separated lifecycle documentation references from implementation decision evidence.
+- Increased bounded DECIDE evidence capacity from two files to four targeted source windows.
+- Added original source-line window metadata to every evidence record.
+- Made citation-range validation strict; out-of-window line references are now blocked rather than normalized.
+- Added bounded citation-repair evidence with explicit valid ranges.
+- Added a pre-DECIDE evidence-adequacy gate.
+- Made project scanning deterministic and excluded stale/cache/archive paths.
+- Updated the CLI identity to AI Engineering Workspace v1.5.3.
+
+### Added tests
+
+- Phase 7 navigation evidence outranks PROJECT_STATE.md and CHANGELOG.md.
+- Large-file evidence windows preserve original line numbers.
+- Unsupplied citation ranges are rejected.
+- Documentation-only evidence cannot authorize a source-level fix.
+- Repair prompts expose valid evidence bounds.
+
+### Verification
+
+- All active Python modules compiled successfully.
+- Fourteen offline acceptance tests passed in an isolated environment.
+- No Echo Music or device work was performed.

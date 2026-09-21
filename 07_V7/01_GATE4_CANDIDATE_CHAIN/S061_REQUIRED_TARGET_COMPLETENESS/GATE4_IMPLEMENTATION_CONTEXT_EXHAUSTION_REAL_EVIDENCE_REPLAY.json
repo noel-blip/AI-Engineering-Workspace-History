@@ -1,0 +1,84 @@
+{
+  "schema": "gate4-implementation-context-exhaustion-real-evidence-2",
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+  "failed_target_path": "app/src/main/kotlin/com/music/echo/App.kt",
+  "configured_num_ctx": 8192,
+  "old_requests": [
+    {
+      "attempt": 1,
+      "request_bytes": 27110,
+      "request_sha256": "cd526daab5b9ad2d727a564bb42271a60118090809c0e35c66a8b8702f08123d",
+      "done_reason": "length",
+      "prompt_eval_count": 8067,
+      "eval_count": 125,
+      "content_bytes": 249,
+      "content_sha256": "d3d525bdbfdbef3a6d804e3c47a2f5853a7f67f35d2a756ad3107e1e1023717c",
+      "raw_envelope_sha256": "571db0702068b4ca3bdd17964b0246623dcc1be2ef00d283350146bd795e2bd9"
+    },
+    {
+      "attempt": 2,
+      "request_bytes": 27455,
+      "request_sha256": "18492408b5580a17494b195d700ab52ed35aa66cee216c1a83de2121b68efe55",
+      "done_reason": "length",
+      "prompt_eval_count": 8127,
+      "eval_count": 65,
+      "content_bytes": 118,
+      "content_sha256": "95dea25782b37e100a194efc8aff6e40f8174243abbdfbdabc1b46f6bda92c32",
+      "raw_envelope_sha256": "b68610e34ea0fb70eb6e10bdae0a7561d9f6f7b3d82fbff9b19c4bb49e0ca702"
+    }
+  ],
+  "new_real_modify_projection": {
+    "target_path": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+    "complete_source_bytes": 71004,
+    "complete_source_lines": 1418,
+    "target_local_fact_count": 2,
+    "target_local_fact_ids": [
+      "8c443888afb660d38d4c",
+      "fd2f74e611cb5970e668"
+    ],
+    "implementation_payload_bytes": 8938,
+    "response_schema_bytes": 985,
+    "source_excerpt_bytes": 6455,
+    "source_excerpt_ranges": [
+      [
+        144,
+        160
+      ],
+      [
+        231,
+        247
+      ],
+      [
+        417,
+        433
+      ],
+      [
+        454,
+        470
+      ],
+      [
+        855,
+        871
+      ],
+      [
+        1232,
+        1260
+      ]
+    ],
+    "exact_diagnostic_line": 462,
+    "exact_diagnostic_present": true,
+    "request_max_bytes": 24576,
+    "num_ctx": 8192,
+    "num_predict": 768
+  },
+  "proven_cause": "Both implementation responses were valid JSON prefixes terminated by Ollama with done_reason=length because prompt_eval_count plus eval_count exactly exhausted the configured 8192-token context. The repair request consumed more prompt tokens and left fewer output tokens.",
+  "correction_invariants": [
+    "Owner-authorized ADOPT targets are controller-materialized from exact owner path, before hash, and target-local fact IDs without an implementation model call.",
+    "Existing MODIFY targets expose only deterministic bounded numbered source excerpts and accept line edits only.",
+    "The controller derives exact line-region hashes from current owner bytes after provider validation.",
+    "Implementation schemas are supplied through Ollama format and are not duplicated in prompt text.",
+    "Implementation request bytes are bounded before transport.",
+    "done_reason=length is a typed non-retryable capacity failure that preserves partial evidence.",
+    "CREATE capability remains available for missing targets through complete create_text."
+  ]
+}

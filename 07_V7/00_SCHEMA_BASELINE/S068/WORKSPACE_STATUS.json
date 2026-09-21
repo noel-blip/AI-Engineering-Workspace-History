@@ -1,0 +1,25 @@
+{
+  "schema": "workspace-v7-status-1",
+  "workspace_protocol": "7",
+  "release_status": "LOCAL_ONLY_SCHEMA_GUARDED_BASELINE_CANDIDATE_AWAITING_OWNER_ACCEPTANCE",
+  "goal_achieved_for_release": false,
+  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_100_TESTS",
+  "offline_test_count": 100,
+  "owner_windows_acceptance": "NOT_RUN_FOR_THIS_SCHEMA_GUARDED_CANDIDATE",
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "new_capabilities": [
+    "Ollama JSON-Schema generation derived from every Workspace response contract",
+    "schema grounding in the system prompt plus deterministic post-validation",
+    "one bounded same-model protocol-repair retry",
+    "exact raw response envelope and response-content preservation for every attempt",
+    "owner-authorized ADOPT targets for exact dirty/untracked bytes",
+    "task-level Git HEAD, full status, and per-file SHA-256 guards"
+  ],
+  "phase8_gate": "DYNAMICALLY_BLOCKED_WHILE_ECHO_WORKTREE_IS_DIRTY",
+  "next_gate": "Extract fresh, keep Ollama running, and run RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd. Only after OWNER_ACCEPTANCE: PASS may the guarded Echo baseline reconciliation launcher be run.",
+  "reason": "The owner-laptop implementation probe exposed a real provider-protocol defect: JSON mode did not enforce the required changes root key, and the predecessor failed to preserve the raw malformed response. This consolidated candidate enforces the contract through Ollama JSON Schema, preserves complete local evidence, retries once with the same model, and remains fail-closed."
+}

@@ -1,0 +1,67 @@
+{
+  "schema": "workspace-v7-gate4-fact-semantic-repair-real-evidence-replay-1",
+  "source_bundle": {
+    "name": "GATE4_REVERSED_FACT_RANGE_EVIDENCE.zip",
+    "sha256": "4bafe19605c7113d8b66bff593b3fadd97f989ddcccd90f40f30fdf7840adc0f"
+  },
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+  "phase": "UNDERSTAND",
+  "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+  "selected_files": 11,
+  "selected_bytes": 138966,
+  "checkpointed_chunks": 30,
+  "validated_fact_count": 144,
+  "failed_file": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+  "failed_file_key": "1563d5b8888f9585",
+  "failed_chunk_index": 15,
+  "chunk_record_range": [
+    1050,
+    1119
+  ],
+  "request": {
+    "bytes": 10681,
+    "sha256": "e327533029807a270cb51de1097670dd1a71bf2167daa174dd015e07478b6905"
+  },
+  "response": {
+    "raw_ndjson_bytes": 45578,
+    "raw_ndjson_sha256": "88988771812ff3db8a0eb1f3ba2d7f11c0e82d10bd28df99dd89bfc718398f41",
+    "content_bytes": 1204,
+    "content_sha256": "60d103e53e56e820eb326a044dc94408e5bceb00f569784d41b276471d3ec4b5",
+    "event_count": 337,
+    "duration_seconds": 561.9370000000054,
+    "provider_status": "PASS_UNDER_OLD_CONTRACT"
+  },
+  "observed_invalid_fact": {
+    "claim": "A Box is used to create a bottom-aligned container with a height of bottomInsetDp, which has a background color of baseBg.",
+    "end_record": 1070,
+    "start_record": 1089
+  },
+  "old_boundary": {
+    "individual_record_minimum": 1050,
+    "individual_record_maximum": 1119,
+    "cross_field_start_lte_end_enforced_inside_provider": false,
+    "semantic_validation_location": "EvidenceCollector.validate_facts after provider return",
+    "provider_protocol_retry_reached": false
+  },
+  "corrected_boundary": {
+    "cross_field_start_lte_end_enforced_inside_provider": true,
+    "claim_non_blank_enforced_inside_provider": true,
+    "fact_identity_unique_enforced_inside_provider": true,
+    "single_same_model_retry_receives_exact_error": true,
+    "automatic_range_swap": false,
+    "second_invalid_response": "BLOCKED_PROVIDER_PROTOCOL"
+  },
+  "exact_new_rejection": "Provider value facts[1].start_record must be less than or equal to facts[1].end_record.",
+  "checkpoint_preservation": {
+    "task_id_unchanged": true,
+    "selection_manifest_unchanged": true,
+    "chunk_identity_unchanged": true,
+    "existing_30_checkpoints_reusable": true,
+    "failed_chunk_had_no_checkpoint": true
+  },
+  "echo_mutated": false,
+  "contract_created": false,
+  "approval_created": false,
+  "build_started": false,
+  "device_used": false
+}

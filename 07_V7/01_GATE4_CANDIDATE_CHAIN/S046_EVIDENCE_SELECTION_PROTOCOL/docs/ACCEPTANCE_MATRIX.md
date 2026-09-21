@@ -1,0 +1,51 @@
+# Acceptance matrix
+
+## Gate 2 construction-environment acceptance
+
+The packaged `OFFLINE_ACCEPTANCE_REPORT.json` records the exact executed count, duration, platform, and result. The five Gate 2 work packages contain 204 unique core tests. Three additional release-harness tests certify isolated module execution, aggregate failure reporting, and bounded per-module timeout. The packaged suite therefore contains **207 unique tests**.
+
+Coverage includes:
+
+- release-manifest file-set, size, hash, and seal enforcement;
+- strict supported-text decoding, binary rejection, exact hashing, symlink/junction/case-collision/drift boundaries, transactional evidence snapshots, and hardened evidence ZIP verification;
+- direct local-only Ollama routing, model separation, schema-constrained output, exact identity, bounded payloads, independent connect/idle/wall deadlines, transport receipts, and bounded same-model protocol repair;
+- exact Git branch/HEAD/status/canonical-index guards and complete task/input/fact/decision/candidate/contract/approval/evidence integrity chain;
+- interruption and resume after each lifecycle phase, exact closure rollback at injected write/index/commit/ref/receipt boundaries, idempotent completed resume, and no duplicate reachable commit;
+- owner-authorized ADOPT plus ordinary CREATE/MODIFY/DELETE target isolation;
+- stale-artifact removal, current-build production proof, exact Gradle task handling, APK archive safety, package/version metadata, race detection, and complete desktop receipts;
+- exact ADB inventory/serial/state selection, setting write/readback/restoration, installed-APK byte identity, package/version identity, launch/process health, crash/ANR/native override, UI XML/PNG/media/window/manual evidence, disconnect handling, and device receipts;
+- Windows CMD ASCII/CRLF and PowerShell installer text compatibility;
+- dynamic Phase 8 clean-tree gating.
+
+## Required owner-laptop acceptance for this release
+
+1. Fresh extraction release verification and complete Windows offline suite.
+2. Real schema-constrained structured acceptance for both configured Ollama models.
+3. Transactional replacement installation and installed-tree verification.
+4. Installed Echo Music read-only preflight.
+5. Confirm `OWNER_ACCEPTANCE: PASS`.
+
+## Required real Echo certification after owner acceptance
+
+1. Start the guarded baseline reconciliation and inspect the sealed contract before approval.
+2. Execute the approved baseline task in the disposable repository.
+3. Run the real Echo Gradle build and exact APK identity verification.
+4. Perform grouped real-phone verification when the sealed contract requires it.
+5. Verify target-only baseline commit, clean state, rollback/resume behavior, and evidence archive.
+6. Only then begin the Phase 8 lifecycle.
+
+No missing gate may be replaced by a screenshot-only or model-authored PASS.
+
+## Gate 3 streaming-transport row
+
+| Requirement | Offline proof | Owner-runtime proof required |
+|---|---|---|
+| Healthy generation may exceed 400 seconds while streamed progress continues | `test_stream_progress_longer_than_idle_timeout_completes` | Both configured Ollama model checks pass in `RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd` |
+| Raw NDJSON, exact per-event model, content concatenation, terminal `done=true` | provider/evidence tests | Local-model acceptance evidence bundle |
+
+## Gate 4 evidence-selection correction
+
+- Exact observed `content:*` / `path:*` false-missing payload is rejected: required.
+- Unsupported evidence roles block before model calls: required.
+- Shipped baseline request contains only supported roles: required.
+- Real baseline run reaches owner-approval gate without Echo mutation: owner gate.

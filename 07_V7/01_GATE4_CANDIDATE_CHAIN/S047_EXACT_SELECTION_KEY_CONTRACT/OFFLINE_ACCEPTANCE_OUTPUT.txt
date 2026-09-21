@@ -1,0 +1,271 @@
+===== GROUP A =====
+test_adopt_review_diff_compares_head_to_current_owner_bytes (tests.test_adopt_existing.AdoptExistingTests.test_adopt_review_diff_compares_head_to_current_owner_bytes) ... ok
+test_contract_rejects_invalid_adopt_hashes (tests.test_adopt_existing.AdoptExistingTests.test_contract_rejects_invalid_adopt_hashes) ... ok
+test_decision_rejects_clean_adopt_path (tests.test_adopt_existing.AdoptExistingTests.test_decision_rejects_clean_adopt_path) ... ok
+test_materialize_adopt_seals_exact_current_bytes_without_candidate_copy (tests.test_adopt_existing.AdoptExistingTests.test_materialize_adopt_seals_exact_current_bytes_without_candidate_copy) ... ok
+test_owner_adopt_path_cannot_be_rewritten (tests.test_adopt_existing.AdoptExistingTests.test_owner_adopt_path_cannot_be_rewritten) ... ok
+test_parse_requires_explicit_owner_adopt_authorization (tests.test_adopt_existing.AdoptExistingTests.test_parse_requires_explicit_owner_adopt_authorization) ... ok
+test_scope_accepts_unchanged_adopt_and_changed_modify (tests.test_adopt_existing.AdoptExistingTests.test_scope_accepts_unchanged_adopt_and_changed_modify) ... ok
+test_task_request_duplicate_adopt_paths_rejected (tests.test_adopt_existing.AdoptExistingTests.test_task_request_duplicate_adopt_paths_rejected) ... ok
+test_android_tool_version_sort_handles_numeric_and_latest_directories (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_android_tool_version_sort_handles_numeric_and_latest_directories) ... ok
+test_apk_metadata_requires_apk_extension (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_apk_metadata_requires_apk_extension) ... ok
+test_archive_duplicate_member_blocks (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_archive_duplicate_member_blocks) ... ok
+test_archive_parent_traversal_member_blocks (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_archive_parent_traversal_member_blocks) ... ok
+test_archive_symbolic_link_member_blocks (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_archive_symbolic_link_member_blocks) ... ok
+test_artifact_cannot_overlap_source_target (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_artifact_cannot_overlap_source_target) ... ok
+test_artifact_fingerprint_rejects_symbolic_link (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_artifact_fingerprint_rejects_symbolic_link) ... ok
+test_artifact_replacement_during_metadata_verification_blocks (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_artifact_replacement_during_metadata_verification_blocks) ... ok
+test_build_timeout_blocks_and_stale_output_does_not_survive (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_build_timeout_blocks_and_stale_output_does_not_survive) ... ok
+test_build_wrapper_symlink_is_rejected (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_build_wrapper_symlink_is_rejected) ... ok
+test_desktop_receipt_is_written_on_preflight_failure (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_desktop_receipt_is_written_on_preflight_failure) ... ok
+test_duplicate_artifact_paths_block_before_build (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_duplicate_artifact_paths_block_before_build) ... ok
+test_preexisting_artifact_is_removed_and_current_build_output_is_accepted (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_preexisting_artifact_is_removed_and_current_build_output_is_accepted) ... ok
+test_sealed_identity_without_metadata_verification_blocks (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_sealed_identity_without_metadata_verification_blocks) ... ok
+test_stale_preexisting_artifact_cannot_satisfy_successful_build (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_stale_preexisting_artifact_cannot_satisfy_successful_build) ... ok
+test_truncated_apk_blocks (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_truncated_apk_blocks) ... ok
+test_windows_batch_tools_use_cmd_and_preserve_exact_gradle_task (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_windows_batch_tools_use_cmd_and_preserve_exact_gradle_task) ... ok
+test_wrong_output_filename_blocks_even_when_another_apk_exists (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_wrong_output_filename_blocks_even_when_another_apk_exists) ... ok
+test_wrong_version_code_blocks (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_wrong_version_code_blocks) ... ok
+test_wrong_version_name_blocks (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_wrong_version_name_blocks) ... ok
+test_zero_byte_artifact_blocks (tests.test_build_apk_faults.BuildApkFaultCertificationTests.test_zero_byte_artifact_blocks) ... ok
+test_apk_metadata_unavailable_blocks (tests.test_build_device.BuildVerifierTests.test_apk_metadata_unavailable_blocks) ... ok
+test_build_failure_blocks (tests.test_build_device.BuildVerifierTests.test_build_failure_blocks) ... ok
+test_gradle_task_injection_rejected (tests.test_build_device.BuildVerifierTests.test_gradle_task_injection_rejected) ... ok
+test_missing_artifact_stays_missing_and_blocks (tests.test_build_device.BuildVerifierTests.test_missing_artifact_stays_missing_and_blocks) ... ok
+test_valid_archive_passes (tests.test_build_device.BuildVerifierTests.test_valid_archive_passes) ... ok
+test_windows_batch_wrapper_uses_cmd (tests.test_build_device.BuildVerifierTests.test_windows_batch_wrapper_uses_cmd) ... ok
+test_wrong_package_blocks (tests.test_build_device.BuildVerifierTests.test_wrong_package_blocks) ... ok
+test_crash_overrides_step_pass (tests.test_build_device.DeviceVerifierTests.test_crash_overrides_step_pass) ... ok
+test_failure_still_restores_settings (tests.test_build_device.DeviceVerifierTests.test_failure_still_restores_settings) ... ok
+test_installed_version_mismatch_blocks (tests.test_build_device.DeviceVerifierTests.test_installed_version_mismatch_blocks) ... ok
+test_manual_observation_noninteractive_executes_no_adb (tests.test_build_device.DeviceVerifierTests.test_manual_observation_noninteractive_executes_no_adb) ... ok
+test_process_death_after_launch_blocks (tests.test_build_device.DeviceVerifierTests.test_process_death_after_launch_blocks) ... ok
+test_success_restores_exact_settings (tests.test_build_device.DeviceVerifierTests.test_success_restores_exact_settings) ... ok
+test_unconfigured_fake_command_fails (tests.test_build_device.DeviceVerifierTests.test_unconfigured_fake_command_fails) ... ok
+test_all_five_local_routes_are_required (tests.test_configuration_release_init.ConfigurationTests.test_all_five_local_routes_are_required) ... ok
+test_apply_without_commit_is_rejected (tests.test_configuration_release_init.ConfigurationTests.test_apply_without_commit_is_rejected) ... ok
+test_high_risk_route_requires_explicit_local_approval (tests.test_configuration_release_init.ConfigurationTests.test_high_risk_route_requires_explicit_local_approval) ... ok
+test_implementation_and_review_models_must_differ (tests.test_configuration_release_init.ConfigurationTests.test_implementation_and_review_models_must_differ) ... ok
+test_invalid_task_baseline_hash_guard_is_rejected (tests.test_configuration_release_init.ConfigurationTests.test_invalid_task_baseline_hash_guard_is_rejected) ... ok
+test_non_ollama_provider_is_rejected (tests.test_configuration_release_init.ConfigurationTests.test_non_ollama_provider_is_rejected) ... ok
+test_relative_runtime_root_resolves_against_config_folder (tests.test_configuration_release_init.ConfigurationTests.test_relative_runtime_root_resolves_against_config_folder) ... ok
+test_shipped_echo_baseline_request_uses_only_supported_roles (tests.test_configuration_release_init.ConfigurationTests.test_shipped_echo_baseline_request_uses_only_supported_roles) ... ok
+test_unknown_local_provider_key_is_rejected (tests.test_configuration_release_init.ConfigurationTests.test_unknown_local_provider_key_is_rejected) ... ok
+test_unknown_profile_key_rejected (tests.test_configuration_release_init.ConfigurationTests.test_unknown_profile_key_rejected) ... ok
+test_unknown_provider_route_is_rejected (tests.test_configuration_release_init.ConfigurationTests.test_unknown_provider_route_is_rejected) ... ok
+test_unknown_request_key_rejected (tests.test_configuration_release_init.ConfigurationTests.test_unknown_request_key_rejected) ... ok
+test_unknown_requested_evidence_role_is_rejected (tests.test_configuration_release_init.ConfigurationTests.test_unknown_requested_evidence_role_is_rejected) ... ok
+test_workspace_policy_can_forbid_owner_closure (tests.test_configuration_release_init.ConfigurationTests.test_workspace_policy_can_forbid_owner_closure) ... ok
+test_initialize_from_real_template (tests.test_configuration_release_init.ProjectInitializationTests.test_initialize_from_real_template) ... ok
+test_missing_wrapper_is_rejected (tests.test_configuration_release_init.ProjectInitializationTests.test_missing_wrapper_is_rejected) ... ok
+test_nonempty_destination_is_rejected (tests.test_configuration_release_init.ProjectInitializationTests.test_nonempty_destination_is_rejected) ... ok
+test_acceptance_logs_are_runtime_outputs_not_release_files (tests.test_configuration_release_init.ReleaseVerifierTests.test_acceptance_logs_are_runtime_outputs_not_release_files) ... ok
+test_baseline_launcher_uses_shipped_guarded_request (tests.test_configuration_release_init.ReleaseVerifierTests.test_baseline_launcher_uses_shipped_guarded_request) ... ok
+test_echo_profile_does_not_pin_a_stale_git_head (tests.test_configuration_release_init.ReleaseVerifierTests.test_echo_profile_does_not_pin_a_stale_git_head) ... ok
+test_local_launchers_use_only_shipped_local_config (tests.test_configuration_release_init.ReleaseVerifierTests.test_local_launchers_use_only_shipped_local_config) ... ok
+test_offline_launcher_always_displays_its_log (tests.test_configuration_release_init.ReleaseVerifierTests.test_offline_launcher_always_displays_its_log) ... ok
+test_owner_acceptance_orders_local_model_gate_before_install (tests.test_configuration_release_init.ReleaseVerifierTests.test_owner_acceptance_orders_local_model_gate_before_install) ... ok
+test_phase8_launcher_fails_closed_on_dirty_tree_then_runs_shipped_request (tests.test_configuration_release_init.ReleaseVerifierTests.test_phase8_launcher_fails_closed_on_dirty_tree_then_runs_shipped_request) ... ok
+test_release_contains_no_rejected_router_architecture_references (tests.test_configuration_release_init.ReleaseVerifierTests.test_release_contains_no_rejected_router_architecture_references) ... ok
+test_release_round_trip (tests.test_configuration_release_init.ReleaseVerifierTests.test_release_round_trip) ... ok
+test_release_unexpected_file_blocks (tests.test_configuration_release_init.ReleaseVerifierTests.test_release_unexpected_file_blocks) ... ok
+test_windows_installer_is_ascii_compatible (tests.test_configuration_release_init.ReleaseVerifierTests.test_windows_installer_is_ascii_compatible) ... ok
+test_windows_launchers_are_ascii_crlf (tests.test_configuration_release_init.ReleaseVerifierTests.test_windows_launchers_are_ascii_crlf) ... ok
+test_disconnect_then_reconnect_selection (tests.test_device_faults.DeviceDiscoveryTests.test_disconnect_then_reconnect_selection) ... ok
+test_expected_authorized_device_selected (tests.test_device_faults.DeviceDiscoveryTests.test_expected_authorized_device_selected) ... ok
+test_expected_unauthorized_device_blocks_with_state (tests.test_device_faults.DeviceDiscoveryTests.test_expected_unauthorized_device_blocks_with_state) ... ok
+test_find_adb_missing_blocks (tests.test_device_faults.DeviceDiscoveryTests.test_find_adb_missing_blocks) ... ok
+test_multiple_authorized_devices_block_without_sealed_serial (tests.test_device_faults.DeviceDiscoveryTests.test_multiple_authorized_devices_block_without_sealed_serial) ... ok
+test_parse_all_adb_states (tests.test_device_faults.DeviceDiscoveryTests.test_parse_all_adb_states) ... ok
+test_wrong_serial_blocks_even_when_other_device_ready (tests.test_device_faults.DeviceDiscoveryTests.test_wrong_serial_blocks_even_when_other_device_ready) ... ok
+test_activity_launch_error_blocks (tests.test_device_faults.DeviceFaultTests.test_activity_launch_error_blocks) ... ok
+test_anr_overrides_process_alive (tests.test_device_faults.DeviceFaultTests.test_anr_overrides_process_alive) ... ok
+test_artifact_change_during_device_verification_blocks (tests.test_device_faults.DeviceFaultTests.test_artifact_change_during_device_verification_blocks) ... ok
+test_binary_ui_xml_blocks (tests.test_device_faults.DeviceFaultTests.test_binary_ui_xml_blocks) ... ok
+test_disconnect_mid_verification_creates_failure_receipt (tests.test_device_faults.DeviceFaultTests.test_disconnect_mid_verification_creates_failure_receipt) ... ok
+test_empty_sealed_activity_component_blocks (tests.test_device_faults.DeviceFaultTests.test_empty_sealed_activity_component_blocks) ... ok
+test_fatal_exception_overrides_process_alive (tests.test_device_faults.DeviceFaultTests.test_fatal_exception_overrides_process_alive) ... ok
+test_install_text_containing_success_inside_failure_is_rejected (tests.test_device_faults.DeviceFaultTests.test_install_text_containing_success_inside_failure_is_rejected) ... ok
+test_installed_apk_hash_falls_back_to_exact_bytes (tests.test_device_faults.DeviceFaultTests.test_installed_apk_hash_falls_back_to_exact_bytes) ... ok
+test_installed_apk_hash_mismatch_blocks_stale_package (tests.test_device_faults.DeviceFaultTests.test_installed_apk_hash_mismatch_blocks_stale_package) ... ok
+test_invalid_ui_xml_blocks (tests.test_device_faults.DeviceFaultTests.test_invalid_ui_xml_blocks) ... ok
+test_locked_phone_blocks_without_install_and_restores (tests.test_device_faults.DeviceFaultTests.test_locked_phone_blocks_without_install_and_restores) ... ok
+test_manual_fail_blocks_and_preserves_note (tests.test_device_faults.DeviceFaultTests.test_manual_fail_blocks_and_preserves_note) ... ok
+test_manual_pass_is_durable_evidence (tests.test_device_faults.DeviceFaultTests.test_manual_pass_is_durable_evidence) ... ok
+test_media_session_evidence_is_preserved (tests.test_device_faults.DeviceFaultTests.test_media_session_evidence_is_preserved) ... ok
+test_missing_installed_package_path_blocks (tests.test_device_faults.DeviceFaultTests.test_missing_installed_package_path_blocks) ... ok
+test_missing_settings_are_restored_by_delete (tests.test_device_faults.DeviceFaultTests.test_missing_settings_are_restored_by_delete) ... ok
+test_monkey_launch_without_event_blocks (tests.test_device_faults.DeviceFaultTests.test_monkey_launch_without_event_blocks) ... ok
+test_native_tombstone_overrides_process_alive (tests.test_device_faults.DeviceFaultTests.test_native_tombstone_overrides_process_alive) ... ok
+test_offline_state_blocks_before_settings (tests.test_device_faults.DeviceFaultTests.test_offline_state_blocks_before_settings) ... ok
+test_package_dump_requires_exact_package_header (tests.test_device_faults.DeviceFaultTests.test_package_dump_requires_exact_package_header) ... ok
+test_partial_prepare_failure_restores_both_settings (tests.test_device_faults.DeviceFaultTests.test_partial_prepare_failure_restores_both_settings) ... ok
+test_process_death_after_step_blocks (tests.test_device_faults.DeviceFaultTests.test_process_death_after_step_blocks) ... ok
+test_restore_attempts_second_setting_when_first_restore_fails (tests.test_device_faults.DeviceFaultTests.test_restore_attempts_second_setting_when_first_restore_fails) ... ok
+test_restore_readback_mismatch_blocks (tests.test_device_faults.DeviceFaultTests.test_restore_readback_mismatch_blocks) ... ok
+test_screenshot_bad_crc_blocks (tests.test_device_faults.DeviceFaultTests.test_screenshot_bad_crc_blocks) ... ok
+test_screenshot_trailing_data_blocks (tests.test_device_faults.DeviceFaultTests.test_screenshot_trailing_data_blocks) ... ok
+test_valid_screenshot_is_saved_and_hashed (tests.test_device_faults.DeviceFaultTests.test_valid_screenshot_is_saved_and_hashed) ... ok
+test_valid_ui_xml_is_saved_and_hashed (tests.test_device_faults.DeviceFaultTests.test_valid_ui_xml_is_saved_and_hashed) ... ok
+test_verification_and_restore_failures_are_both_recorded (tests.test_device_faults.DeviceFaultTests.test_verification_and_restore_failures_are_both_recorded) ... ok
+test_wrong_transport_serial_blocks_before_settings (tests.test_device_faults.DeviceFaultTests.test_wrong_transport_serial_blocks_before_settings) ... ok
+test_goal_requires_every_gate (tests.test_evaluator_bundle.EvaluatorTests.test_goal_requires_every_gate) ... ok
+test_missing_build_blocks_goal (tests.test_evaluator_bundle.EvaluatorTests.test_missing_build_blocks_goal) ... ok
+test_binary_evidence_is_preserved_byte_for_byte (tests.test_evaluator_bundle.EvidenceBundleTests.test_binary_evidence_is_preserved_byte_for_byte) ... ok
+test_bundle_redacts_detected_secret_and_records_original_hash (tests.test_evaluator_bundle.EvidenceBundleTests.test_bundle_redacts_detected_secret_and_records_original_hash) ... ok
+test_bundle_round_trip (tests.test_evaluator_bundle.EvidenceBundleTests.test_bundle_round_trip) ... ok
+test_bundle_tamper_is_detected (tests.test_evaluator_bundle.EvidenceBundleTests.test_bundle_tamper_is_detected) ... ok
+test_apk_png_and_arbitrary_binary_are_preserved_exactly (tests.test_file_evidence_boundaries.EvidenceBundleBoundaryTests.test_apk_png_and_arbitrary_binary_are_preserved_exactly) ... ok
+test_bundle_source_symlink_and_case_collision_block (tests.test_file_evidence_boundaries.EvidenceBundleBoundaryTests.test_bundle_source_symlink_and_case_collision_block) ... ok
+test_delete_replace_reorder_timestamp_and_path_tampering_block (tests.test_file_evidence_boundaries.EvidenceBundleBoundaryTests.test_delete_replace_reorder_timestamp_and_path_tampering_block) ... ok
+test_duplicate_and_case_colliding_zip_members_block (tests.test_file_evidence_boundaries.EvidenceBundleBoundaryTests.test_duplicate_and_case_colliding_zip_members_block) ... ok
+test_manifest_count_total_and_order_tamper_block (tests.test_file_evidence_boundaries.EvidenceBundleBoundaryTests.test_manifest_count_total_and_order_tamper_block) ... ok
+test_secret_matrix_is_redacted_while_original_hash_is_recorded (tests.test_file_evidence_boundaries.EvidenceBundleBoundaryTests.test_secret_matrix_is_redacted_while_original_hash_is_recorded) ... ok
+test_binary_disguised_as_source_text_blocks (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_binary_disguised_as_source_text_blocks) ... ok
+test_case_colliding_paths_block (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_case_colliding_paths_block) ... ok
+test_decode_and_newline_helpers_reject_ambiguous_bytes (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_decode_and_newline_helpers_reject_ambiguous_bytes) ... ok
+test_failed_snapshot_refresh_preserves_previous_complete_snapshot (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_failed_snapshot_refresh_preserves_previous_complete_snapshot) ... ok
+test_huge_single_line_is_split_without_truncation (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_huge_single_line_is_split_without_truncation) ... ok
+test_invalid_utf8_blocks_instead_of_silent_skip (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_invalid_utf8_blocks_instead_of_silent_skip) ... ok
+test_rename_delete_or_content_drift_after_inventory_blocks (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_rename_delete_or_content_drift_after_inventory_blocks) ... ok
+test_selected_file_count_and_byte_limits_are_exact_and_fail_before_snapshot (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_selected_file_count_and_byte_limits_are_exact_and_fail_before_snapshot) ... ok
+test_supported_text_file_matrix_is_hashed_exactly (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_supported_text_file_matrix_is_hashed_exactly) ... ok
+test_symlink_inside_source_root_blocks (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_symlink_inside_source_root_blocks) ... ok
+test_unreadable_source_blocks_with_typed_evidence_error (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_unreadable_source_blocks_with_typed_evidence_error) ... ok
+test_windows_junction_detection_path_blocks (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_windows_junction_detection_path_blocks) ... ok
+test_zero_chunk_boundary_blocks (tests.test_file_evidence_boundaries.FileEvidenceBoundaryTests.test_zero_chunk_boundary_blocks) ... ok
+
+----------------------------------------------------------------------
+Ran 135 tests in 9.589s
+
+OK
+
+===== GROUP B1 =====
+test_every_owner_write_index_commit_ref_and_receipt_boundary_rolls_back_exactly (tests.test_git_contract_resume_faults.ClosureRollbackTests.test_every_owner_write_index_commit_ref_and_receipt_boundary_rolls_back_exactly) ... ok
+test_decision_requires_exact_configured_document_target (tests.test_git_contract_resume_faults.DocumentationSafetyTests.test_decision_requires_exact_configured_document_target) ... ok
+test_branch_index_staged_tracked_and_untracked_drift_block_independently (tests.test_git_contract_resume_faults.GitBoundaryTests.test_branch_index_staged_tracked_and_untracked_drift_block_independently) ... ok
+test_mode_only_adopt_is_explicitly_rejected_and_atomic_write_preserves_mode (tests.test_git_contract_resume_faults.GitBoundaryTests.test_mode_only_adopt_is_explicitly_rejected_and_atomic_write_preserves_mode) ... ok
+test_nested_repo_and_snapshot_boundaries_block_transactionally (tests.test_git_contract_resume_faults.GitBoundaryTests.test_nested_repo_and_snapshot_boundaries_block_transactionally) ... ok
+test_verify_contract_baseline_checks_branch_and_index_even_when_status_matches (tests.test_git_contract_resume_faults.GitBoundaryTests.test_verify_contract_baseline_checks_branch_and_index_even_when_status_matches) ... ok
+test_approval_is_idempotent_but_wrong_second_phrase_never_rewrites_it (tests.test_git_contract_resume_faults.IntegrityTamperTests.test_approval_is_idempotent_but_wrong_second_phrase_never_rewrites_it) ... ok
+test_contract_approval_candidate_manifest_facts_and_decision_tamper_block (tests.test_git_contract_resume_faults.IntegrityTamperTests.test_contract_approval_candidate_manifest_facts_and_decision_tamper_block) ... ok
+test_state_run_context_and_input_tampering_block_before_resume (tests.test_git_contract_resume_faults.IntegrityTamperTests.test_state_run_context_and_input_tampering_block_before_resume) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.622s
+
+OK
+
+===== GROUP B2 =====
+test_completed_resume_is_idempotent_and_tampered_bundle_is_quarantined_then_rebuilt (tests.test_git_contract_resume_faults.ResumeAndLearnTests.test_completed_resume_is_idempotent_and_tampered_bundle_is_quarantined_then_rebuilt) ... ok
+test_hard_kill_after_owner_commit_is_rolled_back_before_safe_reclosure (tests.test_git_contract_resume_faults.ResumeAndLearnTests.test_hard_kill_after_owner_commit_is_rolled_back_before_safe_reclosure) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.920s
+
+OK
+
+===== GROUP B3 =====
+test_interruptions_after_each_prelearn_phase_resume_without_repeating_completed_provider_work (tests.test_git_contract_resume_faults.ResumeAndLearnTests.test_interruptions_after_each_prelearn_phase_resume_without_repeating_completed_provider_work) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 3.953s
+
+OK
+
+===== GROUP B4 =====
+test_learn_bundle_failure_rolls_back_then_resumes_without_duplicate_reachable_commit (tests.test_git_contract_resume_faults.ResumeAndLearnTests.test_learn_bundle_failure_rolls_back_then_resumes_without_duplicate_reachable_commit) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.844s
+
+OK
+
+===== GROUP C1 =====
+test_before_hash_mismatch_blocks_materialization (tests.test_io_contracts.ContractTests.test_before_hash_mismatch_blocks_materialization) ... ok
+test_create_and_delete_content_rules (tests.test_io_contracts.ContractTests.test_create_and_delete_content_rules) ... ok
+test_documentation_target_requires_explicit_approval (tests.test_io_contracts.ContractTests.test_documentation_target_requires_explicit_approval) ... ok
+test_exact_approval_required (tests.test_io_contracts.ContractTests.test_exact_approval_required) ... ok
+test_invalid_action_rejected (tests.test_io_contracts.ContractTests.test_invalid_action_rejected) ... ok
+test_line_edit_preserves_crlf (tests.test_io_contracts.ContractTests.test_line_edit_preserves_crlf) ... ok
+test_materialize_replacement_writes_exact_bytes (tests.test_io_contracts.ContractTests.test_materialize_replacement_writes_exact_bytes) ... ok
+test_unsealed_contract_rejected (tests.test_io_contracts.ContractTests.test_unsealed_contract_rejected) ... ok
+test_absolute_windows_path_rejected_on_any_platform (tests.test_io_contracts.PathSafetyTests.test_absolute_windows_path_rejected_on_any_platform) ... ok
+test_parent_escape_rejected (tests.test_io_contracts.PathSafetyTests.test_parent_escape_rejected) ... ok
+test_safe_join_stays_inside_root (tests.test_io_contracts.PathSafetyTests.test_safe_join_stays_inside_root) ... ok
+test_every_unique_configured_model_is_called_once (tests.test_local_acceptance.LocalModelAcceptanceTests.test_every_unique_configured_model_is_called_once) ... ok
+test_model_identity_mismatch_blocks_acceptance (tests.test_local_acceptance.LocalModelAcceptanceTests.test_model_identity_mismatch_blocks_acceptance) ... ok
+test_baseline_guard_blocks_before_any_provider_call (tests.test_orchestrator_integration.OrchestratorIntegrationTests.test_baseline_guard_blocks_before_any_provider_call) ... ok
+test_build_generated_unapproved_file_blocks_closure (tests.test_orchestrator_integration.OrchestratorIntegrationTests.test_build_generated_unapproved_file_blocks_closure) ... ok
+test_complete_flow_can_adopt_exact_dirty_and_untracked_owner_bytes (tests.test_orchestrator_integration.OrchestratorIntegrationTests.test_complete_flow_can_adopt_exact_dirty_and_untracked_owner_bytes) ... ok
+test_complete_six_phase_flow_and_resume (tests.test_orchestrator_integration.OrchestratorIntegrationTests.test_complete_six_phase_flow_and_resume) ... ok
+test_fact_checkpoints_prevent_repeating_completed_provider_calls (tests.test_orchestrator_integration.OrchestratorIntegrationTests.test_fact_checkpoints_prevent_repeating_completed_provider_calls) ... ok
+test_provider_failure_preserves_phase_for_resume (tests.test_orchestrator_integration.OrchestratorIntegrationTests.test_provider_failure_preserves_phase_for_resume) ... ok
+test_idle_timeout_terminates_after_output_stops (tests.test_process_repository.ProcessRunnerTests.test_idle_timeout_terminates_after_output_stops) ... ok
+test_invalid_argv_rejected (tests.test_process_repository.ProcessRunnerTests.test_invalid_argv_rejected) ... ok
+test_stderr_flood_does_not_deadlock (tests.test_process_repository.ProcessRunnerTests.test_stderr_flood_does_not_deadlock) ... ok
+test_success_captures_both_streams (tests.test_process_repository.ProcessRunnerTests.test_success_captures_both_streams) ... ok
+test_wall_timeout_terminates_silent_process (tests.test_process_repository.ProcessRunnerTests.test_wall_timeout_terminates_silent_process) ... ok
+test_apply_candidate_after_hash_mismatch_blocks (tests.test_process_repository.RepositoryTests.test_apply_candidate_after_hash_mismatch_blocks) ... ok
+test_closure_blocks_when_owner_drifts (tests.test_process_repository.RepositoryTests.test_closure_blocks_when_owner_drifts) ... ok
+test_completed_target_only_closure_is_resumably_recognized (tests.test_process_repository.RepositoryTests.test_completed_target_only_closure_is_resumably_recognized) ... ok
+test_isolated_snapshot_excludes_git_and_build (tests.test_process_repository.RepositoryTests.test_isolated_snapshot_excludes_git_and_build) ... ok
+test_scope_validation_detects_unapproved_untracked_file (tests.test_process_repository.RepositoryTests.test_scope_validation_detects_unapproved_untracked_file) ... ok
+test_target_only_commit_preserves_unrelated_owner_state (tests.test_process_repository.RepositoryTests.test_target_only_commit_preserves_unrelated_owner_state) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 6.487s
+
+OK
+
+===== GROUP C2 =====
+test_spaces_unicode_and_shell_metacharacters_are_literal_argv (tests.test_provider_process_faults.ProcessFaultTests.test_spaces_unicode_and_shell_metacharacters_are_literal_argv) ... ok
+test_timeout_log_and_json_receipt_capture_termination (tests.test_provider_process_faults.ProcessFaultTests.test_timeout_log_and_json_receipt_capture_termination) ... ok
+test_timeout_terminates_child_and_grandchild_process_tree (tests.test_provider_process_faults.ProcessFaultTests.test_timeout_terminates_child_and_grandchild_process_tree) ... ok
+test_connection_refused_and_connect_timeout_have_distinct_typed_records (tests.test_provider_process_faults.ProviderFaultTests.test_connection_refused_and_connect_timeout_have_distinct_typed_records) ... ok
+test_headers_stall_idle_timeout_is_bounded_and_recorded (tests.test_provider_process_faults.ProviderFaultTests.test_headers_stall_idle_timeout_is_bounded_and_recorded) ... ok
+test_http_quota_and_failure_are_typed_and_preserved (tests.test_provider_process_faults.ProviderFaultTests.test_http_quota_and_failure_are_typed_and_preserved) ... ok
+test_late_trickle_output_hits_wall_timeout_not_infinite_read (tests.test_provider_process_faults.ProviderFaultTests.test_late_trickle_output_hits_wall_timeout_not_infinite_read) ... ok
+test_non_loopback_and_subpath_base_urls_are_rejected (tests.test_provider_process_faults.ProviderFaultTests.test_non_loopback_and_subpath_base_urls_are_rejected) ... ok
+test_partial_body_blocks_and_preserves_partial_bytes (tests.test_provider_process_faults.ProviderFaultTests.test_partial_body_blocks_and_preserves_partial_bytes) ... ok
+test_repeated_valid_responses_are_stable (tests.test_provider_process_faults.ProviderFaultTests.test_repeated_valid_responses_are_stable) ... ok
+test_request_byte_boundary_exact_pass_and_one_byte_under_blocks (tests.test_provider_process_faults.ProviderFaultTests.test_request_byte_boundary_exact_pass_and_one_byte_under_blocks) ... ok
+test_response_byte_boundary_blocks_and_preserves_partial (tests.test_provider_process_faults.ProviderFaultTests.test_response_byte_boundary_blocks_and_preserves_partial) ... ok
+test_stream_progress_longer_than_idle_timeout_completes (tests.test_provider_process_faults.ProviderFaultTests.test_stream_progress_longer_than_idle_timeout_completes) ... ok
+test_unavailable_loopback_port_blocks_and_preserves_transport_evidence_for_every_role (tests.test_provider_process_faults.ProviderFaultTests.test_unavailable_loopback_port_blocks_and_preserves_transport_evidence_for_every_role) ... ok
+test_wrong_model_retries_once_then_preserves_both_attempts (tests.test_provider_process_faults.ProviderFaultTests.test_wrong_model_retries_once_then_preserves_both_attempts) ... ok
+test_candidate_shortlist_pins_guarded_owner_paths_outside_score_cutoff (tests.test_providers_evidence.EvidenceTests.test_candidate_shortlist_pins_guarded_owner_paths_outside_score_cutoff) ... ok
+test_complete_file_is_chunked_sequentially (tests.test_providers_evidence.EvidenceTests.test_complete_file_is_chunked_sequentially) ... ok
+test_complete_selection_adds_controller_required_owner_paths (tests.test_providers_evidence.EvidenceTests.test_complete_selection_adds_controller_required_owner_paths) ... ok
+test_complete_selection_adds_missing_role (tests.test_providers_evidence.EvidenceTests.test_complete_selection_adds_missing_role) ... ok
+test_fact_range_validation_rejects_out_of_range (tests.test_providers_evidence.EvidenceTests.test_fact_range_validation_rejects_out_of_range) ... ok
+test_inventory_stays_inside_configured_roots (tests.test_providers_evidence.EvidenceTests.test_inventory_stays_inside_configured_roots) ... ok
+test_large_evidence_blocks_without_truncation (tests.test_providers_evidence.EvidenceTests.test_large_evidence_blocks_without_truncation) ... ok
+test_selection_prompt_is_compact_and_omits_ranking_bloat (tests.test_providers_evidence.EvidenceTests.test_selection_prompt_is_compact_and_omits_ranking_bloat) ... ok
+test_unknown_selected_key_blocks (tests.test_providers_evidence.EvidenceTests.test_unknown_selected_key_blocks) ... ok
+test_fake_provider_rejects_unexpected_key (tests.test_providers_evidence.ProviderTests.test_fake_provider_rejects_unexpected_key) ... ok
+test_fake_provider_validates_contract (tests.test_providers_evidence.ProviderTests.test_fake_provider_validates_contract) ... ok
+test_ollama_actual_model_mismatch_blocks (tests.test_providers_evidence.ProviderTests.test_ollama_actual_model_mismatch_blocks) ... ok
+test_ollama_high_risk_requires_explicit_local_approval (tests.test_providers_evidence.ProviderTests.test_ollama_high_risk_requires_explicit_local_approval) ... ok
+test_ollama_protocol_failure_preserves_both_raw_attempts (tests.test_providers_evidence.ProviderTests.test_ollama_protocol_failure_preserves_both_raw_attempts) ... ok
+test_ollama_protocol_retry_recovers_once (tests.test_providers_evidence.ProviderTests.test_ollama_protocol_retry_recovers_once) ... ok
+test_ollama_provider_round_trip_and_preserves_local_payload (tests.test_providers_evidence.ProviderTests.test_ollama_provider_round_trip_and_preserves_local_payload) ... ok
+test_router_falls_back_after_quota (tests.test_providers_evidence.ProviderTests.test_router_falls_back_after_quota) ... ok
+test_router_reports_all_quota (tests.test_providers_evidence.ProviderTests.test_router_reports_all_quota) ... ok
+test_ollama_schema_closes_selected_keys_over_exact_candidate_enum (tests.test_providers_evidence.SelectionProtocolTests.test_ollama_schema_closes_selected_keys_over_exact_candidate_enum) ... ok
+test_real_truncated_evidence_key_is_rejected_by_closed_selection_contract (tests.test_providers_evidence.SelectionProtocolTests.test_real_truncated_evidence_key_is_rejected_by_closed_selection_contract) ... ok
+test_score_reasons_copied_as_missing_evidence_are_rejected (tests.test_providers_evidence.SelectionProtocolTests.test_score_reasons_copied_as_missing_evidence_are_rejected) ... ok
+test_selector_cannot_author_free_form_missing_evidence (tests.test_providers_evidence.SelectionProtocolTests.test_selector_cannot_author_free_form_missing_evidence) ... ok
+test_failed_module_returns_nonzero_and_aggregates_remaining_modules (tests.test_self_test_runner.IsolatedSelfTestRunnerTests.test_failed_module_returns_nonzero_and_aggregates_remaining_modules) ... ok
+test_module_timeout_is_bounded_and_reported (tests.test_self_test_runner.IsolatedSelfTestRunnerTests.test_module_timeout_is_bounded_and_reported) ... ok
+test_modules_are_isolated_from_interpreter_global_state (tests.test_self_test_runner.IsolatedSelfTestRunnerTests.test_modules_are_isolated_from_interpreter_global_state) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 14.354s
+
+OK
+===== AGGREGATE SUMMARY =====
+Ran 218 tests in 39.769s
+OK
+Groups: A=135, B1=9, B2=2, B3=1, B4=1, C1=30, C2=40
+Execution model: seven non-overlapping unittest groups; every discovered test ID executed exactly once.

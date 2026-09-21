@@ -1,0 +1,119 @@
+{
+  "schema": "echo-workspace-continuity-state-1",
+  "evidence_freeze": "2026-08-02",
+  "workspace": {
+    "gates": {
+      "1": "CLOSED",
+      "2": "CLOSED",
+      "3": "CLOSED",
+      "4": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
+      "5": "NOT_STARTED",
+      "6": "NOT_STARTED",
+      "7": "NOT_STARTED",
+      "8": "NOT_STARTED"
+    },
+    "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "preserved_checkpoints": 49,
+    "preserved_facts": 207,
+    "bad_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+    "next_action": "owner construction-site acceptance/install; archive exact failed DECIDE attempt; same-task four-target redraw with controller-owned exact owner criteria; independent contract review",
+    "real_failed_decision_request": {
+      "bytes": 14851,
+      "boundary_bytes": 14336,
+      "excess_bytes": 515,
+      "sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6"
+    },
+    "corrected_decision_projection": {
+      "bytes": 13295,
+      "boundary_bytes": 14336,
+      "margin_bytes": 1041,
+      "sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48"
+    },
+    "construction_test_count": 310,
+    "construction_test_status": "PASS",
+    "primary_progress_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
+    "latest_owner_plan": {
+      "status": "INCOMPLETE_UNAPPROVED_CONTRACT",
+      "target_count": 3,
+      "missing_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "echo_modified": false
+    },
+    "required_target_count": 4,
+    "required_target_paths": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ],
+    "latest_failed_protocol_repair": {
+      "first_response_completed": true,
+      "model_goal_items": 1,
+      "required_goal_items": 11,
+      "retry_bytes": 15550,
+      "boundary_bytes": 14336,
+      "excess_bytes": 1214,
+      "retry_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+      "echo_mutation": false
+    },
+    "controller_owned_goal_criteria": {
+      "raw_model_output_preserved": true,
+      "exact_ordered_task_criteria_stamped_before_validation": true,
+      "normalization_receipt": "controller-normalization.json",
+      "final_task_exact_set_validation": true,
+      "schema_values_repeated_in_retry_prompt": false
+    },
+    "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
+    "construction_acceptance": {
+      "tests_passed": 319,
+      "tests_total": 319,
+      "module_count": 22,
+      "compileall": "PASS",
+      "release_verify": "PENDING_MANIFEST_RESEAL",
+      "owner_windows": "PENDING"
+    },
+    "latest_stage5_failure": {
+      "code": "CONTRACT_INVALID",
+      "message": "Failed-DECIDE recovery evidence is incomplete.",
+      "first_protocol_error_exists": false,
+      "retry_boundary_error_exists": false,
+      "echo_mutation": false,
+      "approval": false,
+      "completed_side_effects": []
+    },
+    "exact_failed_retry_recovery": {
+      "attempt": 2,
+      "request_bytes": 15550,
+      "max_request_bytes": 14336,
+      "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+      "canonical_state_failure_match_required": true,
+      "per_attempt_files_optional_only_for_this_exact_signature": true,
+      "all_other_signatures_block": true
+    }
+  },
+  "echo": {
+    "phase7": "CLOSED_GOAL_ACHIEVED_MILESTONE",
+    "baseline_reconciliation": "PENDING_SAFE_CONTRACT",
+    "phase8": "BLOCKED",
+    "repo": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
+    "required_head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
+    "required_status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9",
+    "guarded_paths": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ]
+  },
+  "prohibited": [
+    "approve rejected contract",
+    "rerun UNDERSTAND",
+    "create replacement task",
+    "reset Echo working tree",
+    "start Phase 8",
+    "copy Echo draft docs before baseline closure"
+  ],
+  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXACT-STAGE5-RECOVERY-SIGNATURE-AND-WORKSITE-FAILURE-EXPLANATION-CANDIDATE-20260803",
+  "gate4_status": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
+  "latest_blocker": "Stage 5 required two old fixed-path per-attempt receipts that were absent, even though the durable state retained the exact known attempt-2 request seal. No task state or Echo file changed.",
+  "next_authorized_action": "Run this release to recover only the exact 15,550-byte attempt-2 failure by its durable seal, redraw the same four-piece task, and stop for independent contract review."
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-13",
+  "status": "PASS",
+  "created_utc": "2026-08-01T15:45:00Z",
+  "command": "isolated unittest discovery per test module with aggregate count",
+  "execution_model": "BOUNDED_ISOLATED_TEST_MODULES",
+  "compileall_status": "PASS",
+  "duration_seconds": 51.836,
+  "tests_expected": 237,
+  "tests_run": 237,
+  "failures": 0,
+  "errors": 0,
+  "platform": "Linux-6.12.13-x86_64-with-glibc2.41",
+  "python_version": "3.13.5 (main, May  5 2026, 21:05:52) [GCC 14.2.0]",
+  "output_file": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "output_sha256": "f1ba942e6c2d36c820ebbce699b582b77e7c1bebb3bc0b0c19321a3be77ca9e3",
+  "verified_here": [
+    "all 237 discovered tests passed in isolated module execution",
+    "fact responses are limited to six items and 360 characters per claim",
+    "facts calls carry num_predict 1024, num_ctx 8192, and top-level think=false",
+    "visible flushed progress is emitted for fact request start, checkpoint reuse, and checkpoint save",
+    "all prior Gate 2, Gate 3, and Gate 4 regressions remain passing",
+    "existing source chunk and checkpoint identities are unchanged"
+  ],
+  "real_evidence_replay": {
+    "bundle_sha256": "d4b155dfc871dcbc7866f5501d3dc8d379dcce4d67360dfcc1a93671c46ec478",
+    "failed_file": "INVESTIGATION_LOG.md",
+    "records": "1-64",
+    "request_bytes": 9581,
+    "partial_response_bytes": 135658,
+    "stream_events": 1005,
+    "content_chars": 3860,
+    "thinking_chars": 0,
+    "terminal_done": false,
+    "checkpointed_chunks_before_failure": 12,
+    "facts_before_failure": 89,
+    "status": "PASS_CONTROLLER_REPLAY_ONLY"
+  },
+  "not_verified_here": [
+    "237/237 owner Windows offline acceptance",
+    "real local-model probes with bounded fact output",
+    "transactional replacement installation",
+    "installed Echo read-only preflight",
+    "resume of the durable baseline task reaching owner approval"
+  ]
+}

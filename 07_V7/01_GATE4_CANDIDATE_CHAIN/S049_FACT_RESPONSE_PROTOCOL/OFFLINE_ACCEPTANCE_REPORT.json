@@ -1,0 +1,50 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-8",
+  "status": "PASS",
+  "created_utc": "2026-07-31T22:50:00Z",
+  "command": "three isolated non-overlapping unittest batches covering every discovered test ID exactly once",
+  "execution_model": "BOUNDED_NON_OVERLAPPING_TEST_BATCHES",
+  "compileall_status": "PASS",
+  "duration_seconds": 49.26,
+  "tests_expected": 225,
+  "tests_run": 225,
+  "gate2_core_tests": 204,
+  "release_hardening_tests": 5,
+  "gate4_prior_selection_tests": 4,
+  "gate4_exact_key_tests": 5,
+  "gate4_guarded_expansion_tests": 3,
+  "gate4_fact_response_tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "platform": "Linux-6.12.13-x86_64-with-glibc2.41",
+  "python_version": "3.13.5 (main, May  5 2026, 21:05:52) [GCC 14.2.0]",
+  "output_file": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "output_sha256": "4ae32b27c5869ac386661ea62109b27958a1c3595f1c84592ec95adc998d03c9",
+  "verified_here": [
+    "all 225 discovered tests executed exactly once across non-overlapping batches",
+    "real prose-string fact item is rejected before evidence validation",
+    "fact items are closed over exact start_record, end_record, and claim fields",
+    "fact record numbers are bounded to the exact source chunk",
+    "Ollama fact format contains the nested closed item schema and num_ctx 8192",
+    "single protocol-repair retry can recover from the observed prose-string shape",
+    "Gate 2, Gate 3, and all prior Gate 4 regressions remain passing"
+  ],
+  "real_evidence_replay": {
+    "source_bundle_sha256": "255250f471e8fc7fca85a7bb3ad08724ddbdc2025182b5299cac906e1f965a48",
+    "relative_path": "CHANGELOG.md",
+    "records": "1-416",
+    "observed_response_item_type": "string",
+    "old_response_rejected": true,
+    "rejection": "Provider value facts[0] must be object.",
+    "facts_num_ctx": 8192,
+    "status": "PASS_PROTOCOL_REPLAY_ONLY"
+  },
+  "not_verified_here": [
+    "225/225 owner Windows staged-install acceptance",
+    "real local-model fact extraction using the corrected schema",
+    "transactional replacement installation",
+    "installed Echo read-only preflight",
+    "real Echo baseline run reaching owner approval",
+    "real Echo build, APK, device, commit, rollback/resume, and evidence bundle"
+  ]
+}

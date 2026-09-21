@@ -1,0 +1,28 @@
+{
+  "schema": "workspace-v7-gate4-invalid-contract-rejection-real-evidence-1",
+  "created_utc": "2026-08-02",
+  "owner_output_sha256": "c45b4fa2e75b3aab01b2e016af8e7a72f6e267779154628c2e4f5e32b1b54417",
+  "owner_output_file": "Pasted text(83).txt",
+  "unsafe_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+  "pre_failure_gates": {
+    "offline_acceptance": "289/289 PASS",
+    "local_model_acceptance": "PASS",
+    "installation_acceptance": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_readonly_preflight": "PASS"
+  },
+  "failure": {
+    "operation": "reject-contract",
+    "code": "CONTRACT_INVALID",
+    "message_prefix": "Owner-sealed device criteria are not represented by exact manual observation steps",
+    "echo_mutated": false,
+    "baseline_resumed": false
+  },
+  "root_cause": "The rejection path used full semantic load_contract validation before exact-hash archival, so a known semantically invalid sealed contract could not reach rejection.",
+  "correction": [
+    "seal-only rejection loader",
+    "normal execution loader remains semantic",
+    "state/task/project/project-root identity guards",
+    "existing Git and target-byte guards retained"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "workspace-v7-status-2",
+  "workspace_protocol": "7",
+  "release_status": "GATE4_GUARDED_EVIDENCE_EXPANSION_CORRECTION_CANDIDATE",
+  "goal_achieved_for_release": false,
+  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_221_TESTS",
+  "offline_test_count": 221,
+  "owner_windows_acceptance": "PRIOR_EXACT_KEY_RELEASE_OWNER_ACCEPTANCE_PASS; GUARDED_EXPANSION_CORRECTION_PENDING_INSTALL_AND_REAL_RERUN",
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+  "gate4": "GUARDED_EVIDENCE_EXPANSION_CORRECTION_CANDIDATE",
+  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+  "next_gate": "Install transactionally, run Echo read-only preflight, rerun baseline reconciliation, and stop at sealed owner approval.",
+  "reason": "The real exact-key selection passed, but two-hop symbol expansion from all 24 selected files produced 317 files. Guarded tasks now expand one direct hop only from their four exact owner paths; the preserved real-evidence replay produces 63 files and 1,591,411 bytes.",
+  "construction_compileall": "PASS",
+  "gate4_root_cause": "UNBOUNDED_TWO_HOP_SYMBOL_EXPANSION_FROM_ALL_MODEL_SELECTED_FILES_IGNORED_EXPLICIT_OWNER_SCOPE_ROOTS",
+  "gate4_echo_mutation": false,
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-GUARDED-EVIDENCE-EXPANSION-CORRECTION-CANDIDATE-20260801",
+  "construction_test_duration_seconds": 38.657,
+  "construction_test_output_sha256": "d44b9465fe2f12b165762021e9fc9a9c253002059fb7623fba047c8a43aa3f00",
+  "real_evidence_replay_sha256": "644a33b62af934271da55f79b0b891df595b5cf2231f51308490bc4c51a8089f"
+}

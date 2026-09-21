@@ -1,0 +1,32 @@
+{
+  "schema": "workspace-v7-schema-guarded-input-evidence-digest-1",
+  "source_archive": {
+    "name": "AI_ENGINEERING_WORKSPACE_V7_LOCAL_ONLY_GUARDED_BASELINE_ADOPTION_CANDIDATE.zip",
+    "sha256": "9AE0535DAF6DE1819A78F41BA0D459674D831E0ABAFE00BC68DF5432C8E5CAF2"
+  },
+  "owner_protocol_failure_evidence": {
+    "name": "V7_LOCAL_MODEL_FAILURE_EVIDENCE.zip",
+    "sha256": "298CF50159EA7393E10EDE460895F455931C2DD8D2145ADE558B559C7A559F3A",
+    "implementation_response_sha256": "9cadb72de5cdf0ed0b5d9612266b6ad40fd2b2660ba4249d89dfecdcd51c5a7b",
+    "implementation_response_bytes": 1450,
+    "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+    "message": "Provider response omitted required keys: ['changes']",
+    "raw_response_available": false
+  },
+  "echo_dirty_diff_evidence_sha256": "EF1AA39522275794748746598828B87203EA094DFB742AA6DF4AC8C8FC6E0FF1",
+  "echo_exact_baseline_hashes_evidence_sha256": "20219EBF04B9972FA4308704A1503AB44C71C0675F4E11C138C0E52F9DB796D2",
+  "configured_local_models": [
+    "qwen2.5-coder:14b",
+    "qwen3.5:9b-q4_K_M"
+  ],
+  "construction_environment_accessed_live_owner_paths": false,
+  "architecture": "LOCAL_OLLAMA_ONLY_WITH_JSON_SCHEMA_AND_GUARDED_ADOPT",
+  "unverified_owner_gates": [
+    "Windows offline acceptance for this schema-guarded candidate",
+    "real JSON-Schema protocol acceptance for both configured local models",
+    "transactional replacement installation",
+    "installed Echo Music read-only preflight",
+    "sealed baseline-reconciliation contract review and owner approval",
+    "real Echo Music build, APK, device, target-only commit, and evidence verification"
+  ]
+}

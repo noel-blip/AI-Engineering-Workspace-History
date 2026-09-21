@@ -1,0 +1,60 @@
+{
+  "schema": "workspace-v7-gate4-qwen35-structured-thinking-timeout-replay-1",
+  "input_evidence": {
+    "owner_output": "Pasted text(73).txt",
+    "owner_output_sha256": "7807d2630ed930d90f0f63b6d909082c8e8d2f3b85728452439c3e35a0859ec8",
+    "timeout_bundle": "GATE4_QWEN35_IMPLEMENTATION_TIMEOUT_EVIDENCE.zip",
+    "timeout_bundle_sha256": "95f5b21153c50bd49ea3430637bf453b486c6683cb2a8f6fbf455fa4bb22eb8d",
+    "prior_targeted_replay": "GATE3_QWEN35_TARGETED_REPLAY.zip",
+    "prior_targeted_replay_sha256": "abb29cbe2ff45f945905454c3f5d1238a81e73653a28da36d6a7366079a8ca58"
+  },
+  "failed_call": {
+    "provider_id": "ollama-implementation",
+    "purpose": "implementation",
+    "model": "qwen3.5:9b-q4_K_M",
+    "request_bytes": 1040,
+    "request_sha256": "cd885fe5ea0dd9f414114d1df85912c17f388879c79d5a2779e945b562780b58",
+    "top_level_think_present": false,
+    "http_status": 200,
+    "transport_kind": "idle_timeout",
+    "duration_seconds": 1200.031999999992,
+    "partial_response_bytes": 275660,
+    "partial_response_sha256": "93a3bd9914a27b0666dbc9301cbd25f341b0ba8057d29480107d81fae1323140",
+    "stream_event_count": 1843,
+    "thinking_event_count": 1843,
+    "thinking_chars": 8271,
+    "content_event_count": 0,
+    "content_chars": 0,
+    "terminal_done_seen": false,
+    "event_span_seconds": 975.120136
+  },
+  "cross_run_comparison": {
+    "exact_request_bytes_match_prior_success": true,
+    "exact_request_sha256": "cd885fe5ea0dd9f414114d1df85912c17f388879c79d5a2779e945b562780b58",
+    "thinking_text_exactly_matches_prior_success": true,
+    "thinking_chunk_sequence_exactly_matches_prior_success": true,
+    "shared_thinking_events": 1843,
+    "shared_thinking_chars": 8271,
+    "prior_first_content_seconds": 655.335035,
+    "prior_done_seconds": 668.512157,
+    "prior_final_content": "{\"changes\": [{\"path\": \"adopted.txt\", \"action\": \"ADOPT\", \"rationale_fact_ids\": [\"fact-1\"], \"before_sha256\": \"0123456789abcdef\"}]}",
+    "current_first_content_seen": false
+  },
+  "classification": "DEFAULT_THINKING_TRACE_CONSUMED_STRUCTURED_IMPLEMENTATION_TRANSPORT_BUDGET_BEFORE_CONTENT",
+  "correction": {
+    "ollama_api_field": "think",
+    "placement": "top-level /api/chat request field",
+    "value": false,
+    "scope": "all strict structured Workspace provider calls",
+    "timeouts_changed": false,
+    "models_changed": false,
+    "routes_changed": false,
+    "response_limits_changed": false
+  },
+  "construction_boundary": {
+    "proves_request_missing_think_false": true,
+    "proves_thinking_only_partial_stream": true,
+    "proves_owner_model_with_think_false_completes": false,
+    "required_owner_gate": "RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd"
+  }
+}

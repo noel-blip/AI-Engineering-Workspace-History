@@ -1,0 +1,23 @@
+AI Engineering Workspace V7 — exact construction verification
+Candidate: Gate 4 current durable retry signature recovery
+
+Compileall: PASS
+
+Changed-scope targeted suites:
+- test_gate4_controller_owned_goal.py: 10/10 PASS
+- test_construction_site.py: 7/7 PASS
+- Total targeted: 17/17 PASS
+
+Supporting safety suites executed in this construction environment:
+- 19 modules selected
+- 252 tests executed
+- 248 PASS
+- 4 process/timing tests FAIL in this Linux Python 3.13 container
+
+The same four failures reproduce unchanged in the unmodified G4_LEGACY_ATTEMPT_FIX base tree:
+- test_process_repository.ProcessRunnerTests.test_idle_timeout_terminates_after_output_stops
+- test_provider_process_faults.ProcessFaultTests.test_timeout_log_and_json_receipt_capture_termination
+- test_provider_process_faults.ProcessFaultTests.test_timeout_terminates_child_and_grandchild_process_tree
+- test_self_test_runner.IsolatedSelfTestRunnerTests.test_modules_are_isolated_from_interpreter_global_state
+
+These four tests are unchanged by this correction. The complete release now contains 324 tests. Exact Windows owner acceptance and real local-model acceptance remain required before installation/resume claims for this candidate.

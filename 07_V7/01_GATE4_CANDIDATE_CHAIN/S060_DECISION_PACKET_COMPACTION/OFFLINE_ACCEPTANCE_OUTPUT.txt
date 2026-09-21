@@ -1,0 +1,333 @@
+===== SOURCE g4_site_group1.log =====
+===== test_adopt_existing.py =====
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.051s
+
+OK
+MODULE_RC=0
+===== test_build_apk_faults.py =====
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 6.559s
+
+OK
+MODULE_RC=0
+===== test_build_device.py =====
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 2.747s
+
+OK
+MODULE_RC=0
+===== test_configuration_release_init.py =====
+.......................................
+----------------------------------------------------------------------
+Ran 39 tests in 0.104s
+
+OK
+MODULE_RC=0
+===== test_construction_site.py =====
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+MODULE_RC=0
+===== test_device_faults.py =====
+......................................
+----------------------------------------------------------------------
+Ran 38 tests in 0.143s
+
+OK
+MODULE_RC=0
+===== test_evaluator_bundle.py =====
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.012s
+
+OK
+MODULE_RC=0
+===== test_file_evidence_boundaries.py =====
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 0.042s
+
+OK
+MODULE_RC=0
+===== test_gate4_contract_semantics.py =====
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.......[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+...[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.
+----------------------------------------------------------------------
+Ran 15 tests in 0.910s
+
+OK
+MODULE_RC=0
+===== test_gate4_implementation_capacity.py =====
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 1.028s
+
+OK
+MODULE_RC=0
+
+===== SOURCE g4_site_group2.log =====
+===== test_gate4_implementation_protocol.py =====
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 1.030s
+
+OK
+MODULE_RC=0
+===== test_git_contract_resume_faults.py =====
+..[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+....[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.
+----------------------------------------------------------------------
+Ran 13 tests in 10.009s
+
+OK
+MODULE_RC=0
+===== test_io_contracts.py =====
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.009s
+
+OK
+MODULE_RC=0
+===== test_live_progress.py =====
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+OK
+MODULE_RC=0
+===== test_local_acceptance.py =====
+[LOCAL_MODEL_ACCEPTANCE] basic probe started: model=analysis-model; purpose=decision
+[LOCAL_MODEL_ACCEPTANCE] basic probe passed: model=analysis-model; purpose=decision
+[LOCAL_MODEL_ACCEPTANCE] production decision probe started: model=analysis-model; facts=24
+[LOCAL_MODEL_ACCEPTANCE] production decision probe passed: model=analysis-model
+[LOCAL_MODEL_ACCEPTANCE] production facts probe started: model=analysis-model; records=80
+[LOCAL_MODEL_ACCEPTANCE] production facts probe passed: model=analysis-model
+[LOCAL_MODEL_ACCEPTANCE] basic probe started: model=implementation-model; purpose=implementation
+[LOCAL_MODEL_ACCEPTANCE] basic probe passed: model=implementation-model; purpose=implementation
+.[LOCAL_MODEL_ACCEPTANCE] basic probe started: model=analysis-model; purpose=decision
+[LOCAL_MODEL_ACCEPTANCE] basic probe passed: model=analysis-model; purpose=decision
+[LOCAL_MODEL_ACCEPTANCE] production decision probe started: model=analysis-model; facts=24
+[LOCAL_MODEL_ACCEPTANCE] production decision probe passed: model=analysis-model
+[LOCAL_MODEL_ACCEPTANCE] production facts probe started: model=analysis-model; records=80
+[LOCAL_MODEL_ACCEPTANCE] production facts probe passed: model=analysis-model
+[LOCAL_MODEL_ACCEPTANCE] basic probe started: model=implementation-model; purpose=implementation
+.[LOCAL_MODEL_ACCEPTANCE] basic probe started: model=analysis-model; purpose=decision
+[LOCAL_MODEL_ACCEPTANCE] basic probe passed: model=analysis-model; purpose=decision
+[LOCAL_MODEL_ACCEPTANCE] production decision probe started: model=analysis-model; facts=24
+[LOCAL_MODEL_ACCEPTANCE] production decision probe passed: model=analysis-model
+[LOCAL_MODEL_ACCEPTANCE] production facts probe started: model=analysis-model; records=80
+[LOCAL_MODEL_ACCEPTANCE] production facts probe passed: model=analysis-model
+[LOCAL_MODEL_ACCEPTANCE] basic probe started: model=implementation-model; purpose=implementation
+[LOCAL_MODEL_ACCEPTANCE] basic probe passed: model=implementation-model; purpose=implementation
+.
+----------------------------------------------------------------------
+Ran 3 tests in 1.727s
+
+OK
+MODULE_RC=0
+===== test_orchestrator_integration.py =====
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: adopted.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: adopted.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: new.txt chunk 1/1; completed_chunks=2
+[UNDERSTAND] checkpoint saved: new.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=3
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+.[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+..[UNDERSTAND] model facts started: app.txt chunk 1/1; completed_chunks=0
+[UNDERSTAND] checkpoint saved: app.txt chunk 1/1; returned_facts=1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] reused checkpoint: app.txt chunk 1/1
+[UNDERSTAND] model facts started: gradlew chunk 1/1; completed_chunks=1
+[UNDERSTAND] checkpoint saved: gradlew chunk 1/1; returned_facts=1
+..
+----------------------------------------------------------------------
+Ran 8 tests in 2.882s
+
+OK
+MODULE_RC=0
+===== test_process_repository.py =====
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 3.107s
+
+OK
+MODULE_RC=0
+===== test_provider_process_faults.py =====
+................
+----------------------------------------------------------------------
+Ran 16 tests in 9.226s
+
+OK
+MODULE_RC=0
+===== test_providers_evidence.py =====
+..............................................
+----------------------------------------------------------------------
+Ran 46 tests in 6.750s
+
+OK
+
+===== SOURCE g4_site_providers_evidence.log =====
+..............................................
+----------------------------------------------------------------------
+Ran 46 tests in 6.742s
+
+OK
+
+===== SOURCE g4_site_self_test_runner.log =====
+...
+----------------------------------------------------------------------
+Ran 3 tests in 2.550s
+
+OK
+
+
+------------------------------------------------------------------
+ISOLATED CONSTRUCTION SUMMARY
+Ran 304 tests across 20 modules
+OK
+COMPILEALL: PASS

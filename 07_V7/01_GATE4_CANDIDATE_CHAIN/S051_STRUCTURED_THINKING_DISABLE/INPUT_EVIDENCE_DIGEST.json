@@ -1,0 +1,316 @@
+{
+  "schema": "workspace-v7-gate4-fact-record-density-correction-input-evidence-digest-1",
+  "source_archive": {
+    "name": "AI_ENGINEERING_WORKSPACE_V7_LOCAL_ONLY_SCHEMA_GUARDED_BASELINE_CANDIDATE.zip",
+    "sha256": "b676af3a7abc2b906330d2272bf3d9b91428a79e313f7d1dc3d13c833538bcb7"
+  },
+  "owner_baseline_acceptance_evidence_sha256": "3ab5f43ced1c9061ba5f3202d35deabf9b7bd4bc202c20bb50e582dc2235f586",
+  "requirements_traceability_freeze_sha256": "c0f00f67abc3aea7008ed0e32d994d46150e3f65f17059d5f1175fa0992fb559",
+  "gate2_gap_register_sha256": "52ed6c1de1445ce6a8e30fc541a3f883b1844878ab6f4319597d6010ee4db557",
+  "work_package_reports": [
+    {
+      "id": "WP1",
+      "sha256": "f44b7126cdfa695dd0f5cec57a845a158cb108a88837f083be0b12a991cc7653"
+    },
+    {
+      "id": "WP2",
+      "sha256": "93844ac2927b3cfba3ed48a9bc284dafdd1084420afee9e6feabeb16886c5683"
+    },
+    {
+      "id": "WP3",
+      "sha256": "be82f1071f780c74126ea7e1108dfcc5a6c976705c8584637495e99d3f4b2b6e"
+    },
+    {
+      "id": "WP4",
+      "sha256": "859d8d9ad487e473178e23b8613e3580035d1282a9180bf06441b89da4ad1a0e"
+    },
+    {
+      "id": "WP5",
+      "sha256": "c4df0781b83ef317503664aad6d9f7ea5f89193d9213bc5210915913aea7151e"
+    }
+  ],
+  "echo_dirty_diff_evidence_sha256": "ef1aa39522275794748746598828b87203ea094dfb742aa6df4ac8c8fc6e0ff1",
+  "echo_exact_baseline_hashes_evidence_sha256": "20219ebf04b9972fa4308704a1503ab44c71c0675f4e11c138c0e52f9db796d2",
+  "configured_local_models": [
+    "qwen2.5-coder:14b",
+    "qwen3.5:9b-q4_K_M"
+  ],
+  "construction_environment_accessed_live_owner_paths": false,
+  "architecture": "LOCAL_OLLAMA_ONLY_GATE3_ACCEPTED_PLUS_GATE4_DUAL_BOUND_FACT_CHUNKING_AND_STRUCTURED_THINKING_DISABLED",
+  "unverified_owner_gates": [
+    "235/235 owner Windows offline acceptance for this correction",
+    "all three real local-model probes with top-level think=false and acceptance schema 5",
+    "transactional replacement installation",
+    "installed Echo read-only preflight",
+    "resume of the exact durable baseline task reaching sealed owner approval",
+    "real build, APK, device, target-only commit, rollback/resume, and evidence verification"
+  ],
+  "gate3_owner_failure_evidence": {
+    "name": "Pasted text(63).txt",
+    "sha256": "767813954301cee48f4cafc2a9cf1e5c3252be1dc5be2e3690a511446e6da4b7",
+    "classification": [
+      "WINDOWS_EXACT_BYTE_FIXTURE_TRANSLATION",
+      "WINDOWS_REDIRECTED_STDOUT_ENCODING_DEPENDENCE",
+      "PROVIDER_CONNECT_TIMEOUT_CLASSIFICATION",
+      "WINDOWS_TEST_DESCENDANT_CONTAINMENT"
+    ],
+    "installation_reached": false,
+    "echo_music_reached": false
+  },
+  "gate3_streaming_failure_evidence": {
+    "owner_output_name": "Pasted text(64).txt",
+    "owner_output_sha256": "365d9e9ac406b1ef1a2bbb7a74afba8967e1975eca4d6e2bd1b7a3be59ec8013",
+    "timeout_evidence_name": "GATE3_OLLAMA_TIMEOUT_EVIDENCE.zip",
+    "timeout_evidence_sha256": "b62f21def39edc2171ec0d6688da7fe32f04f799d3656c9cc8ef3ef1d09c9447",
+    "targeted_replay_name": "GATE3_QWEN35_TARGETED_REPLAY.zip",
+    "targeted_replay_sha256": "abb29cbe2ff45f945905454c3f5d1238a81e73653a28da36d6a7366079a8ca58",
+    "failed_model": "qwen3.5:9b-q4_K_M",
+    "failed_purpose": "implementation",
+    "nonstream_idle_timeout_seconds": 400.063,
+    "stream_replay_http_code": 200,
+    "stream_replay_first_byte_seconds": 22.098117,
+    "stream_replay_total_seconds": 690.642777,
+    "stream_replay_event_count": 1894,
+    "stream_replay_final_done": true,
+    "classification": "PROVEN_NONSTREAMING_HEADER_WAIT_FALSE_IDLE_TIMEOUT",
+    "installation_reached": false,
+    "echo_music_reached": false
+  },
+  "gate3_owner_acceptance": {
+    "name": "Pasted text(65).txt",
+    "sha256": "192d213fcc2e78bd6fa1788b57368f3f34cad142cba1984dd6fbd7e10af17e2e",
+    "offline_tests": "209/209 PASS",
+    "local_model_acceptance": "PASS",
+    "installation": "PASS",
+    "echo_readonly_preflight": "PASS",
+    "owner_acceptance": "PASS"
+  },
+  "gate4_first_run": {
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_MISSING_EVIDENCE",
+    "contract_created": false,
+    "echo_modified": false,
+    "observed_false_entries": [
+      "content:all",
+      "content:and",
+      "content:app",
+      "content:build",
+      "path:music"
+    ],
+    "classification": "MODEL_AUTHORED_SCORE_REASONS_USED_AS_BLOCKER_PLUS_UNSUPPORTED_REQUESTED_ROLE_TAXONOMY"
+  },
+  "gate4_second_run": {
+    "task_bundle_name": "GATE4_UNKNOWN_EVIDENCE_KEY_TASK.zip",
+    "task_bundle_sha256": "590c02a4146e103d03cf66a31f462111c3e45864ccd3790eae149eb63c6e1124",
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+    "selected_value": "09f40cc4e",
+    "intended_candidate_key": "1bc71be09f40cc4e",
+    "candidate_path": "app/src/main/kotlin/com/music/echo/ui/component/EnumDialog.kt",
+    "candidate_count": 300,
+    "prompt_eval_count": 2050,
+    "contract_created": false,
+    "echo_modified": false,
+    "classification": "TRUNCATED_EXACT_KEY_FROM_OVERSIZED_CONTEXT_PLUS_UNCONSTRAINED_ARRAY_ITEM_SCHEMA",
+    "request_size_bytes": 526897
+  },
+  "gate4_third_run": {
+    "task_bundle_name": "GATE4_317_FILE_EXPANSION_EVIDENCE.zip",
+    "task_bundle_sha256": "288c651cdbe3939c25dff5821d33918b0f74ecde12c6a97d69fa9343b93ce713",
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_MISSING_EVIDENCE",
+    "model_selected_keys": 24,
+    "symbol_hop_1_additions": 138,
+    "symbol_hop_2_additions": 155,
+    "selected_files": 317,
+    "selected_bytes": 3348007,
+    "max_selected_files": 80,
+    "max_selected_bytes": 16777216,
+    "contract_created": false,
+    "echo_modified": false,
+    "classification": "TWO_HOP_SYMBOL_EXPANSION_FROM_ALL_MODEL_SELECTED_FILES_IGNORED_EXPLICIT_OWNER_SCOPE_ROOTS"
+  },
+  "gate4_guarded_expansion_replay": {
+    "replay_sha256": "644a33b62af934271da55f79b0b891df595b5cf2231f51308490bc4c51a8089f",
+    "guarded_roots": 4,
+    "direct_symbol_additions": 39,
+    "final_selected_files": 63,
+    "final_selected_bytes": 1591411,
+    "file_boundary_pass": true,
+    "byte_boundary_pass": true
+  },
+  "gate4_fourth_run": {
+    "task_bundle_name": "GATE4_FACT_RESPONSE_PROTOCOL_EVIDENCE.zip",
+    "task_bundle_sha256": "255250f471e8fc7fca85a7bb3ad08724ddbdc2025182b5299cac906e1f965a48",
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+    "selected_files": 63,
+    "selected_bytes": 1591411,
+    "relative_path": "CHANGELOG.md",
+    "file_key": "06572a96a58dc510",
+    "chunk_records": "1-416",
+    "request_bytes": 37511,
+    "request_sha256": "b20d0fa8826a71cbf6d8d5bdf38b0a43fed6e0d3fc15bee59152ade40466f053",
+    "request_options": {
+      "temperature": 0
+    },
+    "prompt_eval_count": 2050,
+    "response_raw_sha256": "53618729cc13ad91aa7707e3f39af97833ad2215f3faca92b5cf05ba06ad7835",
+    "response_item_type": "string",
+    "checkpointed_chunks": 0,
+    "fact_count": 0,
+    "contract_created": false,
+    "echo_modified": false,
+    "classification": "UNCONSTRAINED_FACT_ARRAY_ITEMS_PLUS_DEFAULT_2K_CONTEXT"
+  },
+  "gate4_fact_protocol_replay": {
+    "replay_file": "GATE4_FACT_RESPONSE_PROTOCOL_REAL_EVIDENCE_REPLAY.json",
+    "old_real_response_rejected": true,
+    "rejection": "Provider value facts[0] must be object.",
+    "facts_num_ctx": 8192,
+    "dynamic_record_minimum": 1,
+    "dynamic_record_maximum": 416
+  },
+  "gate4_fifth_run": {
+    "task_bundle_name": "GATE4_REPEATED_HEADERS_TIMEOUT_EVIDENCE.zip",
+    "task_bundle_sha256": "2c46bbf918dae70efe43cb01de3f24b7a8e1ac893d28c0d4611c1428b3ca1441",
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_PROVIDER_UNAVAILABLE",
+    "phase_attempts": 2,
+    "selected_files": 63,
+    "selected_bytes": 1591411,
+    "relative_path": "CHANGELOG.md",
+    "records": "1-416",
+    "request_bytes": 38126,
+    "request_sha256": "a5bbc94ee8bd1b1639abb50dfa5ced376cecc66631219bb044a4e43b9367ee05",
+    "num_ctx": 8192,
+    "timeout_seconds": 400.0310000000027,
+    "transport_phase": "headers",
+    "recorded_timeout_kind": "idle_timeout",
+    "partial_response_bytes": 0,
+    "ollama_processor": "100% CPU",
+    "ollama_context": 8192,
+    "contract_created": false,
+    "echo_modified": false,
+    "classification": "PRODUCTION_FACT_FIRST_BYTE_TIMEOUT_PLUS_OVERSIZED_FACT_CHUNK_AND_UNREPRESENTATIVE_OWNER_PROBE"
+  },
+  "gate4_production_fact_replay": {
+    "replay_file": "GATE4_PRODUCTION_FACT_WORKLOAD_REAL_EVIDENCE_REPLAY.json",
+    "first_byte_timeout_seconds": 900,
+    "idle_timeout_seconds": 400,
+    "wall_timeout_seconds": 1200,
+    "fact_chunk_bytes": 4096,
+    "guarded_optional_max": 2,
+    "guarded_symbol_hops": 0,
+    "controller_required_paths": 11,
+    "controller_required_bytes": 138966,
+    "first_corrected_request_bytes": 21542,
+    "fresh_task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "owner_production_fact_probe": true
+  },
+  "gate4_sixth_owner_acceptance": {
+    "owner_output_name": "Pasted text(71).txt",
+    "owner_output_sha256": "a6ced828bdc350c2fde21d15ecf30dcdc579ab1451ffd63ae6e337e075873668",
+    "phase": "OWNER_OFFLINE_ACCEPTANCE",
+    "verdict": "OFFLINE_ACCEPTANCE_FAIL_SELF_TEST",
+    "failing_test": "test_production_fact_chunks_are_bounded_to_four_kibibytes",
+    "actual_chunk_bytes": 25792,
+    "expected_prewrite_lf_bytes": 25376,
+    "difference_bytes": 416,
+    "fixture_record_count": 416,
+    "installation_reached": false,
+    "local_model_acceptance_reached": false,
+    "echo_music_reached": false,
+    "classification": "WINDOWS_TEXT_MODE_LF_TO_CRLF_FIXTURE_TRANSLATION; PRODUCTION_CHUNK_ACCOUNTING_WAS_CORRECT"
+  },
+  "gate4_windows_crlf_fixture_correction": {
+    "production_code_changed": false,
+    "deterministic_lf_fixture": "write_bytes",
+    "explicit_crlf_fixture_records": 416,
+    "chunk_limit_bytes": 4096,
+    "exact_reconstruction_required": true,
+    "construction_tests": 232
+  },
+  "gate4_seventh_owner_acceptance": {
+    "owner_output_name": "Pasted text(72).txt",
+    "owner_output_sha256": "b346fa950ee0c21113bed6aae494e1fc2bbddb6db68eb28c11002a99e76394d0",
+    "offline_tests": "232/232 PASS",
+    "local_model_acceptance": "PASS including production-sized fact extraction",
+    "installation": "PASS",
+    "echo_readonly_preflight": "PASS",
+    "owner_acceptance": "PASS"
+  },
+  "gate4_eighth_run": {
+    "task_bundle_name": "GATE4_REAL_11_FILE_FACT_TIMEOUT_EVIDENCE.zip",
+    "task_bundle_sha256": "552da09ece9ae6e79747b45881be8f83f56c6307f6e8128d6cef43db5164b5b5",
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_PROVIDER_UNAVAILABLE",
+    "selected_files": 11,
+    "selected_bytes": 138966,
+    "relative_path": "CHANGELOG.md",
+    "file_key": "06572a96a58dc510",
+    "source_chunk_bytes": 4094,
+    "source_chunk_records": 283,
+    "request_bytes": 21552,
+    "request_sha256": "398ebda25aacb0a34a029ad09d0636c58c76e79e42903a63976598626974f676",
+    "first_byte_timeout_seconds": 900.0310000000027,
+    "partial_response_bytes": 0,
+    "ollama_processor": "100% CPU",
+    "ollama_context": 8192,
+    "contract_created": false,
+    "echo_modified": false,
+    "classification": "UNBOUNDED_FACT_RECORD_DENSITY_DESPITE_BOUNDED_SOURCE_BYTES"
+  },
+  "gate4_fact_record_density_replay": {
+    "replay_file": "GATE4_FACT_RECORD_DENSITY_REAL_EVIDENCE_REPLAY.json",
+    "source_byte_cap": 4096,
+    "record_cap": 80,
+    "corrected_record_counts": [
+      80,
+      80,
+      80,
+      43
+    ],
+    "corrected_request_bytes": [
+      7624,
+      7810,
+      7941,
+      5373
+    ],
+    "owner_acceptance_uses_same_record_cap": true
+  },
+  "gate4_ninth_owner_acceptance": {
+    "owner_output_name": "Pasted text(73).txt",
+    "owner_output_sha256": "7807d2630ed930d90f0f63b6d909082c8e8d2f3b85728452439c3e35a0859ec8",
+    "offline_tests": "234/234 PASS",
+    "local_model_acceptance": "FAIL_BEFORE_INSTALLATION",
+    "failed_provider": "ollama-implementation",
+    "failed_model": "qwen3.5:9b-q4_K_M",
+    "failed_purpose": "implementation",
+    "request_bytes": 1040,
+    "request_sha256": "cd885fe5ea0dd9f414114d1df85912c17f388879c79d5a2779e945b562780b58",
+    "http_status": 200,
+    "partial_response_bytes": 275660,
+    "partial_response_sha256": "93a3bd9914a27b0666dbc9301cbd25f341b0ba8057d29480107d81fae1323140",
+    "stream_events": 1843,
+    "thinking_events": 1843,
+    "thinking_chars": 8271,
+    "content_chars": 0,
+    "terminal_done": false,
+    "duration_seconds": 1200.031999999992,
+    "installation_reached": false,
+    "echo_music_reached": false,
+    "classification": "DEFAULT_THINKING_TRACE_CONSUMED_STRUCTURED_IMPLEMENTATION_TRANSPORT_BUDGET_BEFORE_CONTENT"
+  },
+  "gate4_structured_thinking_replay": {
+    "replay_file": "GATE4_QWEN35_STRUCTURED_THINKING_REAL_EVIDENCE_REPLAY.json",
+    "timeout_bundle_sha256": "95f5b21153c50bd49ea3430637bf453b486c6683cb2a8f6fbf455fa4bb22eb8d",
+    "exact_request_matches_prior_success": true,
+    "reasoning_trace_matches_prior_success": true,
+    "top_level_think_before": null,
+    "top_level_think_after": false,
+    "timeouts_changed": false,
+    "models_changed": false,
+    "routes_changed": false
+  }
+}

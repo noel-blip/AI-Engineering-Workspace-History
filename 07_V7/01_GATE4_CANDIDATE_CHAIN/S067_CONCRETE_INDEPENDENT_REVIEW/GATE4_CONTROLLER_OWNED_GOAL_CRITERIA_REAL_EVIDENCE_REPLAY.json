@@ -1,0 +1,41 @@
+{
+  "schema": "workspace-v7-gate4-controller-owned-goal-criteria-real-evidence-1",
+  "source": "Owner-visible output from G4_FOUR_PIECE_FIX on 2026-08-02",
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+  "phase": "DECIDE",
+  "understand_attempt": 1,
+  "preserved_checkpoint_count": 49,
+  "preserved_fact_count": 207,
+  "echo_music_mutated": false,
+  "approval_present": false,
+  "completed_side_effects": [],
+  "first_attempt": {
+    "transport_completed": true,
+    "model": "qwen2.5-coder:14b",
+    "purpose": "decision",
+    "elapsed_seconds": 734,
+    "failure": "The model emitted only one of the eleven immutable owner GOAL_ACHIEVED criteria.",
+    "missing_controller_required_item_count": 10
+  },
+  "single_protocol_repair_retry": {
+    "transport_started": false,
+    "request_bytes": 15550,
+    "max_request_bytes": 14336,
+    "excess_bytes": 1214,
+    "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "failure": "The retry system prompt repeated all ten long missing criteria even though they were already sealed in the top-level response schema."
+  },
+  "proven_root_cause": [
+    "Immutable owner completion criteria were incorrectly treated as model-authored output.",
+    "The model shortened that controller-owned checklist.",
+    "The repair error text copied every missing criterion into the retry prompt and exceeded the unchanged request boundary."
+  ],
+  "correction": [
+    "Preserve raw model output unchanged.",
+    "Before deterministic validation, stamp goal_achieved_condition from the exact ordered controller-required schema values.",
+    "Write a hash-only controller-normalization receipt when the model omitted or altered the field.",
+    "Use bounded protocol-repair hints that never repeat schema-owned arrays.",
+    "Archive the exact current failed DECIDE transaction before retry while preserving UNDERSTAND evidence and owner bytes."
+  ],
+  "owner_output_sha256": "3f7c7a7ffb731ac115f16dfc776167054d83cef9a3dcc24577707bbb6c0e439d"
+}

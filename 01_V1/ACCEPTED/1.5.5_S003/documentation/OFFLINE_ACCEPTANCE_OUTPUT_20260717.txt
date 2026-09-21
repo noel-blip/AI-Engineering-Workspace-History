@@ -1,0 +1,200 @@
+[PASS] test_build_resolution
+[PASS] test_queue_normalization
+[PASS] test_timber_contract_guard
+[PASS] test_false_no_change_is_overridden
+
+======================================================================
+POST-IMPLEMENTATION CODE REVIEW
+======================================================================
+Status   : APPROVED
+Model    : fake-model
+Attempts : 1
+
+The actual applied patch satisfies the goal.
+
+Review log: /mnt/data/agent_inspect/Agent/workspace_logs/code_review/20260717-123405-694613-code-review-attempt-1.json
+
+Running Gradle task(s): assembleArm64FossDebug
+Full Gradle output will be preserved in workspace_logs\builds.
+✅ Build completed in 1.2s.
+✅ Artifact: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk
+
+======================================================================
+DESKTOP VERIFICATION RESULT
+======================================================================
+Success: True
+
+[PASS] Source exists: src/Fetcher.kt: 147 bytes
+[PASS] Source hash: src/Fetcher.kt: AEFD7AA100CAD86F641F687705DF4788AAB0BD17ABEDF8BE0B769479DD60E4C3
+[PASS] Semantic post-implementation code review: The actual applied patch satisfies the goal.
+[PASS] Build log exists: /mnt/data/agent_inspect/Agent/workspace_logs/builds/20260717-123405-assembleArm64FossDebug.log
+[PASS] Gradle build result: BUILD SUCCESSFUL
+[PASS] Artifact exists: /tmp/tmpe3j8xgb1/project/app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk | 249 bytes
+[PASS] Artifact SHA-256: ADF801501D997F793A4B6240B1A3D47B425A4DF0E4A19EB162DD5C84DC0A1A3C
+[PASS] Artifact archive integrity: 2 entries
+[PASS] APK structure: manifest=True, dex=True
+[PASS] Recorded generated artifacts allowed: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk
+[PASS] Approved target files changed: No source change was required by the approved verification-only lifecycle.
+[PASS] No unintended repository files changed: Only approved source changes and recorded generated artifacts differ from the checkpoint.
+[PASS] Approved verification requirements recorded: 3 requirement(s): Perform semantic current-state code review against every explicit owner constraint. | Run the explicitly requested desktop build. | Verify all requested source, build, artifact, archive, and repository-scope evidence.
+[PASS] Device verification policy: Runtime/device checks were intentionally excluded by the approved desktop-only goal.
+[PASS] test_verification_only_no_change_cycle
+Selected implementation model: fake-model
+[PASS] test_production_crlf_patch_normalization
+
+Generating structured patch for T003...
+
+======================================================================
+POST-IMPLEMENTATION CODE REVIEW
+======================================================================
+Status   : APPROVED
+Model    : fake-model
+Attempts : 1
+
+The actual applied patch satisfies the goal.
+
+Review log: /mnt/data/agent_inspect/Agent/workspace_logs/code_review/20260717-123407-088976-code-review-attempt-1.json
+
+Running Gradle task(s): assembleArm64FossDebug
+Full Gradle output will be preserved in workspace_logs\builds.
+✅ Build completed in 1.2s.
+✅ Artifact: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk
+
+======================================================================
+DESKTOP VERIFICATION RESULT
+======================================================================
+Success: True
+
+[PASS] Source exists: src/Fetcher.kt: 147 bytes
+[PASS] Source hash: src/Fetcher.kt: AEFD7AA100CAD86F641F687705DF4788AAB0BD17ABEDF8BE0B769479DD60E4C3
+[PASS] Source content 1: src/Fetcher.kt: found 1 exact occurrence(s)
+[PASS] Semantic post-implementation code review: The actual applied patch satisfies the goal.
+[PASS] Build log exists: /mnt/data/agent_inspect/Agent/workspace_logs/builds/20260717-123407-assembleArm64FossDebug.log
+[PASS] Gradle build result: BUILD SUCCESSFUL
+[PASS] Artifact exists: /tmp/tmpuqwdi91j/project/app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk | 249 bytes
+[PASS] Artifact SHA-256: 7B15BCA71EFBB7AC28D1721C50D952A40B05868E025195C011EB01C6350C51B9
+[PASS] Artifact archive integrity: 2 entries
+[PASS] APK structure: manifest=True, dex=True
+[PASS] Recorded generated artifacts allowed: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk
+[PASS] Approved target files changed: src/Fetcher.kt
+[PASS] No unintended repository files changed: Only approved source changes and recorded generated artifacts differ from the checkpoint.
+[PASS] Approved verification requirements recorded: 3 requirement(s): Check that the build completes successfully. | Verify APK hash, archive integrity, manifest, and dex. | Ensure no unintended files were modified.
+[PASS] Device verification policy: Runtime/device checks were intentionally excluded by the approved desktop-only goal.
+[PASS] test_full_desktop_cycle
+
+Generating structured patch for T003...
+
+======================================================================
+POST-IMPLEMENTATION CODE REVIEW
+======================================================================
+Status   : BLOCKED
+Model    : deterministic-contract-review
+Attempts : 0
+
+The applied patch violates an explicit deterministic owner constraint.
+
+FINDINGS
+----------------------------------------------------------------------
+[HIGH] The diagnostic message must contain only the extracted byte count.
+Evidence: Timber.d("EchoMusic", "Extracted ${artwork.size} bytes")
+Fix: Log only artwork.size, for example Timber.tag("TAG").d("%d", artwork.size).
+
+======================================================================
+POST-IMPLEMENTATION CODE REVIEW
+======================================================================
+Status   : APPROVED
+Model    : fake-model
+Attempts : 1
+
+The actual applied patch satisfies the goal.
+
+Review log: /mnt/data/agent_inspect/Agent/workspace_logs/code_review/20260717-123408-545007-code-review-attempt-1.json
+
+Running Gradle task(s): assembleArm64FossDebug
+Full Gradle output will be preserved in workspace_logs\builds.
+✅ Build completed in 1.2s.
+✅ Artifact: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk
+
+======================================================================
+DESKTOP VERIFICATION RESULT
+======================================================================
+Success: True
+
+[PASS] Source exists: src/Fetcher.kt: 147 bytes
+[PASS] Source hash: src/Fetcher.kt: AEFD7AA100CAD86F641F687705DF4788AAB0BD17ABEDF8BE0B769479DD60E4C3
+[PASS] Source content 1: src/Fetcher.kt: found 1 exact occurrence(s)
+[PASS] Semantic post-implementation code review: The actual applied patch satisfies the goal.
+[PASS] Build log exists: /mnt/data/agent_inspect/Agent/workspace_logs/builds/20260717-123408-assembleArm64FossDebug.log
+[PASS] Gradle build result: BUILD SUCCESSFUL
+[PASS] Artifact exists: /tmp/tmpsyk_fco5/project/app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk | 249 bytes
+[PASS] Artifact SHA-256: 7B15BCA71EFBB7AC28D1721C50D952A40B05868E025195C011EB01C6350C51B9
+[PASS] Artifact archive integrity: 2 entries
+[PASS] APK structure: manifest=True, dex=True
+[PASS] Recorded generated artifacts allowed: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk
+[PASS] Approved target files changed: src/Fetcher.kt
+[PASS] No unintended repository files changed: Only approved source changes and recorded generated artifacts differ from the checkpoint.
+[PASS] Approved verification requirements recorded: 2 requirement(s): Verify semantic correctness and build evidence. | Ensure no unintended files were modified.
+[PASS] Device verification policy: Runtime/device checks were intentionally excluded by the approved desktop-only goal.
+[PASS] test_code_review_auto_repair
+
+Generating structured patch for T003...
+
+======================================================================
+POST-IMPLEMENTATION CODE REVIEW
+======================================================================
+Status   : APPROVED
+Model    : fake-model
+Attempts : 1
+
+The actual applied patch satisfies the goal.
+
+Review log: /mnt/data/agent_inspect/Agent/workspace_logs/code_review/20260717-123409-966140-code-review-attempt-1.json
+
+Running Gradle task(s): assembleArm64FossDebug
+Full Gradle output will be preserved in workspace_logs\builds.
+[PASS] test_failed_build_rolls_back
+[PASS] test_repair_cycle_shape
+
+========== Evidence Collection ==========
+
+Found 4 ranked evidence file(s):
+
+MainActivity.kt  [score=56, kind=source]
+/tmp/tmp3gn5gl5j/echo/app/src/main/java/echo/MainActivity.kt
+  content_terms:anonymous,home,library | content_phrases:collector mode,online home | implementation_artifact
+
+ContentSettings.kt  [score=16, kind=source]
+/tmp/tmp3gn5gl5j/echo/app/src/main/java/echo/ContentSettings.kt
+  content_phrases:collector mode | implementation_artifact
+
+PreferenceKeys.kt  [score=16, kind=source]
+/tmp/tmp3gn5gl5j/echo/app/src/main/java/echo/PreferenceKeys.kt
+  content_phrases:collector mode | implementation_artifact
+
+CHANGELOG.md  [score=124, kind=documentation]
+/tmp/tmp3gn5gl5j/echo/documentation/CHANGELOG.md
+  explicit_documentation_reference | filename_terms:changelog | path_terms:changelog | content_terms:collector,crash,disable,home,live,mode,navigation,online | content_phrases:collector mode,mode live,live disable,disable navigation
+
+Evidence adequacy gate: READY
+
+Reading selected evidence...
+
+[PASS] test_phase7_evidence_selection_prefers_navigation_sources
+
+========== Evidence Collection ==========
+
+Found 1 ranked evidence file(s):
+
+Navigation.kt  [score=158, kind=source]
+/tmp/tmpgq0eb4o4/project/src/Navigation.kt
+  explicit_file_reference | filename_terms:navigation | path_terms:navigation | content_terms:collectormodekey | content_phrases:collector mode,mode key | identifiers:collectormodekey | implementation_artifact
+
+Evidence adequacy gate: READY
+
+Reading selected evidence...
+
+[PASS] test_source_line_windows_and_strict_citations
+[PASS] test_evidence_adequacy_blocks_documentation_only_code_decision
+[PASS] test_repair_prompt_exposes_valid_citation_bounds
+
+AI ENGINEERING WORKSPACE v1.5.3 ACCEPTANCE: PASS

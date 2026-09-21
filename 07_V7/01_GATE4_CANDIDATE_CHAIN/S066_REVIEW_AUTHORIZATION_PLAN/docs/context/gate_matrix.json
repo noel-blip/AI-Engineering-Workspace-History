@@ -1,0 +1,123 @@
+[
+  {
+    "gate": "Gate 1",
+    "title": "Requirements and traceability freeze",
+    "status": "CLOSED",
+    "objective": "Freeze the complete Workspace safety contract before real product mutation.",
+    "principal_files": [
+      "workspace/configuration.py",
+      "workspace/models.py",
+      "workspace/constants.py",
+      "workspace/project_init.py",
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "docs/SAFETY_AND_TRUST.md"
+    ]
+  },
+  {
+    "gate": "Gate 2",
+    "title": "Offline and fault-injection certification",
+    "status": "CLOSED",
+    "objective": "Prove deterministic safety under malformed model output, filesystem/Git drift, process failure, APK faults, device faults, interruption and closure failure.",
+    "principal_files": [
+      "workspace/io_utils.py",
+      "workspace/evidence.py",
+      "workspace/providers.py",
+      "workspace/process_runner.py",
+      "workspace/contracts.py",
+      "workspace/repository.py",
+      "workspace/build_verify.py",
+      "workspace/device_verify.py",
+      "workspace/evaluator.py",
+      "workspace/evidence_bundle.py",
+      "tests/"
+    ]
+  },
+  {
+    "gate": "Gate 3",
+    "title": "Owner Windows environment and real local-model transport",
+    "status": "CLOSED",
+    "objective": "Prove the sealed release on the owner Windows machine with both real local Ollama models and transactional installation.",
+    "principal_files": [
+      "workspace/providers.py",
+      "workspace/local_acceptance.py",
+      "workspace/self_test.py",
+      "workspace/release_verify.py",
+      "installer/INSTALL_WORKSPACE_V7.ps1",
+      "RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd"
+    ]
+  },
+  {
+    "gate": "Gate 4",
+    "title": "Real Echo baseline contract",
+    "status": "INDEPENDENT_REVIEW_AUTHORIZATION_AND_CONTROLLER_VERIFICATION_PLAN_CORRECTION_PENDING_OWNER_RUN",
+    "objective": "Use the same durable Echo baseline task to gather complete evidence, decide exact targets, materialize a safe candidate and stop before mutation for owner review.",
+    "principal_files": [
+      "workspace/evidence.py",
+      "workspace/protocol.py",
+      "workspace/providers.py",
+      "workspace/orchestrator.py",
+      "workspace/contracts.py",
+      "RUN_ECHO_BASELINE_RECONCILIATION.cmd",
+      "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd",
+      "workspace/construction_site.py",
+      "workspace/live_progress.py",
+      "tests/test_gate4_required_target_completeness.py",
+      "docs/GATE4_REQUIRED_TARGET_COMPLETENESS_AND_CONSTRUCTION_VIEW_REFINEMENT.md",
+      "tests/test_gate4_controller_owned_goal.py",
+      "docs/GATE4_CONTROLLER_OWNED_GOAL_CRITERIA_AND_WORKSITE_ACCURACY_CORRECTION.md",
+      "docs/GATE4_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_CORRECTION.md",
+      "GATE4_STAGE5_RECOVERY_RECEIPT_LOCATION_REAL_EVIDENCE_REPLAY.json"
+    ]
+  },
+  {
+    "gate": "Gate 5",
+    "title": "Real baseline execution and clean closure",
+    "status": "NOT_STARTED",
+    "objective": "After a corrected contract passes independent owner review and exact approval, execute only the sealed baseline reconciliation through clean closure.",
+    "principal_files": [
+      "workspace/orchestrator.py",
+      "workspace/repository.py",
+      "workspace/build_verify.py",
+      "workspace/device_verify.py",
+      "workspace/evaluator.py",
+      "workspace/evidence_bundle.py"
+    ]
+  },
+  {
+    "gate": "Gate 6",
+    "title": "Full Echo Phase-8 lifecycle",
+    "status": "NOT_STARTED",
+    "objective": "Implement read-only local technical audio information through all six phases without touching closed artwork/Dolby/navigation surfaces.",
+    "principal_files": [
+      "examples/requests/echo-phase8-technical-metadata.json",
+      "RUN_PHASE8_CONTRACT.cmd",
+      "Echo candidate files listed in echo-draft ledger"
+    ]
+  },
+  {
+    "gate": "Gate 7",
+    "title": "Stability burn-in and repeatability",
+    "status": "NOT_STARTED",
+    "objective": "Prove Workspace V7 repeats successful and failed workflows without source changes or unexplained verdicts.",
+    "principal_files": [
+      "workspace/self_test.py",
+      "workspace/release_verify.py",
+      "workspace/state_store.py",
+      "workspace/orchestrator.py",
+      "installer/INSTALL_WORKSPACE_V7.ps1"
+    ]
+  },
+  {
+    "gate": "Gate 8",
+    "title": "Phase-9 readiness review and V7 freeze",
+    "status": "NOT_STARTED",
+    "objective": "Freeze the proven Workspace before broad UI-polish work.",
+    "principal_files": [
+      "docs/echo-draft/UI_UX_CUSTOMIZATION_AND_POLISHING_VISION.md",
+      "docs/CURRENT_OPERATIONAL_HANDOFF.md",
+      "WORKSPACE_STATUS.json",
+      "RELEASE_MANIFEST.json"
+    ]
+  }
+]

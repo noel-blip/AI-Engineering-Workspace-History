@@ -1,0 +1,122 @@
+# Acceptance matrix
+
+## Gate 2 construction-environment acceptance
+
+The packaged `OFFLINE_ACCEPTANCE_REPORT.json` records the exact executed count, duration, platform, and result. The five Gate 2 work packages contain 204 unique core tests. Three additional release-harness tests certify isolated module execution, aggregate failure reporting, and bounded per-module timeout. The packaged suite therefore contains **207 unique tests**.
+
+Coverage includes:
+
+- release-manifest file-set, size, hash, and seal enforcement;
+- strict supported-text decoding, binary rejection, exact hashing, symlink/junction/case-collision/drift boundaries, transactional evidence snapshots, and hardened evidence ZIP verification;
+- direct local-only Ollama routing, model separation, schema-constrained output, exact identity, bounded payloads, independent connect/idle/wall deadlines, transport receipts, and bounded same-model protocol repair;
+- exact Git branch/HEAD/status/canonical-index guards and complete task/input/fact/decision/candidate/contract/approval/evidence integrity chain;
+- interruption and resume after each lifecycle phase, exact closure rollback at injected write/index/commit/ref/receipt boundaries, idempotent completed resume, and no duplicate reachable commit;
+- owner-authorized ADOPT plus ordinary CREATE/MODIFY/DELETE target isolation;
+- stale-artifact removal, current-build production proof, exact Gradle task handling, APK archive safety, package/version metadata, race detection, and complete desktop receipts;
+- exact ADB inventory/serial/state selection, setting write/readback/restoration, installed-APK byte identity, package/version identity, launch/process health, crash/ANR/native override, UI XML/PNG/media/window/manual evidence, disconnect handling, and device receipts;
+- Windows CMD ASCII/CRLF and PowerShell installer text compatibility;
+- dynamic Phase 8 clean-tree gating.
+
+## Required owner-laptop acceptance for this release
+
+1. Fresh extraction release verification and complete Windows offline suite.
+2. Real schema-constrained structured acceptance for both configured Ollama models.
+3. Transactional replacement installation and installed-tree verification.
+4. Installed Echo Music read-only preflight.
+5. Confirm `OWNER_ACCEPTANCE: PASS`.
+
+## Required real Echo certification after owner acceptance
+
+1. Start the guarded baseline reconciliation and inspect the sealed contract before approval.
+2. Execute the approved baseline task in the disposable repository.
+3. Run the real Echo Gradle build and exact APK identity verification.
+4. Perform grouped real-phone verification when the sealed contract requires it.
+5. Verify target-only baseline commit, clean state, rollback/resume behavior, and evidence archive.
+6. Only then begin the Phase 8 lifecycle.
+
+No missing gate may be replaced by a screenshot-only or model-authored PASS.
+
+## Gate 3 streaming-transport row
+
+| Requirement | Offline proof | Owner-runtime proof required |
+|---|---|---|
+| Healthy generation may exceed 400 seconds while streamed progress continues | `test_stream_progress_longer_than_idle_timeout_completes` | Both configured Ollama model checks pass in `RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd` |
+| Raw NDJSON, exact per-event model, content concatenation, terminal `done=true` | provider/evidence tests | Local-model acceptance evidence bundle |
+
+## Gate 4 evidence-selection correction
+
+- Exact observed `content:*` / `path:*` false-missing payload is rejected: required.
+- Unsupported evidence roles block before model calls: required.
+- Shipped baseline request contains only supported roles: required.
+- Real baseline run reaches owner-approval gate without Echo mutation: owner gate.
+## Gate 4 exact selection-key contract correction
+
+- Exact candidate enum in the Ollama JSON schema: required.
+- Independent runtime rejection of shortened, invented, duplicate, empty, and wrong-type keys: required.
+- Bounded 24-record shortlist with owner-required paths pinned: required.
+- Compact selector payload and explicit 8,192-token selection context: required.
+- Exact observed `09f40cc4e` suffix regression: required.
+- Real baseline run reaches sealed owner approval without Echo mutation: owner gate.
+
+## Gate 4 guarded evidence-expansion correction
+
+- Exact 317-file owner-runtime failure preserved: required.
+- Guarded/ADOPT paths are the only graph roots for guarded tasks: required.
+- Historical guarded one-hop replay remains preserved; the production correction now requires zero automatic symbol hops for guarded/ADOPT tasks.
+- Twenty-four unrelated model seeds cannot expand their own graphs: required.
+- General tasks retain two-hop expansion: required.
+- Real-evidence replay remains within 80 files and 16 MiB: required.
+- Real baseline run reaches sealed owner approval without Echo mutation: owner gate.
+
+## Gate 4 fact-response protocol correction
+
+- Facts array items are closed objects with exact required fields: required.
+- Per-chunk record minimum/maximum are present in the Ollama schema: required.
+- Exact observed prose-string facts item is rejected before evidence validation: required.
+- Empty claims, extra fields, and out-of-range records fail closed: required.
+- Facts calls use explicit 8,192-token context: required.
+- Bounded same-model repair retry remains functional: required.
+- Real baseline run reaches sealed owner approval without Echo mutation: owner gate.
+
+
+
+## Gate 4 production fact-workload correction
+
+- Header/first-byte wait and post-progress stream idle are independently timed and typed: required.
+- Exact observed 400.031-second header timeout with zero response bytes is preserved: required.
+- Production fact source chunks are at most 4 KiB and reconstruct the complete selected source without truncation: required.
+- Guarded optional selection is closed to zero through two exact keys: required.
+- Guarded/ADOPT tasks perform zero automatic symbol-neighbor hops; general tasks retain two hops: required.
+- Android Activity and Gradle-wrapper paths satisfy UI and build roles without unrelated fillers: required.
+- Owner local-model acceptance executes a production-sized call through the real facts route and exact fact schema before installation: required.
+- Baseline launcher starts or resumes the fresh corrected task automatically: required.
+- Real owner acceptance and real baseline run reaching sealed owner approval remain owner-runtime gates.
+
+## Gate 4 Windows CRLF chunk-accounting test correction
+
+- LF production-chunk fixture is written as exact bytes, not platform-translated text: required.
+- Explicit CRLF fixture stays within 4 KiB per chunk: required.
+- Aggregate CRLF chunk byte counts equal exact source bytes: required.
+- Reconstructed CRLF records equal exact source bytes: required.
+- Owner offline acceptance must pass before local-model probes or installation: owner gate.
+
+
+## Gate 4 fact-record-density correction
+
+- Production facts chunks must satisfy both `byte_count <= 4096` and `record_count <= 80`: required.
+- Dense short-line evidence cannot exceed the owner-accepted 80-record production workload: required.
+- All bytes and records reconstruct exactly across sequential chunks: required.
+- The exact preserved 283-record first chunk replays as `[80, 80, 80, 43]`: required.
+- Owner local-model acceptance and the real orchestrator must derive the record cap from the same constant: required.
+- No timeout increase, evidence truncation, or limit relaxation is permitted: required.
+- Real owner acceptance and baseline resume reaching sealed owner approval remain owner-runtime gates.
+
+## Gate 4 structured-thinking disable correction
+
+- Every strict Ollama `/api/chat` request carries top-level `think: false`: required.
+- `think` must not be nested inside `options`: required.
+- Selection, facts, decision, implementation, and review all use the same structured-thinking boundary: required.
+- Local-model acceptance schema 5 reports `structured_thinking: disabled` and per-probe `think: false`: required.
+- Exact 1,843-event reasoning-only timeout evidence is preserved: required.
+- Timeouts, models, routes, evidence limits, and response limits remain unchanged: required.
+- Real owner acceptance and baseline resume reaching sealed owner approval remain owner-runtime gates.

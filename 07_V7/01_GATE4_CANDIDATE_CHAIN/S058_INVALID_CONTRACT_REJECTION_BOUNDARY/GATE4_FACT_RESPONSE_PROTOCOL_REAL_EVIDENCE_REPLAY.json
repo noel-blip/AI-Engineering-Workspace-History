@@ -1,0 +1,87 @@
+{
+  "schema": "workspace-v7-gate4-fact-response-real-evidence-replay-1",
+  "source_bundle": {
+    "name": "GATE4_FACT_RESPONSE_PROTOCOL_EVIDENCE.zip",
+    "sha256": "255250f471e8fc7fca85a7bb3ad08724ddbdc2025182b5299cac906e1f965a48"
+  },
+  "observed": {
+    "phase": "UNDERSTAND",
+    "verdict": "BLOCKED_PROVIDER_PROTOCOL",
+    "relative_path": "CHANGELOG.md",
+    "file_key": "06572a96a58dc510",
+    "chunk_index": 1,
+    "first_record": 1,
+    "last_record": 416,
+    "record_count": 416,
+    "request_bytes": 37511,
+    "request_options": {
+      "temperature": 0
+    },
+    "prompt_eval_count": 2050,
+    "observed_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "facts": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "facts"
+      ],
+      "type": "object"
+    },
+    "response_item_type": "str",
+    "response_item": "The crash in Collector Mode was fixed by replacing the eager `Screens.MainScreens` companion list with a typed computed getter in `Screens.kt`. The changes did not affect `MainActivity.kt` and `FloatingNavigationToolbar.kt`. Desktop verification passed for various checks including source scope, Gradle build, APK path, SHA-256, ZIP integrity, manifest/dex, and repository diff. Grouped runtime verification also passed for tasks like live disable/re-enable, anonymous Online Home, local-first return, embedded artwork, ordinary local playback, and Dolby EAC3-JOC. The evaluation verdict was `GOAL_ACHIEVED` as all approved desktop and grouped runtime engineering tasks were completed successfully.",
+    "contract_created": false,
+    "echo_modified": false
+  },
+  "corrected": {
+    "facts_context_tokens": 8192,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "claim": {
+                "type": "string",
+                "minLength": 1
+              },
+              "end_record": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 416
+              },
+              "start_record": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 416
+              }
+            },
+            "required": [
+              "start_record",
+              "end_record",
+              "claim"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "facts"
+      ],
+      "additionalProperties": false
+    },
+    "old_real_response_validation": {
+      "status": "PASS_REJECTED",
+      "message": "Provider value facts[0] must be object."
+    },
+    "dynamic_record_bounds": {
+      "minimum": 1,
+      "maximum": 416
+    }
+  },
+  "classification": "UNCONSTRAINED_FACT_ARRAY_ITEMS_PLUS_DEFAULT_2K_CONTEXT_ALLOWED_STRUCTURALLY_VALID_PROSE_TO_REACH_EVIDENCE_VALIDATOR"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "workspace-v7-gate4-contract-semantic-real-evidence-replay-1",
+  "master_history_archive": {
+    "sha256": "b8725320611750a4b41c8af16af0ea173b0003cf6380194162ce16e97fa7cfed",
+    "members": 1392,
+    "uncompressed_bytes": 154564800
+  },
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+  "decision_sha256": "ed9aa2576048e151902d1bbf7d8849c65a7e6c5e1decee7b449e3783d3cb45ac",
+  "rejected_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+  "target": {
+    "path": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+    "before_sha256": "caf88f43a9f3f3af407c8239094d803d21ce2853b7afd13cda92e169b21c8542",
+    "provider_payload": {
+      "start_line": 462,
+      "end_line": 463,
+      "replacement_text": ""
+    },
+    "sealed_region_sha256": "2e222c059196c515f2c6c90fed9932ae4040ca825ac8751fd5e976993f56fc27",
+    "destructive_after_sha256": "1670e70ae717ccba5a9dc7abf6fe4fd7d16e45df8b3e09c1848f155e531adc17",
+    "safe_exact_edit": {
+      "start_line": 462,
+      "end_line": 462,
+      "replacement_text": ""
+    },
+    "safe_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "source_lines": {
+      "456": "                    params.preferredRefreshRate = 0f",
+      "457": "                } else {",
+      "458": "                    params.preferredRefreshRate = 60f",
+      "459": "                }",
+      "460": "                window.attributes = params",
+      "461": "            }",
+      "462": "        Log.d(\"EchoMusic\", \"Applied high refresh rate setting: $enableHighRefreshRate\")",
+      "463": "        }",
+      "464": "",
+      "465": "        val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)",
+      "466": "        val isSystemInDarkTheme = isSystemInDarkTheme()",
+      "467": "        val useDarkTheme = remember(darkTheme, isSystemInDarkTheme) {",
+      "468": "            if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON"
+    }
+  },
+  "other_contract_defects": {
+    "truncated_goal_suffix": "blocks rather than g",
+    "device_steps": [
+      "launch_activity"
+    ],
+    "required_grouped_device_criterion_preserved_in_task_request": true
+  },
+  "owner_approval_present": false,
+  "echo_mutation_occurred": false,
+  "correction_invariants": [
+    "exact diagnostic line enum",
+    "exact owner success criteria enum",
+    "controller device criteria",
+    "exact unapproved contract rejection",
+    "same-task DECIDE resume",
+    "UNDERSTAND preservation"
+  ]
+}

@@ -1,0 +1,45 @@
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+from workspace.construction_site import _friendly_line
+
+
+class ConstructionSiteTests(unittest.TestCase):
+    def test_raw_test_module_is_translated_into_visible_work(self):
+        seen = set()
+        message = _friendly_line("offline", "===== test_build_apk_faults.py =====", seen)
+        self.assertIn("stale, broken, fake", message)
+        self.assertNotIn("test_build_apk_faults", message)
+        self.assertIsNone(_friendly_line("offline", "test_wrong_version_code_blocks ... ok", seen))
+
+    def test_real_model_acceptance_is_explained_without_engine_names(self):
+        seen = set()
+        message = _friendly_line(
+            "models",
+            "[LOCAL_MODEL_ACCEPTANCE] production decision probe started: model=qwen2.5-coder:14b; facts=24",
+            seen,
+        )
+        self.assertIn("real-sized evidence packet", message)
+        self.assertNotIn("qwen", message.casefold())
+        self.assertNotIn("facts=24", message)
+
+    def test_owner_launcher_enters_one_construction_site_session(self):
+        root = Path(__file__).resolve().parents[1]
+        launcher = (root / "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd").read_text(encoding="ascii")
+        session = (root / "workspace" / "construction_site.py").read_text(encoding="utf-8")
+        self.assertIn("workspace.construction_site", launcher)
+        self.assertIn("pause", launcher.casefold())
+        self.assertNotIn("RUN_OFFLINE_ACCEPTANCE.cmd", launcher)
+        self.assertIn("CHECKING THE TOOLBOX", session)
+        self.assertIn("WAKING THE TWO LOCAL WORKERS", session)
+        self.assertIn("BUILDING A FRESH WORKSPACE TOOLBOX", session)
+        self.assertIn("LOOKING AT THE REAL ECHO MUSIC WORKSITE", session)
+        self.assertIn("CHECKING THE SEALED PLAN AGAINST ALL FOUR REQUIRED APP PIECES", session)
+        self.assertIn("RESUMING THE REAL JOB", session)
+        self.assertIn("Technical session log", session)
+
+
+if __name__ == "__main__":
+    unittest.main()

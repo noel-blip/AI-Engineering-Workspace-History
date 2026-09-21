@@ -1,0 +1,13 @@
+{
+  "state": "M_R8",
+  "manifest_entries_verified": 191,
+  "approved_projection_files": 192,
+  "extra_paths_relative_to_manifest": [
+    "RELEASE_MANIFEST.json"
+  ],
+  "manifest_bytes_sha256": "31ded7a48c4c2226f0dddccd706885e2206a0d0aa98bea4cf8b5417728acab86",
+  "result": "PASS",
+  "audit_count_discrepancy": "UNRESOLVED: retain original 192-count audit claim separately from 191 managed manifest entries; no normalization or retrospective correction.",
+  "manifest_seal": "PASS",
+  "git_tree_manifest_path_set": "PASS"
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "workspace-v7-gate4-stage5-recovery-receipt-location-real-evidence-1",
+  "source": "Owner construction-site raw log from G4_OWNER_CHECKLIST_FIX on 2026-08-03",
+  "source_log_sha256": "0c0c5954c34d05199f54708e3d344b52c90e3c3a7709cc5e7c05ff5ab3bf3504",
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+  "phase": "DECIDE",
+  "understand_attempt": 1,
+  "preserved_checkpoint_count": 49,
+  "preserved_fact_count": 207,
+  "echo_music_mutated": false,
+  "approval_present": false,
+  "completed_side_effects": [],
+  "owner_run": {
+    "offline_acceptance": "PASS_314_OF_314",
+    "local_model_acceptance": "PASS",
+    "transactional_install": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_read_only_preflight": "PASS"
+  },
+  "stage5_failure": {
+    "command": "prepare-required-target-plan",
+    "return_code": 20,
+    "code": "CONTRACT_INVALID",
+    "verdict": "BLOCKED_CONTRACT_INVALID",
+    "message": "Failed-DECIDE recovery evidence is incomplete.",
+    "details": {
+      "first_protocol_error_exists": false,
+      "retry_boundary_error_exists": false
+    }
+  },
+  "durable_retry_signature": {
+    "kind": "request_too_large",
+    "attempt": 2,
+    "request_bytes": 15550,
+    "max_request_bytes": 14336,
+    "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b"
+  },
+  "proven_root_cause": [
+    "The recovery command required two per-attempt files at fixed active paths.",
+    "The preserved task state retained the exact durable attempt-2 boundary signature, but those earlier per-attempt files were not present at the assumed paths.",
+    "The recovery blocked before changing runtime state, which was safe but prevented the same task from resuming."
+  ],
+  "correction": [
+    "Require state.json and failure.json to match byte-for-byte semantically through canonical JSON.",
+    "Accept the exact known attempt-2 request seal as the recovery identity when old per-attempt files are absent.",
+    "Continue accepting and hashing the per-attempt files when they are present.",
+    "Refuse every other request hash, size, attempt, phase, task, Git state, target-byte state, approval state, or side-effect state.",
+    "Archive all active failed DECIDE artifacts that still exist and record which receipts were absent.",
+    "Preserve previous protocol attempts in attempt-summary.json so future boundary failures retain complete history.",
+    "Show the concrete failure reason and protected state in the Construction View instead of a generic stop message."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "base_url": "http://localhost:8080",
+  "email": "YOUR_OPEN_WEBUI_EMAIL",
+  "password": "YOUR_OPEN_WEBUI_PASSWORD",
+  "device": {
+    "package_name": "iad1tya.echo.music.debug"
+  }
+}

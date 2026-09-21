@@ -1,0 +1,155 @@
+{
+  "schema": "workspace-v7-construction-acceptance-2",
+  "environment": "Linux construction container; no live owner repository, installed Workspace runtime, Android device, or Ollama access",
+  "status": "PASS",
+  "module_count": 23,
+  "test_count": 342,
+  "passed": 342,
+  "failed": 0,
+  "compileall": "PASS",
+  "execution_mode": "isolated modules with class isolation for process/timing-sensitive test_git_contract_resume_faults.py",
+  "aggregate_linux_harness_note": "A redundant aggregate rerun can stall under container load in process/timing tests; acceptance is based on successful exact-source isolated executions, not the stalled redundant rerun.",
+  "modules": [
+    {
+      "module": "test_adopt_existing.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASS"
+    },
+    {
+      "module": "test_build_apk_faults.py",
+      "tests": 21,
+      "passed": 21,
+      "status": "PASS"
+    },
+    {
+      "module": "test_build_device.py",
+      "tests": 14,
+      "passed": 14,
+      "status": "PASS"
+    },
+    {
+      "module": "test_configuration_release_init.py",
+      "tests": 39,
+      "passed": 39,
+      "status": "PASS"
+    },
+    {
+      "module": "test_construction_site.py",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASS"
+    },
+    {
+      "module": "test_device_faults.py",
+      "tests": 38,
+      "passed": 38,
+      "status": "PASS"
+    },
+    {
+      "module": "test_evaluator_bundle.py",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASS"
+    },
+    {
+      "module": "test_file_evidence_boundaries.py",
+      "tests": 19,
+      "passed": 19,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_contract_semantics.py",
+      "tests": 15,
+      "passed": 15,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_controller_owned_goal.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_implementation_capacity.py",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_implementation_protocol.py",
+      "tests": 15,
+      "passed": 15,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_required_target_completeness.py",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_review_authorization.py",
+      "tests": 14,
+      "passed": 14,
+      "status": "PASS"
+    },
+    {
+      "module": "test_git_contract_resume_faults.py",
+      "tests": 13,
+      "passed": 13,
+      "status": "PASS"
+    },
+    {
+      "module": "test_io_contracts.py",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASS"
+    },
+    {
+      "module": "test_live_progress.py",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASS"
+    },
+    {
+      "module": "test_local_acceptance.py",
+      "tests": 3,
+      "passed": 3,
+      "status": "PASS"
+    },
+    {
+      "module": "test_orchestrator_integration.py",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASS"
+    },
+    {
+      "module": "test_process_repository.py",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASS"
+    },
+    {
+      "module": "test_provider_process_faults.py",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASS"
+    },
+    {
+      "module": "test_providers_evidence.py",
+      "tests": 46,
+      "passed": 46,
+      "status": "PASS"
+    },
+    {
+      "module": "test_self_test_runner.py",
+      "tests": 3,
+      "passed": 3,
+      "status": "PASS"
+    }
+  ],
+  "owner_windows_acceptance": "PENDING",
+  "real_local_model_acceptance": "PENDING",
+  "live_owner_paths_accessed": false
+}

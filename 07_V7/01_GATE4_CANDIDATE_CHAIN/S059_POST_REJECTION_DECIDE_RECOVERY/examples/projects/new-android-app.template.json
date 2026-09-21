@@ -1,0 +1,37 @@
+{
+  "project_id": "replace-new-app-id",
+  "project_root": "C:\\path\\to\\initialized-new-app",
+  "project_type": "android-new",
+  "source_roots": [
+    "app/src/main/kotlin",
+    "app/src/main/res",
+    "app/build.gradle.kts",
+    "settings.gradle.kts",
+    "gradle/libs.versions.toml"
+  ],
+  "document_paths": [],
+  "include_extensions": [
+    ".kt",
+    ".xml",
+    ".kts",
+    ".toml",
+    ".md"
+  ],
+  "exclude_globs": [
+    ".git/**",
+    ".gradle/**",
+    "**/.gradle/**",
+    "**/build/**"
+  ],
+  "build_wrapper": "gradlew.bat",
+  "build_tasks": [
+    "assembleDebug"
+  ],
+  "artifact_paths": [
+    "app/build/outputs/apk/debug/app-debug.apk"
+  ],
+  "package_name": "replace.package.debug",
+  "launcher_activity": "replace.package.debug/replace.package.MainActivity",
+  "android_sdk": "C:\\Users\\91939\\AppData\\Local\\Android\\Sdk",
+  "java_home": "C:\\Program Files\\Android\\Android Studio\\jbr"
+}

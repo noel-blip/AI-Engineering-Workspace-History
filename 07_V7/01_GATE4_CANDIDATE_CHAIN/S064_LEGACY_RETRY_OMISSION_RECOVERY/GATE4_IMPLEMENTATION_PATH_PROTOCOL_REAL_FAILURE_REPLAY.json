@@ -1,0 +1,80 @@
+{
+  "schema": "workspace-v7-gate4-implementation-path-protocol-replay-1",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-IMPLEMENTATION-PATH-PROTOCOL-CORRECTION-CANDIDATE-20260802",
+  "classification": [
+    "MODEL_RETURNED_WRONG_KEY_AND_UNAUTHORIZED_PATH",
+    "IMPLEMENTATION_SCHEMA_ACCEPTED_UNTYPED_ARRAY_ITEMS",
+    "ORCHESTRATOR_DEFAULTED_MISSING_PATH_TO_EMPTY_STRING",
+    "IMPLEMENTATION_CONTEXT_WAS_NOT_EXPLICITLY_SIZED"
+  ],
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+  "phase": "DECIDE",
+  "state_before_fix": {
+    "current_phase": "DECIDE",
+    "completed_phases": [
+      "UNDERSTAND"
+    ],
+    "checkpointed_chunks": 49,
+    "fact_count": 207,
+    "selected_files": 11,
+    "selected_bytes": 138966,
+    "echo_music_modified_by_failed_run": false
+  },
+  "evidence": {
+    "decision_json": {
+      "path": "runtime/tasks/echo-baseline-reconciliation-20260801-production-facts/decision/decision.json",
+      "sha256": "ed9aa2576048e151902d1bbf7d8849c65a7e6c5e1decee7b449e3783d3cb45ac",
+      "valid_exact_target_count": 4
+    },
+    "failure_json": {
+      "path": "runtime/tasks/echo-baseline-reconciliation-20260801-production-facts/failure.json",
+      "sha256": "fb3fc13239530e6f03c61e84bfb67548e61277df2870215d4084b897d5842b2b",
+      "message": "Implementation widened target scope: "
+    },
+    "implementation_request": {
+      "path": "runtime/tasks/echo-baseline-reconciliation-20260801-production-facts/provider_calls/implementation/target-001/provider-1-ollama-implementation/request.raw.json",
+      "sha256": "b9fa46e72cffdef26902bdf4cade6000574c3edc397252580e218341a6676c45",
+      "bytes": 24873,
+      "user_message_chars": 23036
+    },
+    "implementation_response_content": {
+      "path": "runtime/tasks/echo-baseline-reconciliation-20260801-production-facts/provider_calls/implementation/target-001/provider-1-ollama-implementation/response-content.txt",
+      "sha256": "56bd86773a13d2aa9bc84c1737273f542946c522fbc6e3faae8e26426d736d1e",
+      "raw_response_sha256": "fcb9c1724cd426b87a6fe1c7a06232ae1c458552a3788db1eb8ff0d6e3328bb7",
+      "returned_key": "file_path",
+      "returned_path": "/android/app/src/main/java/com/music/jiosaavn/MainActivity.kt",
+      "expected_key": "path",
+      "expected_path": "app/src/main/kotlin/com/music/echo/App.kt",
+      "prompt_eval_count": 2050,
+      "eval_count": 212
+    },
+    "validated_response": {
+      "path": "runtime/tasks/echo-baseline-reconciliation-20260801-production-facts/provider_calls/implementation/target-001/provider-1-ollama-implementation/validated-response.json",
+      "sha256": "fb7f17eca354e7857de635be2db7ebaa9eb8d95d90b2a1f3f040cb5013d436dd",
+      "incorrect_status": "PASS"
+    },
+    "facts": {
+      "path": "runtime/tasks/echo-baseline-reconciliation-20260801-production-facts/evidence/facts.json",
+      "sha256": "764d9ed17fdc66358de4cc9564d1f24098dab4b6a055349f8ee9c97c2dc68687",
+      "count": 207
+    },
+    "decision_facts": {
+      "path": "runtime/tasks/echo-baseline-reconciliation-20260801-production-facts/evidence/decision_facts.json",
+      "sha256": "3d79e2f8da2dd101ba6d1569a526686f91089c3a8b4d9569734d28f04c6c3984",
+      "count": 24
+    }
+  },
+  "correction": {
+    "closed_per_target_implementation_schema": true,
+    "exact_target_path_enum": true,
+    "exact_decision_fact_id_enum": true,
+    "closed_change_object_keys": true,
+    "single_same_model_protocol_repair": true,
+    "independent_nonblank_path_guard": true,
+    "implementation_num_ctx": 8192,
+    "implementation_fact_scope": "decision-cited facts only",
+    "understand_reuse_required": true
+  },
+  "goal_achieved_for_release": false,
+  "owner_success_condition": "The preserved real task resumes at DECIDE and reaches READY_FOR_OWNER_APPROVAL without repeating UNDERSTAND."
+}

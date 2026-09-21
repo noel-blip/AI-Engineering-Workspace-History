@@ -1,0 +1,39 @@
+{
+  "schema": "workspace-v7-status-2",
+  "workspace_protocol": "7",
+  "release_status": "GATE4_STRUCTURED_THINKING_DISABLE_CORRECTION_CANDIDATE",
+  "goal_achieved_for_release": false,
+  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_235_TESTS",
+  "offline_test_count": 235,
+  "owner_windows_acceptance": "PRIOR_RELEASE_OFFLINE_234_PASS; QWEN35_IMPLEMENTATION_PROBE_REASONING_ONLY_TIMEOUT; THIS CORRECTION_PENDING_OWNER_ACCEPTANCE",
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "provider_deadlines": {
+    "connect_seconds": 30,
+    "first_byte_seconds": 900,
+    "idle_seconds": 400,
+    "wall_seconds": 1200
+  },
+  "fact_chunk_limits": {
+    "source_bytes": 4096,
+    "records": 80
+  },
+  "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+  "gate4": "STRUCTURED_THINKING_DISABLE_CORRECTION_CANDIDATE",
+  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+  "next_gate": "Run full owner acceptance. Only after OWNER_ACCEPTANCE: PASS, resume the durable baseline task and stop at READY_FOR_OWNER_APPROVAL.",
+  "reason": "The exact 1,040-byte implementation probe emitted 1,843 message.thinking events and zero content before the 1,200-second deadline because structured requests omitted top-level think=false.",
+  "construction_compileall": "PASS",
+  "gate4_root_cause": "DEFAULT_QWEN35_THINKING_TRACE_CONSUMED_STRUCTURED_IMPLEMENTATION_TRANSPORT_BUDGET_BEFORE_CONTENT",
+  "gate4_echo_mutation": false,
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-STRUCTURED-THINKING-DISABLE-CORRECTION-CANDIDATE-20260801",
+  "real_timeout_evidence_bundle_sha256": "95f5b21153c50bd49ea3430637bf453b486c6683cb2a8f6fbf455fa4bb22eb8d",
+  "real_evidence_replay": "GATE4_QWEN35_STRUCTURED_THINKING_REAL_EVIDENCE_REPLAY.json",
+  "construction_test_duration_seconds": 40.765,
+  "construction_output_sha256": "c9e859698f60b21e55aa893535959bb13065e3250b22fea8f70378054fbf536e",
+  "construction_test_output": "GATE4_STRUCTURED_THINKING_DISABLE_CONSTRUCTION_235_TEST_OUTPUT.txt",
+  "structured_thinking": "DISABLED_TOP_LEVEL_OLLAMA_API_FIELD"
+}

@@ -1,0 +1,349 @@
+{
+  "accepted_retry_signature_policy": {
+    "max_request_bytes": 14336,
+    "mode": "closed_exact_set",
+    "request_bytes": 15550,
+    "signatures": {
+      "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b": "documented-owner-checklist-retry-v1",
+      "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044": "durable-owner-checklist-retry-v2"
+    }
+  },
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "checkpoint_preservation": "49 COMPLETED CHUNKS AND 207 FACTS MUST SURVIVE INSTALLATION BYTE-FOR-BYTE",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "construction_compileall": "PASS",
+  "construction_output_sha256": "7b6063a5662f06a2c76b7ad1160dc7046769ce6ffdadb81453d45ad751aafd08",
+  "construction_site_failure_explanation": {
+    "model_names_hidden_from_validated_response_events": true,
+    "parses_last_machine_readable_failure": true,
+    "prints_evidence_flags": true,
+    "prints_plain_reason": true,
+    "prints_technical_code": true
+  },
+  "construction_site_view": {
+    "full_raw_log": "acceptance-logs/construction-site-<timestamp>.log",
+    "observational_only": true,
+    "primary_owner_window": "plain-language physical work stages",
+    "shows": [
+      "what is being handled",
+      "what is protected",
+      "what changed",
+      "what did not change",
+      "why work stopped",
+      "what remains"
+    ],
+    "stages": [
+      "safety-rail rehearsal",
+      "local-worker practice",
+      "staged toolbox installation",
+      "read-only app inspection",
+      "failed-draft quarantine",
+      "real planning and safe candidate assembly"
+    ],
+    "structured_event_log": "runtime/live/baseline-live-<timestamp>.jsonl",
+    "suppresses_from_primary_view": [
+      "individual test names",
+      "model names and stream counters",
+      "raw JSON",
+      "source dumps",
+      "hidden reasoning"
+    ]
+  },
+  "construction_test_duration_seconds": null,
+  "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "continuity_documentation": {
+    "echo_all_1271_file_draft_map": true,
+    "echo_phase_1_10_detailed_mirror": true,
+    "echo_repository_write_deferred_until_clean_baseline": true,
+    "machine_readable_context": true,
+    "workspace_file_map": true,
+    "workspace_gate_1_8_detailed": true
+  },
+  "contract_rejection": {
+    "durable_state_contract_hash_guarded": true,
+    "exact_rejected_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+    "full_semantic_loader_for_all_normal_consumers": true,
+    "git_and_target_hash_guarded": true,
+    "pre_execute_only": true,
+    "preserves_understand_checkpoints_and_facts": true,
+    "rejection_archive_before_removal": true,
+    "reopens_same_task_at_decide": true,
+    "seal_only_loader_for_rejection": true,
+    "task_project_and_project_root_identity_guarded": true,
+    "unapproved_only": true
+  },
+  "contract_semantic_protection": {
+    "contract_validation_requires_manual_observation": true,
+    "controller_owned_grouped_device_obligation": true,
+    "empty_replacement_only": true,
+    "exact_diagnostic_line_controller_derived": true,
+    "exact_start_end_line_enum": true,
+    "expected_safe_mainactivity_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "final_goal_copied_from_task_request": true,
+    "owner_success_criteria_exact_enum": true,
+    "structural_adjacent_line_widening_rejected": true
+  },
+  "controller_owned_goal_criteria": {
+    "exact_ordered_schema_values_stamped_before_validation": true,
+    "final_exact_task_validation": true,
+    "normalization_receipt": "controller-normalization.json",
+    "raw_model_output_preserved": true,
+    "repair_hint_max_chars": 512,
+    "schema_owned_values_repeated_in_retry_prompt": false
+  },
+  "current_durable_retry_signature": {
+    "attempt_field_present": false,
+    "max_request_bytes": 14336,
+    "owner_evidence": "LATEST_WORKSPACE_OUTPUT.txt created 2026-08-03T19:11:55.956544+05:30",
+    "request_bytes": 15550,
+    "request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
+    "signature_id": "durable-owner-checklist-retry-v2"
+  },
+  "decision_limits": {
+    "boundary_raised": false,
+    "corrected_request_bytes": 13295,
+    "corrected_request_sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
+    "format_schema_duplicated_in_prompt": false,
+    "latest_failed_retry_bytes": 15550,
+    "latest_failed_retry_excess_bytes": 1214,
+    "latest_failed_retry_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "max_request_bytes": 14336,
+    "max_selected_facts": 24,
+    "model_visible_fact_fields": [
+      "fact_id",
+      "path",
+      "claim"
+    ],
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "owner_success_criteria_closed_schema_copy": true,
+    "owner_success_criteria_controller_stamped": true,
+    "owner_success_criteria_duplicated_in_user_payload": false,
+    "owner_success_criteria_exact_once_in_response_schema": true,
+    "owner_success_criteria_user_payload_copy": false,
+    "real_failed_request_bytes": 14851,
+    "real_failed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
+    "remaining_margin_bytes": 1041,
+    "required_target_count": 4,
+    "required_target_fact_count": 4,
+    "think": false
+  },
+  "decision_protocol": {
+    "all_owner_required_targets_mandatory": true,
+    "blocked_requires_nonempty_blockers": true,
+    "bounded_repair_hints": true,
+    "exact_complete_owner_success_set": true,
+    "exact_fact_id_enum": true,
+    "exact_status_enum": true,
+    "exact_target_path_enum": true,
+    "one_required_fact_per_mandatory_target": true,
+    "owner_goal_criteria_controller_owned": true,
+    "owner_goal_criteria_model_authored": false,
+    "raw_model_goal_copy_preserved_for_evidence": true,
+    "ready_requires_empty_blockers": true,
+    "single_exact_error_protocol_repair": true,
+    "typed_nested_arrays": true
+  },
+  "fact_chunk_limits": {
+    "records": 80,
+    "source_bytes": 4096
+  },
+  "fact_output_limits": {
+    "max_claim_chars": 360,
+    "max_items_per_chunk": 6,
+    "num_predict": 1024
+  },
+  "failed_decide_recovery": {
+    "approval_and_side_effects_forbidden": true,
+    "canonical_state_and_failure_receipt_match_required": true,
+    "exact_attempt": 2,
+    "exact_max_request_bytes": 14336,
+    "exact_request_bytes": 15550,
+    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "exact_state_signature_fallback_when_absent": true,
+    "git_and_guarded_target_bytes_reverified": true,
+    "legacy_per_attempt_files_hashed_when_present": true,
+    "preserves_understand": true,
+    "wrong_signature_blocks_without_state_change": true
+  },
+  "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+  "gate4": "FALSE_ADOPT_AUTHORIZATION_REVIEW_CORRECTION_PENDING_OWNER_RUN",
+  "gate4_echo_mutation": false,
+  "gate4_root_cause": "INDEPENDENT_REVIEW_REINTERPRETED_EXPLICIT_OWNER_ADOPT_TARGETS_AS_UNAUTHORIZED_AND_MODEL_DESKTOP_PLAN_USED_PREEXISTING_APK_AS_BUILD_PROOF",
+  "gate4_status": "INDEPENDENT_REVIEW_AUTHORIZATION_AND_CONTROLLER_VERIFICATION_PLAN_CORRECTION_PENDING_OWNER_RUN",
+  "goal_achieved_for_release": false,
+  "implementation_protocol": {
+    "bounded_numbered_source_excerpts": true,
+    "closed_change_object_keys": true,
+    "controller_materialized_owner_adopt": true,
+    "controller_sealed_region_hashes": true,
+    "create_capability_preserved": true,
+    "exact_per_target_path_enum": true,
+    "exact_target_local_fact_id_enum": true,
+    "length_exhaustion_retryable": false,
+    "line_edit_only_existing_modify": true,
+    "num_ctx": 8192,
+    "num_predict": 768,
+    "request_max_bytes": 24576,
+    "schema_duplicated_in_prompt": false
+  },
+  "latest_blocker": {
+    "phase": "DECIDE",
+    "code": "DESKTOP_VERIFICATION",
+    "message": "Independent review blocked the candidate.",
+    "false_paths": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ],
+    "explicit_owner_adopt_authorization_present": true,
+    "four_targets_complete": true,
+    "owner_goal_items": "11/11",
+    "echo_mutation": false,
+    "approval": false,
+    "side_effects": []
+  },
+  "latest_owner_result": {
+    "package": "G4_CURRENT_SIGNATURE_FIX",
+    "windows_offline_acceptance": "324/324 PASS",
+    "local_models": "PASS",
+    "transactional_install": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_read_only_preflight": "PASS",
+    "stage5_exact_failed_decide_archive": "PASS",
+    "four_target_plan": "PASS",
+    "candidate_mainactivity_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "independent_review": "FALSE_ADOPT_AUTHORIZATION_BLOCK",
+    "echo_mutation": false,
+    "approval": false,
+    "side_effects": []
+  },
+  "live_workbench": {
+    "full_technical_session_log": true,
+    "hidden_reasoning_exposed": false,
+    "jsonl_log_under_runtime_live": true,
+    "launcher_enabled": true,
+    "model_names_and_event_counts_primary": false,
+    "primary_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
+    "progress_failure_changes_verdict": false,
+    "raw_test_names_primary": false,
+    "shows_physical_project_actions": true,
+    "truthful_heartbeat_without_fake_percentage": true
+  },
+  "local_acceptance_launcher_redirection": "POWERSHELL_COMPATIBLE_2>&1_WITHOUT_CMD_CARETS",
+  "local_acceptance_probe_order": [
+    "qwen2.5 basic decision",
+    "qwen2.5 production decision",
+    "qwen2.5 production facts",
+    "qwen3.5 implementation"
+  ],
+  "local_acceptance_progress": "STREAMED_AND_LOGGED_WITH_EXACT_EXIT_CODE",
+  "manifest_verification": "PASS",
+  "module_count": 23,
+  "next_authorized_action": "Run the construction-site owner launcher; archive only the exact false ADOPT-authorization review transaction; resume the same task with 49 checkpoints and 207 facts; require the four-target contract and controller verification plan; stop before owner approval.",
+  "next_gate": "Run the exact candidate on Windows; accept only the two closed evidence-backed retry seals; preserve the same task and UNDERSTAND evidence; redraw and independently inspect the four-target contract.",
+  "offline_acceptance": "332/332 PASS ACROSS 23 ISOLATED MODULES",
+  "offline_test_count": 332,
+  "owner_windows_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
+  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+  "post_failure_decide_recovery": {
+    "approval_forbidden": true,
+    "exact_first_protocol_error_required": true,
+    "exact_retry_boundary_record_required": true,
+    "failed_decide_archived": true,
+    "git_and_target_bytes_reverified": true,
+    "side_effects_forbidden": true,
+    "understand_preserved": true
+  },
+  "post_rejection_recovery": {
+    "archived_contract_hash_required": true,
+    "exact_rejection_receipt_required": true,
+    "facts_preserved": 207,
+    "git_and_target_bytes_reverified": true,
+    "idempotent_when_clean": true,
+    "stale_decide_transaction_quarantined": true,
+    "understand_checkpoints_preserved": 49
+  },
+  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_EXACT_STAGE_FAILURE_REASON_PROTECTED_STATE_TECHNICAL_CODE_AND_SEPARATE_RAW_EVIDENCE",
+  "provider_deadlines": {
+    "connect_seconds": 30,
+    "first_byte_seconds": 900,
+    "idle_seconds": 400,
+    "wall_seconds": 1200
+  },
+  "provider_protocol_evidence": {
+    "attempt_summary_preserves_prior_protocol_errors": true,
+    "retry_boundary_record_appended_not_overwritten": true
+  },
+  "real_evidence_replay": "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_REAL_EVIDENCE_REPLAY.json",
+  "reason": "The latest complete owner log proves the active durable DECIDE boundary receipt uses SHA-256 7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044 with 15,550 bytes, 14,336 maximum, and no attempt field. The previous recovery recognized only the earlier evidence-backed 3ff87d1b seal.",
+  "release_file_count": 171,
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INDEPENDENT-REVIEW-AUTHORIZATION-AND-VERIFICATION-PLAN-CORRECTION-CANDIDATE-20260803",
+  "release_status": "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY_CANDIDATE",
+  "runtime_preservation": {
+    "mismatch_restores_previous_installation": true,
+    "relative_path_size_sha256_fingerprint": true,
+    "transactional_backup_copy": true
+  },
+  "schema": "workspace-v7-status-2",
+  "stage5_recovery": {
+    "approval_side_effect_git_target_guards_preserved": true,
+    "canonical_state_failure_identity_required": true,
+    "current_explicit_attempt_shape": true,
+    "exact_max_request_bytes": 14336,
+    "exact_message": "Provider request exceeds the configured byte boundary.",
+    "exact_request_bytes": 15550,
+    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "legacy_missing_attempt_shape": true,
+    "legacy_recovery_basis": "exact-legacy-state-boundary-signature",
+    "legacy_writer_omitted_field": "attempt",
+    "legacy_writer_release": "G4_FOUR_PIECE_FIX"
+  },
+  "structured_thinking": "DISABLED_TOP_LEVEL_OLLAMA_API_FIELD",
+  "workspace_protocol": "7",
+  "independent_review_protocol": {
+    "closed_root_and_finding_keys": true,
+    "closed_finding_codes": true,
+    "closed_exact_target_paths": true,
+    "closed_supplied_fact_ids": true,
+    "approved_requires_empty_findings_and_fact_ids": true,
+    "blocking_requires_concrete_finding_and_fact_id": true,
+    "owner_adopt_authorization_controller_owned": true,
+    "authorization_contradiction_protocol_invalid": true,
+    "one_bounded_controller_semantic_retry": true,
+    "concrete_supported_findings_remain_blocking": true
+  },
+  "false_review_recovery": {
+    "exact_evidence_replay": "GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_REAL_EVIDENCE_REPLAY.json",
+    "exact_failure_sha256": "5bfb17b313d27bdfa2d7b77889ff7edc225ffb77c18d2c8ca65a1447ce41019e",
+    "exact_review_sha256": "dee7105f6f039bb86b1407c5f141ba04b1c11ce399a1037a7b7013a8df09dee5",
+    "exact_review_request_sha256": "3d534ab52e4fa4245fb133749f987971004a528cae5866dcbf29c64b078e86d9",
+    "exact_review_response_sha256": "36596a69528bb410f39e2c55257146daf6fc6c850f4e4aecccdde889cef97f7e",
+    "exact_candidate_mainactivity_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "canonical_state_failure_match_required": true,
+    "no_contract_approval_or_side_effects_required": true,
+    "git_and_four_target_hash_guards_required": true,
+    "preserves_understand_checkpoints_and_facts": true,
+    "exact_review_provider_sha256": "addd6a41637c40b9968c28f5d80d3e3d2b76126a02afe2a8261ab315d2aa5df3"
+  },
+  "controller_owned_verification_plan": {
+    "preexisting_artifacts_removed_before_build": true,
+    "exact_build_wrapper_and_tasks": true,
+    "fresh_artifact_integrity_sha_size_freshness_metadata": true,
+    "four_sealed_target_scope_and_hashes": true,
+    "owner_repository_locked_before_approval": true,
+    "exact_rollback_on_closure_failure": true,
+    "grouped_device_plan_sent_to_reviewer": true,
+    "preexisting_apk_can_prove_build_success": false
+  },
+  "construction_tests": "332/332 PASS ACROSS 23 ISOLATED MODULES",
+  "windows_owner_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
+  "real_local_model_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
+  "release_manifest": {
+    "verified": true,
+    "file_count": 175,
+    "total_bytes": 9677345
+  }
+}

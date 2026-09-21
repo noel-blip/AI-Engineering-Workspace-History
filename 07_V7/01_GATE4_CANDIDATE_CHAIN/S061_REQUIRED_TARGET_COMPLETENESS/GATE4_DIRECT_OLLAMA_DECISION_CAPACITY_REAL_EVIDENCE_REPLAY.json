@@ -1,0 +1,93 @@
+{
+  "schema": "workspace-v7-gate4-direct-ollama-decision-capacity-replay-1",
+  "created_utc": "2026-08-02T07:18:46.842048+00:00",
+  "source_evidence": {
+    "archive_name": "GATE4_DIRECT_OLLAMA_DECIDE_DIAGNOSTIC_20260802-122821.zip",
+    "archive_sha256": "3322b59c17927bc052c080244084f1496c8be286bd9ef9e345499b5cd4d2208c"
+  },
+  "request_identity": {
+    "bytes": 20583,
+    "sha256": "c0f0aa834b8b0cb9a82bf56d46ed358161341de2b84edbef480a629d04007e3c",
+    "prompt_tokens_from_ollama_log": 7143,
+    "num_ctx": 8192
+  },
+  "basic_probe": {
+    "http_code": 200,
+    "time_starttransfer_seconds": 18.318147,
+    "response_bytes": 319,
+    "status": "PASS"
+  },
+  "production_probe": {
+    "curl_returncode": 28,
+    "elapsed_seconds": 1200.75,
+    "http_code": 0,
+    "response_bytes": 0,
+    "status": "DIRECT_PRODUCTION_TIMEOUT_NO_BYTES"
+  },
+  "ollama_server_progress": [
+    {
+      "processed_tokens": 1024,
+      "elapsed_seconds": 126.16,
+      "tokens_per_second": 8.12
+    },
+    {
+      "processed_tokens": 2048,
+      "elapsed_seconds": 279.94,
+      "tokens_per_second": 7.32
+    },
+    {
+      "processed_tokens": 3072,
+      "elapsed_seconds": 445.99,
+      "tokens_per_second": 6.89
+    },
+    {
+      "processed_tokens": 4096,
+      "elapsed_seconds": 625.34,
+      "tokens_per_second": 6.55
+    },
+    {
+      "processed_tokens": 5120,
+      "elapsed_seconds": 816.56,
+      "tokens_per_second": 6.27
+    },
+    {
+      "processed_tokens": 6144,
+      "elapsed_seconds": 1019.12,
+      "tokens_per_second": 6.03
+    }
+  ],
+  "terminal_event": {
+    "sampler_initialized_after_prompt_tokens": 7143,
+    "client_timeout_seconds": 1200,
+    "server_http_status": 500
+  },
+  "system": {
+    "ollama_version": "0.32.5",
+    "model": "qwen2.5-coder:14b",
+    "processor": "100% CPU",
+    "model_size": "10 GB",
+    "total_visible_memory_kb": 16440688,
+    "free_memory_before_kb": 10748344,
+    "free_memory_after_kb": 2103408
+  },
+  "classification": "CPU_PROMPT_EVALUATION_EXCEEDED_CLIENT_FIRST_RESPONSE_DEADLINE",
+  "proven_not_root_causes": [
+    "Workspace HTTP transport",
+    "model-switch order",
+    "Ollama service availability",
+    "basic structured-output capability"
+  ],
+  "correction_contract": {
+    "max_decision_facts": 24,
+    "decision_fact_projection": [
+      "fact_id",
+      "path",
+      "claim"
+    ],
+    "do_not_duplicate_format_schema_in_decision_prompt": true,
+    "max_decision_request_bytes": 14336,
+    "retain_full_facts_and_hashes_in_controller_evidence": true,
+    "retain_closed_response_schema_in_top_level_format": true,
+    "retain_fail_closed_validation": true
+  }
+}

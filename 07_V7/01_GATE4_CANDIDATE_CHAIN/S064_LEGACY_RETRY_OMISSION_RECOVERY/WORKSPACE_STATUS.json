@@ -1,0 +1,284 @@
+{
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "checkpoint_preservation": "49 COMPLETED CHUNKS AND 207 FACTS MUST SURVIVE INSTALLATION BYTE-FOR-BYTE",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "construction_compileall": "PASS",
+  "construction_output_sha256": "5c90666ef544db5c01614bc111a38f74dd9aca5825966ac61fee004a41b88c55",
+  "construction_test_duration_seconds": null,
+  "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "decision_limits": {
+    "max_selected_facts": 24,
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "max_request_bytes": 14336,
+    "model_visible_fact_fields": [
+      "fact_id",
+      "path",
+      "claim"
+    ],
+    "format_schema_duplicated_in_prompt": false,
+    "think": false,
+    "real_failed_request_bytes": 14851,
+    "real_failed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
+    "corrected_request_bytes": 13295,
+    "corrected_request_sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48",
+    "remaining_margin_bytes": 1041,
+    "owner_success_criteria_duplicated_in_user_payload": false,
+    "owner_success_criteria_exact_once_in_response_schema": true,
+    "owner_success_criteria_user_payload_copy": false,
+    "owner_success_criteria_closed_schema_copy": true,
+    "boundary_raised": false,
+    "required_target_count": 4,
+    "required_target_fact_count": 4,
+    "latest_failed_retry_bytes": 15550,
+    "latest_failed_retry_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "latest_failed_retry_excess_bytes": 1214,
+    "owner_success_criteria_controller_stamped": true
+  },
+  "decision_protocol": {
+    "blocked_requires_nonempty_blockers": true,
+    "exact_fact_id_enum": true,
+    "exact_status_enum": true,
+    "exact_target_path_enum": true,
+    "ready_requires_empty_blockers": true,
+    "single_exact_error_protocol_repair": true,
+    "typed_nested_arrays": true,
+    "all_owner_required_targets_mandatory": true,
+    "one_required_fact_per_mandatory_target": true,
+    "exact_complete_owner_success_set": true,
+    "owner_goal_criteria_model_authored": false,
+    "owner_goal_criteria_controller_owned": true,
+    "raw_model_goal_copy_preserved_for_evidence": true,
+    "bounded_repair_hints": true
+  },
+  "fact_chunk_limits": {
+    "records": 80,
+    "source_bytes": 4096
+  },
+  "fact_output_limits": {
+    "max_claim_chars": 360,
+    "max_items_per_chunk": 6,
+    "num_predict": 1024
+  },
+  "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+  "gate4": "LEGACY_RETRY_ATTEMPT_OMISSION_RECOVERY_PENDING_OWNER_RUN",
+  "gate4_echo_mutation": false,
+  "gate4_root_cause": "STAGE5_REQUIRED_ATTEMPT_2_IN_DURABLE_FAILURE_BUT_G4_FOUR_PIECE_FIX_HISTORICAL_WRITER_OMITTED_ATTEMPT_FIELD",
+  "goal_achieved_for_release": false,
+  "next_gate": "Run the exact candidate on Windows; accept only the exact legacy missing-attempt retry seal; preserve the same task and UNDERSTAND evidence; redraw and independently inspect the four-target contract.",
+  "offline_acceptance": "CHANGED_SCOPE_AND_NON_PLATFORM_SENSITIVE_292_OF_292_PASS_ACROSS_19_MODULES; CRITICAL_GATE4_34_OF_34_PASS; FULL_322_TEST_WINDOWS_ACCEPTANCE_REQUIRED",
+  "offline_test_count": 322,
+  "owner_windows_acceptance": "PENDING OWNER RUN OF THIS EXACT SEALED RELEASE",
+  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_EXACT_STAGE_FAILURE_REASON_PROTECTED_STATE_TECHNICAL_CODE_AND_SEPARATE_RAW_EVIDENCE",
+  "provider_deadlines": {
+    "connect_seconds": 30,
+    "first_byte_seconds": 900,
+    "idle_seconds": 400,
+    "wall_seconds": 1200
+  },
+  "real_evidence_replay": "GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_REAL_EVIDENCE_REPLAY.json",
+  "reason": "The latest owner run proved Stage 5 still blocked. Exact source inspection of the historical G4_FOUR_PIECE_FIX provider proves the durable boundary record omitted only the attempt field while preserving the exact request hash, byte count, maximum, status, and kind.",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-LEGACY-RETRY-ATTEMPT-OMISSION-RECOVERY-CANDIDATE-20260803",
+  "release_status": "GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_RECOVERY_CANDIDATE",
+  "runtime_preservation": {
+    "mismatch_restores_previous_installation": true,
+    "relative_path_size_sha256_fingerprint": true,
+    "transactional_backup_copy": true
+  },
+  "schema": "workspace-v7-status-2",
+  "structured_thinking": "DISABLED_TOP_LEVEL_OLLAMA_API_FIELD",
+  "workspace_protocol": "7",
+  "local_acceptance_probe_order": [
+    "qwen2.5 basic decision",
+    "qwen2.5 production decision",
+    "qwen2.5 production facts",
+    "qwen3.5 implementation"
+  ],
+  "local_acceptance_progress": "STREAMED_AND_LOGGED_WITH_EXACT_EXIT_CODE",
+  "local_acceptance_launcher_redirection": "POWERSHELL_COMPATIBLE_2>&1_WITHOUT_CMD_CARETS",
+  "implementation_protocol": {
+    "exact_per_target_path_enum": true,
+    "exact_target_local_fact_id_enum": true,
+    "closed_change_object_keys": true,
+    "controller_materialized_owner_adopt": true,
+    "bounded_numbered_source_excerpts": true,
+    "line_edit_only_existing_modify": true,
+    "controller_sealed_region_hashes": true,
+    "request_max_bytes": 24576,
+    "num_ctx": 8192,
+    "num_predict": 768,
+    "schema_duplicated_in_prompt": false,
+    "length_exhaustion_retryable": false,
+    "create_capability_preserved": true
+  },
+  "contract_semantic_protection": {
+    "exact_diagnostic_line_controller_derived": true,
+    "exact_start_end_line_enum": true,
+    "empty_replacement_only": true,
+    "structural_adjacent_line_widening_rejected": true,
+    "expected_safe_mainactivity_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "owner_success_criteria_exact_enum": true,
+    "final_goal_copied_from_task_request": true,
+    "controller_owned_grouped_device_obligation": true,
+    "contract_validation_requires_manual_observation": true
+  },
+  "contract_rejection": {
+    "exact_rejected_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+    "unapproved_only": true,
+    "pre_execute_only": true,
+    "git_and_target_hash_guarded": true,
+    "rejection_archive_before_removal": true,
+    "preserves_understand_checkpoints_and_facts": true,
+    "reopens_same_task_at_decide": true,
+    "seal_only_loader_for_rejection": true,
+    "full_semantic_loader_for_all_normal_consumers": true,
+    "durable_state_contract_hash_guarded": true,
+    "task_project_and_project_root_identity_guarded": true
+  },
+  "continuity_documentation": {
+    "workspace_gate_1_8_detailed": true,
+    "workspace_file_map": true,
+    "echo_phase_1_10_detailed_mirror": true,
+    "echo_all_1271_file_draft_map": true,
+    "machine_readable_context": true,
+    "echo_repository_write_deferred_until_clean_baseline": true
+  },
+  "post_rejection_recovery": {
+    "exact_rejection_receipt_required": true,
+    "archived_contract_hash_required": true,
+    "git_and_target_bytes_reverified": true,
+    "stale_decide_transaction_quarantined": true,
+    "understand_checkpoints_preserved": 49,
+    "facts_preserved": 207,
+    "idempotent_when_clean": true
+  },
+  "live_workbench": {
+    "launcher_enabled": true,
+    "primary_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
+    "shows_physical_project_actions": true,
+    "raw_test_names_primary": false,
+    "model_names_and_event_counts_primary": false,
+    "full_technical_session_log": true,
+    "jsonl_log_under_runtime_live": true,
+    "truthful_heartbeat_without_fake_percentage": true,
+    "hidden_reasoning_exposed": false,
+    "progress_failure_changes_verdict": false
+  },
+  "gate4_status": "EXACT_STAGE5_RECOVERY_SIGNATURE_AND_WORKSITE_FAILURE_EXPLANATION_PENDING_OWNER_RUN",
+  "latest_blocker": {
+    "phase": "DECIDE",
+    "first_response_completed": true,
+    "model_goal_item_count": 1,
+    "required_goal_item_count": 11,
+    "retry_request_bytes": 15550,
+    "retry_max_bytes": 14336,
+    "retry_excess_bytes": 1214,
+    "retry_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "echo_mutation": false,
+    "approval": false,
+    "side_effects": []
+  },
+  "next_authorized_action": "Run the construction-site owner launcher; archive only the exact failed DECIDE transaction; resume same task; controller-stamp exact owner criteria; require all four targets; stop for independent review.",
+  "construction_site_view": {
+    "primary_owner_window": "plain-language physical work stages",
+    "stages": [
+      "safety-rail rehearsal",
+      "local-worker practice",
+      "staged toolbox installation",
+      "read-only app inspection",
+      "failed-draft quarantine",
+      "real planning and safe candidate assembly"
+    ],
+    "shows": [
+      "what is being handled",
+      "what is protected",
+      "what changed",
+      "what did not change",
+      "why work stopped",
+      "what remains"
+    ],
+    "suppresses_from_primary_view": [
+      "individual test names",
+      "model names and stream counters",
+      "raw JSON",
+      "source dumps",
+      "hidden reasoning"
+    ],
+    "full_raw_log": "acceptance-logs/construction-site-<timestamp>.log",
+    "structured_event_log": "runtime/live/baseline-live-<timestamp>.jsonl",
+    "observational_only": true
+  },
+  "latest_owner_result": {
+    "safety_rehearsals": "PASS",
+    "local_models": "PASS",
+    "transactional_install": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_read_only_preflight": "PASS",
+    "previous_incomplete_contract_quarantine": "PASS",
+    "decision_first_transport": "COMPLETED",
+    "decision_validation": "BLOCKED_INCOMPLETE_OWNER_CRITERIA",
+    "repair_retry": "BLOCKED_BEFORE_TRANSPORT_REQUEST_TOO_LARGE",
+    "echo_mutation": false
+  },
+  "controller_owned_goal_criteria": {
+    "raw_model_output_preserved": true,
+    "exact_ordered_schema_values_stamped_before_validation": true,
+    "normalization_receipt": "controller-normalization.json",
+    "final_exact_task_validation": true,
+    "repair_hint_max_chars": 512,
+    "schema_owned_values_repeated_in_retry_prompt": false
+  },
+  "post_failure_decide_recovery": {
+    "exact_first_protocol_error_required": true,
+    "exact_retry_boundary_record_required": true,
+    "approval_forbidden": true,
+    "side_effects_forbidden": true,
+    "git_and_target_bytes_reverified": true,
+    "understand_preserved": true,
+    "failed_decide_archived": true
+  },
+  "module_count": 22,
+  "release_file_count": 162,
+  "manifest_verification": "PASS",
+  "failed_decide_recovery": {
+    "canonical_state_and_failure_receipt_match_required": true,
+    "exact_attempt": 2,
+    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "exact_request_bytes": 15550,
+    "exact_max_request_bytes": 14336,
+    "legacy_per_attempt_files_hashed_when_present": true,
+    "exact_state_signature_fallback_when_absent": true,
+    "wrong_signature_blocks_without_state_change": true,
+    "git_and_guarded_target_bytes_reverified": true,
+    "approval_and_side_effects_forbidden": true,
+    "preserves_understand": true
+  },
+  "provider_protocol_evidence": {
+    "attempt_summary_preserves_prior_protocol_errors": true,
+    "retry_boundary_record_appended_not_overwritten": true
+  },
+  "construction_site_failure_explanation": {
+    "parses_last_machine_readable_failure": true,
+    "prints_plain_reason": true,
+    "prints_evidence_flags": true,
+    "prints_technical_code": true,
+    "model_names_hidden_from_validated_response_events": true
+  },
+  "stage5_recovery": {
+    "current_explicit_attempt_shape": true,
+    "legacy_missing_attempt_shape": true,
+    "legacy_writer_release": "G4_FOUR_PIECE_FIX",
+    "legacy_writer_omitted_field": "attempt",
+    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "exact_request_bytes": 15550,
+    "exact_max_request_bytes": 14336,
+    "exact_message": "Provider request exceeds the configured byte boundary.",
+    "legacy_recovery_basis": "exact-legacy-state-boundary-signature",
+    "canonical_state_failure_identity_required": true,
+    "approval_side_effect_git_target_guards_preserved": true
+  }
+}

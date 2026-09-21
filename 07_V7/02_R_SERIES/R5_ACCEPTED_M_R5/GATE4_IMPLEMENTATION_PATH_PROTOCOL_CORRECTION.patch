@@ -1,0 +1,602 @@
+--- a/workspace/protocol.py
++++ b/workspace/protocol.py
+@@ -358,6 +358,93 @@
+     "allowed": ["changes"],
+     "types": {"changes": "array"},
+ }
++
++
++def implementation_response_contract(
++    target_path: str,
++    valid_fact_ids: Iterable[str],
++    *,
++    target_exists: bool,
++    before_sha256: str | None,
++    adopt_authorized: bool,
++) -> Dict[str, Any]:
++    """Close one implementation response over the controller's exact current target."""
++
++    path = str(target_path).replace("\\", "/")
++    if not path or not path.strip() or path != path.strip():
++        raise ProviderProtocolError("Implementation target path must be one exact non-blank relative path.")
++    facts = sorted({str(item) for item in valid_fact_ids if str(item).strip()})
++    if not facts:
++        raise ProviderProtocolError("Implementation response contract requires validated fact IDs.")
++    if adopt_authorized and not target_exists:
++        raise ProviderProtocolError("Owner-authorized ADOPT target is missing.")
++    if target_exists:
++        before = str(before_sha256 or "")
++        if not before or not before.strip():
++            raise ProviderProtocolError("Existing implementation target requires an exact before SHA-256.")
++        actions = ["ADOPT"] if adopt_authorized else ["MODIFY", "DELETE"]
++    else:
++        before = None
++        actions = ["CREATE"]
++
++    required = ["path", "action", "rationale_fact_ids"]
++    allowed = ["path", "action", "rationale_fact_ids"]
++    properties: Dict[str, Any] = {
++        "path": {"type": "string", "enum": [path]},
++        "action": {"type": "string", "enum": actions},
++        "rationale_fact_ids": {
++            "type": "array",
++            "items": {"type": "string", "enum": facts},
++            "min_items": 1,
++            "unique_items": True,
++        },
++    }
++    if target_exists:
++        required.append("before_sha256")
++        allowed.append("before_sha256")
++        properties["before_sha256"] = {"type": "string", "enum": [before]}
++
++    if adopt_authorized:
++        # ADOPT seals exact owner bytes and must never carry generated content.
++        pass
++    elif target_exists:
++        allowed.extend(["line_edits", "replacement_text"])
++        properties["line_edits"] = {
++            "type": "array",
++            "items": {
++                "type": "object",
++                "required": ["start_line", "end_line", "expected_region_sha256", "replacement_text"],
++                "allowed": ["start_line", "end_line", "expected_region_sha256", "replacement_text"],
++                "properties": {
++                    "start_line": {"type": "integer", "minimum": 1},
++                    "end_line": {"type": "integer", "minimum": 1},
++                    "expected_region_sha256": {"type": "string", "min_length": 1, "non_blank": True},
++                    "replacement_text": {"type": "string"},
++                },
++            },
++            "max_items": 512,
++        }
++        properties["replacement_text"] = {"type": "string"}
++    else:
++        required.append("create_text")
++        allowed.append("create_text")
++        properties["create_text"] = {"type": "string"}
++
++    return {
++        "required": ["changes"],
++        "allowed": ["changes"],
++        "types": {"changes": "array"},
++        "array_min_items": {"changes": 1},
++        "array_max_items": {"changes": 1},
++        "array_items": {
++            "changes": {
++                "type": "object",
++                "required": required,
++                "allowed": allowed,
++                "properties": properties,
++            }
++        },
++    }
+ REVIEW_CONTRACT = {
+     "required": ["approved", "findings", "fact_ids"],
+     "allowed": ["approved", "findings", "fact_ids"],
+@@ -575,8 +662,14 @@
+     for raw in raw_changes:
+         if not isinstance(raw, dict):
+             raise ProviderProtocolError("Each implementation change must be an object.")
+-        path = str(raw.get("path", "")).replace("\\", "/")
+-        action = str(raw.get("action", "")).upper()
++        raw_path = raw.get("path")
++        if not isinstance(raw_path, str) or not raw_path.strip():
++            raise ProviderProtocolError("Implementation target path must be a non-blank string.")
++        path = raw_path.replace("\\", "/")
++        raw_action = raw.get("action")
++        if not isinstance(raw_action, str) or not raw_action.strip():
++            raise ProviderProtocolError(f"Implementation action must be a non-blank string: {path}")
++        action = raw_action.upper()
+         if path not in allowed:
+             raise ProviderProtocolError(f"Implementation widened target scope: {path}")
+         if path in seen:
+@@ -586,7 +679,10 @@
+         if path not in required_adopt and action == "ADOPT":
+             raise ProviderProtocolError(f"ADOPT was not explicitly authorized by the owner: {path}")
+         seen.add(path)
+-        fact_ids = [str(item) for item in raw.get("rationale_fact_ids", [])]
++        raw_fact_ids = raw.get("rationale_fact_ids")
++        if not isinstance(raw_fact_ids, list):
++            raise ProviderProtocolError(f"Implementation rationale_fact_ids must be an array: {path}")
++        fact_ids = [str(item) for item in raw_fact_ids]
+         if not fact_ids or any(item not in valid_fact_ids for item in fact_ids):
+             raise ProviderProtocolError(f"Implementation cites unknown or empty fact IDs: {path}")
+         line_edits = []
+--- a/workspace/providers.py
++++ b/workspace/providers.py
+@@ -306,6 +306,26 @@
+             if maximum < 0:
+                 raise ProviderProtocolError(f"Response contract max_length for {path} is invalid.")
+             schema["maxLength"] = maximum
++    if type_name == "array":
++        raw_items = spec.get("items")
++        if raw_items is not None:
++            if not isinstance(raw_items, Mapping):
++                raise ProviderProtocolError(f"Response contract array item specification is invalid for {path}.")
++            schema["items"] = _contract_value_json_schema(raw_items, path=f"{path}[]")
++        if "min_items" in spec:
++            minimum = int(spec["min_items"])
++            if minimum < 0:
++                raise ProviderProtocolError(f"Response contract min_items for {path} is invalid.")
++            schema["minItems"] = minimum
++        if "max_items" in spec:
++            maximum = int(spec["max_items"])
++            if maximum < 0:
++                raise ProviderProtocolError(f"Response contract max_items for {path} is invalid.")
++            schema["maxItems"] = maximum
++        if "minItems" in schema and "maxItems" in schema and schema["maxItems"] < schema["minItems"]:
++            raise ProviderProtocolError(f"Response contract array range for {path} is invalid.")
++        if bool(spec.get("unique_items", False)):
++            schema["uniqueItems"] = True
+     if type_name == "object":
+         required = [str(item) for item in spec.get("required", [])]
+         allowed_value = spec.get("allowed")
+@@ -354,6 +374,21 @@
+             raise ProviderProtocolError(f"Provider value {path} exceeds the allowed maximum length.")
+         if bool(spec.get("non_blank", False)) and not value.strip():
+             raise ProviderProtocolError(f"Provider value {path} must contain non-whitespace text.")
++    if type_name == "array":
++        if "min_items" in spec and len(value) < int(spec["min_items"]):
++            raise ProviderProtocolError(f"Provider value {path} must contain at least {int(spec['min_items'])} items.")
++        if "max_items" in spec and len(value) > int(spec["max_items"]):
++            raise ProviderProtocolError(f"Provider value {path} must contain at most {int(spec['max_items'])} items.")
++        if bool(spec.get("unique_items", False)):
++            fingerprints = [json.dumps(item, ensure_ascii=False, sort_keys=True, separators=(",", ":")) for item in value]
++            if len(fingerprints) != len(set(fingerprints)):
++                raise ProviderProtocolError(f"Provider value {path} must not contain duplicate items.")
++        raw_items = spec.get("items")
++        if raw_items is not None:
++            if not isinstance(raw_items, Mapping):
++                raise ProviderProtocolError(f"Response contract array item specification is invalid for {path}.")
++            for index, item in enumerate(value):
++                _validate_contract_value(item, raw_items, path=f"{path}[{index}]")
+     if type_name == "object":
+         required = [str(item) for item in spec.get("required", [])]
+         missing = [key for key in required if key not in value]
+@@ -716,9 +751,9 @@
+                     "and return the required root keys directly with nothing else."
+                 )
+             options: Dict[str, Any] = {"temperature": 0}
+-            if purpose in {"selection", "facts", "decision"}:
+-                # Evidence selection, numbered facts, and bounded engineering decisions must remain fully visible
+-                # instead of silently falling back to Ollama's approximately 2K-token default context.
++            if purpose in {"selection", "facts", "decision", "implementation"}:
++                # Evidence selection, numbered facts, bounded decisions, and complete implementation targets
++                # must remain fully visible instead of silently falling back to a roughly 2K-token context.
+                 options["num_ctx"] = DEFAULT_DECISION_NUM_CTX
+             if purpose == "facts":
+                 # Bound local generation after the response schema has bounded fact count and claim length.
+--- a/workspace/orchestrator.py
++++ b/workspace/orchestrator.py
+@@ -74,7 +74,7 @@
+ from .protocol import (
+     decision_response_contract,
+     fact_response_contract,
+-    IMPLEMENTATION_CONTRACT,
++    implementation_response_contract,
+     REVIEW_CONTRACT,
+     SELECT_CONTRACT,
+     selection_response_contract,
+@@ -895,6 +895,7 @@
+ 
+         valid_fact_ids = {item.fact_id for item in facts}
+         cited_facts = [item for item in facts if item.fact_id in set(decision["fact_ids"])]
++        implementation_fact_ids = {item.fact_id for item in cited_facts}
+         owner_root = Path(profile.project_root).resolve()
+         candidate_root = task_root / "candidate"
+         if candidate_root.exists():
+@@ -921,7 +922,13 @@
+                     purpose="implementation",
+                     system_prompt=implementation_system_prompt(),
+                     user_payload=implementation_prompt_payload(request, narrowed, cited_facts, [target_payload]),
+-                    response_contract=IMPLEMENTATION_CONTRACT,
++                    response_contract=implementation_response_contract(
++                        path,
++                        implementation_fact_ids,
++                        target_exists=bool(target_payload.get("exists")),
++                        before_sha256=target_payload.get("before_sha256"),
++                        adopt_authorized=path in request.adopt_existing_paths,
++                    ),
+                     call_dir=task_root / "provider_calls" / "implementation" / f"target-{index:03d}",
+                 )
+                 payload = implementation_response.payload
+@@ -930,7 +937,7 @@
+                     "model": implementation_response.actual_model,
+                 }
+                 # Parse before persisting so invalid output cannot become a resume checkpoint.
+-                parse_proposed_changes(payload, [path], valid_fact_ids, request.adopt_existing_paths)
++                parse_proposed_changes(payload, [path], implementation_fact_ids, request.adopt_existing_paths)
+                 atomic_write_json(checkpoint_path, {
+                     "path": path,
+                     "before_sha256": target_payload.get("before_sha256"),
+@@ -939,7 +946,7 @@
+                     "payload": payload,
+                 })
+             implementation_identities.append((str(provider_identity.get("provider_id", "")), str(provider_identity.get("model", ""))))
+-            all_changes.extend(parse_proposed_changes(payload, [path], valid_fact_ids, request.adopt_existing_paths))
++            all_changes.extend(parse_proposed_changes(payload, [path], implementation_fact_ids, request.adopt_existing_paths))
+         targets = materialize_candidate(owner_root, candidate_root, all_changes)
+ 
+         review_records = [self._target_review_record(owner_root, candidate_root, target) for target in targets]
+--- a/workspace/local_acceptance.py
++++ b/workspace/local_acceptance.py
+@@ -20,18 +20,13 @@
+ )
+ from .errors import ProviderProtocolError
+ from .io_utils import utc_now
+-from .protocol import decision_response_contract, fact_response_contract
++from .protocol import decision_response_contract, fact_response_contract, implementation_response_contract
+ from .providers import OllamaProvider
+ 
+ _DECISION_PROBE_CONTRACT = {
+     "required": ["status", "target_paths"],
+     "allowed": ["status", "target_paths"],
+     "types": {"status": "string", "target_paths": "array"},
+-}
+-_IMPLEMENTATION_PROBE_CONTRACT = {
+-    "required": ["changes"],
+-    "allowed": ["changes"],
+-    "types": {"changes": "array"},
+ }
+ 
+ _DECISION_EXPECTED = {
+@@ -43,7 +38,7 @@
+         "path": "adopted.txt",
+         "action": "ADOPT",
+         "rationale_fact_ids": ["fact-1"],
+-        "before_sha256": "0123456789abcdef",
++        "before_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+     }],
+ }
+ 
+@@ -110,7 +105,13 @@
+             purpose = "implementation"
+             probe_schema = "owner-authorized-adopt-implementation"
+             expected = _IMPLEMENTATION_EXPECTED
+-            contract = _IMPLEMENTATION_PROBE_CONTRACT
++            contract = implementation_response_contract(
++                "adopted.txt",
++                {"fact-1"},
++                target_exists=True,
++                before_sha256=_IMPLEMENTATION_EXPECTED["changes"][0]["before_sha256"],
++                adopt_authorized=True,
++            )
+             system_prompt = (
+                 "This is a local Workspace protocol acceptance check. Return exactly the supplied expected JSON object. "
+                 "The ADOPT action means preserve the exact current owner bytes; return no replacement content and no other keys."
+@@ -298,6 +299,7 @@
+         "decision_fact_max_items": DEFAULT_DECISION_FACT_MAX_ITEMS,
+         "decision_num_ctx": DEFAULT_DECISION_NUM_CTX,
+         "decision_num_predict": DEFAULT_DECISION_NUM_PREDICT,
++        "implementation_num_ctx": DEFAULT_DECISION_NUM_CTX,
+         "decision_request_max_bytes": DEFAULT_DECISION_REQUEST_MAX_BYTES,
+         "decision_prompt_projection": ["fact_id", "path", "claim"],
+         "deterministic_decision_semantics": [
+@@ -316,6 +318,13 @@
+             "unique_fact_identity",
+             "single_exact_error_protocol_repair",
+         ],
++        "deterministic_implementation_semantics": [
++            "closed_exact_target_path_enum",
++            "closed_action_enum",
++            "closed_fact_id_enum",
++            "closed_change_object_keys",
++            "single_exact_error_protocol_repair",
++        ],
+         "models": results,
+         "status": "PASS",
+     }
+--- a/tests/test_local_acceptance.py
++++ b/tests/test_local_acceptance.py
+@@ -144,6 +144,18 @@
+                 _EchoModelHandler.requested_models,
+                 ["analysis-model", "analysis-model", "analysis-model", "implementation-model"],
+             )
++            implementation_request = _EchoModelHandler.requests[-1]
++            self.assertEqual(implementation_request["options"]["num_ctx"], 8192)
++            implementation_item = implementation_request["format"]["properties"]["changes"]["items"]
++            self.assertEqual(
++                implementation_item["properties"]["path"]["enum"],
++                ["adopted.txt"],
++            )
++            self.assertEqual(
++                implementation_item["properties"]["rationale_fact_ids"]["items"]["enum"],
++                ["fact-1"],
++            )
++            self.assertFalse(implementation_item["additionalProperties"])
+             decision_requests = [
+                 request for request in _EchoModelHandler.requests
+                 if json.loads(request["messages"][1]["content"]).get("facts")
+--- /dev/null
++++ b/tests/test_gate4_implementation_protocol.py
+@@ -0,0 +1,269 @@
++from __future__ import annotations
++
++import json
++import tempfile
++import threading
++import unittest
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++from pathlib import Path
++
++from workspace.errors import ProviderProtocolError
++from workspace.protocol import implementation_response_contract, parse_proposed_changes
++from workspace.providers import (
++    DeterministicFakeProvider,
++    OllamaProvider,
++    _response_contract_json_schema,
++)
++
++
++TARGET = "app/src/main/kotlin/com/music/echo/App.kt"
++BEFORE = "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f"
++FACT = "1a713ba51e3319270d0c"
++
++
++def adopt_contract():
++    return implementation_response_contract(
++        TARGET,
++        {FACT},
++        target_exists=True,
++        before_sha256=BEFORE,
++        adopt_authorized=True,
++    )
++
++
++def valid_adopt():
++    return {
++        "changes": [{
++            "path": TARGET,
++            "action": "ADOPT",
++            "before_sha256": BEFORE,
++            "rationale_fact_ids": [FACT],
++        }]
++    }
++
++
++REAL_BAD_RESPONSE = {
++    "changes": [{
++        "file_path": "/android/app/src/main/java/com/music/jiosaavn/MainActivity.kt",
++        "action": "MODIFY",
++        "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "rationale_fact_ids": [
++            "The user requested the removal of all logging statements from MainActivity.kt."
++        ],
++        "create_text": "",
++    }]
++}
++
++
++class _ImplementationFixtureHandler(BaseHTTPRequestHandler):
++    response_payloads: list[dict] = []
++    requests: list[dict] = []
++
++    def do_POST(self):
++        length = int(self.headers.get("Content-Length", "0"))
++        request = json.loads(self.rfile.read(length).decode("utf-8"))
++        type(self).requests.append(request)
++        payload = type(self).response_payloads.pop(0)
++        content = json.dumps(payload)
++        split = max(1, len(content) // 2)
++        events = [
++            {
++                "model": "fixture-model",
++                "done": False,
++                "message": {"role": "assistant", "content": content[:split]},
++            },
++            {
++                "model": "fixture-model",
++                "done": True,
++                "message": {"role": "assistant", "content": content[split:]},
++                "prompt_eval_count": 1,
++                "eval_count": 1,
++            },
++        ]
++        body = b"".join((json.dumps(event) + "\n").encode("utf-8") for event in events)
++        self.send_response(200)
++        self.send_header("Content-Type", "application/x-ndjson")
++        self.send_header("Content-Length", str(len(body)))
++        self.end_headers()
++        self.wfile.write(body)
++
++    def log_message(self, format, *args):
++        return
++
++
++class Gate4ImplementationProtocolTests(unittest.TestCase):
++    def call_fake(self, payload):
++        with tempfile.TemporaryDirectory() as temp:
++            return DeterministicFakeProvider({"implementation": payload}).call_json(
++                purpose="implementation",
++                system_prompt="strict",
++                user_payload={},
++                response_contract=adopt_contract(),
++                call_dir=Path(temp),
++            )
++
++    def assert_fake_rejected(self, payload, pattern=None):
++        with tempfile.TemporaryDirectory() as temp:
++            provider = DeterministicFakeProvider({"implementation": payload})
++            context = self.assertRaisesRegex(ProviderProtocolError, pattern) if pattern else self.assertRaises(ProviderProtocolError)
++            with context:
++                provider.call_json(
++                    purpose="implementation",
++                    system_prompt="strict",
++                    user_payload={},
++                    response_contract=adopt_contract(),
++                    call_dir=Path(temp),
++                )
++
++    def test_contract_schema_closes_exact_target_and_fact_ids(self):
++        schema = _response_contract_json_schema(adopt_contract())
++        changes = schema["properties"]["changes"]
++        self.assertEqual(changes["minItems"], 1)
++        self.assertEqual(changes["maxItems"], 1)
++        item = changes["items"]
++        self.assertFalse(item["additionalProperties"])
++        self.assertEqual(item["properties"]["path"]["enum"], [TARGET])
++        self.assertEqual(item["properties"]["action"]["enum"], ["ADOPT"])
++        facts = item["properties"]["rationale_fact_ids"]
++        self.assertEqual(facts["items"]["enum"], [FACT])
++        self.assertTrue(facts["uniqueItems"])
++
++    def test_real_file_path_shape_is_rejected_before_orchestrator_parse(self):
++        self.assert_fake_rejected(REAL_BAD_RESPONSE, r"omitted required keys.*path")
++
++    def test_missing_path_is_rejected(self):
++        payload = valid_adopt()
++        del payload["changes"][0]["path"]
++        self.assert_fake_rejected(payload, r"omitted required keys.*path")
++
++    def test_blank_path_is_rejected(self):
++        payload = valid_adopt()
++        payload["changes"][0]["path"] = ""
++        self.assert_fake_rejected(payload, r"not one exact allowed value")
++
++    def test_whitespace_path_is_rejected(self):
++        payload = valid_adopt()
++        payload["changes"][0]["path"] = "   "
++        self.assert_fake_rejected(payload, r"not one exact allowed value")
++
++    def test_null_path_is_rejected(self):
++        payload = valid_adopt()
++        payload["changes"][0]["path"] = None
++        self.assert_fake_rejected(payload, r"must be string")
++
++    def test_unauthorized_path_is_rejected(self):
++        payload = valid_adopt()
++        payload["changes"][0]["path"] = "app/src/main/kotlin/Other.kt"
++        self.assert_fake_rejected(payload, r"not one exact allowed value")
++
++    def test_prose_instead_of_fact_id_is_rejected(self):
++        payload = valid_adopt()
++        payload["changes"][0]["rationale_fact_ids"] = ["The user requested a change."]
++        self.assert_fake_rejected(payload, r"not one exact allowed value")
++
++    def test_duplicate_fact_ids_are_rejected(self):
++        payload = valid_adopt()
++        payload["changes"][0]["rationale_fact_ids"] = [FACT, FACT]
++        self.assert_fake_rejected(payload, r"must not contain duplicate")
++
++    def test_exact_owner_authorized_adopt_passes(self):
++        response = self.call_fake(valid_adopt())
++        self.assertEqual(response.payload, valid_adopt())
++        parsed = parse_proposed_changes(response.payload, [TARGET], {FACT}, [TARGET])
++        self.assertEqual(parsed[0].path, TARGET)
++        self.assertEqual(parsed[0].action, "ADOPT")
++
++    def test_adopt_contract_rejects_generated_content_key(self):
++        payload = valid_adopt()
++        payload["changes"][0]["replacement_text"] = "invented"
++        self.assert_fake_rejected(payload, r"unsupported keys.*replacement_text")
++
++    def test_parser_independently_rejects_missing_path_as_blank(self):
++        with self.assertRaisesRegex(ProviderProtocolError, r"non-blank string"):
++            parse_proposed_changes(
++                {"changes": [{"action": "ADOPT", "before_sha256": BEFORE, "rationale_fact_ids": [FACT]}]},
++                [TARGET],
++                {FACT},
++                [TARGET],
++            )
++
++    def test_invalid_controller_target_is_rejected_before_transport(self):
++        with self.assertRaisesRegex(ProviderProtocolError, r"non-blank relative path"):
++            implementation_response_contract(
++                "   ",
++                {FACT},
++                target_exists=True,
++                before_sha256=BEFORE,
++                adopt_authorized=True,
++            )
++
++    def test_ollama_single_retry_repairs_real_gate4_shape(self):
++        _ImplementationFixtureHandler.response_payloads = [REAL_BAD_RESPONSE, valid_adopt()]
++        _ImplementationFixtureHandler.requests = []
++        server = ThreadingHTTPServer(("127.0.0.1", 0), _ImplementationFixtureHandler)
++        thread = threading.Thread(target=server.serve_forever, daemon=True)
++        thread.start()
++        try:
++            provider = OllamaProvider(
++                "local",
++                f"http://127.0.0.1:{server.server_port}",
++                {"implementation": "fixture-model"},
++                high_risk_allowed=True,
++            )
++            with tempfile.TemporaryDirectory() as temp:
++                root = Path(temp)
++                result = provider.call_json(
++                    purpose="implementation",
++                    system_prompt="strict",
++                    user_payload={"target": TARGET},
++                    response_contract=adopt_contract(),
++                    call_dir=root,
++                )
++                self.assertEqual(result.payload, valid_adopt())
++                self.assertEqual(len(_ImplementationFixtureHandler.requests), 2)
++                self.assertTrue((root / "protocol-error.json").is_file())
++                self.assertTrue((root / "retry-2" / "response-envelope.raw.ndjson").is_file())
++                repair_prompt = _ImplementationFixtureHandler.requests[1]["messages"][0]["content"]
++                self.assertIn("single protocol-repair retry", repair_prompt)
++                self.assertIn("omitted required keys", repair_prompt)
++        finally:
++            server.shutdown()
++            server.server_close()
++
++    def test_ollama_second_invalid_response_blocks_and_preserves_both_attempts(self):
++        _ImplementationFixtureHandler.response_payloads = [REAL_BAD_RESPONSE, REAL_BAD_RESPONSE]
++        _ImplementationFixtureHandler.requests = []
++        server = ThreadingHTTPServer(("127.0.0.1", 0), _ImplementationFixtureHandler)
++        thread = threading.Thread(target=server.serve_forever, daemon=True)
++        thread.start()
++        try:
++            provider = OllamaProvider(
++                "local",
++                f"http://127.0.0.1:{server.server_port}",
++                {"implementation": "fixture-model"},
++                high_risk_allowed=True,
++            )
++            with tempfile.TemporaryDirectory() as temp:
++                root = Path(temp)
++                with self.assertRaisesRegex(ProviderProtocolError, r"omitted required keys"):
++                    provider.call_json(
++                        purpose="implementation",
++                        system_prompt="strict",
++                        user_payload={"target": TARGET},
++                        response_contract=adopt_contract(),
++                        call_dir=root,
++                    )
++                summary = json.loads((root / "attempt-summary.json").read_text())
++                self.assertEqual(summary["status"], "BLOCKED_PROVIDER_PROTOCOL")
++                self.assertEqual(len(summary["attempts"]), 2)
++                self.assertTrue((root / "response-envelope.raw.ndjson").is_file())
++                self.assertTrue((root / "retry-2" / "response-envelope.raw.ndjson").is_file())
++                self.assertTrue((root / "protocol-error.json").is_file())
++                self.assertTrue((root / "retry-2" / "protocol-error.json").is_file())
++        finally:
++            server.shutdown()
++            server.server_close()
++
++
++if __name__ == "__main__":
++    unittest.main()

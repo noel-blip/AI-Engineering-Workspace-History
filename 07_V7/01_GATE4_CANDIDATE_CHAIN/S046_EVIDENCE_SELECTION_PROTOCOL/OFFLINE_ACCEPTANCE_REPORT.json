@@ -1,0 +1,35 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-5",
+  "status": "PASS",
+  "created_utc": "2026-07-31T19:40:00Z",
+  "command": "python main.py self-test --start-dir tests (all modules; construction capture split into three non-overlapping isolated-module groups)",
+  "execution_model": "ISOLATED_BOUNDED_TEST_MODULE_SUBPROCESSES",
+  "compileall_status": "PASS",
+  "duration_seconds": 48.919,
+  "tests_expected": 213,
+  "tests_run": 213,
+  "gate2_core_tests": 204,
+  "release_hardening_tests": 5,
+  "gate4_selection_tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "platform": "Linux-6.12.13-x86_64-with-glibc2.41",
+  "python_version": "3.13.5 (main, May  5 2026, 21:05:52) [GCC 14.2.0]",
+  "output_file": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "output_sha256": "6fca55d8c0b495677447843d5325808ddd3df30838d720db75e12ebaddaef984",
+  "verified_here": [
+    "complete 213-test module set with isolated bounded module execution",
+    "unsupported and duplicate evidence roles reject before provider access",
+    "selector response schema excludes model-authored missing_evidence",
+    "exact observed content:* and path:* false-missing payload is rejected",
+    "shipped Echo baseline request uses only supported evidence roles",
+    "Gate 2 reliability and Gate 3 Windows/streaming regressions remain passing"
+  ],
+  "not_verified_here": [
+    "213/213 owner Windows acceptance",
+    "real qwen2.5 selector response under the corrected contract",
+    "transactional replacement installation",
+    "corrected real Echo baseline run reaching owner approval",
+    "real Echo build, APK, device, commit, rollback/resume, and evidence bundle"
+  ]
+}

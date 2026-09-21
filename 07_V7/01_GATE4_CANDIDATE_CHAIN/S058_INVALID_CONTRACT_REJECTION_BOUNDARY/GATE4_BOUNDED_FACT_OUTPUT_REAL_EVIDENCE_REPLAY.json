@@ -1,0 +1,33 @@
+{
+  "schema": "workspace-v7-gate4-bounded-fact-output-replay-1",
+  "source_bundle": "GATE4_REAL_FACT_BODY_TIMEOUT_AFTER_12_CHUNKS.zip",
+  "failed_file": "INVESTIGATION_LOG.md",
+  "failed_chunk": {
+    "first_record": 1,
+    "last_record": 64,
+    "request_bytes": 9581
+  },
+  "partial_stream": {
+    "events": 1005,
+    "content_chars": 3860,
+    "thinking_chars": 0,
+    "done_true": false,
+    "partial_bytes": 135658,
+    "ended_mid_claim": true
+  },
+  "checkpoint_state_before_failure": {
+    "checkpointed_chunks": 12,
+    "fact_count": 89
+  },
+  "proved_defect": "fact output array and claim length were unbounded, allowing redundant long-form extraction to exhaust practical local inference time",
+  "correction": {
+    "max_fact_items": 6,
+    "max_claim_chars": 360,
+    "num_predict": 1024,
+    "chunk_bytes_unchanged": 4096,
+    "chunk_record_cap_unchanged": 80,
+    "existing_checkpoints_preserved": true,
+    "progress_output_added": true
+  },
+  "echo_music_modified": false
+}

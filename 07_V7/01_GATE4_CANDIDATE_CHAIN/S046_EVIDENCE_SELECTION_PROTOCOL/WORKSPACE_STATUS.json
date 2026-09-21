@@ -1,0 +1,25 @@
+{
+  "schema": "workspace-v7-status-2",
+  "workspace_protocol": "7",
+  "release_status": "GATE4_EVIDENCE_SELECTION_PROTOCOL_CORRECTION_CANDIDATE",
+  "goal_achieved_for_release": false,
+  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_213_TESTS",
+  "offline_test_count": 213,
+  "owner_windows_acceptance": "GATE3_CLOSED_OWNER_ACCEPTANCE_PASS; GATE4_CORRECTION_PENDING_OWNER_RERUN",
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+  "gate4": "CORRECTION_CANDIDATE_AFTER_FALSE_MODEL_AUTHORED_MISSING_EVIDENCE",
+  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+  "next_gate": "Fresh-extract, run RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd, then rerun RUN_ECHO_BASELINE_RECONCILIATION.cmd and stop at owner approval.",
+  "reason": "The first baseline run falsely treated candidate score reasons as missing evidence and used unsupported semantic requested roles. Both defects are corrected at the selection boundary.",
+  "construction_compileall": "PASS",
+  "gate4_root_cause": "MODEL_AUTHORED_FREE_FORM_MISSING_EVIDENCE_PLUS_REQUEST_ROLE_TAXONOMY_MISMATCH",
+  "gate4_echo_mutation": false,
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EVIDENCE-SELECTION-PROTOCOL-CORRECTION-CANDIDATE-20260801",
+  "construction_test_duration_seconds": 48.919,
+  "construction_test_output_sha256": "6fca55d8c0b495677447843d5325808ddd3df30838d720db75e12ebaddaef984"
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-3",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-LEGACY-RETRY-ATTEMPT-OMISSION-RECOVERY-CANDIDATE-20260803",
+  "created_utc": "2026-08-03T13:34:40.351559+00:00",
+  "status": "CHANGED_SCOPE_PASS_FULL_WINDOWS_PENDING",
+  "execution_environment": "container-linux-python-3.13-construction",
+  "compileall": "PASS",
+  "passed_module_count": 19,
+  "passed_tests": 292,
+  "critical_gate4_tests": 34,
+  "critical_gate4_status": "PASS",
+  "total_release_tests": 322,
+  "windows_full_acceptance": "PENDING",
+  "platform_sensitive_modules_not_claimed_passed": [
+    "test_process_repository.py",
+    "test_provider_process_faults.py",
+    "test_self_test_runner.py"
+  ],
+  "baseline_reproduction": "The same Linux process/timing failures reproduce against the unmodified G4_STAGE5_FIX base package.",
+  "output_path": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "output_sha256": "5c90666ef544db5c01614bc111a38f74dd9aca5825966ac61fee004a41b88c55",
+  "real_evidence": "GATE4_LEGACY_RETRY_ATTEMPT_OMISSION_REAL_EVIDENCE_REPLAY.json",
+  "echo_music_mutated": false
+}

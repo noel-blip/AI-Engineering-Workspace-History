@@ -1,0 +1,2163 @@
+--- a/W7/GATE4_DECISION_DUPLICATED_SUCCESS_REAL_EVIDENCE_REPLAY.json
++++ b/W7/GATE4_DECISION_DUPLICATED_SUCCESS_REAL_EVIDENCE_REPLAY.json
+@@ -0,0 +1,378 @@
++{
++  "schema": "workspace-v7-gate4-decision-duplicate-success-real-evidence-1",
++  "input_evidence": {
++    "owner_output_file": "Pasted text(86).txt",
++    "observed_request_bytes": 14851,
++    "observed_max_request_bytes": 14336,
++    "observed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
++    "failure_kind": "request_too_large",
++    "task_id": "echo-baseline-reconciliation-20260801-production-facts",
++    "understand_checkpoint_count": 49,
++    "fact_count": 207
++  },
++  "replay": {
++    "task_request": {
++      "adopt_existing_paths": [
++        "app/src/main/kotlin/com/music/echo/App.kt",
++        "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
++        "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
++      ],
++      "allow_project_documentation": true,
++      "apply_verified_state": true,
++      "commit_message": "Close verified Phase 7 artwork, Dolby, and navigation baseline",
++      "commit_verified_state": true,
++      "forbidden_scope": [
++        "LocalSongScanner.kt",
++        "Lyrics.kt",
++        "Player.kt",
++        "AlbumScreen.kt",
++        "LibraryScreen.kt"
++      ],
++      "goal": "Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.",
++      "max_selected_bytes": 16777216,
++      "max_selected_files": 80,
++      "project_id": "echo-music",
++      "requested_roles": [
++        "scanner",
++        "source",
++        "ui",
++        "build",
++        "documentation"
++      ],
++      "require_device": true,
++      "require_independent_review": true,
++      "required_file_sha256": {
++        "app/src/main/kotlin/com/music/echo/App.kt": "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f",
++        "app/src/main/kotlin/com/music/echo/MainActivity.kt": "caf88f43a9f3f3af407c8239094d803d21ce2853b7afd13cda92e169b21c8542",
++        "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt": "929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6",
++        "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt": "60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec"
++      },
++      "required_git_head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
++      "required_status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9",
++      "success_criteria": [
++        "Before any model call or modification, the required Git HEAD, full working-tree status SHA-256, and all four guarded file SHA-256 values match exactly; otherwise the task blocks without touching Echo Music.",
++        "The only permitted Echo Music source targets are App.kt, MainActivity.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt; project Markdown documents may be targeted only when current evidence proves an exact stale baseline statement.",
++        "App.kt remains byte-for-byte SHA-256 7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f.",
++        "CustomEqualizerAudioProcessor.kt remains byte-for-byte SHA-256 929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6.",
++        "EmbeddedArtworkFetcher.kt remains byte-for-byte SHA-256 60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec.",
++        "MainActivity.kt changes only by removing the temporary Log.d diagnostic for the high-refresh-rate setting; the existing Collector Mode and Online Home navigation logic and every unrelated byte are preserved.",
++        "The exact arm64FossDebug build succeeds and the expected APK package, version, variant, and artifact metadata pass deterministic verification.",
++        "Grouped device verification proves embedded local artwork across list/album/player and restart persistence, multichannel EAC3/EAC3-JOC playback without the prior equalizer format rejection, Collector Mode and Online Home switching without crash, and no fatal exception or ANR. Missing exact test media, navigation, or expected observations blocks rather than guesses.",
++        "The verified target-only commit contains the three adopted current files plus the exact MainActivity diagnostic removal and any explicitly approved stale project-document corrections; no unrelated owner state is committed or lost.",
++        "After closure, the four source target paths are clean relative to the new HEAD and the evidence bundle verifies successfully.",
++        "GOAL_ACHIEVED is emitted only after every desktop, device, scope, rollback, commit, and evidence gate passes."
++      ],
++      "task_id": "echo-baseline-reconciliation-20260801-production-facts"
++    },
++    "project_profile": {
++      "android_sdk": "C:\\Users\\91939\\AppData\\Local\\Android\\Sdk",
++      "artifact_paths": [
++        "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk"
++      ],
++      "build_tasks": [
++        "assembleArm64FossDebug"
++      ],
++      "build_wrapper": "gradlew.bat",
++      "device_serial": "IRK7QGBEMB4D4XAE",
++      "document_paths": [
++        "PROJECT_STATE.md",
++        "CHANGELOG.md",
++        "KNOWLEDGE_BASE.md",
++        "INVESTIGATION_LOG.md",
++        "VISION.md",
++        "WORKSPACE_SPECIFICATION.md"
++      ],
++      "exclude_globs": [
++        ".git/**",
++        ".gradle/**",
++        "**/.gradle/**",
++        "app/build/**",
++        "**/build/**",
++        "00_REFERENCE/**",
++        "workspace_logs/**",
++        "**/*.apk",
++        "**/*.zip",
++        "**/*.jar"
++      ],
++      "git_branch": "master",
++      "git_head": null,
++      "include_extensions": [
++        ".kt",
++        ".xml",
++        ".kts",
++        ".toml",
++        ".md",
++        ".json",
++        "gradlew.bat"
++      ],
++      "java_home": "C:\\Program Files\\Android\\Android Studio\\jbr",
++      "launcher_activity": "iad1tya.echo.music.debug/iad1tya.echo.music.MainActivityAlias",
++      "package_name": "iad1tya.echo.music.debug",
++      "project_id": "echo-music",
++      "project_root": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
++      "project_type": "android-existing",
++      "source_roots": [
++        "app/src/main/kotlin",
++        "app/src/main/res/values",
++        "app/build.gradle.kts",
++        "settings.gradle.kts",
++        "gradle/libs.versions.toml"
++      ],
++      "version_code": "516",
++      "version_name": "5.2.22"
++    },
++    "manifest": {
++      "selected": [
++        {
++          "key": "06572a96a58dc510",
++          "relative_path": "CHANGELOG.md"
++        },
++        {
++          "key": "21176d94b62a304c",
++          "relative_path": "PROJECT_STATE.md"
++        },
++        {
++          "key": "b53168a3368d0f1c",
++          "relative_path": "INVESTIGATION_LOG.md"
++        },
++        {
++          "key": "12e993bd6611d99f",
++          "relative_path": "KNOWLEDGE_BASE.md"
++        },
++        {
++          "key": "1563d5b8888f9585",
++          "relative_path": "app/src/main/kotlin/com/music/echo/MainActivity.kt"
++        },
++        {
++          "key": "1950e1418c89a8b0",
++          "relative_path": "WORKSPACE_SPECIFICATION.md"
++        },
++        {
++          "key": "29dd2cbf32bacf1a",
++          "relative_path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
++        },
++        {
++          "key": "cb9997483a292699",
++          "relative_path": "app/src/main/kotlin/com/music/echo/App.kt"
++        },
++        {
++          "key": "0cdb5c4bb2665b3f",
++          "relative_path": "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt"
++        },
++        {
++          "key": "b18602a5751734a7",
++          "relative_path": "VISION.md"
++        },
++        {
++          "key": "33fbd7a182c49672",
++          "relative_path": "gradlew.bat"
++        }
++      ],
++      "missing_roles": []
++    },
++    "decision_facts": [
++      {
++        "claim": "`App.kt` and `EmbeddedArtworkFetcher.kt` are explicitly authorized ADOPT targets.",
++        "end_record": 78,
++        "excerpt_sha256": "e9d1a42d71d455cba09cada4ec6e86c7c6f95134e7adea4ce87c920510e8171b",
++        "fact_id": "1a713ba51e3319270d0c",
++        "file_key": "21176d94b62a304c",
++        "start_record": 77
++      },
++      {
++        "claim": "Gradle task assembleArm64FossDebug ran successfully with exit code 0.",
++        "end_record": 66,
++        "excerpt_sha256": "e4fdd21580627d8af414ac85de760619c19b0c19a44b4eae25cccdc690659304",
++        "fact_id": "262b2cb603c82469e21a",
++        "file_key": "b53168a3368d0f1c",
++        "start_record": 66
++      },
++      {
++        "claim": "Timber logs the size of the artwork in bytes.",
++        "end_record": 32,
++        "excerpt_sha256": "8aa7a0249e47a8945f7c9b72ebdeb30e95e26813b3bf9f582641c7cd60a2cdf7",
++        "fact_id": "270edbfa49f4dcedbf13",
++        "file_key": "29dd2cbf32bacf1a",
++        "start_record": 32
++      },
++      {
++        "claim": "Collector Mode disabled and re-enabled live without crashing, Online Home loaded anonymously, local-first navigation returned, and artwork, ordinary playback, and Dolby EAC3-JOC regressions passed.",
++        "end_record": 40,
++        "excerpt_sha256": "b002281c528f0fdf97b2b6a22c4e588a5913959e984c468e7825dc88f3461779",
++        "fact_id": "28a434f13614eba669c9",
++        "file_key": "b53168a3368d0f1c",
++        "start_record": 39
++      },
++      {
++        "claim": "Local-song list, album page, mini player, full player, restart, FLAC playback, synchronized lyrics, Collector Mode, online Home, and anonymous online search were exercised on-device.",
++        "end_record": 96,
++        "excerpt_sha256": "d42c03f343ee8f22cfd0993a184a22e68a2853994be354b8a48c8f6069adc10a",
++        "fact_id": "3afb0ae708a4d2f3023c",
++        "file_key": "21176d94b62a304c",
++        "start_record": 95
++      },
++      {
++        "claim": "The expected APK path is `app\\build\\outputs\\apk\\arm64Foss\\debug\\app-arm64-foss-debug.apk`.",
++        "end_record": 15,
++        "excerpt_sha256": "14ccc782036576d6113cff9b28b3a4002011ea64aa7d24a34e38162b166842bf",
++        "fact_id": "4a1351f6840b3488ca28",
++        "file_key": "1950e1418c89a8b0",
++        "start_record": 13
++      },
++      {
++        "claim": "Keep Collector Mode genuinely local-first without breaking normal online Home access when Collector Mode is disabled.",
++        "end_record": 8,
++        "excerpt_sha256": "df7b45255957803c7cdf6428128fb1490fa5886e00451c9f3f042bc41ce3c405",
++        "fact_id": "540b8c3e4375237e6cb4",
++        "file_key": "b18602a5751734a7",
++        "start_record": 8
++      },
++      {
++        "claim": "The approved Gradle task `assembleArm64FossDebug` was run successfully, and the build log and artifact were verified.",
++        "end_record": 249,
++        "excerpt_sha256": "e4fdd21580627d8af414ac85de760619c19b0c19a44b4eae25cccdc690659304",
++        "fact_id": "5a4a3eff7dd9750d8604",
++        "file_key": "21176d94b62a304c",
++        "start_record": 249
++      },
++      {
++        "claim": "EmbeddedArtworkFetcher class is responsible for extracting embedded cover art from MediaStore audio-item URI.",
++        "end_record": 24,
++        "excerpt_sha256": "8d412ebc88d1b6d137d15b32ce906481f1ff82dc22f69cbdb0f447b67ea09ead",
++        "fact_id": "82fac14678daeedc6ef5",
++        "file_key": "29dd2cbf32bacf1a",
++        "start_record": 20
++      },
++      {
++        "claim": "If GRADLE_EXIT_CONSOLE is not empty, exit with EXIT_CODE, otherwise exit /b with EXIT_CODE",
++        "end_record": 89,
++        "excerpt_sha256": "b31db246d74e2e60e92ad25596fadda91da4473fe6e3a0f4035534aa0f618004",
++        "fact_id": "89bd67513db21ca1adc5",
++        "file_key": "33fbd7a182c49672",
++        "start_record": 88
++      },
++      {
++        "claim": "The package declaration is for 'iad1tya.echo.music'.",
++        "end_record": 3,
++        "excerpt_sha256": "d93b362ed615a26e13f8d34c999f2447295c5bf52b17c5c85b26c829d92386af",
++        "fact_id": "8a840ef528d0cef0024b",
++        "file_key": "cb9997483a292699",
++        "start_record": 3
++      },
++      {
++        "claim": "MainActivity.kt includes a temporary high-refresh-rate Log.d diagnostic that needs to be removed.",
++        "end_record": 240,
++        "excerpt_sha256": "008d67127d22c0befc242b4710824b070026559669f0e293d30b7fc3fe1fcfa8",
++        "fact_id": "8c443888afb660d38d4c",
++        "file_key": "1563d5b8888f9585",
++        "start_record": 239
++      },
++      {
++        "claim": "Safety contracts require evidence before implementation, no assumed root causes, no modification of unrelated source, a Git checkpoint before changes, no touching the phone until desktop verification succeeds, captured fatal runtime evidence overriding PASS, and mandatory evaluation, learning, documentation, and final Git closure.",
++        "end_record": 36,
++        "excerpt_sha256": "ca76144e27f506f0073b7f67ed0b7f40915ff9d491ce8902f73feea1ab2119df",
++        "fact_id": "9dcca9e42e9aa03759fd",
++        "file_key": "1950e1418c89a8b0",
++        "start_record": 25
++      },
++      {
++        "claim": "Desktop verification passed for source scope, Gradle build, expected APK path, SHA-256, ZIP integrity, manifest/dex, and repository diff.",
++        "end_record": 405,
++        "excerpt_sha256": "0f5bc43fff7c3011e5efbe63b9e1d036a2428a041e7f345663074f74ebf0ce97",
++        "fact_id": "a58ac5ddcd70ad0ecdff",
++        "file_key": "06572a96a58dc510",
++        "start_record": 404
++      },
++      {
++        "claim": "The method disable resets the equalizer settings and logs a diagnostic message.",
++        "end_record": 69,
++        "excerpt_sha256": "01c8fe1defe67613a56725adf143e5e6ef4d2d3196eef9f99af34853297425a1",
++        "fact_id": "a9f726a130b9d89642fd",
++        "file_key": "0cdb5c4bb2665b3f",
++        "start_record": 62
++      },
++      {
++        "claim": "Gradle task assembleArm64FossDebug completed successfully with exit code 0.",
++        "end_record": 50,
++        "excerpt_sha256": "e4fdd21580627d8af414ac85de760619c19b0c19a44b4eae25cccdc690659304",
++        "fact_id": "b8f675ada69e7f5621dc",
++        "file_key": "12e993bd6611d99f",
++        "start_record": 50
++      },
++      {
++        "claim": "The approved build command is `gradlew.bat assembleArm64FossDebug`.",
++        "end_record": 12,
++        "excerpt_sha256": "e47fb68180b66d8055af29d5c4b33bfb454e450e5c96c4fc8b03fae53f7c5798",
++        "fact_id": "bc969a9260e6fad686a1",
++        "file_key": "1950e1418c89a8b0",
++        "start_record": 9
++      },
++      {
++        "claim": "The current source state passed semantic review, the explicit build succeeded, deterministic source/artifact/scope verification passed, and the approved device behavior and regression checks passed.",
++        "end_record": 43,
++        "excerpt_sha256": "2e89704c2d3284963b6904338612ca96b0ac11576c6f0742468d5e645e19e2de",
++        "fact_id": "be01cb67f36d77202d71",
++        "file_key": "12e993bd6611d99f",
++        "start_record": 42
++      },
++      {
++        "claim": "The method `configure` sets up the audio format and applies a pending profile if available.",
++        "end_record": 114,
++        "excerpt_sha256": "0e68c1117d9ae17fd9ac8ee93ff00e41a752df50a61bd5b503bf8b374ba98de7",
++        "fact_id": "c27bb736783cba5c5d1b",
++        "file_key": "0cdb5c4bb2665b3f",
++        "start_record": 97
++      },
++      {
++        "claim": "Preserve the highest practical playback quality, including local FLAC and Dolby EAC3/EAC3-JOC behavior supported by the device.",
++        "end_record": 7,
++        "excerpt_sha256": "ed66260a7263b86c9a95c5ce77b1e4552485a8c4014bea7afa4edce99db45f72",
++        "fact_id": "c699636749a680acc641",
++        "file_key": "b18602a5751734a7",
++        "start_record": 7
++      },
++      {
++        "claim": "Next phase: continue with Phase 8 audio-quality work without disturbing the verified artwork, multichannel playback, or Collector Mode navigation contracts.",
++        "end_record": 253,
++        "excerpt_sha256": "fa444e0583cf46cee539e37488654303c893facfd95bb0a864fdb0fdebb29010",
++        "fact_id": "dc120be219d48c9faaff",
++        "file_key": "21176d94b62a304c",
++        "start_record": 253
++      },
++      {
++        "claim": "Gradle build result was successful for app-arm64-foss-debug.apk with a size of 77486709 bytes and SHA-256: 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09.",
++        "end_record": 414,
++        "excerpt_sha256": "dded8ce15910ca7c4978b1a10cb7ca11cf679221caa9a7812838a98f9d34d9c6",
++        "fact_id": "e83e44ca00a7ea4afba9",
++        "file_key": "06572a96a58dc510",
++        "start_record": 414
++      },
++      {
++        "claim": "Phase 7 is verified and closed for the second Collector Mode live-disable crash.",
++        "end_record": 240,
++        "excerpt_sha256": "1a6c87618e77136d8ace148c4498c3c106ecd0d43d971697d2f7f925e2964e0c",
++        "fact_id": "fb30adf4a21dfd13f293",
++        "file_key": "21176d94b62a304c",
++        "start_record": 237
++      },
++      {
++        "claim": "The code provides various local values for the composition, including ringtone view model, database, content color, player connection, and more.",
++        "end_record": 869,
++        "excerpt_sha256": "51f21391f356b47b21cb76b5868ce10909c52dc3e69bf4ca60e3c396dfb4ad0b",
++        "fact_id": "fd2f74e611cb5970e668",
++        "file_key": "1563d5b8888f9585",
++        "start_record": 857
++      }
++    ],
++    "model": "qwen2.5-coder:14b"
++  },
++  "correction": {
++    "remove_duplicate_success_criteria_from_user_payload": true,
++    "retain_exact_success_criteria_once_in_closed_response_schema": true,
++    "owner_success_criteria_count": 11,
++    "corrected_request_bytes": 12981,
++    "corrected_request_sha256": "0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287",
++    "boundary_bytes": 14336,
++    "remaining_margin_bytes": 1355
++  }
++}
+--- a/W7/INPUT_EVIDENCE_DIGEST.json
++++ b/W7/INPUT_EVIDENCE_DIGEST.json
+@@ -1,5 +1,5 @@
+ {
+-  "architecture": "LOCAL_OLLAMA_ONLY_WITH_BOUNDED_FACT_AND_DECISION_INPUT_OUTPUT_VISIBLE_PROGRESS_SEMANTIC_REPAIR_DURABLE_RUNTIME_AND_GROUPED_MODEL_ACCEPTANCE",
++  "architecture": "LOCAL_OLLAMA_ONLY_WITH_BOUNDED_FACT_DECISION_AND_IMPLEMENTATION_PACKETS_DETERMINISTIC_SAFETY_PLAIN_LANGUAGE_CONSTRUCTION_SITE_VIEW_DURABLE_RUNTIME_AND_GROUPED_MODEL_ACCEPTANCE",
+   "configured_local_models": [
+     "qwen2.5-coder:14b",
+     "qwen3.5:9b-q4_K_M"
+@@ -471,5 +471,47 @@
+     "sha256": "ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd",
+     "result": "292 tests and all acceptance gates passed; exact rejection passed; stale DECIDE reuse blocked safely"
+   },
+-  "correction": "post-rejection stale DECIDE transaction recovery plus Live Workbench"
+-}+  "correction": "post-rejection stale DECIDE transaction recovery plus Live Workbench",
++  "gate4_decision_packet_overflow_owner_run": {
++    "name": "Pasted text(86).txt",
++    "sha256": "0a269132b377b96fa829218241b8f98333def7083b2ad68507deb642973e8f70",
++    "owner_release_manifest_sha256": "3d5b3e30f679ce1a3bb4c7f0cb23ebf7145819bb96108712d8539159771244b2",
++    "offline_tests": "298/298 PASS",
++    "local_model_acceptance": "PASS",
++    "installation": "PASS",
++    "runtime_preservation": "PASS",
++    "echo_readonly_preflight": "PASS",
++    "same_task_id": "echo-baseline-reconciliation-20260801-production-facts",
++    "understand_attempts": 1,
++    "checkpointed_chunks": 49,
++    "fact_count": 207,
++    "phase": "DECIDE",
++    "request_bytes": 14851,
++    "request_max_bytes": 14336,
++    "excess_bytes": 515,
++    "request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
++    "provider_transport_started": false,
++    "contract_created": false,
++    "echo_modified": false,
++    "classification": "EXACT_OWNER_SUCCESS_CRITERIA_DUPLICATED_IN_USER_PAYLOAD_AND_CLOSED_SCHEMA"
++  },
++  "gate4_decision_packet_compaction_replay": {
++    "replay_file": "GATE4_DECISION_DUPLICATED_SUCCESS_REAL_EVIDENCE_REPLAY.json",
++    "failed_request_bytes": 14851,
++    "failed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
++    "corrected_request_bytes": 12981,
++    "corrected_request_sha256": "0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287",
++    "remaining_margin_bytes": 1355,
++    "boundary_raised": false,
++    "owner_criteria_preserved_once_in_closed_schema": true,
++    "validation_still_requires_exact_owner_set": true
++  },
++  "owner_primary_progress_requirement": {
++    "style": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
++    "shows": "physical project actions, protected state, before/after intent, safe stops, remaining work",
++    "hides_from_primary_view": "raw test names, engine internals, token/event counters, source dumps, hidden reasoning",
++    "technical_evidence_preserved_separately": true,
++    "raw_session_log": "acceptance-logs/construction-site-<timestamp>.log",
++    "structured_live_log": "runtime/live/baseline-live-<timestamp>.jsonl"
++  }
++}
+--- a/W7/README.md
++++ b/W7/README.md
+@@ -1,28 +1,46 @@
+-# AI Engineering Workspace V7 — Gate 4 Post-Rejection DECIDE Recovery + Live Workbench Candidate
++# AI Engineering Workspace V7 — Gate 4 Decision-Packet Compaction + Construction-Site View
+ 
+ Local-only, evidence-first engineering controller for Echo Music.
+ 
+-## Latest real owner result
++Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PACKET-COMPACTION-AND-CONSTRUCTION-SITE-VIEW-CANDIDATE-20260802`
+ 
+-The previous run passed 292/292 tests, both real Ollama probes, transactional installation,
+-runtime preservation, and Echo read-only preflight. It successfully archived the exact unsafe
+-contract, then failed safely because the immediate DECIDE resume reused the rejected
+-`decision.json` containing the known truncated success criterion. Echo Music was not modified.
++## Latest exact owner result
+ 
+-This release quarantines the complete stale DECIDE transaction, preserves the same task, 49
+-checkpoints and 207 facts, and forces a new decision/provider transaction. It also adds a Live
+-Workbench so the owner can watch phases, engines, model-stream progress, exact target handling,
+-review and contract sealing without seeing code or hidden reasoning.
++The previous owner run proved that post-rejection recovery worked and preserved the same durable task:
+ 
+-Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-POST-REJECTION-DECIDE-RECOVERY-AND-LIVE-WORKBENCH-CANDIDATE-20260802`
++- 304/304 Windows tests passed;
++- both real local Ollama probes passed;
++- transactional installation and runtime preservation passed;
++- Echo read-only preflight passed;
++- the stale rejected DECIDE transaction was quarantined;
++- UNDERSTAND remained attempt 1 with 49 checkpoints and 207 facts;
++- Echo Music remained untouched.
+ 
+-## Permanent continuity documentation
++Fresh DECIDE then stopped before transport because the exact 11 owner success criteria were serialized twice—once in the user payload and once in the closed response schema. The request was 14,851 bytes against the 14,336-byte boundary.
+ 
+-This release includes detailed Gate 1–8, Workspace-file, release/failure, Echo Phase
+-1–10, source, conflict, governance and current-state records. A complete Echo documentation
+-draft maps all 1,271 files collected from the owner repository. The draft stays inside
+-Workspace until Gate 5 closes; it must be added to Echo later as a separate documentation-only
+-task so the protected baseline is not invalidated.
++## Current correction
++
++The complete owner success criteria remain exactly once in the closed response schema. The user payload now carries only their count and a rule to copy every exact schema criterion once. Exact replay:
++
++- failed request: 14,851 bytes / SHA-256 `6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6`;
++- corrected request: 12,981 bytes / SHA-256 `0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287`;
++- unchanged boundary: 14,336 bytes;
++- remaining margin: 1,355 bytes.
++
++The boundary was not widened.
++
++## Construction-site owner view
++
++The main CMD window no longer foregrounds raw test names, model engines, schemas, event counts, stack traces, or JSON. It shows the physical work in plain language:
++
++1. checking the toolbox and rehearsing failures;
++2. waking the local planner and repair worker;
++3. staging and installing a fresh Workspace while preserving the job notebook;
++4. inspecting Echo Music without touching it;
++5. quarantining only failed planning artifacts;
++6. choosing the repair, assembling a safe copy, performing second inspection, and sealing the plan.
++
++Complete technical output is still saved under `acceptance-logs/` and `runtime/live/` for exact diagnosis.
+ 
+ ## Owner action
+ 
+@@ -32,30 +50,14 @@
+ RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
+ ```
+ 
+-The launcher must pass all 298 offline tests and both real local-model probes before
+-transactional installation. It recognizes the already archived exact rejection (or rejects it if still active), quarantines
+-any stale DECIDE transaction, and resumes the same task at DECIDE without repeating UNDERSTAND.
+-
+-Stop again at:
++The launcher must pass the complete Windows safety suite and both real local workers before transactional installation. It then preserves the same task, archives the current `request_too_large` DECIDE failure, resumes directly at DECIDE, and must stop at:
+ 
+ ```text
+ BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL
+ ```
+ 
+-Do not enter an approval phrase until the newly sealed contract is independently collected
+-and reviewed. It must delete MainActivity line 462 only, preserve line 463, carry the full
+-owner success criteria, and contain the grouped device obligation.
++Do not enter an approval phrase. The newly sealed candidate and contract still require independent review proving that MainActivity line 462 alone is removed, line 463 remains, all owner criteria are complete, and grouped device obligations are executable.
+ 
+-## Rejection-loader correction
++## Documentation
+ 
+-The first owner run of the semantic-correction candidate proved one additional Workspace defect: `reject-contract` used the normal execution loader, so the known semantically invalid contract failed semantic validation before exact-hash archival. This release separates seal-only rejection loading from full approval/execution loading. Full semantic validation remains mandatory everywhere except the exact unapproved pre-execution rejection path.
+-
+-The owner launcher must now pass all **298** tests before installation.
+-
+-
+-## Current correction
+-
+-See `docs/GATE4_POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH.md` and
+-`docs/LIVE_WORKBENCH_VIEW.md`. The current launcher can recover either the still-active exact
+-unsafe contract or the already-archived real failure state. Do not approve the next contract
+-until independent review.
++Detailed Workspace Gate 1–8 and Echo Music Phase 1–10 continuity documentation remains included. The complete Echo documentation draft stays inside Workspace until the baseline is clean; it must later enter Echo through a separate documentation-only task.
+--- a/W7/RUN_ECHO_BASELINE_RECONCILIATION.cmd
++++ b/W7/RUN_ECHO_BASELINE_RECONCILIATION.cmd
+@@ -3,17 +3,19 @@
+ cd /d "%~dp0"
+ 
+ set "WORKSPACE_LIVE_VIEW=1"
++set "WORKSPACE_LIVE_STYLE=construction"
+ if not exist "runtime\live" mkdir "runtime\live"
+ for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "LIVE_TS=%%i"
+ set "WORKSPACE_LIVE_LOG=%CD%\runtime\live\baseline-live-%LIVE_TS%.jsonl"
+ 
+ echo ============================================================
+-echo Echo Music verified baseline reconciliation - LIVE WORKBENCH
++echo ECHO MUSIC REPAIR WORKSITE - REAL BASELINE JOB
+ echo ============================================================
+-echo You will see phases, engines, files, checkpoints, model-stream
+-echo progress, hashes, and safety gates. Hidden reasoning is never shown.
+-echo Echo Music remains untouched until exact owner approval.
+-echo Live event log: %WORKSPACE_LIVE_LOG%
++echo Watch the app inspection, repair planning, safe-copy assembly,
++echo second inspection, and owner safety gate in plain language.
++echo Full hashes and technical evidence are saved in the background.
++echo The original app stays locked until exact owner approval.
++echo Worksite evidence log: %WORKSPACE_LIVE_LOG%
+ echo ============================================================
+ echo.
+ 
+@@ -29,5 +31,5 @@
+ if %RC%==11 echo BASELINE_RECONCILIATION: WAITING_FOR_DEVICE_VERIFICATION
+ if %RC%==20 echo BASELINE_RECONCILIATION: BLOCKED_OR_RESUMABLE
+ if %RC%==30 echo BASELINE_RECONCILIATION: FAILED
+-echo Live event log: %WORKSPACE_LIVE_LOG%
++echo Worksite evidence log: %WORKSPACE_LIVE_LOG%
+ exit /b %RC%
+--- a/W7/RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
++++ b/W7/RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
+@@ -2,53 +2,16 @@
+ setlocal EnableExtensions
+ cd /d "%~dp0"
+ 
+-echo ============================================================
+-echo Workspace acceptance, guarded install, and baseline resume
+-echo ============================================================
+-echo.
+-
+-call RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd
+-if errorlevel 1 (
+-    set "FINAL_RC=%ERRORLEVEL%"
+-    echo.
+-    echo ============================================================
+-    echo STOPPED: OWNER ACCEPTANCE OR INSTALLATION FAILED
+-    echo BASELINE RECONCILIATION WAS NOT STARTED
+-    echo ============================================================
+-    goto :finish
+-)
++title Echo Music Engineering Worksite
++python.exe -m workspace.construction_site
++set "FINAL_RC=%ERRORLEVEL%"
+ 
+ echo.
+ echo ============================================================
+-echo OWNER ACCEPTANCE PASSED - RECOVERING THE EXACT REJECTED CONTRACT TRANSACTION
+-echo ============================================================
+-cd /d "C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7"
+-python.exe main.py reject-contract ^
+-  --config "examples\config\workspace.local-ollama.json" ^
+-  --task "echo-baseline-reconciliation-20260801-production-facts" ^
+-  --contract-sha256 "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662" ^
+-  --reason "Independent owner review rejected the exact unsafe contract. If it was already archived, quarantine the stale DECIDE/provider artifacts left by the failed immediate resume, then regenerate DECIDE from preserved UNDERSTAND evidence."
+-if errorlevel 1 (
+-    set "FINAL_RC=%ERRORLEVEL%"
+-    echo.
+-    echo ============================================================
+-    echo STOPPED: EXACT CONTRACT REJECTION OR RECOVERY FAILED
+-    echo BASELINE RECONCILIATION WAS NOT RESUMED
+-    echo ============================================================
+-    goto :finish
+-)
+-
+-echo.
+-echo ============================================================
+-echo EXACT REJECTION BOUNDARY CLEAN - RESUMING THE SAME TASK AT DECIDE
+-echo ============================================================
+-call RUN_ECHO_BASELINE_RECONCILIATION.cmd
+-set "FINAL_RC=%ERRORLEVEL%"
+-
+-:finish
+-echo.
+-echo ============================================================
+-echo SESSION FINISHED - SEND THE FINAL OUTPUT TO CHATGPT
++echo WORKSITE WINDOW FINISHED
++if "%FINAL_RC%"=="10" echo A NEW SEALED PLAN IS WAITING FOR OWNER INSPECTION.
++if "%FINAL_RC%"=="20" echo THE JOB STOPPED SAFELY AND REMAINS RESUMABLE.
++if "%FINAL_RC%"=="30" echo THE JOB FAILED; CHECK THE SAVED TECHNICAL SESSION LOG.
+ echo ============================================================
+ pause
+ exit /b %FINAL_RC%
+--- a/W7/WORKSPACE_STATUS.json
++++ b/W7/WORKSPACE_STATUS.json
+@@ -6,8 +6,8 @@
+     "implementation": "qwen3.5:9b-q4_K_M"
+   },
+   "construction_compileall": "PASS",
+-  "construction_output_sha256": "9d194e54124d018cf8d31964f0d5296ba743ecf91b3be89d0effc5652a7968f9",
+-  "construction_test_duration_seconds": 53.108,
++  "construction_output_sha256": "298edab2bfba5f241f11b5ba14c5e87b97f0d184b35fb2a7125a2ffb7a0ba5b4",
++  "construction_test_duration_seconds": 49.741,
+   "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+   "decision_limits": {
+     "max_selected_facts": 24,
+@@ -20,7 +20,17 @@
+       "claim"
+     ],
+     "format_schema_duplicated_in_prompt": false,
+-    "think": false
++    "think": false,
++    "real_failed_request_bytes": 14851,
++    "real_failed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
++    "corrected_request_bytes": 12981,
++    "corrected_request_sha256": "0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287",
++    "remaining_margin_bytes": 1355,
++    "owner_success_criteria_duplicated_in_user_payload": false,
++    "owner_success_criteria_exact_once_in_response_schema": true,
++    "owner_success_criteria_user_payload_copy": false,
++    "owner_success_criteria_closed_schema_copy": true,
++    "boundary_raised": false
+   },
+   "decision_protocol": {
+     "blocked_requires_nonempty_blockers": true,
+@@ -41,26 +51,26 @@
+     "num_predict": 1024
+   },
+   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+-  "gate4": "POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH_CANDIDATE",
++  "gate4": "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_VIEW_CANDIDATE",
+   "gate4_echo_mutation": false,
+-  "gate4_root_cause": "EXACT_REJECTION_SUCCEEDED_BUT_STALE_REJECTED_DECIDE_ARTIFACTS_REMAINED_ACTIVE_AND_WERE_REVALIDATED",
++  "gate4_root_cause": "EXACT_OWNER_SUCCESS_CRITERIA_WERE_SERIALIZED_TWICE_AND_REAL_DECIDE_REQUEST_EXCEEDED_14_KIB_BY_515_BYTES",
+   "goal_achieved_for_release": false,
+-  "next_gate": "Run the single-session owner launcher; recover the already archived rejection, quarantine stale DECIDE artifacts, show Live Workbench, regenerate a safe contract, and stop for independent review.",
+-  "offline_acceptance": "OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED_298_TESTS",
+-  "offline_test_count": 298,
+-  "owner_windows_acceptance": "PENDING; CONSTRUCTION 298/298 PASS ACROSS 19 ISOLATED MODULES",
++  "next_gate": "Run the construction-site owner launcher; quarantine the real request-too-large DECIDE transaction; resume the same task at DECIDE; regenerate a safe contract; stop for independent review.",
++  "offline_acceptance": "CONSTRUCTION_304_OF_304_PASS; OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED",
++  "offline_test_count": 304,
++  "owner_windows_acceptance": "PENDING OWNER RUN OF THIS EXACT SEALED RELEASE",
+   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+-  "progress_reporting": "LIVE_WORKBENCH_PHASE_ENGINE_TARGET_MODEL_STREAM_HASH_AND_SAFETY_EVENTS_PLUS_JSONL; NO_HIDDEN_REASONING",
++  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_PRIMARY_VIEW_PLUS_FULL_RAW_SESSION_AND_JSONL_EVIDENCE; NO_HIDDEN_REASONING",
+   "provider_deadlines": {
+     "connect_seconds": 30,
+     "first_byte_seconds": 900,
+     "idle_seconds": 400,
+     "wall_seconds": 1200
+   },
+-  "real_evidence_replay": "GATE4_POST_REJECTION_STALE_DECIDE_REAL_EVIDENCE_REPLAY.json",
+-  "reason": "Owner run archived the exact unsafe contract and preserved Echo/runtime, then immediate DECIDE resume reused stale decision.json and blocked its truncated owner criterion.",
+-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-POST-REJECTION-DECIDE-RECOVERY-AND-LIVE-WORKBENCH-CANDIDATE-20260802",
+-  "release_status": "GATE4_POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH_CANDIDATE",
++  "real_evidence_replay": "GATE4_DECISION_DUPLICATED_SUCCESS_REAL_EVIDENCE_REPLAY.json",
++  "reason": "Real owner run resumed the same task and blocked before transport because the exact success criteria appeared in both the user payload and closed response schema, producing 14,851 bytes against a 14,336-byte boundary.",
++  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PACKET-COMPACTION-AND-CONSTRUCTION-SITE-VIEW-CANDIDATE-20260802",
++  "release_status": "GATE4_DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_VIEW_CANDIDATE",
+   "runtime_preservation": {
+     "mismatch_restores_previous_installation": true,
+     "relative_path_size_sha256_fingerprint": true,
+@@ -135,12 +145,46 @@
+   },
+   "live_workbench": {
+     "launcher_enabled": true,
+-    "console_events": true,
++    "primary_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
++    "shows_physical_project_actions": true,
++    "raw_test_names_primary": false,
++    "model_names_and_event_counts_primary": false,
++    "full_technical_session_log": true,
+     "jsonl_log_under_runtime_live": true,
+-    "model_stream_event_count": true,
+-    "response_bytes_and_elapsed": true,
+-    "target_and_phase_milestones": true,
++    "truthful_heartbeat_without_fake_percentage": true,
+     "hidden_reasoning_exposed": false,
+     "progress_failure_changes_verdict": false
++  },
++  "gate4_status": "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_PENDING_OWNER_RUN",
++  "latest_blocker": "Corrected in construction: the 14,851-byte DECIDE packet duplicated owner success criteria. The exact replay is now 12,981 bytes under the unchanged 14,336-byte boundary.",
++  "next_authorized_action": "Run the construction-site owner launcher; do not approve any generated contract until independent review.",
++  "construction_site_view": {
++    "primary_owner_window": "plain-language physical work stages",
++    "stages": [
++      "safety-rail rehearsal",
++      "local-worker practice",
++      "staged toolbox installation",
++      "read-only app inspection",
++      "failed-draft quarantine",
++      "real planning and safe candidate assembly"
++    ],
++    "shows": [
++      "what is being handled",
++      "what is protected",
++      "what changed",
++      "what did not change",
++      "why work stopped",
++      "what remains"
++    ],
++    "suppresses_from_primary_view": [
++      "individual test names",
++      "model names and stream counters",
++      "raw JSON",
++      "source dumps",
++      "hidden reasoning"
++    ],
++    "full_raw_log": "acceptance-logs/construction-site-<timestamp>.log",
++    "structured_event_log": "runtime/live/baseline-live-<timestamp>.jsonl",
++    "observational_only": true
+   }
+-}+}
+--- a/W7/docs/CONSTRUCTION_RECORD.md
++++ b/W7/docs/CONSTRUCTION_RECORD.md
+@@ -157,3 +157,11 @@
+   - launcher activation and provider stream instrumentation.
+ - Echo Music source: not modified.
+ - Owner Windows acceptance and both real Ollama probes remain required before installation.
++
++## Gate 4 decision-packet compaction and construction-site view
++
++The real owner run of the post-rejection recovery candidate passed 298/298 Windows tests, both real local-model probes, transactional installation, runtime preservation, and Echo read-only preflight. It quarantined the stale rejected DECIDE transaction and preserved UNDERSTAND attempt 1, 49 checkpoints, and 207 facts. Fresh DECIDE then blocked before transport because the exact owner success criteria were serialized in both the user payload and the closed response schema: 14,851 bytes against a 14,336-byte boundary, SHA-256 `6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6`.
++
++The correction removes only the duplicate user-payload strings. The exact criteria remain once in the schema, independently validated after response. Exact replay produces 12,981 bytes, SHA-256 `0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287`, leaving 1,355 bytes without widening the boundary.
++
++The owner launcher is also replaced by one construction-site session that filters raw technical output into concrete project actions while preserving complete logs. Echo Music was not accessed or modified during construction.
+--- a/W7/docs/CURRENT_OPERATIONAL_HANDOFF.md
++++ b/W7/docs/CURRENT_OPERATIONAL_HANDOFF.md
+@@ -3,40 +3,56 @@
+ ## Authoritative status
+ 
+ - Workspace Gates 1–3: closed.
+-- Gate 4: unsafe contract identified; rejection-boundary correction release pending owner acceptance.
++- Gate 4: real DECIDE request-capacity correction pending owner run.
+ - Gates 5–8: not started.
+-- Echo Phase 7: runtime/documentation milestone closed, but its verified dirty/untracked implementation state still requires one safe baseline reconciliation commit.
++- Echo Phase 7: closed milestone; its verified dirty/untracked bytes still require one safe baseline reconciliation commit.
+ - Echo Phase 8: blocked.
+ 
+ ## Protected task
+ 
+ - Task: `echo-baseline-reconciliation-20260801-production-facts`
+-- Installed pre-correction state: `EXECUTE` / `READY_FOR_OWNER_APPROVAL`
+-- Checkpoints: 49
+-- Facts: 207
+-- Bad contract: `a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662`
++- Current phase: `DECIDE`
++- Current failure: `request_too_large`
++- UNDERSTAND attempt: 1
++- DECIDE attempts observed: 6
++- Preserved checkpoints: 49
++- Preserved facts: 207
++- Rejected contract: `a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662`
+ - Required Git HEAD: `3ff05fc21552aec3d044fc2ef84c75a1588fb70d`
+ - Required status SHA-256: `1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9`
++- Approval: none
++- Completed side effects: none
++- Echo mutation by Workspace: none
+ 
+ ## Exact blocker
+ 
+-The bad contract removes MainActivity.kt lines 462 and 463. Only line 462 is the temporary diagnostic. Line 463 is structural. Its goal list also contains a truncated duplicate and its device plan cannot prove the owner criterion.
++The fresh real DECIDE request was 14,851 bytes while the preserved safety boundary is 14,336 bytes. Exact SHA-256: `6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6`.
++
++The owner success criteria were duplicated in both the decision user payload and the closed response schema. The schema already carries the complete exact strings and is the authoritative output restriction.
++
++## Correction
++
++- Remove the duplicate user-payload success strings.
++- Preserve all 11 exact criteria once in the closed response schema.
++- Send their count and an exact-copy rule in the compact user payload.
++- Corrected exact projection: 12,981 bytes.
++- Remaining boundary margin: 1,355 bytes.
++- Do not increase the request boundary.
++
++## Owner presentation requirement
++
++The primary console is a plain-language construction-site view. Raw test names, model identifiers, JSON, stack traces, event counts, and byte telemetry remain in background logs rather than the main owner experience.
+ 
+ ## Single next authorized action
+ 
+-From a fresh extraction of this release, run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd`. It must pass the complete offline suite and real local-model probes, install transactionally, preserve runtime, reject/archive the exact bad contract, resume the same task at DECIDE and stop at a new `READY_FOR_OWNER_APPROVAL`.
++Run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from a fresh extraction. It must:
+ 
+-Do not type an approval phrase until the new contract is independently collected and reviewed.
++1. pass complete Windows acceptance;
++2. pass both real local workers;
++3. install transactionally and preserve runtime;
++4. inspect Echo read-only;
++5. quarantine the current failed DECIDE transaction using the existing exact rejection receipt;
++6. resume the same task at DECIDE without rerunning UNDERSTAND;
++7. stop at a newly sealed `READY_FOR_OWNER_APPROVAL` contract.
+ 
+-## Latest rejection-path correction
+-
+-The first semantic-correction owner run did not archive the unsafe contract because the rejection command used the normal semantic loader. The current release corrects only that boundary. The installed task remains unapproved and must still contain the exact unsafe contract hash before the launcher runs. The next run must archive it, reopen the same task at DECIDE, regenerate a safe contract and stop at `READY_FOR_OWNER_APPROVAL`.
+-
+-
+-## 2026-08-02 post-rejection owner result
+-
+-The exact unsafe contract is now archived. The immediate resume failed because stale rejected
+-`decision.json` remained active. Current safe state: same task at DECIDE, UNDERSTAND complete,
+-49 checkpoints, 207 facts, no contract, no approval, no side effects, Echo unchanged. The next
+-release must quarantine the stale DECIDE transaction and generate a fresh decision. Live
+-Workbench is enabled for the next owner run.
++Do not type an approval phrase until the new contract and candidate are independently collected and reviewed.
+--- a/W7/docs/GATE4_DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_VIEW.md
++++ b/W7/docs/GATE4_DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_VIEW.md
+@@ -0,0 +1,119 @@
++# Gate 4 Decision-Packet Compaction and Construction-Site View
++
++Date: 2026-08-02  
++Status: construction candidate; owner Windows acceptance and same-task runtime resume required.  
++Echo Music mutation during construction: none.
++
++## Exact real failure
++
++The post-rejection recovery worked correctly:
++
++- 298/298 Windows tests passed.
++- Both real local Ollama models passed.
++- Transactional installation passed.
++- Runtime preservation passed.
++- Echo read-only preflight passed.
++- The failed DECIDE transaction was quarantined.
++- The same durable task resumed at DECIDE.
++- UNDERSTAND remained attempt 1 with 49 checkpoints and 207 facts.
++
++The fresh DECIDE request then stopped before transport:
++
++- request bytes: `14,851`
++- configured boundary: `14,336`
++- excess: `515`
++- request SHA-256: `6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6`
++- failure: `request_too_large`
++- Echo mutation: none
++
++## Proven cause
++
++The exact owner success criteria were serialized twice in one decision transaction:
++
++1. once in the user payload under `success`;
++2. once in the closed Ollama response schema as the exact enum for `goal_achieved_condition`.
++
++The schema copy is the authoritative safety boundary because it restricts output to the exact owner strings. The second user-payload copy added 2,031 serialized characters and pushed the otherwise bounded request over the 14-KiB transport boundary.
++
++This was not a model-capacity failure, evidence explosion, or reason to increase the boundary. The request was blocked before reaching Ollama.
++
++## Smallest correction
++
++`decision_prompt_payload` no longer duplicates the full success strings. It now sends only:
++
++- `owner_success_criteria_in_schema: true`
++- `owner_success_criteria_count: 11`
++- a rule requiring every exact schema criterion once without paraphrase.
++
++The complete owner criteria remain present once in the closed response schema and remain independently checked by `_validate_decision`.
++
++Exact replay after correction:
++
++- corrected request bytes: `12,981`
++- unchanged boundary: `14,336`
++- remaining margin: `1,355`
++- corrected request SHA-256: `0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287`
++
++The boundary was not widened.
++
++## Construction-Site owner view
++
++The earlier Live Workbench still foregrounded test module names, engine names, event counts, bytes, and model telemetry. That is useful evidence but not a watchable explanation of the work.
++
++The new owner launcher enters one plain-language construction-site session. The main window shows:
++
++1. checking the toolbox and rehearsing safety failures;
++2. waking the local planner and repair worker;
++3. testing a fresh Workspace copy in a staging area;
++4. inspecting Echo Music without touching it;
++5. quarantining only the failed planning draft;
++6. drawing the real repair plan, assembling a safe copy, second inspection, and contract sealing.
++
++Concrete messages describe what is being protected, moved, copied, rejected, assembled, inspected, or sealed. Raw test names, JSON, model names, token/event counts, stack traces, and source code are not the primary display.
++
++All technical output is still preserved in:
++
++- `acceptance-logs/construction-site-<timestamp>.log`
++- `runtime/live/baseline-live-<timestamp>.jsonl`
++- the ordinary acceptance/provider/task evidence folders.
++
++The visual layer cannot alter a verdict. If display or optional live logging fails, deterministic state and receipts remain authoritative.
++
++## Same-task recovery
++
++The owner launcher uses the existing exact rejected-contract receipt to quarantine the latest `request_too_large` DECIDE transaction. It preserves:
++
++- task ID `echo-baseline-reconciliation-20260801-production-facts`;
++- 49 UNDERSTAND checkpoints;
++- 207 validated facts;
++- current Echo Git identity;
++- all four guarded file hashes;
++- rejection archives and prior recovery evidence.
++
++It then resumes directly at DECIDE. It does not create a replacement task or rerun UNDERSTAND.
++
++## Required owner result
++
++The candidate is successful only when the owner run proves:
++
++- complete Windows acceptance passes;
++- both real local-model probes pass;
++- installation and runtime preservation pass;
++- read-only Echo preflight passes;
++- the capacity-failure DECIDE artifacts are quarantined;
++- the exact corrected request remains within 14,336 bytes;
++- the same task produces a fresh safe candidate and contract;
++- the run stops at `BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL`;
++- Echo Music remains untouched before approval.
++
++The new contract still requires independent review before any approval phrase is entered.
++
++## Construction verification
++
++- Python compilation: PASS.
++- Isolated offline modules: 20/20 PASS.
++- Total tests: 304/304 PASS.
++- Exact failure replay: PASS.
++- Plain-language construction-site output tests: PASS.
++- Full technical raw-log preservation tests: PASS.
++- Owner Windows acceptance and real same-task resume remain required.
+--- a/W7/docs/LIVE_WORKBENCH_VIEW.md
++++ b/W7/docs/LIVE_WORKBENCH_VIEW.md
+@@ -1,31 +1,76 @@
+-# Live Workbench View
++# Construction-Site Workbench View
+ 
+-The Live Workbench is an owner-facing observability layer for long Workspace operations.
++The owner-facing view exists to make the engineering job watchable without requiring coding knowledge.
+ 
+-## What it shows
++## Primary question answered
+ 
+-- six-phase lifecycle transitions;
+-- task and attempt identity;
+-- evidence/checkpoint/fact counts;
+-- local model, route purpose, request bytes, streamed event count, response bytes, and elapsed time;
+-- exact target paths and controller action mode;
+-- candidate, review, contract, build, device, evaluation, rollback, and owner-gate milestones;
+-- typed blockers and durable log location.
++The main window answers: **What is physically happening to Echo Music and the Workspace right now?**
+ 
+-## What it never shows
++It shows concrete actions such as:
+ 
+-- hidden reasoning or chain-of-thought;
+-- raw source code unless a separate evidence artifact is intentionally opened;
+-- unvalidated provider prose;
+-- secrets or credentials;
++- inspecting the existing app;
++- reusing completed evidence;
++- locking the original repository;
++- selecting the smallest repair;
++- keeping verified files byte-for-byte;
++- preparing one tiny edit in a safe copy;
++- comparing before and after with a second inspector;
++- sealing the plan;
++- removing an old APK before a future build;
++- compiling and packaging a fresh APK;
++- installing it on the exact phone;
++- checking artwork, Dolby playback, Collector Mode, Online Home, crashes, and ANRs;
++- restoring settings or rolling back when a gate fails;
++- packing final evidence.
++
++## Main-screen rules
++
++The main screen prioritizes:
++
++- what object is being handled;
++- what is being protected;
++- what changed;
++- what did not change;
++- why the Workspace paused;
++- what remains before the next safety gate.
++
++It does not foreground:
++
++- Python test names;
++- raw counters such as `9 tests passed`;
++- engine/provider identifiers;
++- schemas, tokens, event counts, or byte telemetry;
++- source dumps;
++- stack traces;
++- hidden model reasoning;
+ - fabricated percentages or guessed completion times.
++
++## Two-layer evidence model
++
++### Layer 1 — Construction-site console
++
++Plain-language stages and periodic truthful heartbeats. No fake progress percentage is used when the remaining duration is unknown.
++
++### Layer 2 — Technical evidence
++
++Complete raw output remains available for exact diagnosis:
++
++- `acceptance-logs/construction-site-<timestamp>.log`
++- individual acceptance logs;
++- provider requests/responses;
++- task state and receipts;
++- `runtime/live/*.jsonl`.
++
++The technical layer remains authoritative. The visual layer is observational and cannot turn a failure into a pass.
+ 
+ ## Activation
+ 
+-`RUN_ECHO_BASELINE_RECONCILIATION.cmd` sets `WORKSPACE_LIVE_VIEW=1` and a timestamped
+-`WORKSPACE_LIVE_LOG` path. Console events are concise. The same structured events are appended
+-to JSONL in `runtime/live/`.
++`RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` launches `workspace.construction_site`.
+ 
+-Progress output is non-authoritative: failure to write the optional live log does not alter the
+-engineering verdict. Durable state, receipts, hashes, contracts, and evidence bundles remain the
+-authoritative record.
++`RUN_ECHO_BASELINE_RECONCILIATION.cmd` sets:
++
++- `WORKSPACE_LIVE_VIEW=1`
++- `WORKSPACE_LIVE_STYLE=construction`
++- a timestamped `WORKSPACE_LIVE_LOG`.
++
++The same lower-level event system can still use its concise technical format when construction style is not enabled.
+--- a/W7/docs/OPERATIONS.md
++++ b/W7/docs/OPERATIONS.md
+@@ -102,8 +102,18 @@
+ The launcher starts reconciliation only after owner acceptance and installation succeed. A valid cross-install resume prints `RUNTIME_PRESERVATION: PASS`. For the current Gate 4 task, any new `[UNDERSTAND] model facts started:` line after installation indicates checkpoint preservation failed and the run must be stopped.
+ 
+ 
+-## Live Workbench
++## Construction-site owner view
+ 
+-The Echo baseline launcher enables `WORKSPACE_LIVE_VIEW=1` and writes a timestamped JSONL log
+-under `runtime/live/`. It displays phase, model-stream, target, checkpoint, review, contract and
+-safety events without exposing hidden reasoning or raw source content.
++Run the single guarded launcher:
++
++```bat
++RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
++```
++
++The main window deliberately hides individual test names, model identities, token/event counters, raw JSON and source dumps. It presents the physical engineering job in plain language: rehearsing safety rails, waking local workers, staging a fresh toolbox, inspecting Echo Music read-only, quarantining the failed draft, reusing the completed inspection, drawing the smallest plan, assembling a safe copy, performing an independent comparison and sealing the plan.
++
++Full technical output is retained at `acceptance-logs/construction-site-<timestamp>.log`. Truthful structured events are retained under `runtime/live/`. The display never invents percentages, never exposes hidden reasoning and cannot change the engineering verdict.
++
++## Current Gate 4 decision-packet correction
++
++The prior owner run safely blocked before Ollama because the exact owner success criteria appeared twice in the request, producing 14,851 bytes against the unchanged 14,336-byte safety envelope. This release keeps those criteria once in the closed schema and reproduces the exact packet at 12,981 bytes. Run only the one-session construction-site launcher above. Stop at `READY_FOR_OWNER_APPROVAL`; do not approve until the new contract and candidate are independently inspected.
+--- a/W7/docs/WORKSPACE_GATE_1_8_DETAILED_LEDGER.md
++++ b/W7/docs/WORKSPACE_GATE_1_8_DETAILED_LEDGER.md
+@@ -138,6 +138,9 @@
+ 
+ ### Exit/current evidence
+ The prior contract reached READY_FOR_OWNER_APPROVAL but was rejected because target-002 removed line 463. This release adds exact diagnostic-line semantics, exact owner criteria, complete controller device obligations and exact contract rejection/resume.
++
++### Owner-visible construction-site requirement
++The main owner window must describe concrete project work rather than internal test suites or model telemetry. It shows what is being inspected, protected, copied, edited, reviewed, built, installed and verified; what remains untouched; and why any stop is safe. Individual test names, raw JSON, model stream counters and source dumps remain in the technical log. The view is observational only and can never alter a verdict.
+ 
+ ### Gate-4 failure chronology retained
+ 
+@@ -154,6 +157,9 @@
+ 11. Implementation accepted `file_path` and transformed missing `path` into blank.
+ 12. Implementation prompts exactly exhausted 8,192 context tokens.
+ 13. The bounded line-edit contract still allowed a 462–463 destructive range; independent owner review caught it before approval.
++14. Exact contract rejection succeeded, but the post-rejection run reused the stale truncated DECIDE transaction; recovery now quarantines the entire failed planning transaction while preserving UNDERSTAND.
++15. The fresh real DECIDE packet was 14,851 bytes against a 14,336-byte boundary because eleven owner success criteria were duplicated in both the user message and closed response schema. The correction preserves them once in the schema, replays the exact packet at 12,981 bytes, and does not raise the boundary.
++16. The owner-facing window exposed test and engine telemetry rather than visible project work. Gate 4 now requires a plain-language construction-site view showing inspection, protection, planning, safe-copy assembly, independent review, sealing and safe-stop reasons while full technical evidence remains separate.
+ 
+ ## Gate 5 — Real baseline execution and clean closure
+ **Status:** `NOT_STARTED`
+--- a/W7/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md
++++ b/W7/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md
+@@ -50,3 +50,21 @@
+ - Echo mutation: none.
+ - Correction: full DECIDE transaction archival/removal, exact prior-rejection recovery, and
+   truthful Live Workbench observability.
++
++## 2026-08-02 — Decision packet duplication and owner-view correction
++
++- Real result before correction: owner acceptance/install/recovery passed; fresh DECIDE blocked before model transport at 14,851 bytes versus 14,336.
++- Exact cause: all 11 owner success strings appeared in both user payload and response schema.
++- Correction: retain exact strings once in schema; user payload carries count and exact-copy rule.
++- Corrected replay: 12,981 bytes; 1,355-byte margin; boundary unchanged.
++- Owner-experience correction: one plain-language construction-site session now describes the physical work while complete technical output remains logged.
++- Echo mutation: none.
++- Same-task preservation: required.
++
++## Gate 4 decision-packet compaction and construction-site owner view
++
++- Owner run passed 298 tests, both local models, transactional installation, runtime preservation and read-only preflight, then safely blocked before provider transport at 14,851 bytes versus 14,336.
++- Exact evidence SHA-256: `0a269132b377b96fa829218241b8f98333def7083b2ad68507deb642973e8f70`.
++- Removed only the duplicate user-payload copy of exact owner success criteria; schema copy and exact-set validation remain mandatory.
++- Added the construction-site primary view and separate complete technical evidence logs.
++- Construction verification: 304/304 tests PASS.
+--- a/W7/docs/context/current_state.json
++++ b/W7/docs/context/current_state.json
+@@ -6,7 +6,7 @@
+       "1": "CLOSED",
+       "2": "CLOSED",
+       "3": "CLOSED",
+-      "4": "POST_REJECTION_DECIDE_RECOVERY_PENDING_OWNER_RUN",
++      "4": "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_PENDING_OWNER_RUN",
+       "5": "NOT_STARTED",
+       "6": "NOT_STARTED",
+       "7": "NOT_STARTED",
+@@ -16,7 +16,22 @@
+     "preserved_checkpoints": 49,
+     "preserved_facts": 207,
+     "bad_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+-    "next_action": "owner acceptance/install; exact prior-rejection recovery; stale DECIDE quarantine; same-task fresh DECIDE; independent contract review"
++    "next_action": "owner construction-site acceptance/install; quarantine request-too-large DECIDE transaction; same-task compact fresh DECIDE; independent contract review",
++    "real_failed_decision_request": {
++      "bytes": 14851,
++      "boundary_bytes": 14336,
++      "excess_bytes": 515,
++      "sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6"
++    },
++    "corrected_decision_projection": {
++      "bytes": 12981,
++      "boundary_bytes": 14336,
++      "margin_bytes": 1355,
++      "sha256": "0cba423ce958ba074038d56fdf78403ffc1623b89eb57aef27f8738bea2c9287"
++    },
++    "construction_test_count": 304,
++    "construction_test_status": "PASS",
++    "primary_progress_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE"
+   },
+   "echo": {
+     "phase7": "CLOSED_GOAL_ACHIEVED_MILESTONE",
+@@ -40,8 +55,8 @@
+     "start Phase 8",
+     "copy Echo draft docs before baseline closure"
+   ],
+-  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-POST-REJECTION-DECIDE-RECOVERY-AND-LIVE-WORKBENCH-CANDIDATE-20260802",
+-  "gate4_status": "POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH_PENDING_OWNER_RUN",
+-  "latest_blocker": "Unsafe contract was archived, but the immediate resume reused stale rejected decision.json and correctly blocked its truncated owner criterion.",
+-  "next_authorized_action": "Run the corrected owner launcher and watch Live Workbench; do not approve any contract."
+-}+  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PACKET-COMPACTION-AND-CONSTRUCTION-SITE-VIEW-CANDIDATE-20260802",
++  "gate4_status": "DECISION_PACKET_COMPACTION_CORRECTED_PENDING_OWNER_RUN",
++  "latest_blocker": "The last real run safely blocked at DECIDE because its planning packet was 14,851 bytes versus 14,336. Construction removes only the duplicate success-criteria payload copy; exact replay is 12,981 bytes.",
++  "next_authorized_action": "Run RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd from this release and watch the plain-language construction-site view. Do not approve the resulting contract."
++}
+--- a/W7/docs/context/gate_matrix.json
++++ b/W7/docs/context/gate_matrix.json
+@@ -50,7 +50,7 @@
+   {
+     "gate": "Gate 4",
+     "title": "Real Echo baseline contract",
+-    "status": "REOPENED_AT_DECIDE_FOR_CORRECTION",
++    "status": "REOPENED_AT_DECIDE_CORRECTION_BUILT_PENDING_OWNER_RUN",
+     "objective": "Use the same durable Echo baseline task to gather complete evidence, decide exact targets, materialize a safe candidate and stop before mutation for owner review.",
+     "principal_files": [
+       "workspace/evidence.py",
+@@ -59,7 +59,9 @@
+       "workspace/orchestrator.py",
+       "workspace/contracts.py",
+       "RUN_ECHO_BASELINE_RECONCILIATION.cmd",
+-      "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd"
++      "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd",
++      "workspace/construction_site.py",
++      "workspace/live_progress.py"
+     ]
+   },
+   {
+@@ -112,4 +114,4 @@
+       "RELEASE_MANIFEST.json"
+     ]
+   }
+-]+]
+--- a/W7/tests/test_configuration_release_init.py
++++ b/W7/tests/test_configuration_release_init.py
+@@ -290,14 +290,18 @@
+     def test_single_session_launcher_gates_install_before_baseline_resume(self):
+         release_root = Path(__file__).resolve().parents[1]
+         launcher = (release_root / "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd").read_text(encoding="ascii")
+-        self.assertIn("RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd", launcher)
+-        self.assertIn("if errorlevel 1", launcher)
+-        self.assertIn("BASELINE RECONCILIATION WAS NOT STARTED", launcher)
+-        self.assertIn("RUN_ECHO_BASELINE_RECONCILIATION.cmd", launcher)
+-        self.assertLess(
+-            launcher.index("RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd"),
+-            launcher.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"),
+-        )
++        session = (release_root / "workspace" / "construction_site.py").read_text(encoding="utf-8")
++        self.assertIn("workspace.construction_site", launcher)
++        self.assertIn("RUN_OFFLINE_ACCEPTANCE.cmd", session)
++        self.assertIn("RUN_LOCAL_MODEL_ACCEPTANCE.cmd", session)
++        self.assertIn("INSTALL_WORKSPACE_V7.ps1", session)
++        self.assertIn("RUN_ECHO_PREFLIGHT.cmd", session)
++        self.assertIn("reject-contract", session)
++        self.assertIn("RUN_ECHO_BASELINE_RECONCILIATION.cmd", session)
++        self.assertLess(session.index("RUN_OFFLINE_ACCEPTANCE.cmd"), session.index("RUN_LOCAL_MODEL_ACCEPTANCE.cmd"))
++        self.assertLess(session.index("RUN_LOCAL_MODEL_ACCEPTANCE.cmd"), session.index("INSTALL_WORKSPACE_V7.ps1"))
++        self.assertLess(session.index("INSTALL_WORKSPACE_V7.ps1"), session.index("RUN_ECHO_PREFLIGHT.cmd"))
++        self.assertLess(session.index("reject-contract"), session.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
+         self.assertIn("pause", launcher.casefold())
+ 
+     def test_baseline_orchestrator_reports_fact_progress(self):
+@@ -313,10 +317,11 @@
+         release_root = Path(__file__).resolve().parents[1]
+         launcher = (release_root / "RUN_ECHO_BASELINE_RECONCILIATION.cmd").read_text(encoding="ascii")
+         self.assertIn('set "WORKSPACE_LIVE_VIEW=1"', launcher)
++        self.assertIn('set "WORKSPACE_LIVE_STYLE=construction"', launcher)
+         self.assertIn("WORKSPACE_LIVE_LOG", launcher)
+-        self.assertIn("LIVE WORKBENCH", launcher)
+-        self.assertIn("Hidden reasoning is never shown", launcher)
+-        self.assertIn("Echo Music remains untouched until exact owner approval", launcher)
++        self.assertIn("REPAIR WORKSITE", launcher)
++        self.assertIn("plain language", launcher)
++        self.assertIn("original app stays locked until exact owner approval", launcher)
+ 
+     def test_live_progress_module_is_shipped_and_provider_stream_is_instrumented(self):
+         release_root = Path(__file__).resolve().parents[1]
+@@ -456,18 +461,18 @@
+         missing = [item for item in required if not (release_root / item).is_file()]
+         self.assertEqual(missing, [])
+         current = json.loads((release_root / "docs/context/current_state.json").read_text())
+-        self.assertEqual(current["workspace"]["gates"]["4"], "POST_REJECTION_DECIDE_RECOVERY_PENDING_OWNER_RUN")
++        self.assertEqual(current["workspace"]["gates"]["4"], "DECISION_PACKET_COMPACTION_AND_CONSTRUCTION_SITE_PENDING_OWNER_RUN")
+         echo_map = json.loads((release_root / "docs/echo-draft/context/file_map.json").read_text())
+         self.assertGreaterEqual(len(echo_map), 1200)
+ 
+     def test_single_session_launcher_rejects_exact_unsafe_contract_before_resume(self):
+         release_root = Path(__file__).resolve().parents[1]
+-        launcher = (release_root / "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd").read_text(encoding="ascii")
++        session = (release_root / "workspace" / "construction_site.py").read_text(encoding="utf-8")
+         unsafe_hash = "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662"
+-        self.assertIn("reject-contract", launcher)
+-        self.assertIn(unsafe_hash, launcher)
+-        self.assertIn("EXACT CONTRACT REJECTION OR RECOVERY FAILED", launcher)
+-        self.assertLess(launcher.index("reject-contract"), launcher.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
++        self.assertIn("reject-contract", session)
++        self.assertIn(unsafe_hash, session)
++        self.assertIn("CLEARING THE FAILED PLANNING DRAFT", session)
++        self.assertLess(session.index("reject-contract"), session.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
+ 
+ 
+     def test_release_unexpected_file_blocks(self):
+--- a/W7/tests/test_construction_site.py
++++ b/W7/tests/test_construction_site.py
+@@ -0,0 +1,45 @@
++from __future__ import annotations
++
++import unittest
++from pathlib import Path
++
++from workspace.construction_site import _friendly_line
++
++
++class ConstructionSiteTests(unittest.TestCase):
++    def test_raw_test_module_is_translated_into_visible_work(self):
++        seen = set()
++        message = _friendly_line("offline", "===== test_build_apk_faults.py =====", seen)
++        self.assertIn("stale, broken, fake", message)
++        self.assertNotIn("test_build_apk_faults", message)
++        self.assertIsNone(_friendly_line("offline", "test_wrong_version_code_blocks ... ok", seen))
++
++    def test_real_model_acceptance_is_explained_without_engine_names(self):
++        seen = set()
++        message = _friendly_line(
++            "models",
++            "[LOCAL_MODEL_ACCEPTANCE] production decision probe started: model=qwen2.5-coder:14b; facts=24",
++            seen,
++        )
++        self.assertIn("real-sized evidence packet", message)
++        self.assertNotIn("qwen", message.casefold())
++        self.assertNotIn("facts=24", message)
++
++    def test_owner_launcher_enters_one_construction_site_session(self):
++        root = Path(__file__).resolve().parents[1]
++        launcher = (root / "RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd").read_text(encoding="ascii")
++        session = (root / "workspace" / "construction_site.py").read_text(encoding="utf-8")
++        self.assertIn("workspace.construction_site", launcher)
++        self.assertIn("pause", launcher.casefold())
++        self.assertNotIn("RUN_OFFLINE_ACCEPTANCE.cmd", launcher)
++        self.assertIn("CHECKING THE TOOLBOX", session)
++        self.assertIn("WAKING THE TWO LOCAL WORKERS", session)
++        self.assertIn("BUILDING A FRESH WORKSPACE TOOLBOX", session)
++        self.assertIn("LOOKING AT THE REAL ECHO MUSIC WORKSITE", session)
++        self.assertIn("CLEARING THE FAILED PLANNING DRAFT", session)
++        self.assertIn("RESUMING THE REAL JOB", session)
++        self.assertIn("Technical session log", session)
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- a/W7/tests/test_live_progress.py
++++ b/W7/tests/test_live_progress.py
+@@ -61,6 +61,61 @@
+         self.assertNotIn("hidden reasoning", text)
+         self.assertIn("bounded line edit", text)
+ 
++    def test_construction_view_hides_model_telemetry_and_shows_physical_work(self):
++        output = io.StringIO()
++        with patch.dict(
++            os.environ,
++            {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_STYLE": "construction"},
++            clear=True,
++        ), patch("workspace.live_progress._LAST_CONSTRUCTION_STAGE", ""), redirect_stdout(output):
++            event(
++                "DECIDE",
++                "bounded evidence loaded",
++                "reusing 49 checkpoints and 207 facts",
++                data={"checkpointed_chunks": 49, "all_fact_count": 207},
++            )
++            model_stream(
++                purpose="decision",
++                model="qwen2.5-coder:14b",
++                elapsed_seconds=65.0,
++                response_bytes=4096,
++                event_count=120,
++            )
++        text = output.getvalue()
++        self.assertIn("DRAWING THE SMALLEST REPAIR PLAN", text)
++        self.assertIn("49 saved checkpoints and 207 verified facts", text)
++        self.assertIn("local worker is still active", text)
++        self.assertNotIn("qwen2.5", text)
++        self.assertNotIn("KiB", text)
++        self.assertNotIn("streamed events", text)
++
++    def test_construction_view_explains_real_capacity_stop_in_plain_language(self):
++        output = io.StringIO()
++        with patch.dict(
++            os.environ,
++            {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_STYLE": "construction"},
++            clear=True,
++        ), redirect_stdout(output):
++            event(
++                "DECIDE",
++                "blocked safely",
++                "PROVIDER_PROTOCOL: Provider request exceeds the configured byte boundary.",
++                data={
++                    "verdict": "BLOCKED_PROVIDER_PROTOCOL",
++                    "code": "PROVIDER_PROTOCOL",
++                    "details": {
++                        "kind": "request_too_large",
++                        "request_bytes": 14851,
++                        "max_request_bytes": 14336,
++                    },
++                },
++            )
++        text = output.getvalue()
++        self.assertIn("515 bytes larger", text)
++        self.assertIn("Echo Music is untouched", text)
++        self.assertNotIn("PROVIDER_PROTOCOL", text)
++
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+--- a/W7/tests/test_orchestrator_integration.py
++++ b/W7/tests/test_orchestrator_integration.py
+@@ -79,6 +79,10 @@
+                 )
+                 if match is not None:
+                     fact_ids.append(match)
++            goal_spec = dict(response_contract.get("array_items", {})).get(
++                "goal_achieved_condition", {}
++            )
++            exact_owner_goals = list(goal_spec.get("enum", []))
+             payload = {
+                 "status": "READY_FOR_IMPLEMENTATION",
+                 "target_paths": target_paths,
+@@ -87,10 +91,11 @@
+                 "desktop_checks": ["exact build and archive verification"],
+                 "device_steps": [],
+                 "documentation_targets": [],
+-                "goal_achieved_condition": [
+-                    user_payload["success"][0]
+-                    if user_payload.get("success")
+-                    else "artifact exists and owner target-only commit closes"
++                # Production keeps owner success criteria once in the closed schema.
++                # The fixture mirrors that exact contract instead of depending on a
++                # duplicated user-payload copy.
++                "goal_achieved_condition": exact_owner_goals or [
++                    "artifact exists and owner target-only commit closes"
+                 ],
+                 "fact_ids": fact_ids,
+                 "blockers": [],
+--- a/W7/tests/test_providers_evidence.py
++++ b/W7/tests/test_providers_evidence.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import hashlib
+ import json
+ import tempfile
+ import threading
+@@ -36,6 +37,7 @@
+     selection_response_contract,
+     selection_system_prompt,
+ )
++from workspace.orchestrator import _SUPPORTED_DEVICE_ACTIONS
+ from workspace.providers import (
+     DeterministicFakeProvider,
+     OllamaProvider,
+@@ -697,6 +699,88 @@
+             self.assertEqual(boundary["max_request_bytes"], DEFAULT_DECISION_REQUEST_MAX_BYTES)
+             self.assertGreater(boundary["request_bytes"], DEFAULT_DECISION_REQUEST_MAX_BYTES)
+ 
++    def test_real_post_rejection_packet_keeps_owner_success_once_and_fits_boundary(self):
++        replay_path = Path(__file__).resolve().parents[1] / "GATE4_DECISION_DUPLICATED_SUCCESS_REAL_EVIDENCE_REPLAY.json"
++        replay = json.loads(replay_path.read_text(encoding="utf-8"))
++        task = TaskRequest(**replay["replay"]["task_request"])
++        profile = ProjectProfile(**replay["replay"]["project_profile"])
++        manifest = replay["replay"]["manifest"]
++        facts = [Fact(**item) for item in replay["replay"]["decision_facts"]]
++        document_paths = {item.replace("\\", "/") for item in profile.document_paths}
++        build_wrapper = profile.build_wrapper.replace("\\", "/") if profile.build_wrapper else None
++        selected_paths = [item["relative_path"].replace("\\", "/") for item in manifest["selected"]]
++        allowed_targets = [
++            item for item in selected_paths
++            if item != build_wrapper and (item not in document_paths or task.allow_project_documentation)
++        ]
++        contract = decision_response_contract(
++            [fact.fact_id for fact in facts],
++            allowed_targets,
++            sorted(document_paths),
++            sorted(_SUPPORTED_DEVICE_ACTIONS),
++            task.success_criteria,
++        )
++        schema = _response_contract_json_schema(contract)
++        system_prompt = (
++            decision_system_prompt().rstrip()
++            + "\n\nReturn exactly one JSON object matching the supplied response schema. "
++              "Do not add prose, markdown, code fences, or wrapper objects."
++        )
++        compact_user = decision_prompt_payload(task, profile, manifest, facts)
++        self.assertNotIn("success", compact_user)
++        self.assertTrue(compact_user["owner_success_criteria_in_schema"])
++        self.assertEqual(compact_user["owner_success_criteria_count"], len(task.success_criteria))
++
++        def request_bytes(user_payload):
++            return canonical_json_bytes({
++                "model": replay["replay"]["model"],
++                "think": False,
++                "stream": True,
++                "format": schema,
++                "messages": [
++                    {"role": "system", "content": system_prompt},
++                    {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
++                ],
++                "options": {
++                    "temperature": 0,
++                    "num_ctx": DEFAULT_DECISION_NUM_CTX,
++                    "num_predict": DEFAULT_DECISION_NUM_PREDICT,
++                },
++            })
++
++        old_rules = [
++            item for item in compact_user["rules"]
++            if not item.startswith("Copy every exact owner success criterion")
++        ]
++        # Preserve the exact historical insertion order because the user message is a
++        # JSON string inside the canonical outer request. This reproduces the real hash.
++        duplicated_user = {
++            "goal": compact_user["goal"],
++            "owner_adopt_existing_paths": compact_user["owner_adopt_existing_paths"],
++            "forbidden_scope": compact_user["forbidden_scope"],
++            "success": task.success_criteria,
++            "require_device": compact_user["require_device"],
++            "allow_project_documentation": compact_user["allow_project_documentation"],
++            "controller_verified_baseline": compact_user["controller_verified_baseline"],
++            "build": compact_user["build"],
++            "missing_roles": compact_user["missing_roles"],
++            "facts": compact_user["facts"],
++            "rules": old_rules,
++        }
++        old_bytes = request_bytes(duplicated_user)
++        new_bytes = request_bytes(compact_user)
++        self.assertEqual(len(old_bytes), replay["input_evidence"]["observed_request_bytes"])
++        self.assertEqual(hashlib.sha256(old_bytes).hexdigest(), replay["input_evidence"]["observed_request_sha256"])
++        self.assertEqual(len(new_bytes), replay["correction"]["corrected_request_bytes"])
++        self.assertEqual(hashlib.sha256(new_bytes).hexdigest(), replay["correction"]["corrected_request_sha256"])
++        self.assertLessEqual(len(new_bytes), DEFAULT_DECISION_REQUEST_MAX_BYTES)
++        self.assertEqual(
++            DEFAULT_DECISION_REQUEST_MAX_BYTES - len(new_bytes),
++            replay["correction"]["remaining_margin_bytes"],
++        )
++        goal_schema = schema["properties"]["goal_achieved_condition"]["items"]
++        self.assertEqual(goal_schema["enum"], task.success_criteria)
++
+     def test_real_gate4_decision_workload_is_capacity_safe_without_losing_controller_required_evidence(self):
+         replay_path = Path(__file__).resolve().parents[1] / "GATE4_DECISION_EMPTY_BLOCKERS_REAL_EVIDENCE_REPLAY.json"
+         replay = json.loads(replay_path.read_text(encoding="utf-8"))
+@@ -729,7 +813,8 @@
+                 "goal",
+                 "owner_adopt_existing_paths",
+                 "forbidden_scope",
+-                "success",
++                "owner_success_criteria_in_schema",
++                "owner_success_criteria_count",
+                 "require_device",
+                 "allow_project_documentation",
+                 "controller_verified_baseline",
+--- a/W7/workspace/constants.py
++++ b/W7/workspace/constants.py
+@@ -1,6 +1,6 @@
+ """Release and protocol constants."""
+ 
+-RELEASE_ID = "AI-ENGINEERING-WORKSPACE-V7-GATE4-IMPLEMENTATION-CONTEXT-EXHAUSTION-CORRECTION-CANDIDATE-20260802"
++RELEASE_ID = "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PACKET-COMPACTION-AND-CONSTRUCTION-SITE-VIEW-CANDIDATE-20260802"
+ WORKSPACE_PROTOCOL_VERSION = "7"
+ CONTRACT_PROTOCOL_VERSION = "7"
+ STATE_PROTOCOL_VERSION = "7"
+--- a/W7/workspace/construction_site.py
++++ b/W7/workspace/construction_site.py
+@@ -0,0 +1,340 @@
++"""Plain-language owner worksite for the complete guarded Workspace session.
++
++The worksite runs the same immutable release verification, offline tests, real local-model
++acceptance, transactional installation, Echo read-only preflight, exact recovery, and real
++baseline resume. Full technical output is preserved in a log; the main console shows only
++concrete project actions and safe-stop explanations.
++"""
++
++from __future__ import annotations
++
++import locale
++import os
++import queue
++import subprocess
++import sys
++import threading
++import time
++from datetime import datetime
++from pathlib import Path
++from typing import Iterable, Optional, Sequence
++
++TASK_ID = "echo-baseline-reconciliation-20260801-production-facts"
++REJECTED_CONTRACT_SHA256 = "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662"
++INSTALLED_ROOT = Path(r"C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7")
++
++_TEST_WORK = {
++    "test_adopt_existing.py": "Checking that verified artwork and audio work can be kept without rewriting it.",
++    "test_build_apk_faults.py": "Trying stale, broken, fake, and wrongly named APKs so none can pretend to be a fresh build.",
++    "test_build_device.py": "Checking that build and phone failures stop the job before damage.",
++    "test_configuration_release_init.py": "Checking that this toolbox contains only the approved local parts and launchers.",
++    "test_device_faults.py": "Practicing phone disconnects, lock states, crashes, and exact setting restoration.",
++    "test_evaluator_bundle.py": "Checking that the job cannot be called finished while proof is missing.",
++    "test_file_evidence_boundaries.py": "Trying damaged, moved, binary, and escaped files to protect the evidence pile.",
++    "test_gate4_contract_semantics.py": "Checking that unsafe plans and wrong line boundaries are rejected before work begins.",
++    "test_gate4_implementation_capacity.py": "Checking that a huge source file is reduced to one safe repair window.",
++    "test_gate4_implementation_protocol.py": "Checking that the repair worker can touch only the exact authorized file and line.",
++    "test_git_contract_resume_faults.py": "Practicing power loss, interruption, rollback, and exact resume without losing work.",
++    "test_io_contracts.py": "Checking that every planned file write matches its before-and-after seal.",
++    "test_live_progress.py": "Checking that this construction view reports only real work and never invents progress.",
++    "test_local_acceptance.py": "Rehearsing the local planner and repair worker with controlled practice jobs.",
++    "test_orchestrator_integration.py": "Checking that inspection, planning, repair, build, evaluation, and closure connect safely.",
++    "test_process_repository.py": "Checking isolated work copies, exact scope, and target-only commits.",
++    "test_provider_process_faults.py": "Practicing local-worker stalls, timeouts, broken connections, and clean shutdown.",
++    "test_providers_evidence.py": "Checking that workers receive only bounded, verified evidence and exact file identities.",
++    "test_self_test_runner.py": "Checking that the safety crew cannot hide a failed or frozen check.",
++}
++
++
++def _rule() -> str:
++    return "=" * 68
++
++
++def _show(title: str, *lines: str) -> None:
++    print()
++    print(_rule())
++    print(title)
++    print(_rule())
++    for line in lines:
++        if line:
++            print(line)
++    print(flush=True)
++
++
++def _friendly_line(kind: str, line: str, seen: set[str]) -> Optional[str]:
++    stripped = line.strip()
++    if not stripped:
++        return None
++
++    if stripped.startswith("[WORKSITE]"):
++        return stripped
++
++    if stripped.startswith("===== ") and stripped.endswith(" ====="):
++        module = stripped[len("===== ") : -len(" =====")]
++        message = _TEST_WORK.get(module)
++        if message and module not in seen:
++            seen.add(module)
++            return f"    -> {message}"
++
++    if "OFFLINE ACCEPTANCE: PASS" in stripped:
++        return "    [DONE] Every safety rehearsal passed."
++
++    if "basic probe started: model=qwen2.5-coder:14b" in stripped:
++        return "    -> The local planner is waking up and checking a small repair map."
++    if "production decision probe started" in stripped:
++        return "    -> The planner is handling a real-sized evidence packet like the upcoming job."
++    if "production facts probe started" in stripped:
++        return "    -> The evidence reader is processing a dense real-sized page without dropping records."
++    if "basic probe started: model=qwen3.5:9b-q4_K_M" in stripped:
++        return "    -> The repair worker is practicing one tightly bounded line edit."
++    if "LOCAL_MODEL_ACCEPTANCE: PASS" in stripped:
++        return "    [DONE] Both local workers completed their practice jobs correctly."
++
++    if "RUNTIME_PRESERVATION: PASS" in stripped:
++        return "    [DONE] The job notebook, checkpoints, and evidence survived the toolbox swap exactly."
++    if "INSTALLATION_ACCEPTANCE: PASS" in stripped:
++        return "    [DONE] The new Workspace toolbox is installed and verified."
++    if "Previous V7 backup preserved:" in stripped:
++        return "    [SAFE] The previous toolbox is stored as a rollback copy."
++    if "ECHO_READONLY_PREFLIGHT: PASS" in stripped:
++        return "    [DONE] Echo Music was inspected without changing a single app file."
++    if "OWNER_ACCEPTANCE: PASS" in stripped:
++        return "    [DONE] The toolbox, local workers, installation, and read-only app inspection all passed."
++
++    if stripped == "BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL":
++        return "    [STOP] A new sealed repair plan is ready for independent owner inspection."
++    if stripped == "BASELINE_RECONCILIATION: BLOCKED_OR_RESUMABLE":
++        return "    [SAFE STOP] The real job paused safely and can resume after the exact blocker is corrected."
++    if stripped == "BASELINE_RECONCILIATION: WAITING_FOR_DEVICE_VERIFICATION":
++        return "    [PAUSED] The built app is waiting for the required phone checks."
++    if stripped == "BASELINE_RECONCILIATION: FAILED":
++        return "    [ROLLED BACK] The job failed and the safety system prevented an unverified closure."
++
++    return None
++
++
++def _run_command(
++    *,
++    title: str,
++    explanation: Sequence[str],
++    command: Sequence[str],
++    cwd: Path,
++    raw_log,
++    kind: str,
++    heartbeat: str,
++    allowed_returncodes: Iterable[int] = (0,),
++    env: Optional[dict[str, str]] = None,
++) -> int:
++    _show(title, *explanation)
++    raw_log.write(f"\n\n### {title}\n")
++    raw_log.write("COMMAND: " + repr(list(command)) + "\n")
++    raw_log.flush()
++
++    child_env = os.environ.copy()
++    if env:
++        child_env.update(env)
++    encoding = locale.getpreferredencoding(False) or "utf-8"
++    process = subprocess.Popen(
++        list(command),
++        cwd=str(cwd),
++        env=child_env,
++        stdout=subprocess.PIPE,
++        stderr=subprocess.STDOUT,
++        text=True,
++        encoding=encoding,
++        errors="replace",
++        bufsize=1,
++    )
++    output_queue: queue.Queue[Optional[str]] = queue.Queue()
++
++    def reader() -> None:
++        assert process.stdout is not None
++        try:
++            for item in process.stdout:
++                output_queue.put(item)
++        finally:
++            output_queue.put(None)
++
++    threading.Thread(target=reader, name=f"worksite-{kind}", daemon=True).start()
++    started = time.monotonic()
++    last_visible = started
++    seen: set[str] = set()
++    reader_done = False
++
++    while not reader_done or process.poll() is None or not output_queue.empty():
++        try:
++            item = output_queue.get(timeout=1.0)
++        except queue.Empty:
++            item = ""
++        if item is None:
++            reader_done = True
++        elif item:
++            raw_log.write(item)
++            raw_log.flush()
++            friendly = _friendly_line(kind, item, seen)
++            if friendly:
++                print(friendly, flush=True)
++                last_visible = time.monotonic()
++        now = time.monotonic()
++        if process.poll() is None and now - last_visible >= 15.0:
++            elapsed = int(now - started)
++            print(f"    ... {heartbeat} ({elapsed}s elapsed)", flush=True)
++            last_visible = now
++
++    returncode = int(process.wait())
++    raw_log.write(f"RETURN_CODE: {returncode}\n")
++    raw_log.flush()
++    if returncode not in set(int(item) for item in allowed_returncodes):
++        print()
++        print("    WORK STOPPED SAFELY.")
++        print("    The current stage did not pass, so no later stage was allowed to start.")
++    return returncode
++
++
++def run() -> int:
++    if os.name != "nt":
++        print("This owner worksite launcher is intended for Windows.")
++        return 2
++
++    release_root = Path(__file__).resolve().parents[1]
++    logs = release_root / "acceptance-logs"
++    logs.mkdir(parents=True, exist_ok=True)
++    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
++    session_log = logs / f"construction-site-{stamp}.log"
++
++    _show(
++        "ECHO MUSIC ENGINEERING WORKSITE",
++        "TODAY'S JOB",
++        "  1. Preserve the verified artwork registration, artwork extractor, and multichannel-audio fix.",
++        "  2. Remove exactly one temporary high-refresh-rate diagnostic line.",
++        "  3. Build nothing and touch no app file until a complete repair plan is independently reviewed.",
++        "",
++        "MAIN SAFETY RULE",
++        "  The original Echo Music folder remains locked before owner approval.",
++        "  Full technical evidence is saved separately while this window shows the physical work.",
++        f"  Technical session log: {session_log}",
++    )
++
++    with session_log.open("w", encoding="utf-8", newline="\n") as raw_log:
++        raw_log.write("Echo Music engineering construction-site raw session log\n")
++        raw_log.write(f"Created: {datetime.now().astimezone().isoformat()}\n")
++        raw_log.write(f"Release root: {release_root}\n")
++
++        rc = _run_command(
++            title="1/6 - CHECKING THE TOOLBOX AND REHEARSING EVERY SAFETY RAIL",
++            explanation=(
++                "The safety crew is trying bad files, bad plans, broken builds, phone failures,",
++                "power loss, rollback, and resume. These are rehearsals; Echo Music is not being edited.",
++            ),
++            command=("cmd.exe", "/d", "/s", "/c", "RUN_OFFLINE_ACCEPTANCE.cmd"),
++            cwd=release_root,
++            raw_log=raw_log,
++            kind="offline",
++            heartbeat="the safety crew is still running failure and rollback drills",
++        )
++        if rc != 0:
++            return rc
++
++        rc = _run_command(
++            title="2/6 - WAKING THE TWO LOCAL WORKERS",
++            explanation=(
++                "The planner and repair worker are completing real-sized practice jobs.",
++                "This proves they can follow the sealed rules before the real app job is resumed.",
++            ),
++            command=("cmd.exe", "/d", "/s", "/c", "RUN_LOCAL_MODEL_ACCEPTANCE.cmd"),
++            cwd=release_root,
++            raw_log=raw_log,
++            kind="models",
++            heartbeat="the local workers are still completing their practice job",
++        )
++        if rc != 0:
++            return rc
++
++        rc = _run_command(
++            title="3/6 - BUILDING A FRESH WORKSPACE TOOLBOX IN A TEMPORARY STAGING AREA",
++            explanation=(
++                "The new tools are copied into a temporary area, tested again, and only then installed.",
++                "The durable task notebook and all completed evidence must survive byte-for-byte.",
++            ),
++            command=(
++                "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
++                "-File", str(release_root / "installer" / "INSTALL_WORKSPACE_V7.ps1"),
++            ),
++            cwd=release_root,
++            raw_log=raw_log,
++            kind="install",
++            heartbeat="the staged toolbox is still being tested before installation",
++        )
++        if rc != 0:
++            return rc
++
++        rc = _run_command(
++            title="4/6 - LOOKING AT THE REAL ECHO MUSIC WORKSITE WITHOUT TOUCHING IT",
++            explanation=(
++                "The Workspace confirms the exact repository, four pending source pieces, Git state,",
++                "build wrapper, and old APK. This is inspection only.",
++            ),
++            command=("cmd.exe", "/d", "/s", "/c", "RUN_ECHO_PREFLIGHT.cmd"),
++            cwd=INSTALLED_ROOT,
++            raw_log=raw_log,
++            kind="preflight",
++            heartbeat="the app folder is still being inspected without modification",
++        )
++        if rc != 0:
++            return rc
++
++        rc = _run_command(
++            title="5/6 - CLEARING THE FAILED PLANNING DRAFT, NOT THE COMPLETED INSPECTION",
++            explanation=(
++                "Only the failed DECIDE transaction is quarantined.",
++                "The same task, 49 checkpoints, 207 verified facts, Git state, and app bytes stay preserved.",
++            ),
++            command=(
++                sys.executable,
++                "main.py",
++                "reject-contract",
++                "--config", r"examples\config\workspace.local-ollama.json",
++                "--task", TASK_ID,
++                "--contract-sha256", REJECTED_CONTRACT_SHA256,
++                "--reason",
++                "Recover the exact post-rejection DECIDE transaction after the real 14,851-byte planning packet exceeded its 14-KiB boundary. Preserve UNDERSTAND and regenerate DECIDE with the compact non-duplicated owner-success projection.",
++            ),
++            cwd=INSTALLED_ROOT,
++            raw_log=raw_log,
++            kind="recovery",
++            heartbeat="the failed planning draft is still being sealed into the evidence archive",
++        )
++        if rc != 0:
++            return rc
++        print("    [DONE] Failed planning artifacts quarantined; completed inspection remains intact.", flush=True)
++
++        baseline_env = {
++            "WORKSPACE_LIVE_VIEW": "1",
++            "WORKSPACE_LIVE_STYLE": "construction",
++        }
++        rc = _run_command(
++            title="6/6 - RESUMING THE REAL JOB AT THE PLANNING TABLE",
++            explanation=(
++                "Now you will watch the planner choose the exact pieces, the repair worker prepare a safe copy,",
++                "a second inspector compare it, and the Workspace stop before owner approval.",
++            ),
++            command=("cmd.exe", "/d", "/s", "/c", "RUN_ECHO_BASELINE_RECONCILIATION.cmd"),
++            cwd=INSTALLED_ROOT,
++            raw_log=raw_log,
++            kind="baseline",
++            heartbeat="the real repair plan is still being prepared; the original app remains locked",
++            allowed_returncodes=(0, 10, 11, 20, 30),
++            env=baseline_env,
++        )
++
++    _show(
++        "WORKSITE SESSION FINISHED",
++        f"Technical session log: {session_log}",
++        "The original Echo Music folder was not eligible for modification without owner approval.",
++        "Send the visible output and, only when requested, the technical log for exact diagnosis.",
++    )
++    return rc
++
++
++if __name__ == "__main__":
++    raise SystemExit(run())
+--- a/W7/workspace/live_progress.py
++++ b/W7/workspace/live_progress.py
+@@ -1,7 +1,8 @@
+ """Truthful owner-facing progress events for long Workspace operations.
+ 
+-This module exposes only controller state, file/task names, counts, hashes, elapsed time,
+-and transport progress. It never exposes model hidden reasoning or unvalidated model prose.
++The default technical view exposes concise controller telemetry. The opt-in construction
++view translates the same validated events into plain-language, watchable worksite actions.
++Neither view exposes hidden model reasoning or unvalidated model prose.
+ """
+ 
+ from __future__ import annotations
+@@ -17,10 +18,17 @@
+ _LOCK = threading.Lock()
+ _PROCESS_STARTED = time.monotonic()
+ _TRUTHY = {"1", "true", "yes", "on"}
++_LAST_CONSTRUCTION_STAGE = ""
+ 
+ 
+ def is_enabled() -> bool:
+     return str(os.environ.get("WORKSPACE_LIVE_VIEW", "")).strip().casefold() in _TRUTHY
++
++
++def _construction_enabled() -> bool:
++    return str(os.environ.get("WORKSPACE_LIVE_STYLE", "")).strip().casefold() in {
++        "construction", "worksite", "plain"
++    }
+ 
+ 
+ def _elapsed_text() -> str:
+@@ -45,6 +53,179 @@
+         return
+ 
+ 
++def _basename(value: str) -> str:
++    normalized = str(value).replace("\\", "/").rstrip("/")
++    return normalized.rsplit("/", 1)[-1] if normalized else "the selected file"
++
++
++def _construction_stage_title(stage: str) -> Optional[str]:
++    return {
++        "UNDERSTAND": "1. INSPECTING THE EXISTING APP",
++        "DECIDE": "2. DRAWING THE SMALLEST REPAIR PLAN",
++        "IMPLEMENT": "3. ASSEMBLING A SAFE WORKING COPY",
++        "REVIEW": "4. SECOND INSPECTOR CHECK",
++        "CONTRACT": "5. SEALING THE JOB PLAN",
++        "OWNER GATE": "6. WAITING AT THE OWNER SAFETY GATE",
++        "EXECUTE": "6. APPLYING THE APPROVED JOB TO A SAFE COPY",
++        "BUILD_AND_VERIFY": "7. BUILDING AND CHECKING THE APK",
++        "EVALUATE": "8. CHECKING THE FINISHED WORK",
++        "LEARN": "9. PACKING EVIDENCE AND CLOSING THE JOB",
++    }.get(stage)
++
++
++def _construction_message(stage: str, action: str, detail: str, data: Mapping[str, Any]) -> list[str]:
++    action_key = action.casefold()
++    lines: list[str] = []
++
++    if action_key == "phase active":
++        return lines
++
++    if action_key == "bounded evidence loaded":
++        checkpoints = int(data.get("checkpointed_chunks", 0) or 0)
++        facts = int(data.get("all_fact_count", data.get("fact_count", 0)) or 0)
++        lines.append(
++            f"Reusing the completed inspection: {checkpoints} saved checkpoints and {facts} verified facts."
++        )
++        lines.append("The app does not need to be inspected again, and no app file has been touched.")
++        return lines
++
++    if action_key == "engineering decision requested":
++        lines.append("The planner is choosing the smallest exact repair from the verified evidence.")
++        lines.append("It is not allowed to widen the job or invent another feature.")
++        return lines
++
++    if action_key == "revalidating saved decision":
++        lines.append("A previously saved repair map is being checked before any reuse.")
++        return lines
++
++    if action_key == "target plan validated":
++        paths = [str(item) for item in data.get("target_paths", [])]
++        names = ", ".join(_basename(item) for item in paths)
++        lines.append(f"Repair map accepted: {len(paths)} exact pieces are in the job.")
++        if names:
++            lines.append(f"Pieces: {names}")
++        lines.append("Everything outside those pieces remains locked.")
++        return lines
++
++    if action_key == "controller sealing adopt":
++        path = detail.split(";", 1)[0].strip()
++        lines.append(f"Keeping {_basename(path)} exactly as already verified. No rewrite is allowed.")
++        return lines
++
++    if action_key == "bounded edit requested":
++        path = detail.split(";", 1)[0].strip()
++        lines.append(f"Preparing one tiny edit inside {_basename(path)}.")
++        lines.append("Whole-file replacement is locked out.")
++        return lines
++
++    if action_key in {"target checkpoint sealed", "checkpoint reused"}:
++        path = detail.split(";", 1)[0].strip()
++        lines.append(f"{_basename(path)} is secured in the safe working copy.")
++        return lines
++
++    if action_key == "candidate materialized":
++        lines.append("The safe working copy has been assembled.")
++        lines.append("The original Echo Music folder is still untouched.")
++        return lines
++
++    if action_key == "independent review requested":
++        lines.append("A second inspector is comparing the before-and-after copy.")
++        lines.append("The worker that prepared the edit is not allowed to approve its own work.")
++        return lines
++
++    if action_key == "candidate approved":
++        lines.append("The second inspector found no unintended change in the prepared copy.")
++        return lines
++
++    if action_key in {"new contract sealed", "contract ready for inspection"}:
++        lines.append("The complete job plan has been sealed for owner inspection.")
++        lines.append("No Echo Music source change has been applied yet.")
++        lines.append("The Workspace is waiting at the safety gate.")
++        return lines
++
++    if action_key in {"unsafe transaction archived", "stale decide transaction quarantined"}:
++        lines.append("The failed draft has been moved into a sealed evidence archive.")
++        lines.append("The completed app inspection remains preserved for the next attempt.")
++        return lines
++
++    if action_key == "rejection recovery already clean":
++        lines.append("The rejected draft is already safely archived. The planning table is clean.")
++        return lines
++
++    if action_key == "rejecting exact unsafe seal":
++        lines.append("The exact rejected plan is being locked away without touching the app.")
++        return lines
++
++    if action_key in {"request started", "protocol repair started"}:
++        purpose = str(data.get("purpose", "work")).casefold()
++        descriptions = {
++            "decision": "The planner has started drawing the repair map.",
++            "implementation": "The repair worker has started preparing the bounded edit.",
++            "review": "The second inspector has started checking the prepared copy.",
++            "facts": "The evidence reader has started extracting verified notes.",
++            "selection": "The evidence reader has started choosing the relevant folders and files.",
++        }
++        lines.append(descriptions.get(purpose, "A local worker has started its assigned job."))
++        if action_key == "protocol repair started":
++            lines.append("The first draft was rejected, so one strictly bounded correction attempt is running.")
++        return lines
++
++    if action_key == "connection established":
++        lines.append("The local worker is connected and actively working on this laptop.")
++        return lines
++
++    if action_key == "model stream active":
++        elapsed = int(float(data.get("elapsed_seconds", 0.0) or 0.0))
++        lines.append(f"The local worker is still active... {elapsed} seconds elapsed.")
++        return lines
++
++    if action_key == "model response complete":
++        lines.append("The local worker finished its part. Deterministic safety checks are inspecting the result.")
++        return lines
++
++    if action_key == "blocked safely":
++        details = data.get("details", {}) if isinstance(data.get("details", {}), Mapping) else {}
++        if details.get("kind") == "request_too_large":
++            actual = int(details.get("request_bytes", 0) or 0)
++            maximum = int(details.get("max_request_bytes", 0) or 0)
++            excess = max(0, actual - maximum)
++            lines.append("WORK STOPPED SAFELY before the planner received the package.")
++            lines.append(f"The sealed planning packet was {excess} bytes larger than its safety envelope.")
++        else:
++            lines.append("WORK STOPPED SAFELY before an unsafe step could continue.")
++            lines.append(f"Reason: {detail}")
++        lines.append("Echo Music is untouched. Completed evidence and checkpoints remain preserved.")
++        return lines
++
++    if detail:
++        lines.append(detail)
++    else:
++        lines.append(action)
++    return lines
++
++
++def _print_construction(record: Mapping[str, Any]) -> None:
++    global _LAST_CONSTRUCTION_STAGE
++    stage = str(record["stage"])
++    action = str(record["action"])
++    detail = str(record["detail"])
++    data = record.get("data", {}) if isinstance(record.get("data", {}), Mapping) else {}
++    title = _construction_stage_title(stage)
++    output: list[str] = []
++    if title and stage != _LAST_CONSTRUCTION_STAGE:
++        output.extend([
++            "",
++            "[WORKSITE] ============================================================",
++            f"[WORKSITE] {title}",
++            "[WORKSITE] ============================================================",
++        ])
++        _LAST_CONSTRUCTION_STAGE = stage
++    for line in _construction_message(stage, action, detail, data):
++        output.append(f"[WORKSITE] {line}")
++    if output:
++        print("\n".join(output), flush=True)
++
++
+ def event(
+     stage: str,
+     action: str,
+@@ -52,7 +233,7 @@
+     *,
+     data: Optional[Mapping[str, Any]] = None,
+ ) -> None:
+-    """Emit one concise, truthful live-workbench event when explicitly enabled."""
++    """Emit one truthful live-workbench event when explicitly enabled."""
+ 
+     if not is_enabled():
+         return
+@@ -67,11 +248,14 @@
+         "detail": normalized_detail,
+         "data": dict(data or {}),
+     }
+-    line = f"[{record['elapsed']}] {normalized_stage:<16} | {normalized_action}"
+-    if normalized_detail:
+-        line += f" | {normalized_detail}"
+     with _LOCK:
+-        print(line, flush=True)
++        if _construction_enabled():
++            _print_construction(record)
++        else:
++            line = f"[{record['elapsed']}] {normalized_stage:<16} | {normalized_action}"
++            if normalized_detail:
++                line += f" | {normalized_detail}"
++            print(line, flush=True)
+         _append_jsonl(record)
+ 
+ 
+--- a/W7/workspace/protocol.py
++++ b/W7/workspace/protocol.py
+@@ -889,7 +889,13 @@
+         "goal": request.goal,
+         "owner_adopt_existing_paths": request.adopt_existing_paths,
+         "forbidden_scope": request.forbidden_scope,
+-        "success": request.success_criteria,
++        # Exact owner success criteria are already sealed once in the top-level response
++        # schema. Repeating the same long strings here wastes local-model context and
++        # caused the real 14,851-byte Gate-4 request to cross the 14-KiB boundary. The
++        # model still receives every exact criterion through the closed schema enum,
++        # while this compact count tells it that all enum values are required.
++        "owner_success_criteria_in_schema": True,
++        "owner_success_criteria_count": len(request.success_criteria),
+         "require_device": request.require_device,
+         "allow_project_documentation": request.allow_project_documentation,
+         "controller_verified_baseline": True,
+@@ -908,6 +914,7 @@
+             "Choose the smallest safe target set and never widen scope.",
+             "Every owner_adopt_existing_paths item must be targeted and preserved byte-for-byte.",
+             "Do not claim build, device, or runtime success beyond supplied facts.",
++            "Copy every exact owner success criterion from the supplied response schema exactly once; do not paraphrase it.",
+         ],
+     }
+ 

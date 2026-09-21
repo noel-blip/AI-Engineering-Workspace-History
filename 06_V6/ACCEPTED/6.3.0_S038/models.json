@@ -1,0 +1,35 @@
+{
+  "default_capability": "investigation",
+  "aliases": {
+    "qwen3.5": "qwen3.5:9b-q4_K_M",
+    "qwen2.5-coder": "qwen2.5-coder:14b"
+  },
+  "models": {
+    "qwen3.5:9b-q4_K_M": {
+      "roles": ["investigation", "decision"],
+      "structured_output": true,
+      "thinking_capable": true,
+      "source_generation_authorized": false
+    },
+    "qwen2.5-coder:14b": {
+      "roles": ["code_review"],
+      "structured_output": true,
+      "thinking_capable": false,
+      "source_generation_authorized": false
+    }
+  },
+  "routes": {
+    "investigation": [
+      "qwen3.5:9b-q4_K_M",
+      "qwen2.5-coder:14b"
+    ],
+    "decision": [
+      "qwen3.5:9b-q4_K_M",
+      "qwen2.5-coder:14b"
+    ],
+    "code_review": [
+      "qwen2.5-coder:14b",
+      "qwen3.5:9b-q4_K_M"
+    ]
+  }
+}

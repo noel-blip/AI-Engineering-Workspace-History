@@ -1,0 +1,38 @@
+{
+  "schema": "workspace-v7-gate4-current-durable-retry-signature-real-evidence-replay-1",
+  "owner_run_created_local": "2026-08-03T19:11:55.956544+05:30",
+  "release_root": "C:\\Users\\91939\\Downloads\\G4_LEGACY_ATTEMPT_FIX\\W7",
+  "completed_before_blocker": {
+    "offline_acceptance": "322/322 PASS",
+    "local_model_acceptance": "PASS",
+    "transactional_installation": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_readonly_preflight": "PASS"
+  },
+  "stage": "5/6 - CLEARING ANY FAILED OR INCOMPLETE PLANNING DRAFT",
+  "failure": {
+    "code": "CONTRACT_INVALID",
+    "message": "Failed-DECIDE recovery does not match the exact owner-checklist retry failure.",
+    "first_protocol_error_exists": false,
+    "retry_boundary_error_exists": false,
+    "state_attempt_present": false,
+    "state_attempt": null,
+    "state_boundary": {
+      "status": "BLOCKED_PROVIDER_PROTOCOL",
+      "kind": "request_too_large",
+      "request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
+      "request_bytes": 15550,
+      "max_request_bytes": 14336
+    }
+  },
+  "prior_recognized_signature": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+  "safety_result": {
+    "task_state_changed": false,
+    "echo_music_modified": false,
+    "approval_created": false,
+    "build_started": false,
+    "phone_action_started": false,
+    "commit_created": false,
+    "later_stage_started": false
+  }
+}

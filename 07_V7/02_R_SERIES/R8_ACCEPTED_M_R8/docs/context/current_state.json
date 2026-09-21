@@ -1,0 +1,191 @@
+{
+  "current_gate4_status": "ADOPT_CONTEXT_REVIEW_BOUNDARY_CORRECTION_PENDING_OWNER_RUN",
+  "echo": {
+    "baseline_reconciliation": "PENDING_SAFE_CONTRACT",
+    "guarded_paths": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ],
+    "phase7": "CLOSED_GOAL_ACHIEVED_MILESTONE",
+    "phase8": "BLOCKED",
+    "repo": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
+    "required_head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
+    "required_status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9"
+  },
+  "evidence_freeze": "2026-08-02",
+  "gate4_status": "ADOPT_CONTEXT_REVIEW_BOUNDARY_CORRECTION_PENDING_OWNER_RUN",
+  "latest_blocker": "After one bounded correction, the independent reviewer again reported a hypothetical UNSAFE_STATE_CHANGE on owner-authorized EmbeddedArtworkFetcher.kt; final marker may. The invalid surface was ADOPT Git diff exposure, not an Echo defect.",
+  "latest_owner_run": {
+    "package": "G4_CONCRETE_REVIEW_FIX",
+    "offline_acceptance": "337/337 PASS",
+    "local_models": "PASS",
+    "transactional_install": "PASS",
+    "runtime_preservation": "PASS",
+    "echo_read_only_preflight": "PASS",
+    "stage5": "PASS_EXACT_SPECULATIVE_REVIEW_ARCHIVE",
+    "same_task": true,
+    "understand_attempt": 1,
+    "decide_attempt": 11,
+    "checkpoints": 49,
+    "facts": 207,
+    "four_target_plan": "PASS",
+    "owner_criteria": "11/11",
+    "candidate_mainactivity_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "first_review": "REJECTED_SPECULATIVE",
+    "bounded_review_correction": "SENT",
+    "second_review": "REJECTED_SPECULATIVE",
+    "final_review_path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+    "final_review_marker": "may",
+    "echo_mutated": false,
+    "approval": false,
+    "side_effects": []
+  },
+  "next_action": "Run G4_ADOPT_REVIEW_BOUNDARY_FIX owner launcher; do not approve the resulting contract.",
+  "next_authorized_action": "Archive only the exact two-response speculative-review protocol transaction; preserve the same task, UNDERSTAND attempt 1, 49 checkpoints, 207 facts, Git and four target bytes; review only candidate-authored non-ADOPT changes; stop for independent owner inspection.",
+  "prohibited": [
+    "approve rejected contract",
+    "rerun UNDERSTAND",
+    "create replacement task",
+    "reset Echo working tree",
+    "start Phase 8",
+    "copy Echo draft docs before baseline closure"
+  ],
+  "proven_stage5_root_cause": {
+    "active_durable_request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
+    "attempt_field_present": false,
+    "correction": "closed exact set of the two evidence-backed request seals; unknown seals remain blocked",
+    "previous_recovery_recognized_only": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "same_typed_boundary": {
+      "kind": "request_too_large",
+      "max_request_bytes": 14336,
+      "request_bytes": 15550,
+      "status": "BLOCKED_PROVIDER_PROTOCOL"
+    }
+  },
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-ADOPT-CONTEXT-REVIEW-BOUNDARY-AND-REPEATED-PROTOCOL-RECOVERY-CANDIDATE-20260804",
+  "schema": "echo-workspace-continuity-state-1",
+  "workspace": {
+    "bad_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+    "construction_acceptance": {
+      "isolated_modules": 23,
+      "tests_total": 342,
+      "passed": 342,
+      "failed": 0,
+      "compileall": "PASS",
+      "owner_windows": "PENDING",
+      "real_local_models": "PENDING",
+      "release_verify": "PENDING_UNTIL_MANIFEST_SEAL"
+    },
+    "construction_test_count": 342,
+    "construction_test_status": "342/342 PASS ACROSS 23 ISOLATED MODULES; EXACT WINDOWS OWNER ACCEPTANCE PENDING",
+    "controller_owned_goal_criteria": {
+      "exact_ordered_task_criteria_stamped_before_validation": true,
+      "final_task_exact_set_validation": true,
+      "normalization_receipt": "controller-normalization.json",
+      "raw_model_output_preserved": true,
+      "schema_values_repeated_in_retry_prompt": false
+    },
+    "corrected_decision_projection": {
+      "boundary_bytes": 14336,
+      "bytes": 13295,
+      "margin_bytes": 1041,
+      "sha256": "d8bbf21a3b1a10a81af9d30e405230ea774c36b742cf0e5141c3a79381db1b48"
+    },
+    "exact_failed_retry_recovery": {
+      "accepted_signatures": {
+        "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b": "documented-owner-checklist-retry-v1",
+        "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044": "durable-owner-checklist-retry-v2"
+      },
+      "all_other_signatures_block": true,
+      "canonical_state_failure_match_required": true,
+      "max_request_bytes": 14336,
+      "request_bytes": 15550
+    },
+    "gates": {
+      "1": "CLOSED",
+      "2": "CLOSED",
+      "3": "CLOSED",
+      "4": "ADOPT_CONTEXT_REVIEW_BOUNDARY_CORRECTION_PENDING_OWNER_RUN",
+      "5": "NOT_STARTED",
+      "6": "NOT_STARTED",
+      "7": "NOT_STARTED",
+      "8": "NOT_STARTED"
+    },
+    "latest_failed_protocol_repair": {
+      "boundary_bytes": 14336,
+      "echo_mutation": false,
+      "excess_bytes": 1214,
+      "first_response_completed": true,
+      "model_goal_items": 1,
+      "required_goal_items": 11,
+      "retry_bytes": 15550,
+      "retry_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b"
+    },
+    "latest_owner_plan": {
+      "echo_modified": false,
+      "missing_target": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "status": "INCOMPLETE_UNAPPROVED_CONTRACT",
+      "target_count": 3
+    },
+    "latest_stage5_failure": {
+      "approval": false,
+      "code": "CONTRACT_INVALID",
+      "completed_side_effects": [],
+      "echo_mutation": false,
+      "first_protocol_error_exists": false,
+      "max_request_bytes": 14336,
+      "message": "Failed-DECIDE recovery does not match the exact owner-checklist retry failure.",
+      "request_bytes": 15550,
+      "request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
+      "retry_boundary_error_exists": false,
+      "state_attempt_present": false
+    },
+    "next_action": "Run G4_ADOPT_REVIEW_BOUNDARY_FIX owner launcher; do not approve the resulting contract.",
+    "preserved_checkpoints": 49,
+    "preserved_facts": 207,
+    "primary_progress_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
+    "real_failed_decision_request": {
+      "boundary_bytes": 14336,
+      "bytes": 14851,
+      "excess_bytes": 515,
+      "sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6"
+    },
+    "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-ADOPT-CONTEXT-REVIEW-BOUNDARY-AND-REPEATED-PROTOCOL-RECOVERY-CANDIDATE-20260804",
+    "required_target_count": 4,
+    "required_target_paths": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ],
+    "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "review_protocol": {
+      "semantic_paths": "non-ADOPT candidate targets only",
+      "adopt_context": "hash-only/no unified diff/no finding path",
+      "candidate_facts_only": true,
+      "controller_verification_plan_reviewed": true,
+      "concrete_findings_block": true,
+      "single_bounded_speculative_retry": true,
+      "exact_current_recovery_basis": "exact-repeated-speculative-review-protocol-signature"
+    },
+    "controller_owned_verification_plan": {
+      "stale_apk_removed": true,
+      "exact_gradle_build": true,
+      "fresh_apk_identity": true,
+      "four_target_scope": true,
+      "rollback": true,
+      "grouped_device_plan_reviewed": true
+    }
+  },
+  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-ADOPT-CONTEXT-REVIEW-BOUNDARY-AND-REPEATED-PROTOCOL-RECOVERY-CANDIDATE-20260804",
+  "proven_review_root_cause": {
+    "workspace_layer": "independent review surface construction",
+    "adopt_targets_were_sent_as_git_diffs": true,
+    "review_retry_removed_invalid_surface": false,
+    "repeated_speculative_response": true,
+    "correction": "ADOPT becomes hash-only controller context; finding paths and facts are candidate-authored target only",
+    "echo_defect": false
+  }
+}

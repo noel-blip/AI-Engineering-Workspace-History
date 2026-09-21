@@ -1,0 +1,47 @@
+{
+  "schema": "echo-workspace-continuity-state-1",
+  "evidence_freeze": "2026-08-02",
+  "workspace": {
+    "gates": {
+      "1": "CLOSED",
+      "2": "CLOSED",
+      "3": "CLOSED",
+      "4": "REOPENED_DECIDE_CONTRACT_CORRECTION_REQUIRED",
+      "5": "NOT_STARTED",
+      "6": "NOT_STARTED",
+      "7": "NOT_STARTED",
+      "8": "NOT_STARTED"
+    },
+    "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "preserved_checkpoints": 49,
+    "preserved_facts": 207,
+    "bad_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+    "next_action": "owner acceptance/install; exact rejection; same-task DECIDE resume; independent review"
+  },
+  "echo": {
+    "phase7": "CLOSED_GOAL_ACHIEVED_MILESTONE",
+    "baseline_reconciliation": "PENDING_SAFE_CONTRACT",
+    "phase8": "BLOCKED",
+    "repo": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
+    "required_head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
+    "required_status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9",
+    "guarded_paths": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ]
+  },
+  "prohibited": [
+    "approve rejected contract",
+    "rerun UNDERSTAND",
+    "create replacement task",
+    "reset Echo working tree",
+    "start Phase 8",
+    "copy Echo draft docs before baseline closure"
+  ],
+  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INVALID-CONTRACT-REJECTION-BOUNDARY-CORRECTION-CANDIDATE-20260802",
+  "gate4_status": "INVALID_CONTRACT_REJECTION_BOUNDARY_CORRECTION_PENDING_OWNER_RUN",
+  "latest_blocker": "Exact unsafe contract remains sealed because the prior rejection path invoked full semantic validation before archival.",
+  "next_authorized_action": "Run the corrected owner launcher; do not approve any contract."
+}

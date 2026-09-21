@@ -1,0 +1,407 @@
+--- a/workspace/contracts.py
++++ b/workspace/contracts.py
+@@ -191,37 +191,77 @@
+     atomic_write_json(path, contract)
+ 
+ 
++def _contract_from_data(data: Any) -> SealedContract:
++    if not isinstance(data, dict):
++        raise ContractError("Contract file is not one JSON object.")
++    try:
++        targets = [ContractTarget(**item) for item in data.get("targets", [])]
++        artifacts = [ArtifactSpec(**item) for item in data.get("artifacts", [])]
++        steps = [DeviceStep(**item) for item in data.get("device_steps", [])]
++        return SealedContract(
++            protocol_version=data["protocol_version"],
++            contract_id=data["contract_id"],
++            task_id=data["task_id"],
++            project_id=data["project_id"],
++            project_root=data["project_root"],
++            baseline_head=data["baseline_head"],
++            baseline_branch=data["baseline_branch"],
++            baseline_status_sha256=data["baseline_status_sha256"],
++            baseline_index_sha256=data.get("baseline_index_sha256"),
++            evidence_manifest_sha256=data["evidence_manifest_sha256"],
++            facts_sha256=data["facts_sha256"],
++            decision_sha256=data["decision_sha256"],
++            targets=targets,
++            approved_paths=list(data.get("approved_paths", [])),
++            build_wrapper=data.get("build_wrapper"),
++            build_tasks=list(data.get("build_tasks", [])),
++            artifacts=artifacts,
++            desktop_checks=list(data.get("desktop_checks", [])),
++            device_steps=steps,
++            require_device=bool(data.get("require_device", False)),
++            documentation_targets=list(data.get("documentation_targets", [])),
++            rollback_policy=data.get("rollback_policy", ""),
++            goal_achieved_condition=list(data.get("goal_achieved_condition", [])),
++            contract_sha256=data.get("contract_sha256", ""),
++        )
++    except (KeyError, TypeError, ValueError) as exc:
++        raise ContractError(f"Contract file cannot be parsed deterministically: {exc}") from exc
++
++
++def validate_contract_seal(contract: SealedContract) -> None:
++    """Verify immutable contract identity without asserting execution semantics.
++
++    This narrow verifier exists only for rejecting an exact, unapproved contract that
++    independent owner review has already proved semantically unsafe. It never authorizes
++    approval, execution, build, device verification, or closure.
++    """
++
++    if contract.protocol_version != CONTRACT_PROTOCOL_VERSION:
++        raise ContractError(f"Unsupported contract protocol: {contract.protocol_version}")
++    if not contract.contract_sha256:
++        raise ContractError("Unsealed contract is rejected.")
++    expected = sha256_bytes(canonical_json_bytes(_contract_payload(contract)))
++    if expected != contract.contract_sha256:
++        raise ContractError(
++            f"Contract seal mismatch: expected {expected}, got {contract.contract_sha256}"
++        )
++
++
++def load_contract_for_rejection(path: Path | str) -> SealedContract:
++    """Load one cryptographically sealed contract without requiring it to be executable.
++
++    Normal consumers must use ``load_contract``. This function is intentionally restricted
++    to the pre-execution rejection path so a semantically invalid but correctly sealed
++    contract can be archived and removed without modifying the owner repository.
++    """
++
++    contract = _contract_from_data(load_json(path))
++    validate_contract_seal(contract)
++    return contract
++
++
+ def load_contract(path: Path | str) -> SealedContract:
+-    data = load_json(path)
+-    targets = [ContractTarget(**item) for item in data.get("targets", [])]
+-    artifacts = [ArtifactSpec(**item) for item in data.get("artifacts", [])]
+-    steps = [DeviceStep(**item) for item in data.get("device_steps", [])]
+-    contract = SealedContract(
+-        protocol_version=data["protocol_version"],
+-        contract_id=data["contract_id"],
+-        task_id=data["task_id"],
+-        project_id=data["project_id"],
+-        project_root=data["project_root"],
+-        baseline_head=data["baseline_head"],
+-        baseline_branch=data["baseline_branch"],
+-        baseline_status_sha256=data["baseline_status_sha256"],
+-        baseline_index_sha256=data.get("baseline_index_sha256"),
+-        evidence_manifest_sha256=data["evidence_manifest_sha256"],
+-        facts_sha256=data["facts_sha256"],
+-        decision_sha256=data["decision_sha256"],
+-        targets=targets,
+-        approved_paths=list(data.get("approved_paths", [])),
+-        build_wrapper=data.get("build_wrapper"),
+-        build_tasks=list(data.get("build_tasks", [])),
+-        artifacts=artifacts,
+-        desktop_checks=list(data.get("desktop_checks", [])),
+-        device_steps=steps,
+-        require_device=bool(data.get("require_device", False)),
+-        documentation_targets=list(data.get("documentation_targets", [])),
+-        rollback_policy=data.get("rollback_policy", ""),
+-        goal_achieved_condition=list(data.get("goal_achieved_condition", [])),
+-        contract_sha256=data.get("contract_sha256", ""),
+-    )
++    contract = _contract_from_data(load_json(path))
+     validate_contract(contract)
+     return contract
+ 
+@@ -242,15 +282,7 @@
+ 
+ 
+ def validate_contract(contract: SealedContract) -> None:
+-    if contract.protocol_version != CONTRACT_PROTOCOL_VERSION:
+-        raise ContractError(f"Unsupported contract protocol: {contract.protocol_version}")
+-    if not contract.contract_sha256:
+-        raise ContractError("Unsealed contract is rejected.")
+-    expected = sha256_bytes(canonical_json_bytes(_contract_payload(contract)))
+-    if expected != contract.contract_sha256:
+-        raise ContractError(
+-            f"Contract seal mismatch: expected {expected}, got {contract.contract_sha256}"
+-        )
++    validate_contract_seal(contract)
+     if not contract.targets:
+         raise ContractError("Contract has no target operations.")
+     if not contract.baseline_head or not contract.baseline_branch:
+--- a/workspace/orchestrator.py
++++ b/workspace/orchestrator.py
+@@ -27,6 +27,7 @@
+ from .contracts import (
+     approval_phrase,
+     load_contract,
++    load_contract_for_rejection,
+     materialize_candidate,
+     save_contract,
+     seal_contract,
+@@ -375,7 +376,7 @@
+                 "Contract rejection is forbidden after any durable side effect.",
+                 details={"completed_side_effects": list(state.completed_side_effects)},
+             )
+-        contract = load_contract(state.contract_path)
++        contract = load_contract_for_rejection(state.contract_path)
+         expected = str(expected_contract_sha256).strip().lower()
+         if not expected or contract.contract_sha256.lower() != expected:
+             raise ContractError(
+@@ -385,6 +386,20 @@
+                     "actual": contract.contract_sha256,
+                 },
+             )
++        if state.contract_sha256 and str(state.contract_sha256).lower() != contract.contract_sha256.lower():
++            raise ContractError(
++                "Task state contract hash does not match the sealed contract selected for rejection.",
++                details={
++                    "state_contract_sha256": state.contract_sha256,
++                    "sealed_contract_sha256": contract.contract_sha256,
++                },
++            )
++        if contract.task_id != state.task_id or contract.task_id != request.task_id:
++            raise ContractError("Rejected contract identity does not match the durable task.")
++        if contract.project_id != state.project_id or contract.project_id != request.project_id:
++            raise ContractError("Rejected contract project identity does not match the durable task.")
++        if Path(contract.project_root).resolve() != Path(profile.project_root).resolve():
++            raise ContractError("Rejected contract project root does not match the configured owner repository.")
+         if not str(reason).strip():
+             raise ContractError("Contract rejection requires a non-blank evidence-backed reason.")
+ 
+--- a/tests/test_gate4_contract_semantics.py
++++ b/tests/test_gate4_contract_semantics.py
+@@ -4,9 +4,16 @@
+ import unittest
+ from pathlib import Path
+ 
+-from workspace.contracts import approval_phrase, apply_line_edits, load_contract, seal_contract, validate_contract
++from workspace.contracts import (
++    approval_phrase,
++    apply_line_edits,
++    load_contract,
++    load_contract_for_rejection,
++    seal_contract,
++    validate_contract,
++)
+ from workspace.errors import ContractError, ProviderProtocolError
+-from workspace.io_utils import sha256_bytes
++from workspace.io_utils import atomic_write_json, sha256_bytes
+ from workspace.models import (
+     ArtifactSpec,
+     ContractTarget,
+@@ -255,6 +262,117 @@
+                 validate_contract(contract)
+ 
+ 
++    def test_rejection_loader_accepts_exact_sealed_semantically_invalid_contract(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            target = ContractTarget(
++                path="MainActivity.kt",
++                action="MODIFY",
++                before_sha256="a" * 64,
++                candidate_relpath="files/MainActivity.kt",
++                after_sha256="b" * 64,
++                rationale_fact_ids=["fact-1"],
++            )
++            contract = SealedContract(
++                protocol_version="7",
++                contract_id="contract",
++                task_id="task",
++                project_id="project",
++                project_root=str(root),
++                baseline_head="c" * 40,
++                baseline_branch="master",
++                baseline_status_sha256="d" * 64,
++                baseline_index_sha256="e" * 64,
++                evidence_manifest_sha256="f" * 64,
++                facts_sha256="1" * 64,
++                decision_sha256="2" * 64,
++                targets=[target],
++                approved_paths=["MainActivity.kt"],
++                build_wrapper="gradlew.bat",
++                build_tasks=["assemble"],
++                artifacts=[ArtifactSpec("app.apk")],
++                desktop_checks=["Build succeeds."],
++                device_steps=[DeviceStep("launch_activity", {"component": "pkg/.Main"}, True)],
++                require_device=True,
++                documentation_targets=[],
++                rollback_policy="Rollback.",
++                goal_achieved_condition=[_DEVICE_CRITERION],
++            )
++            seal_contract(contract)
++            path = root / "sealed-contract.json"
++            atomic_write_json(path, contract)
++
++            with self.assertRaisesRegex(ContractError, "manual observation"):
++                load_contract(path)
++            loaded = load_contract_for_rejection(path)
++            self.assertEqual(loaded.contract_sha256, contract.contract_sha256)
++            self.assertEqual(loaded.task_id, "task")
++
++    def test_semantically_invalid_sealed_contract_can_be_rejected_without_echo_mutation(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            fixture = integration_fixture.OrchestratorIntegrationTests()
++            owner, config, profile, request, runtime, provider, router = fixture._fixture(root)
++            orchestrator = WorkspaceOrchestrator(config, router=router)
++            state = orchestrator.start(profile, request)
++            self.assertEqual(state.verdict, Verdict.READY_FOR_OWNER_APPROVAL.value, state.failure)
++            contract = load_contract(state.contract_path)
++            contract.require_device = True
++            contract.device_steps = [DeviceStep("launch_activity", {"component": "pkg/.Main"}, True)]
++            contract.goal_achieved_condition = [_DEVICE_CRITERION]
++            seal_contract(contract)
++            atomic_write_json(state.contract_path, contract)
++            state.contract_sha256 = contract.contract_sha256
++            orchestrator._state_store(Path(state.task_root)).save(state)
++            owner_before = GitRepository(owner).inspect()
++            evidence_before = dict(state.evidence)
++
++            reopened = orchestrator.reject_contract(
++                state.task_id,
++                contract.contract_sha256,
++                "Independent owner review proved the sealed contract is semantically unsafe.",
++            )
++
++            self.assertEqual(reopened.current_phase, "DECIDE")
++            self.assertEqual(reopened.completed_phases, ["UNDERSTAND"])
++            self.assertEqual(reopened.evidence, evidence_before)
++            self.assertIsNone(reopened.contract_path)
++            archives = list((Path(state.task_root) / "contract_rejections").glob("rejected-*"))
++            self.assertEqual(len(archives), 1)
++            self.assertTrue((archives[0] / "REJECTION_RECEIPT.json").is_file())
++            owner_after = GitRepository(owner).inspect()
++            self.assertEqual(owner_after.head, owner_before.head)
++            self.assertEqual(owner_after.status_sha256, owner_before.status_sha256)
++            self.assertEqual(owner_after.index_sha256, owner_before.index_sha256)
++
++    def test_semantically_invalid_rejection_requires_state_contract_hash_identity(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            fixture = integration_fixture.OrchestratorIntegrationTests()
++            owner, config, profile, request, runtime, provider, router = fixture._fixture(root)
++            orchestrator = WorkspaceOrchestrator(config, router=router)
++            state = orchestrator.start(profile, request)
++            original_state_hash = state.contract_sha256
++            contract = load_contract(state.contract_path)
++            contract.require_device = True
++            contract.device_steps = [DeviceStep("launch_activity", {"component": "pkg/.Main"}, True)]
++            contract.goal_achieved_condition = [_DEVICE_CRITERION]
++            seal_contract(contract)
++            atomic_write_json(state.contract_path, contract)
++
++            with self.assertRaisesRegex(ContractError, "Task state contract hash"):
++                orchestrator.reject_contract(
++                    state.task_id,
++                    contract.contract_sha256,
++                    "This must fail because durable state still references another seal.",
++                )
++
++            persisted = orchestrator._state_store(Path(state.task_root)).load()
++            self.assertEqual(persisted.contract_sha256, original_state_hash)
++            self.assertTrue(Path(state.contract_path).is_file())
++            self.assertFalse((Path(state.task_root) / "contract_rejections").exists())
++
++
+     def test_exact_unapproved_contract_rejection_preserves_understand_and_reopens_decide(self):
+         with tempfile.TemporaryDirectory() as temp:
+             root = Path(temp)
+--- a/docs/GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_CORRECTION.md
++++ b/docs/GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_CORRECTION.md
+@@ -0,0 +1,67 @@
++# Gate 4 Semantically Invalid Contract Rejection Correction
++
++Date: 2026-08-02
++Status: construction verified; owner Windows acceptance and real same-task resume required.
++
++## Exact observed failure
++
++The owner launcher completed all 289 Windows tests, both real Ollama probes, transactional installation, runtime preservation, and Echo read-only preflight. It then called `reject-contract` for the exact unsafe contract:
++
++`a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662`
++
++Rejection stopped before archiving because the rejection path called the normal `load_contract` function. Normal loading correctly enforces execution semantics and therefore rejected the already-known bad contract for its incomplete manual-observation device plan. The command could not reach the exact-hash rejection logic.
++
++Observed message:
++
++`Owner-sealed device criteria are not represented by exact manual observation steps`
++
++Owner output SHA-256: `c45b4fa2e75b3aab01b2e016af8e7a72f6e267779154628c2e4f5e32b1b54417`.
++
++Echo Music was not modified. The durable task remained at the unapproved pre-EXECUTE boundary.
++
++## Root cause
++
++The same loader was used for two incompatible purposes:
++
++1. **Approval/execution loading** must reject any semantic defect.
++2. **Exact pre-execution rejection loading** must be able to read a cryptographically valid but semantically unsafe contract so it can archive and remove it.
++
++Using the approval/execution loader in the rejection command made a correctly fail-closed contract impossible to reject.
++
++## Smallest safe correction
++
++- Added `validate_contract_seal`, which verifies protocol version and the canonical cryptographic seal only.
++- Added `load_contract_for_rejection`, restricted to the rejection path.
++- Normal `load_contract` still performs full semantic validation and remains unchanged for approval, execution, build, device, evaluation, status, and closure.
++- Rejection now additionally requires:
++  - exact CLI contract hash;
++  - exact durable-state contract hash;
++  - matching task ID;
++  - matching project ID;
++  - matching configured project root;
++  - unchanged Git HEAD, branch, status, index, and target before-hashes;
++  - no approval and no durable side effect.
++- The rejected contract is archived before active artifacts are removed.
++- UNDERSTAND checkpoints and facts remain preserved and the same task reopens only DECIDE.
++
++## Regression evidence
++
++The new tests prove:
++
++- normal loading still rejects a semantically invalid contract;
++- the rejection-only loader accepts the same exact valid seal;
++- an exact semantically invalid contract can be rejected without Echo mutation;
++- durable-state contract-hash mismatch blocks without state change.
++
++Construction suite: **292/292 PASS across 18 isolated modules**.
++
++## Owner exit condition
++
++The corrected package is not accepted until the Windows owner launcher proves:
++
++1. 292/292 tests pass;
++2. both real local-model probes pass;
++3. transactional installation preserves runtime;
++4. the exact unsafe contract is archived;
++5. the same task resumes at DECIDE without repeating UNDERSTAND;
++6. a new contract reaches `READY_FOR_OWNER_APPROVAL`.
+--- a/GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_REAL_EVIDENCE_REPLAY.json
++++ b/GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_REAL_EVIDENCE_REPLAY.json
+@@ -0,0 +1,28 @@
++{
++  "schema": "workspace-v7-gate4-invalid-contract-rejection-real-evidence-1",
++  "created_utc": "2026-08-02",
++  "owner_output_sha256": "c45b4fa2e75b3aab01b2e016af8e7a72f6e267779154628c2e4f5e32b1b54417",
++  "owner_output_file": "Pasted text(83).txt",
++  "unsafe_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
++  "pre_failure_gates": {
++    "offline_acceptance": "289/289 PASS",
++    "local_model_acceptance": "PASS",
++    "installation_acceptance": "PASS",
++    "runtime_preservation": "PASS",
++    "echo_readonly_preflight": "PASS"
++  },
++  "failure": {
++    "operation": "reject-contract",
++    "code": "CONTRACT_INVALID",
++    "message_prefix": "Owner-sealed device criteria are not represented by exact manual observation steps",
++    "echo_mutated": false,
++    "baseline_resumed": false
++  },
++  "root_cause": "The rejection path used full semantic load_contract validation before exact-hash archival, so a known semantically invalid sealed contract could not reach rejection.",
++  "correction": [
++    "seal-only rejection loader",
++    "normal execution loader remains semantic",
++    "state/task/project/project-root identity guards",
++    "existing Git and target-byte guards retained"
++  ]
++}

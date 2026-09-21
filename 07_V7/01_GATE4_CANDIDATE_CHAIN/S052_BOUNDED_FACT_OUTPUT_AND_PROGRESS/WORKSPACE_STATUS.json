@@ -1,0 +1,46 @@
+{
+  "schema": "workspace-v7-status-2",
+  "workspace_protocol": "7",
+  "release_status": "GATE4_BOUNDED_FACT_OUTPUT_AND_PROGRESS_CORRECTION_CANDIDATE",
+  "goal_achieved_for_release": false,
+  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_237_TESTS",
+  "offline_test_count": 237,
+  "owner_windows_acceptance": "PRIOR STRUCTURED-THINKING RELEASE OWNER_ACCEPTANCE PASS; REAL BASELINE COMPLETED 12 CHECKPOINTS THEN FAILED ON UNBOUNDED FACT OUTPUT; THIS CONSOLIDATED CORRECTION PENDING OWNER ACCEPTANCE",
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "provider_deadlines": {
+    "connect_seconds": 30,
+    "first_byte_seconds": 900,
+    "idle_seconds": 400,
+    "wall_seconds": 1200
+  },
+  "fact_chunk_limits": {
+    "source_bytes": 4096,
+    "records": 80
+  },
+  "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+  "gate4": "BOUNDED_FACT_OUTPUT_AND_PROGRESS_CORRECTION_CANDIDATE",
+  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+  "next_gate": "Run one final owner acceptance, then resume the existing durable baseline task; existing 12 checkpoints remain valid.",
+  "reason": "The exact failed facts response streamed 1,005 events and more than twenty repetitive facts from one 64-record chunk, then stopped mid-claim because the response contract did not bound fact count or claim length.",
+  "construction_compileall": "PASS",
+  "gate4_root_cause": "UNBOUNDED_FACT_ARRAY_AND_CLAIM_OUTPUT_CAUSED_REDUNDANT_LOCAL_CPU_GENERATION_AND_MID_JSON_STALL",
+  "gate4_echo_mutation": false,
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-BOUNDED-FACT-OUTPUT-AND-PROGRESS-CORRECTION-CANDIDATE-20260801",
+  "real_timeout_evidence_bundle_sha256": "d4b155dfc871dcbc7866f5501d3dc8d379dcce4d67360dfcc1a93671c46ec478",
+  "real_evidence_replay": "GATE4_BOUNDED_FACT_OUTPUT_REAL_EVIDENCE_REPLAY.json",
+  "structured_thinking": "DISABLED_TOP_LEVEL_OLLAMA_API_FIELD",
+  "fact_output_limits": {
+    "max_items_per_chunk": 6,
+    "max_claim_chars": 360,
+    "num_predict": 1024
+  },
+  "progress_reporting": "VISIBLE_FLUSHED_FACT_START_CHECKPOINT_REUSE_AND_SAVE_MESSAGES",
+  "checkpoint_preservation": "EXISTING_12_DURABLE_FACT_CHECKPOINTS_REMAIN_VALID",
+  "construction_test_duration_seconds": 51.836,
+  "construction_output_sha256": "f1ba942e6c2d36c820ebbce699b582b77e7c1bebb3bc0b0c19321a3be77ca9e3",
+  "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt"
+}

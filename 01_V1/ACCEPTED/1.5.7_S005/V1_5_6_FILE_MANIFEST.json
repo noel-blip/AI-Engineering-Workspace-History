@@ -1,0 +1,62 @@
+{
+  "version": "1.5.6",
+  "type": "overlay_patch",
+  "base_version": "1.5.5",
+  "files": [
+    {
+      "path": "integrations/ai_collaboration.py",
+      "size_bytes": 109344,
+      "sha256": "BC1639925DCBA6CDEEB91429E505A5A19BBF7AA9BB70EF5EF60B9787DA6BD2B5"
+    },
+    {
+      "path": "main.py",
+      "size_bytes": 15526,
+      "sha256": "A9CCDB608F1B17B0D8EFAD7BF4CB84294FF772BFA1BE5A3B00E11331A19D3A1C"
+    },
+    {
+      "path": "workspace_acceptance_test.py",
+      "size_bytes": 64447,
+      "sha256": "8E87B046B8E424AD12C13388ECFFBD905335F0FA4F9A57BFD537E3455555CAC2"
+    },
+    {
+      "path": "documentation/PROJECT_STATE.md",
+      "size_bytes": 17719,
+      "sha256": "97ECA07DE03DFDF1B4244D385C5BCC05726D50FFA654B1DEF58CC8A420F5E10A"
+    },
+    {
+      "path": "documentation/CHANGELOG.md",
+      "size_bytes": 13518,
+      "sha256": "7B2A0B48A023E336531B9AF8687D67B9FF2A00AF59562F3ABBD9D9961CC10DE6"
+    },
+    {
+      "path": "documentation/INVESTIGATION_LOG.md",
+      "size_bytes": 21905,
+      "sha256": "E27077C19B9178A04337F7DF9BEC2F6A8141276D310E3902BB24EFFD83A83DEB"
+    },
+    {
+      "path": "documentation/KNOWLEDGE_BASE.md",
+      "size_bytes": 10831,
+      "sha256": "CAB2A4D5814C981157FC3FD51852FFB5E8599F2718AEBDF52309BB4DF1BDE0F6"
+    },
+    {
+      "path": "documentation/WORKSPACE_SPECIFICATION.md",
+      "size_bytes": 19950,
+      "sha256": "062B15A89A1DEE22DDF8F1EF4BCDBE81229A04A26285D1FDAA4600BE9A541DB5"
+    },
+    {
+      "path": "documentation/OFFLINE_ACCEPTANCE_REPORT_20260717_V1_5_6.md",
+      "size_bytes": 2604,
+      "sha256": "EE03BF468DBF7E5D0D6D831614B0E821B278C468AC0C2253BCF7F67A6DDECC3D"
+    },
+    {
+      "path": "documentation/OFFLINE_ACCEPTANCE_OUTPUT_20260717_V1_5_6.txt",
+      "size_bytes": 17191,
+      "sha256": "34B8528F3C717C37B1688EA7EEB688B0AE80EEEA60DF6CCA0FD87ACFD40630A3"
+    },
+    {
+      "path": "V1_5_6_APPLY_AND_TEST.txt",
+      "size_bytes": 854,
+      "sha256": "40A3B6DBC57ED9CBEDF849F89D33741C2E690AD251E220EEB04F69CFB8DE9CDE"
+    }
+  ]
+}

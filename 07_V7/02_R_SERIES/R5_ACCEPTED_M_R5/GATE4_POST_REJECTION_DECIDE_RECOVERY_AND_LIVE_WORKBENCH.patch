@@ -1,0 +1,1551 @@
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/GATE4_POST_REJECTION_STALE_DECIDE_REAL_EVIDENCE_REPLAY.json g4_live_fix_work/GATE4_POST_REJECTION_STALE_DECIDE_REAL_EVIDENCE_REPLAY.json
+--- g4_reject_fix_work/GATE4_POST_REJECTION_STALE_DECIDE_REAL_EVIDENCE_REPLAY.json	1970-01-01 00:00:00.000000000 +0000
++++ g4_live_fix_work/GATE4_POST_REJECTION_STALE_DECIDE_REAL_EVIDENCE_REPLAY.json	2026-08-02 15:18:30.563146816 +0000
+@@ -0,0 +1,27 @@
++{
++  "schema": "workspace-v7-real-evidence-replay-1",
++  "evidence_date": "2026-08-02",
++  "source_file": "Pasted text(85).txt",
++  "source_sha256": "ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd",
++  "offline_acceptance": {
++    "tests": 292,
++    "status": "PASS"
++  },
++  "local_model_acceptance": "PASS",
++  "installation_acceptance": "PASS",
++  "runtime_preservation": "PASS",
++  "echo_readonly_preflight": "PASS",
++  "unsafe_contract_archived": true,
++  "rejected_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
++  "preserved_understand": {
++    "checkpointed_chunks": 49,
++    "fact_count": 207
++  },
++  "final_phase": "DECIDE",
++  "final_verdict": "BLOCKED_PROVIDER_PROTOCOL",
++  "failure_message": "Decision altered or invented owner GOAL_ACHIEVED criteria.",
++  "unknown_goal_item_suffix": "blocks rather than g",
++  "echo_mutated": false,
++  "root_cause": "The exact rejection succeeded, but stale decision.json and DECIDE provider artifacts remained active and were revalidated on immediate resume.",
++  "required_correction": "Archive/remove the complete rejected DECIDE transaction and provide exact prior-rejection recovery before generating a fresh decision."
++}
+\ No newline at end of file
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/INPUT_EVIDENCE_DIGEST.json g4_live_fix_work/INPUT_EVIDENCE_DIGEST.json
+--- g4_reject_fix_work/INPUT_EVIDENCE_DIGEST.json	2026-08-02 13:31:01.279308176 +0000
++++ g4_live_fix_work/INPUT_EVIDENCE_DIGEST.json	2026-08-02 15:18:30.563146816 +0000
+@@ -465,5 +465,11 @@
+     "modules": 18,
+     "status": "PASS",
+     "output_sha256": "7547a18f423f37aff1b7dda66caa509762635eed13a29e9281ae37e26e5ad8d1"
+-  }
++  },
++  "latest_real_owner_output": {
++    "name": "Pasted text(85).txt",
++    "sha256": "ac62147a3058fb8b9225d4be009b65fff5b333fa1639e9bcda7594e6f6bcbfcd",
++    "result": "292 tests and all acceptance gates passed; exact rejection passed; stale DECIDE reuse blocked safely"
++  },
++  "correction": "post-rejection stale DECIDE transaction recovery plus Live Workbench"
+ }
+\ No newline at end of file
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/README.md g4_live_fix_work/README.md
+--- g4_reject_fix_work/README.md	2026-08-02 14:24:49.239227413 +0000
++++ g4_live_fix_work/README.md	2026-08-02 15:24:32.111137770 +0000
+@@ -1,41 +1,20 @@
+-# AI Engineering Workspace V7 — Gate 4 Invalid-Contract Rejection Boundary Correction Candidate
++# AI Engineering Workspace V7 — Gate 4 Post-Rejection DECIDE Recovery + Live Workbench Candidate
+ 
+ Local-only, evidence-first engineering controller for Echo Music.
+ 
+-## Exact owner-review failure now resolved
++## Latest real owner result
+ 
+-The previous Gate-4 run safely stopped at `READY_FOR_OWNER_APPROVAL`, but independent
+-review of the exact sealed contract proved it was not safe to approve:
++The previous run passed 292/292 tests, both real Ollama probes, transactional installation,
++runtime preservation, and Echo read-only preflight. It successfully archived the exact unsafe
++contract, then failed safely because the immediate DECIDE resume reused the rejected
++`decision.json` containing the known truncated success criterion. Echo Music was not modified.
++
++This release quarantines the complete stale DECIDE transaction, preserves the same task, 49
++checkpoints and 207 facts, and forces a new decision/provider transaction. It also adds a Live
++Workbench so the owner can watch phases, engines, model-stream progress, exact target handling,
++review and contract sealing without seeing code or hidden reasoning.
+ 
+-- MainActivity target-002 deleted lines 462–463, removing both the temporary `Log.d`
+-  and the required closing brace of `LaunchedEffect(enableHighRefreshRate)`.
+-- The contract after hash matched the destructive two-line deletion.
+-- A duplicated goal criterion was truncated to `blocks rather than g`.
+-- Device proof was reduced to one `launch_activity` step despite the exact grouped
+-  artwork/Dolby/Collector runtime criterion.
+-
+-No approval was entered and Echo Music was not modified.
+-
+-## Smallest safe correction
+-
+-- The controller identifies the one exact diagnostic line from the owner goal and current
+-  source. The implementation schema allows only line 462 → line 462 with an empty
+-  replacement; widened ranges fail before candidate materialization.
+-- The semantic sealer independently rejects structural-line deletion, overlap, drift and
+-  nonempty replacement.
+-- DECIDE may return only the owner's exact success criteria; truncation/paraphrase fails.
+-- Final contract success criteria are copied from the task request.
+-- Exact owner device criteria become controller-owned required manual observations in
+-  addition to deterministic launch and health checks.
+-- `reject-contract` can archive only the exact known unapproved contract after verifying
+-  the full Git baseline and target hashes. It preserves all UNDERSTAND evidence and
+-  reopens only DECIDE in the same durable task.
+-- The single-session launcher passes acceptance, installs transactionally, rejects the
+-  exact unsafe contract, and resumes the same task. It stops on any mismatch.
+-
+-The expected safe MainActivity after SHA-256 is:
+-
+-`3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818`
++Release ID: `AI-ENGINEERING-WORKSPACE-V7-GATE4-POST-REJECTION-DECIDE-RECOVERY-AND-LIVE-WORKBENCH-CANDIDATE-20260802`
+ 
+ ## Permanent continuity documentation
+ 
+@@ -53,9 +32,9 @@
+ RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
+ ```
+ 
+-The launcher must pass all 292 offline tests and both real local-model probes before
+-transactional installation. It then archives the exact rejected contract and resumes the
+-same task at DECIDE without repeating UNDERSTAND.
++The launcher must pass all 298 offline tests and both real local-model probes before
++transactional installation. It recognizes the already archived exact rejection (or rejects it if still active), quarantines
++any stale DECIDE transaction, and resumes the same task at DECIDE without repeating UNDERSTAND.
+ 
+ Stop again at:
+ 
+@@ -71,4 +50,12 @@
+ 
+ The first owner run of the semantic-correction candidate proved one additional Workspace defect: `reject-contract` used the normal execution loader, so the known semantically invalid contract failed semantic validation before exact-hash archival. This release separates seal-only rejection loading from full approval/execution loading. Full semantic validation remains mandatory everywhere except the exact unapproved pre-execution rejection path.
+ 
+-The owner launcher must now pass all **292** tests before installation.
++The owner launcher must now pass all **298** tests before installation.
++
++
++## Current correction
++
++See `docs/GATE4_POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH.md` and
++`docs/LIVE_WORKBENCH_VIEW.md`. The current launcher can recover either the still-active exact
++unsafe contract or the already-archived real failure state. Do not approve the next contract
++until independent review.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/RUN_ECHO_BASELINE_RECONCILIATION.cmd g4_live_fix_work/RUN_ECHO_BASELINE_RECONCILIATION.cmd
+--- g4_reject_fix_work/RUN_ECHO_BASELINE_RECONCILIATION.cmd	2026-08-02 13:05:03.587347149 +0000
++++ g4_live_fix_work/RUN_ECHO_BASELINE_RECONCILIATION.cmd	2026-08-02 15:15:51.139150805 +0000
+@@ -1,9 +1,22 @@
+ @echo off
+ setlocal EnableExtensions
+ cd /d "%~dp0"
++
++set "WORKSPACE_LIVE_VIEW=1"
++if not exist "runtime\live" mkdir "runtime\live"
++for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "LIVE_TS=%%i"
++set "WORKSPACE_LIVE_LOG=%CD%\runtime\live\baseline-live-%LIVE_TS%.jsonl"
++
+ echo ============================================================
+-echo Echo Music verified baseline reconciliation
++echo Echo Music verified baseline reconciliation - LIVE WORKBENCH
+ echo ============================================================
++echo You will see phases, engines, files, checkpoints, model-stream
++echo progress, hashes, and safety gates. Hidden reasoning is never shown.
++echo Echo Music remains untouched until exact owner approval.
++echo Live event log: %WORKSPACE_LIVE_LOG%
++echo ============================================================
++echo.
++
+ set "TASK_ID=echo-baseline-reconciliation-20260801-production-facts"
+ if exist "runtime\tasks\%TASK_ID%\state.json" (
+   python main.py resume-task --config "examples\config\workspace.local-ollama.json" --task "%TASK_ID%"
+@@ -16,4 +29,5 @@
+ if %RC%==11 echo BASELINE_RECONCILIATION: WAITING_FOR_DEVICE_VERIFICATION
+ if %RC%==20 echo BASELINE_RECONCILIATION: BLOCKED_OR_RESUMABLE
+ if %RC%==30 echo BASELINE_RECONCILIATION: FAILED
++echo Live event log: %WORKSPACE_LIVE_LOG%
+ exit /b %RC%
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd g4_live_fix_work/RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd
+--- g4_reject_fix_work/RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd	2026-08-02 13:11:52.471336918 +0000
++++ g4_live_fix_work/RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd	2026-08-02 15:16:02.131150530 +0000
+@@ -20,19 +20,19 @@
+ 
+ echo.
+ echo ============================================================
+-echo OWNER ACCEPTANCE PASSED - REJECTING THE EXACT UNSAFE CONTRACT
++echo OWNER ACCEPTANCE PASSED - RECOVERING THE EXACT REJECTED CONTRACT TRANSACTION
+ echo ============================================================
+ cd /d "C:\Users\91939\Documents\Evidence Collection on Agent\WorkspaceV7"
+ python.exe main.py reject-contract ^
+   --config "examples\config\workspace.local-ollama.json" ^
+   --task "echo-baseline-reconciliation-20260801-production-facts" ^
+   --contract-sha256 "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662" ^
+-  --reason "Independent owner review proved target-002 deleted MainActivity.kt lines 462-463 instead of only the diagnostic line, and the sealed device/goal contract was incomplete."
++  --reason "Independent owner review rejected the exact unsafe contract. If it was already archived, quarantine the stale DECIDE/provider artifacts left by the failed immediate resume, then regenerate DECIDE from preserved UNDERSTAND evidence."
+ if errorlevel 1 (
+     set "FINAL_RC=%ERRORLEVEL%"
+     echo.
+     echo ============================================================
+-    echo STOPPED: EXACT CONTRACT REJECTION FAILED
++    echo STOPPED: EXACT CONTRACT REJECTION OR RECOVERY FAILED
+     echo BASELINE RECONCILIATION WAS NOT RESUMED
+     echo ============================================================
+     goto :finish
+@@ -40,7 +40,7 @@
+ 
+ echo.
+ echo ============================================================
+-echo UNSAFE CONTRACT ARCHIVED - RESUMING THE SAME TASK AT DECIDE
++echo EXACT REJECTION BOUNDARY CLEAN - RESUMING THE SAME TASK AT DECIDE
+ echo ============================================================
+ call RUN_ECHO_BASELINE_RECONCILIATION.cmd
+ set "FINAL_RC=%ERRORLEVEL%"
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/WORKSPACE_STATUS.json g4_live_fix_work/WORKSPACE_STATUS.json
+--- g4_reject_fix_work/WORKSPACE_STATUS.json	2026-08-02 14:26:16.699225225 +0000
++++ g4_live_fix_work/WORKSPACE_STATUS.json	2026-08-02 15:24:06.051138422 +0000
+@@ -6,8 +6,8 @@
+     "implementation": "qwen3.5:9b-q4_K_M"
+   },
+   "construction_compileall": "PASS",
+-  "construction_output_sha256": "b200d71c6f8abad6bf0de368699d0ae6daafdfb5148a5442f4873dba04d41ee9",
+-  "construction_test_duration_seconds": 60.612,
++  "construction_output_sha256": "9d194e54124d018cf8d31964f0d5296ba743ecf91b3be89d0effc5652a7968f9",
++  "construction_test_duration_seconds": 53.108,
+   "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+   "decision_limits": {
+     "max_selected_facts": 24,
+@@ -41,26 +41,26 @@
+     "num_predict": 1024
+   },
+   "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+-  "gate4": "INVALID_CONTRACT_REJECTION_BOUNDARY_CORRECTION_CANDIDATE",
++  "gate4": "POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH_CANDIDATE",
+   "gate4_echo_mutation": false,
+-  "gate4_root_cause": "REJECT_CONTRACT_USED_FULL_SEMANTIC_LOADER_AND_COULD_NOT_ARCHIVE_THE_EXACT_KNOWN_INVALID_SEAL",
++  "gate4_root_cause": "EXACT_REJECTION_SUCCEEDED_BUT_STALE_REJECTED_DECIDE_ARTIFACTS_REMAINED_ACTIVE_AND_WERE_REVALIDATED",
+   "goal_achieved_for_release": false,
+-  "next_gate": "Run the single-session owner launcher; 292 tests, exact invalid-contract archival, runtime preservation and same-task DECIDE resume must pass before reviewing the replacement contract.",
+-  "offline_acceptance": "OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED_292_TESTS",
+-  "offline_test_count": 292,
+-  "owner_windows_acceptance": "PENDING; CONSTRUCTION 292/292 PASS ACROSS 18 ISOLATED MODULES",
++  "next_gate": "Run the single-session owner launcher; recover the already archived rejection, quarantine stale DECIDE artifacts, show Live Workbench, regenerate a safe contract, and stop for independent review.",
++  "offline_acceptance": "OWNER_WINDOWS_PREINSTALL_GATE_REQUIRED_298_TESTS",
++  "offline_test_count": 298,
++  "owner_windows_acceptance": "PENDING; CONSTRUCTION 298/298 PASS ACROSS 19 ISOLATED MODULES",
+   "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+-  "progress_reporting": "VISIBLE_FLUSHED_FACT_PROGRESS; ONE_SESSION ACCEPT_INSTALL_RESUME LAUNCHER",
++  "progress_reporting": "LIVE_WORKBENCH_PHASE_ENGINE_TARGET_MODEL_STREAM_HASH_AND_SAFETY_EVENTS_PLUS_JSONL; NO_HIDDEN_REASONING",
+   "provider_deadlines": {
+     "connect_seconds": 30,
+     "first_byte_seconds": 900,
+     "idle_seconds": 400,
+     "wall_seconds": 1200
+   },
+-  "real_evidence_replay": "GATE4_SEMANTICALLY_INVALID_CONTRACT_REJECTION_REAL_EVIDENCE_REPLAY.json",
+-  "reason": "Owner run proved reject-contract used full semantic loading and stopped before exact unsafe-contract archival. Echo Music and the durable task were not mutated.",
+-  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INVALID-CONTRACT-REJECTION-BOUNDARY-CORRECTION-CANDIDATE-20260802",
+-  "release_status": "GATE4_INVALID_CONTRACT_REJECTION_BOUNDARY_CORRECTION_CANDIDATE",
++  "real_evidence_replay": "GATE4_POST_REJECTION_STALE_DECIDE_REAL_EVIDENCE_REPLAY.json",
++  "reason": "Owner run archived the exact unsafe contract and preserved Echo/runtime, then immediate DECIDE resume reused stale decision.json and blocked its truncated owner criterion.",
++  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-POST-REJECTION-DECIDE-RECOVERY-AND-LIVE-WORKBENCH-CANDIDATE-20260802",
++  "release_status": "GATE4_POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH_CANDIDATE",
+   "runtime_preservation": {
+     "mismatch_restores_previous_installation": true,
+     "relative_path_size_sha256_fingerprint": true,
+@@ -123,5 +123,24 @@
+     "echo_all_1271_file_draft_map": true,
+     "machine_readable_context": true,
+     "echo_repository_write_deferred_until_clean_baseline": true
++  },
++  "post_rejection_recovery": {
++    "exact_rejection_receipt_required": true,
++    "archived_contract_hash_required": true,
++    "git_and_target_bytes_reverified": true,
++    "stale_decide_transaction_quarantined": true,
++    "understand_checkpoints_preserved": 49,
++    "facts_preserved": 207,
++    "idempotent_when_clean": true
++  },
++  "live_workbench": {
++    "launcher_enabled": true,
++    "console_events": true,
++    "jsonl_log_under_runtime_live": true,
++    "model_stream_event_count": true,
++    "response_bytes_and_elapsed": true,
++    "target_and_phase_milestones": true,
++    "hidden_reasoning_exposed": false,
++    "progress_failure_changes_verdict": false
+   }
+ }
+\ No newline at end of file
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/docs/ARCHITECTURE.md g4_live_fix_work/docs/ARCHITECTURE.md
+--- g4_reject_fix_work/docs/ARCHITECTURE.md	2026-08-02 13:05:03.583347149 +0000
++++ g4_live_fix_work/docs/ARCHITECTURE.md	2026-08-02 15:18:30.563146816 +0000
+@@ -76,3 +76,10 @@
+ ## Fact workload boundary
+ 
+ Production fact extraction chunks complete selected text sequentially under two independent limits: at most 4 KiB of exact source bytes and at most 80 numbered source records. The byte limit controls source volume; the record limit controls JSON wrapper and schema-evaluation density. Owner production acceptance derives its workload from the same record-cap constant used by the orchestrator.
++
++
++## Owner observability boundary
++
++`workspace/live_progress.py` is a non-authoritative view over deterministic controller and local
++transport events. It is opt-in through environment variables, writes stdout plus optional JSONL,
++and is forbidden from affecting task state or verdicts.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/docs/CONSTRUCTION_RECORD.md g4_live_fix_work/docs/CONSTRUCTION_RECORD.md
+--- g4_reject_fix_work/docs/CONSTRUCTION_RECORD.md	2026-08-02 13:05:03.583347149 +0000
++++ g4_live_fix_work/docs/CONSTRUCTION_RECORD.md	2026-08-02 15:24:31.695137781 +0000
+@@ -143,3 +143,17 @@
+ The real path-protocol candidate passed 266/266 owner Windows tests, local-model acceptance, transactional installation, runtime preservation, and Echo preflight, then resumed the preserved task directly at DECIDE. The first implementation target returned valid JSON prefixes twice, but Ollama reported `done_reason=length`; prompt and output counts were 8067+125 and 8127+65, exactly exhausting the configured 8192-token context.
+ 
+ The correction deterministically materializes owner-authorized ADOPT targets, projects existing MODIFY targets into bounded numbered excerpts, accepts line edits only, seals exact region hashes from owner bytes, caps implementation requests at 24 KiB, avoids prompt-schema duplication, and treats terminal length exhaustion as non-retryable. The preserved MainActivity projection is 8,938 bytes and includes the exact diagnostic line 462. Echo Music was not modified during construction.
++
++## 2026-08-02 — Post-rejection DECIDE recovery + Live Workbench
++
++- Python compileall: PASS.
++- Offline construction inventory: 298/298 PASS across 19 isolated modules.
++- Focused new coverage:
++  - exact prior-rejection recovery of the real stale-decision failure shape;
++  - complete DECIDE artifact quarantine and fresh provider regeneration;
++  - owner Git/target-byte/rejection-receipt guards;
++  - Live Workbench disabled-by-default behavior;
++  - truthful console and JSONL events;
++  - launcher activation and provider stream instrumentation.
++- Echo Music source: not modified.
++- Owner Windows acceptance and both real Ollama probes remain required before installation.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/docs/CURRENT_OPERATIONAL_HANDOFF.md g4_live_fix_work/docs/CURRENT_OPERATIONAL_HANDOFF.md
+--- g4_reject_fix_work/docs/CURRENT_OPERATIONAL_HANDOFF.md	2026-08-02 14:24:49.239227413 +0000
++++ g4_live_fix_work/docs/CURRENT_OPERATIONAL_HANDOFF.md	2026-08-02 15:18:30.563146816 +0000
+@@ -31,3 +31,12 @@
+ ## Latest rejection-path correction
+ 
+ The first semantic-correction owner run did not archive the unsafe contract because the rejection command used the normal semantic loader. The current release corrects only that boundary. The installed task remains unapproved and must still contain the exact unsafe contract hash before the launcher runs. The next run must archive it, reopen the same task at DECIDE, regenerate a safe contract and stop at `READY_FOR_OWNER_APPROVAL`.
++
++
++## 2026-08-02 post-rejection owner result
++
++The exact unsafe contract is now archived. The immediate resume failed because stale rejected
++`decision.json` remained active. Current safe state: same task at DECIDE, UNDERSTAND complete,
++49 checkpoints, 207 facts, no contract, no approval, no side effects, Echo unchanged. The next
++release must quarantine the stale DECIDE transaction and generate a fresh decision. Live
++Workbench is enabled for the next owner run.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/docs/GATE4_POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH.md g4_live_fix_work/docs/GATE4_POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH.md
+--- g4_reject_fix_work/docs/GATE4_POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH.md	1970-01-01 00:00:00.000000000 +0000
++++ g4_live_fix_work/docs/GATE4_POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH.md	2026-08-02 15:18:30.563146816 +0000
+@@ -0,0 +1,85 @@
++# Gate 4 Post-Rejection DECIDE Recovery and Live Workbench Correction
++
++Date: 2026-08-02
++Status: candidate pending owner Windows run
++
++## Exact real failure
++
++The preceding owner run passed 292/292 offline tests, both real local-model probes,
++transactional installation, runtime preservation, and Echo Music read-only preflight.
++It then successfully archived the exact unsafe contract
++`a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662`
++and reopened the same durable task at DECIDE.
++
++The immediate resume failed with `BLOCKED_PROVIDER_PROTOCOL` because the active
++`decision/decision.json` from the rejected transaction remained in place. `_decide`
++therefore revalidated that stale decision instead of requesting a new one. Its already-known
++truncated owner criterion (`blocks rather than g`) was correctly rejected by the new validator.
++
++Echo Music was not modified. The task remained at DECIDE with UNDERSTAND complete,
++49 checkpoints, 207 facts, no contract, no approval, and no side effects.
++
++## Correction
++
++Contract rejection now invalidates the complete DECIDE transaction. It archives and removes:
++
++- `contract/`
++- `candidate/`
++- `decision/`
++- `provider_calls/decision/`
++- `provider_calls/implementation/`
++- `provider_calls/review/`
++- `failure.json`
++
++UNDERSTAND evidence, selected-source snapshots, 49 fact checkpoints, 207 facts, task identity,
++Git baseline, and runtime history remain intact.
++
++A second exact recovery path handles the already-rejected real owner state. It requires:
++
++- the same task ID and project ID;
++- current phase DECIDE with UNDERSTAND complete and DECIDE incomplete;
++- no approval and no durable side effects;
++- the exact `contract_rejection_current.json` hash identity;
++- a complete immutable rejection archive and receipt;
++- the archived sealed contract with the exact rejected SHA-256;
++- unchanged project root, Git HEAD, status hash, index hash, and target bytes.
++
++It quarantines any stale post-rejection DECIDE/provider/failure artifacts into
++`post_rejection_recoveries/`, resets only DECIDE state, and permits a genuinely new decision
++provider call. It is idempotent when the rejection boundary is already clean.
++
++## Live Workbench
++
++The baseline launcher now enables an owner-facing live workbench. It shows only truthful,
++validated operational events:
++
++- current lifecycle phase and attempt;
++- preserved checkpoint/fact counts;
++- bounded decision evidence count;
++- model name and purpose;
++- request size and protocol-repair attempt;
++- live streamed event count, response bytes, and elapsed time;
++- exact target path, ADOPT/MODIFY mode, and checkpoint state;
++- candidate materialization, independent review, contract sealing, and owner gate;
++- typed safe blockers.
++
++It never displays hidden model reasoning, chain-of-thought, unvalidated prose, or source-code
++contents. Events are also written as JSONL under `runtime/live/` and progress logging can never
++change the engineering verdict.
++
++## Required owner result
++
++The owner run must:
++
++1. pass all offline and real-model acceptance gates;
++2. preserve the runtime tree;
++3. recognize the prior exact rejection;
++4. quarantine the stale DECIDE transaction;
++5. preserve 49 checkpoints and 207 facts;
++6. make a new decision provider call;
++7. generate the safe line-462-only candidate;
++8. independently review it;
++9. seal a new complete contract;
++10. stop at `BASELINE_RECONCILIATION: READY_FOR_OWNER_APPROVAL`.
++
++No approval is authorized until the new contract is independently collected and reviewed.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/docs/LIVE_WORKBENCH_VIEW.md g4_live_fix_work/docs/LIVE_WORKBENCH_VIEW.md
+--- g4_reject_fix_work/docs/LIVE_WORKBENCH_VIEW.md	1970-01-01 00:00:00.000000000 +0000
++++ g4_live_fix_work/docs/LIVE_WORKBENCH_VIEW.md	2026-08-02 15:18:30.563146816 +0000
+@@ -0,0 +1,31 @@
++# Live Workbench View
++
++The Live Workbench is an owner-facing observability layer for long Workspace operations.
++
++## What it shows
++
++- six-phase lifecycle transitions;
++- task and attempt identity;
++- evidence/checkpoint/fact counts;
++- local model, route purpose, request bytes, streamed event count, response bytes, and elapsed time;
++- exact target paths and controller action mode;
++- candidate, review, contract, build, device, evaluation, rollback, and owner-gate milestones;
++- typed blockers and durable log location.
++
++## What it never shows
++
++- hidden reasoning or chain-of-thought;
++- raw source code unless a separate evidence artifact is intentionally opened;
++- unvalidated provider prose;
++- secrets or credentials;
++- fabricated percentages or guessed completion times.
++
++## Activation
++
++`RUN_ECHO_BASELINE_RECONCILIATION.cmd` sets `WORKSPACE_LIVE_VIEW=1` and a timestamped
++`WORKSPACE_LIVE_LOG` path. Console events are concise. The same structured events are appended
++to JSONL in `runtime/live/`.
++
++Progress output is non-authoritative: failure to write the optional live log does not alter the
++engineering verdict. Durable state, receipts, hashes, contracts, and evidence bundles remain the
++authoritative record.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/docs/OPERATIONS.md g4_live_fix_work/docs/OPERATIONS.md
+--- g4_reject_fix_work/docs/OPERATIONS.md	2026-08-02 13:05:03.583347149 +0000
++++ g4_live_fix_work/docs/OPERATIONS.md	2026-08-02 15:18:30.563146816 +0000
+@@ -100,3 +100,10 @@
+ ```
+ 
+ The launcher starts reconciliation only after owner acceptance and installation succeed. A valid cross-install resume prints `RUNTIME_PRESERVATION: PASS`. For the current Gate 4 task, any new `[UNDERSTAND] model facts started:` line after installation indicates checkpoint preservation failed and the run must be stopped.
++
++
++## Live Workbench
++
++The Echo baseline launcher enables `WORKSPACE_LIVE_VIEW=1` and writes a timestamped JSONL log
++under `runtime/live/`. It displays phase, model-stream, target, checkpoint, review, contract and
++safety events without exposing hidden reasoning or raw source content.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md g4_live_fix_work/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md
+--- g4_reject_fix_work/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md	2026-08-02 14:24:17.071228218 +0000
++++ g4_live_fix_work/docs/WORKSPACE_RELEASE_AND_FAILURE_HISTORY.md	2026-08-02 15:18:30.563146816 +0000
+@@ -38,3 +38,15 @@
+ - **Correction:** a seal-only loader is restricted to exact unapproved rejection; normal approval/execution paths retain full semantic validation. Durable-state/task/project/root identity checks were added.
+ - **Echo mutation:** none.
+ - **Task preservation:** same task, 49 checkpoints and 207 facts remain protected.
++
++
++## Gate 4 post-rejection stale DECIDE reuse — 2026-08-02
++
++- Acceptance: 292/292 PASS; both local models PASS; installation/runtime/preflight PASS.
++- Exact unsafe contract archival: PASS.
++- Immediate resume: BLOCKED_PROVIDER_PROTOCOL.
++- Root cause: rejected `decision.json` and related DECIDE artifacts remained active and were
++  revalidated instead of regenerating the decision.
++- Echo mutation: none.
++- Correction: full DECIDE transaction archival/removal, exact prior-rejection recovery, and
++  truthful Live Workbench observability.
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/docs/context/current_state.json g4_live_fix_work/docs/context/current_state.json
+--- g4_reject_fix_work/docs/context/current_state.json	2026-08-02 14:24:17.075228218 +0000
++++ g4_live_fix_work/docs/context/current_state.json	2026-08-02 15:18:30.563146816 +0000
+@@ -6,7 +6,7 @@
+       "1": "CLOSED",
+       "2": "CLOSED",
+       "3": "CLOSED",
+-      "4": "REOPENED_DECIDE_CONTRACT_CORRECTION_REQUIRED",
++      "4": "POST_REJECTION_DECIDE_RECOVERY_PENDING_OWNER_RUN",
+       "5": "NOT_STARTED",
+       "6": "NOT_STARTED",
+       "7": "NOT_STARTED",
+@@ -16,7 +16,7 @@
+     "preserved_checkpoints": 49,
+     "preserved_facts": 207,
+     "bad_contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+-    "next_action": "owner acceptance/install; exact rejection; same-task DECIDE resume; independent review"
++    "next_action": "owner acceptance/install; exact prior-rejection recovery; stale DECIDE quarantine; same-task fresh DECIDE; independent contract review"
+   },
+   "echo": {
+     "phase7": "CLOSED_GOAL_ACHIEVED_MILESTONE",
+@@ -40,8 +40,8 @@
+     "start Phase 8",
+     "copy Echo draft docs before baseline closure"
+   ],
+-  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-INVALID-CONTRACT-REJECTION-BOUNDARY-CORRECTION-CANDIDATE-20260802",
+-  "gate4_status": "INVALID_CONTRACT_REJECTION_BOUNDARY_CORRECTION_PENDING_OWNER_RUN",
+-  "latest_blocker": "Exact unsafe contract remains sealed because the prior rejection path invoked full semantic validation before archival.",
+-  "next_authorized_action": "Run the corrected owner launcher; do not approve any contract."
++  "workspace_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-POST-REJECTION-DECIDE-RECOVERY-AND-LIVE-WORKBENCH-CANDIDATE-20260802",
++  "gate4_status": "POST_REJECTION_DECIDE_RECOVERY_AND_LIVE_WORKBENCH_PENDING_OWNER_RUN",
++  "latest_blocker": "Unsafe contract was archived, but the immediate resume reused stale rejected decision.json and correctly blocked its truncated owner criterion.",
++  "next_authorized_action": "Run the corrected owner launcher and watch Live Workbench; do not approve any contract."
+ }
+\ No newline at end of file
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/tests/test_configuration_release_init.py g4_live_fix_work/tests/test_configuration_release_init.py
+--- g4_reject_fix_work/tests/test_configuration_release_init.py	2026-08-02 13:27:41.239313180 +0000
++++ g4_live_fix_work/tests/test_configuration_release_init.py	2026-08-02 15:19:49.447144843 +0000
+@@ -308,6 +308,28 @@
+         self.assertIn("[UNDERSTAND] reused checkpoint:", orchestrator)
+         self.assertIn("flush=True", orchestrator)
+ 
++
++    def test_baseline_launcher_enables_truthful_live_workbench(self):
++        release_root = Path(__file__).resolve().parents[1]
++        launcher = (release_root / "RUN_ECHO_BASELINE_RECONCILIATION.cmd").read_text(encoding="ascii")
++        self.assertIn('set "WORKSPACE_LIVE_VIEW=1"', launcher)
++        self.assertIn("WORKSPACE_LIVE_LOG", launcher)
++        self.assertIn("LIVE WORKBENCH", launcher)
++        self.assertIn("Hidden reasoning is never shown", launcher)
++        self.assertIn("Echo Music remains untouched until exact owner approval", launcher)
++
++    def test_live_progress_module_is_shipped_and_provider_stream_is_instrumented(self):
++        release_root = Path(__file__).resolve().parents[1]
++        live = (release_root / "workspace" / "live_progress.py").read_text(encoding="utf-8")
++        providers = (release_root / "workspace" / "providers.py").read_text(encoding="utf-8")
++        orchestrator = (release_root / "workspace" / "orchestrator.py").read_text(encoding="utf-8")
++        self.assertIn("WORKSPACE_LIVE_VIEW", live)
++        self.assertIn("WORKSPACE_LIVE_LOG", live)
++        self.assertIn("progress_callback", providers)
++        self.assertIn("model_stream", providers)
++        self.assertIn("candidate materialized", orchestrator)
++        self.assertIn("contract ready for inspection", orchestrator)
++
+     def test_local_launchers_use_only_shipped_local_config(self):
+         release_root = Path(__file__).resolve().parents[1]
+         local_config = "examples\\config\\workspace.local-ollama.json"
+@@ -434,7 +456,7 @@
+         missing = [item for item in required if not (release_root / item).is_file()]
+         self.assertEqual(missing, [])
+         current = json.loads((release_root / "docs/context/current_state.json").read_text())
+-        self.assertEqual(current["workspace"]["gates"]["4"], "REOPENED_DECIDE_CONTRACT_CORRECTION_REQUIRED")
++        self.assertEqual(current["workspace"]["gates"]["4"], "POST_REJECTION_DECIDE_RECOVERY_PENDING_OWNER_RUN")
+         echo_map = json.loads((release_root / "docs/echo-draft/context/file_map.json").read_text())
+         self.assertGreaterEqual(len(echo_map), 1200)
+ 
+@@ -444,7 +466,7 @@
+         unsafe_hash = "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662"
+         self.assertIn("reject-contract", launcher)
+         self.assertIn(unsafe_hash, launcher)
+-        self.assertIn("EXACT CONTRACT REJECTION FAILED", launcher)
++        self.assertIn("EXACT CONTRACT REJECTION OR RECOVERY FAILED", launcher)
+         self.assertLess(launcher.index("reject-contract"), launcher.index("RUN_ECHO_BASELINE_RECONCILIATION.cmd"))
+ 
+ 
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/tests/test_gate4_contract_semantics.py g4_live_fix_work/tests/test_gate4_contract_semantics.py
+--- g4_reject_fix_work/tests/test_gate4_contract_semantics.py	2026-08-02 14:16:17.007240229 +0000
++++ g4_live_fix_work/tests/test_gate4_contract_semantics.py	2026-08-02 15:15:37.855151137 +0000
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import shutil
+ import tempfile
+ import unittest
+ from pathlib import Path
+@@ -345,6 +346,74 @@
+             self.assertEqual(owner_after.status_sha256, owner_before.status_sha256)
+             self.assertEqual(owner_after.index_sha256, owner_before.index_sha256)
+ 
++
++    def test_second_reject_command_recovers_real_post_rejection_stale_decide_failure(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            fixture = integration_fixture.OrchestratorIntegrationTests()
++            owner, config, profile, request, runtime, provider, router = fixture._fixture(root)
++            orchestrator = WorkspaceOrchestrator(config, router=router)
++            state = orchestrator.start(profile, request)
++            contract = load_contract(state.contract_path)
++            rejected_sha = contract.contract_sha256
++
++            reopened = orchestrator.reject_contract(
++                state.task_id,
++                rejected_sha,
++                "Independent review rejected the exact unsafe contract.",
++            )
++            task_root = Path(reopened.task_root)
++            rejection_archive = next((task_root / "contract_rejections").glob("rejected-*"))
++
++            # Recreate the exact real failure shape from the first rejection release:
++            # active stale decision/provider files were reused and then failed validation.
++            shutil.copytree(rejection_archive / "decision", task_root / "decision")
++            shutil.copytree(
++                rejection_archive / "provider_calls" / "decision",
++                task_root / "provider_calls" / "decision",
++            )
++            if (rejection_archive / "provider_calls" / "implementation").is_dir():
++                shutil.copytree(
++                    rejection_archive / "provider_calls" / "implementation",
++                    task_root / "provider_calls" / "implementation",
++                )
++            persisted = orchestrator._state_store(task_root).load()
++            persisted.verdict = Verdict.BLOCKED_PROVIDER_PROTOCOL.value
++            persisted.failure = {
++                "phase": "DECIDE",
++                "verdict": Verdict.BLOCKED_PROVIDER_PROTOCOL.value,
++                "code": "PROVIDER_PROTOCOL",
++                "message": "Decision altered or invented owner GOAL_ACHIEVED criteria.",
++                "details": {"unknown_goal_items": ["truncated criterion"]},
++            }
++            orchestrator._state_store(task_root).save(persisted)
++            atomic_write_json(task_root / "failure.json", persisted.failure)
++            decision_calls_before = provider.decision_calls
++
++            recovered = orchestrator.reject_contract(
++                state.task_id,
++                rejected_sha,
++                "Recover the already archived exact rejection and quarantine stale DECIDE output.",
++            )
++
++            self.assertEqual(recovered.current_phase, "DECIDE")
++            self.assertEqual(recovered.verdict, Verdict.PENDING.value)
++            self.assertIsNone(recovered.failure)
++            self.assertEqual(recovered.completed_phases, ["UNDERSTAND"])
++            self.assertFalse((task_root / "decision").exists())
++            self.assertFalse((task_root / "provider_calls" / "decision").exists())
++            recovery_archives = list((task_root / "post_rejection_recoveries").glob("recovery-*"))
++            self.assertEqual(len(recovery_archives), 1)
++            self.assertTrue((recovery_archives[0] / "RECOVERY_RECEIPT.json").is_file())
++            self.assertTrue((recovery_archives[0] / "decision" / "decision.json").is_file())
++
++            resumed = orchestrator.resume(state.task_id)
++            self.assertEqual(resumed.verdict, Verdict.READY_FOR_OWNER_APPROVAL.value, resumed.failure)
++            self.assertEqual(provider.decision_calls, decision_calls_before + 1)
++            owner_after = GitRepository(owner).inspect()
++            self.assertEqual(owner_after.head, state.baseline["head"])
++            self.assertEqual(owner_after.status_sha256, state.baseline["status_sha256"])
++
+     def test_semantically_invalid_rejection_requires_state_contract_hash_identity(self):
+         with tempfile.TemporaryDirectory() as temp:
+             root = Path(temp)
+@@ -397,14 +466,24 @@
+             self.assertEqual(reopened.evidence, evidence_before)
+             self.assertIsNone(reopened.contract_path)
+             self.assertIsNone(reopened.contract_sha256)
+-            self.assertFalse((runtime / "tasks" / state.task_id / "contract").exists())
+-            self.assertTrue((runtime / "tasks" / state.task_id / "decision" / "decision.json").is_file())
+-            self.assertFalse(
+-                (runtime / "tasks" / state.task_id / "decision" / "implementation_checkpoints" / "target-001.json").exists()
+-            )
+-            archives = list((runtime / "tasks" / state.task_id / "contract_rejections").glob("rejected-*"))
++            task_root = runtime / "tasks" / state.task_id
++            self.assertFalse((task_root / "contract").exists())
++            self.assertFalse((task_root / "decision").exists())
++            self.assertFalse((task_root / "provider_calls" / "decision").exists())
++            self.assertFalse((task_root / "provider_calls" / "implementation").exists())
++            archives = list((task_root / "contract_rejections").glob("rejected-*"))
+             self.assertEqual(len(archives), 1)
+             self.assertTrue((archives[0] / "REJECTION_RECEIPT.json").is_file())
++            self.assertTrue((archives[0] / "decision" / "decision.json").is_file())
++            self.assertTrue((archives[0] / "provider_calls" / "decision").is_dir())
++
++            decision_calls_before_resume = provider.decision_calls
++            resumed = orchestrator.resume(state.task_id)
++            self.assertEqual(resumed.verdict, Verdict.READY_FOR_OWNER_APPROVAL.value, resumed.failure)
++            self.assertEqual(provider.decision_calls, decision_calls_before_resume + 1)
++            self.assertTrue((task_root / "decision" / "decision.json").is_file())
++            self.assertTrue((task_root / "provider_calls" / "decision").is_dir())
++
+             owner_after = GitRepository(owner).inspect()
+             self.assertEqual(owner_after.head, owner_before.head)
+             self.assertEqual(owner_after.status_sha256, owner_before.status_sha256)
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/tests/test_live_progress.py g4_live_fix_work/tests/test_live_progress.py
+--- g4_reject_fix_work/tests/test_live_progress.py	1970-01-01 00:00:00.000000000 +0000
++++ g4_live_fix_work/tests/test_live_progress.py	2026-08-02 15:14:13.091153258 +0000
+@@ -0,0 +1,66 @@
++from __future__ import annotations
++
++import io
++import json
++import os
++import tempfile
++import unittest
++from contextlib import redirect_stdout
++from pathlib import Path
++from unittest.mock import patch
++
++from workspace.live_progress import event, model_stream
++
++
++class LiveProgressTests(unittest.TestCase):
++    def test_live_view_is_silent_by_default(self):
++        output = io.StringIO()
++        with patch.dict(os.environ, {}, clear=True), redirect_stdout(output):
++            event("DECIDE", "phase active", "task=test")
++        self.assertEqual(output.getvalue(), "")
++
++    def test_live_view_prints_truthful_event_and_writes_jsonl(self):
++        with tempfile.TemporaryDirectory() as temp:
++            log = Path(temp) / "live.jsonl"
++            output = io.StringIO()
++            with patch.dict(
++                os.environ,
++                {"WORKSPACE_LIVE_VIEW": "1", "WORKSPACE_LIVE_LOG": str(log)},
++                clear=True,
++            ), redirect_stdout(output):
++                event(
++                    "DECIDE",
++                    "bounded evidence loaded",
++                    "49 checkpoints; 207 facts; no source mutation",
++                    data={"checkpointed_chunks": 49, "fact_count": 207},
++                )
++                model_stream(
++                    purpose="decision",
++                    model="qwen2.5-coder:14b",
++                    elapsed_seconds=65.0,
++                    response_bytes=4096,
++                    event_count=120,
++                )
++
++            text = output.getvalue()
++            self.assertIn("DECIDE", text)
++            self.assertIn("49 checkpoints; 207 facts", text)
++            self.assertIn("model stream active", text)
++            self.assertIn("120 streamed events", text)
++            records = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
++            self.assertEqual(len(records), 2)
++            self.assertEqual(records[0]["data"]["fact_count"], 207)
++            self.assertEqual(records[1]["data"]["model"], "qwen2.5-coder:14b")
++
++    def test_live_view_never_requires_or_exposes_hidden_reasoning(self):
++        output = io.StringIO()
++        with patch.dict(os.environ, {"WORKSPACE_LIVE_VIEW": "1"}, clear=True), redirect_stdout(output):
++            event("LOCAL MODEL", "request started", "qwen3.5 / implementation; bounded line edit")
++        text = output.getvalue().casefold()
++        self.assertNotIn("chain of thought", text)
++        self.assertNotIn("hidden reasoning", text)
++        self.assertIn("bounded line edit", text)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/workspace/live_progress.py g4_live_fix_work/workspace/live_progress.py
+--- g4_reject_fix_work/workspace/live_progress.py	1970-01-01 00:00:00.000000000 +0000
++++ g4_live_fix_work/workspace/live_progress.py	2026-08-02 15:11:40.287157081 +0000
+@@ -0,0 +1,104 @@
++"""Truthful owner-facing progress events for long Workspace operations.
++
++This module exposes only controller state, file/task names, counts, hashes, elapsed time,
++and transport progress. It never exposes model hidden reasoning or unvalidated model prose.
++"""
++
++from __future__ import annotations
++
++import json
++import os
++import threading
++import time
++from datetime import datetime
++from pathlib import Path
++from typing import Any, Mapping, Optional
++
++_LOCK = threading.Lock()
++_PROCESS_STARTED = time.monotonic()
++_TRUTHY = {"1", "true", "yes", "on"}
++
++
++def is_enabled() -> bool:
++    return str(os.environ.get("WORKSPACE_LIVE_VIEW", "")).strip().casefold() in _TRUTHY
++
++
++def _elapsed_text() -> str:
++    seconds = max(0, int(time.monotonic() - _PROCESS_STARTED))
++    hours, remainder = divmod(seconds, 3600)
++    minutes, seconds = divmod(remainder, 60)
++    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
++
++
++def _append_jsonl(record: Mapping[str, Any]) -> None:
++    raw_path = str(os.environ.get("WORKSPACE_LIVE_LOG", "")).strip()
++    if not raw_path:
++        return
++    path = Path(raw_path)
++    try:
++        path.parent.mkdir(parents=True, exist_ok=True)
++        with path.open("a", encoding="utf-8", newline="\n") as stream:
++            stream.write(json.dumps(dict(record), ensure_ascii=False, sort_keys=True, default=str))
++            stream.write("\n")
++    except OSError:
++        # Progress logging must never change the engineering verdict.
++        return
++
++
++def event(
++    stage: str,
++    action: str,
++    detail: str = "",
++    *,
++    data: Optional[Mapping[str, Any]] = None,
++) -> None:
++    """Emit one concise, truthful live-workbench event when explicitly enabled."""
++
++    if not is_enabled():
++        return
++    normalized_stage = str(stage).strip().upper() or "WORKSPACE"
++    normalized_action = str(action).strip() or "working"
++    normalized_detail = str(detail).strip()
++    record = {
++        "created_local": datetime.now().astimezone().isoformat(),
++        "elapsed": _elapsed_text(),
++        "stage": normalized_stage,
++        "action": normalized_action,
++        "detail": normalized_detail,
++        "data": dict(data or {}),
++    }
++    line = f"[{record['elapsed']}] {normalized_stage:<16} | {normalized_action}"
++    if normalized_detail:
++        line += f" | {normalized_detail}"
++    with _LOCK:
++        print(line, flush=True)
++        _append_jsonl(record)
++
++
++def model_stream(
++    *,
++    purpose: str,
++    model: str,
++    elapsed_seconds: float,
++    response_bytes: int,
++    event_count: int,
++    final: bool = False,
++) -> None:
++    action = "model response complete" if final else "model stream active"
++    detail = (
++        f"{model} / {purpose}; {event_count} streamed events; "
++        f"{response_bytes / 1024.0:.1f} KiB; {elapsed_seconds:.0f}s"
++    )
++    event(
++        "LOCAL MODEL",
++        action,
++        detail,
++        data={
++            "purpose": purpose,
++            "model": model,
++            "elapsed_seconds": round(float(elapsed_seconds), 3),
++            "response_bytes": int(response_bytes),
++            "event_count": int(event_count),
++            "final": bool(final),
++        },
++    )
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/workspace/orchestrator.py g4_live_fix_work/workspace/orchestrator.py
+--- g4_reject_fix_work/workspace/orchestrator.py	2026-08-02 14:15:48.451240943 +0000
++++ g4_live_fix_work/workspace/orchestrator.py	2026-08-02 15:15:15.975151685 +0000
+@@ -107,6 +107,7 @@
+     verify_contract_baseline,
+ )
+ from .state_store import StateStore
++from .live_progress import event as live_event
+ 
+ _SUPPORTED_DEVICE_ACTIONS = {
+     "launch_activity",
+@@ -241,6 +242,12 @@
+ 
+     def _record_failure(self, state: TaskState, store: StateStore, exc: BaseException) -> None:
+         envelope = self._failure_envelope(exc, state.current_phase)
++        live_event(
++            state.current_phase,
++            "blocked safely",
++            f"{envelope['code']}: {envelope['message']}",
++            data={"verdict": envelope["verdict"], "code": envelope["code"], "details": envelope["details"]},
++        )
+         state.failure = envelope
+         state.verdict = envelope["verdict"]
+         store.save(state)
+@@ -338,6 +345,215 @@
+         store.save(state)
+         return state
+ 
++    def _recover_after_prior_contract_rejection(
++        self,
++        *,
++        task_root: Path,
++        store: StateStore,
++        state: TaskState,
++        profile: ProjectProfile,
++        request: TaskRequest,
++        expected_contract_sha256: str,
++        reason: str,
++    ) -> TaskState:
++        """Finish an exact rejection that already archived the contract but left stale DECIDE output.
++
++        This path exists for the real Gate-4 failure where contract rejection succeeded, then the
++        immediately resumed DECIDE phase re-read the old decision.json and blocked. The archived
++        contract and receipt are treated as the cryptographic authority; Echo Music and UNDERSTAND
++        evidence are reverified before stale DECIDE artifacts are archived and removed.
++        """
++
++        expected = str(expected_contract_sha256).strip().lower()
++        if not expected:
++            raise ContractError("Contract recovery requires the exact rejected contract hash.")
++        if state.contract_path or state.contract_sha256:
++            raise ContractError("Prior-rejection recovery is only valid after the active contract was cleared.")
++        approval_path = task_root / "approval" / "owner-approval.json"
++        if state.approval_path or approval_path.exists():
++            raise ContractError("An approved task cannot enter prior-rejection recovery.")
++        if state.completed_side_effects:
++            raise ContractError(
++                "Prior-rejection recovery is forbidden after any durable side effect.",
++                details={"completed_side_effects": list(state.completed_side_effects)},
++            )
++        if state.current_phase != Phase.DECIDE.value:
++            raise ContractError(
++                f"Prior-rejection recovery requires DECIDE, got {state.current_phase}."
++            )
++        if Phase.UNDERSTAND.value not in state.completed_phases or Phase.DECIDE.value in state.completed_phases:
++            raise ContractError("Prior-rejection recovery requires completed UNDERSTAND and incomplete DECIDE.")
++        if not str(reason).strip():
++            raise ContractError("Prior-rejection recovery requires a non-blank evidence-backed reason.")
++
++        current_path = task_root / "contract_rejection_current.json"
++        current = load_json(current_path)
++        if not isinstance(current, dict):
++            raise ContractError("Current contract-rejection receipt is not one JSON object.")
++        if str(current.get("contract_sha256", "")).lower() != expected:
++            raise ContractError(
++                "Current rejection receipt does not match the exact requested contract hash.",
++                details={"expected": expected, "actual": current.get("contract_sha256")},
++            )
++        if current.get("task_id") != state.task_id or current.get("task_id") != request.task_id:
++            raise ContractError("Current rejection receipt task identity mismatch.")
++        if current.get("project_id") != state.project_id or current.get("project_id") != request.project_id:
++            raise ContractError("Current rejection receipt project identity mismatch.")
++
++        archive = Path(str(current.get("archive_path", ""))).resolve()
++        rejection_root = (task_root / "contract_rejections").resolve()
++        try:
++            archive.relative_to(rejection_root)
++        except ValueError as exc:
++            raise ContractError("Current rejection archive points outside the durable task.") from exc
++        receipt_path = archive / "REJECTION_RECEIPT.json"
++        archived_contract_path = archive / "contract" / "sealed-contract.json"
++        if not archive.is_dir() or not receipt_path.is_file() or not archived_contract_path.is_file():
++            raise ContractError("Exact rejection archive is incomplete or missing.")
++        receipt = load_json(receipt_path)
++        if not isinstance(receipt, dict) or str(receipt.get("contract_sha256", "")).lower() != expected:
++            raise ContractError("Archived rejection receipt does not match the exact contract hash.")
++        if receipt.get("task_id") != state.task_id or receipt.get("project_id") != state.project_id:
++            raise ContractError("Archived rejection receipt identity mismatch.")
++        archived_contract = load_contract_for_rejection(archived_contract_path)
++        if archived_contract.contract_sha256.lower() != expected:
++            raise ContractError("Archived sealed contract hash mismatch during recovery.")
++        if archived_contract.task_id != state.task_id or archived_contract.project_id != state.project_id:
++            raise ContractError("Archived sealed contract identity mismatch during recovery.")
++        if Path(archived_contract.project_root).resolve() != Path(profile.project_root).resolve():
++            raise ContractError("Archived sealed contract project root mismatch during recovery.")
++
++        owner_root = Path(profile.project_root).resolve()
++        owner_state = GitRepository(owner_root).inspect()
++        self._verify_resume_baseline(state, owner_state)
++        for field in ("head", "status_sha256", "index_sha256"):
++            receipt_key = f"owner_git_{field}" if field == "head" else f"owner_{field}"
++            receipt_value = receipt.get(receipt_key)
++            actual_value = getattr(owner_state, field)
++            if receipt_value and receipt_value != actual_value:
++                raise ContractError(
++                    "Owner Git state changed after exact contract rejection.",
++                    details={"field": field, "expected": receipt_value, "actual": actual_value},
++                )
++        target_hash_failures = {}
++        for target in archived_contract.targets:
++            if target.before_sha256 is None:
++                continue
++            current_target = safe_join(owner_root, target.path)
++            current_hash = sha256_file(current_target) if current_target.is_file() else None
++            if current_hash != target.before_sha256:
++                target_hash_failures[target.path] = {
++                    "expected": target.before_sha256,
++                    "actual": current_hash,
++                }
++        if target_hash_failures:
++            raise ContractError(
++                "Echo Music target bytes changed after contract rejection.",
++                details={"target_hash_failures": target_hash_failures},
++            )
++
++        stale_items = [
++            Path("contract"),
++            Path("candidate"),
++            Path("decision"),
++            Path("provider_calls") / "decision",
++            Path("provider_calls") / "implementation",
++            Path("provider_calls") / "review",
++            Path("failure.json"),
++        ]
++        existing_items = [relative for relative in stale_items if (task_root / relative).exists()]
++        if not existing_items and state.failure is None and state.verdict == Verdict.PENDING.value:
++            live_event(
++                "CONTRACT",
++                "rejection recovery already clean",
++                f"same task is ready at DECIDE; contract={expected}",
++            )
++            return state
++
++        recovery_root = task_root / "post_rejection_recoveries"
++        recovery_root.mkdir(parents=True, exist_ok=True)
++        sequence = len([item for item in recovery_root.iterdir() if item.is_dir() and item.name.startswith("recovery-")]) + 1
++        recovery_archive = recovery_root / f"recovery-{sequence:03d}-{expected[:12]}"
++        stage = recovery_root / f".stage-{sequence:03d}-{expected[:12]}"
++        if stage.exists() or recovery_archive.exists():
++            raise ContractError("Prior-rejection recovery archive path already exists.")
++        stage.mkdir(parents=True)
++        copied = []
++        for relative in existing_items:
++            source = task_root / relative
++            destination = stage / relative
++            destination.parent.mkdir(parents=True, exist_ok=True)
++            if source.is_dir():
++                shutil.copytree(source, destination)
++            else:
++                shutil.copy2(source, destination)
++            copied.append(relative.as_posix())
++        recovery_receipt = {
++            "schema": "workspace-v7-post-rejection-recovery-1",
++            "task_id": state.task_id,
++            "project_id": state.project_id,
++            "rejected_contract_sha256": expected,
++            "source_rejection_archive": str(archive),
++            "reason": str(reason).strip(),
++            "created_utc": utc_now(),
++            "owner_git_head": owner_state.head,
++            "owner_status_sha256": owner_state.status_sha256,
++            "owner_index_sha256": owner_state.index_sha256,
++            "preserved_understand_checkpoint_count": int(state.evidence.get("checkpointed_chunks", 0)),
++            "preserved_fact_count": int(state.evidence.get("fact_count", 0)),
++            "archived_stale_items": copied,
++        }
++        atomic_write_json(stage / "RECOVERY_RECEIPT.json", recovery_receipt)
++        stage.rename(recovery_archive)
++
++        removed: List[Path] = []
++        try:
++            for relative in existing_items:
++                source = task_root / relative
++                if source.is_dir():
++                    shutil.rmtree(source)
++                elif source.exists():
++                    source.unlink()
++                removed.append(relative)
++            state.current_phase = Phase.DECIDE.value
++            state.verdict = Verdict.PENDING.value
++            state.contract_path = None
++            state.contract_sha256 = None
++            state.approval_path = None
++            state.decision = {}
++            state.execution = {}
++            state.build = {}
++            state.device = {}
++            state.evaluation = {}
++            state.failure = None
++            store.save(state)
++        except BaseException:
++            for relative in removed:
++                archived = recovery_archive / relative
++                destination = task_root / relative
++                if not archived.exists():
++                    continue
++                destination.parent.mkdir(parents=True, exist_ok=True)
++                if archived.is_dir():
++                    shutil.copytree(archived, destination, dirs_exist_ok=True)
++                else:
++                    shutil.copy2(archived, destination)
++            raise
++
++        atomic_write_json(task_root / "post_rejection_recovery_current.json", {
++            **recovery_receipt,
++            "archive_path": str(recovery_archive),
++            "state_sha256_after_recovery": state.state_sha256,
++            "next_phase": state.current_phase,
++        })
++        live_event(
++            "CONTRACT",
++            "stale DECIDE transaction quarantined",
++            f"same task ready for a fresh decision; checkpoints={state.evidence.get('checkpointed_chunks', 0)}; facts={state.evidence.get('fact_count', 0)}",
++            data={"recovery_archive": str(recovery_archive), "next_phase": state.current_phase},
++        )
++        return state
++
+     def reject_contract(
+         self,
+         task_id: str,
+@@ -346,20 +562,30 @@
+     ) -> TaskState:
+         """Reject one exact unapproved contract and reopen only DECIDE.
+ 
+-        UNDERSTAND evidence, fact checkpoints, the saved decision, and deterministic ADOPT
+-        checkpoints remain intact. The rejected contract, candidate, model call, and review
+-        are copied into an immutable rejection archive before active DECIDE artifacts are
+-        removed. Echo Music is verified unchanged before any runtime state transition.
++        UNDERSTAND evidence and fact checkpoints remain intact. Every active DECIDE artifact
++        is archived and removed so a rejected decision, provider response, implementation
++        checkpoint, candidate, or review can never be reused. Echo Music is verified unchanged
++        before any runtime state transition.
+         """
+ 
+         task_root = self._task_root(task_id)
+         store = self._state_store(task_root)
+         state = store.load()
+-        if state is None or not state.contract_path:
+-            raise ContractError("No sealed contract is available for rejection.")
++        if state is None:
++            raise ContractError(f"Task state does not exist: {task_id}")
+         self._verify_run_context(task_root)
+         profile, request = self._load_inputs(task_root)
+         self._enforce_request_policy(request)
++        if not state.contract_path:
++            return self._recover_after_prior_contract_rejection(
++                task_root=task_root,
++                store=store,
++                state=state,
++                profile=profile,
++                request=request,
++                expected_contract_sha256=expected_contract_sha256,
++                reason=reason,
++            )
+         approval_path = task_root / "approval" / "owner-approval.json"
+         if state.approval_path or approval_path.exists():
+             raise ContractError("An approved contract cannot be rejected by the pre-execution command.")
+@@ -403,6 +629,12 @@
+         if not str(reason).strip():
+             raise ContractError("Contract rejection requires a non-blank evidence-backed reason.")
+ 
++        live_event(
++            "CONTRACT",
++            "rejecting exact unsafe seal",
++            f"task={task_id}; sha256={contract.contract_sha256}",
++            data={"task_id": task_id, "contract_sha256": contract.contract_sha256},
++        )
+         owner_root = Path(profile.project_root).resolve()
+         owner_state = GitRepository(owner_root).inspect()
+         verify_contract_baseline(contract, owner_state)
+@@ -433,31 +665,18 @@
+         if archive.exists():
+             raise ContractError(f"Contract rejection archive already exists: {archive}")
+ 
+-        decision_record = load_json(task_root / "decision" / "decision.json")
+-        target_order = [
+-            normalize_relative_path(str(item))
+-            for item in decision_record.get("target_paths", [])
+-        ] if isinstance(decision_record, dict) else []
++        # The rejection boundary invalidates the complete DECIDE transaction, not only the
++        # final contract. Archive and remove every DECIDE artifact so stale provider output
++        # cannot be silently revalidated or reused on the next resume.
+         active_items = [
+             Path("contract"),
+             Path("candidate"),
+-            Path("decision") / "review.json",
+-            Path("decision") / "review-provider.json",
++            Path("decision"),
++            Path("provider_calls") / "decision",
++            Path("provider_calls") / "implementation",
+             Path("provider_calls") / "review",
+             Path("failure.json"),
+         ]
+-        for target in contract.targets:
+-            if target.action == "ADOPT":
+-                continue
+-            if target.path not in target_order:
+-                raise ContractError(
+-                    f"Rejected contract target is missing from its saved decision order: {target.path}"
+-                )
+-            index = target_order.index(target.path) + 1
+-            active_items.extend([
+-                Path("decision") / "implementation_checkpoints" / f"target-{index:03d}.json",
+-                Path("provider_calls") / "implementation" / f"target-{index:03d}",
+-            ])
+         stage = rejection_root / f".stage-{sequence:03d}-{contract.contract_sha256[:12]}"
+         if stage.exists():
+             shutil.rmtree(stage)
+@@ -543,6 +762,12 @@
+             "state_sha256_after_reopen": state.state_sha256,
+             "next_phase": state.current_phase,
+         })
++        live_event(
++            "CONTRACT",
++            "unsafe transaction archived",
++            f"same task reopened at DECIDE; UNDERSTAND checkpoints={state.evidence.get('checkpointed_chunks', 0)}; facts={state.evidence.get('fact_count', 0)}",
++            data={"archive_path": str(archive), "next_phase": state.current_phase},
++        )
+         return state
+ 
+     def status(self, task_id: str) -> Dict[str, Any]:
+@@ -571,6 +796,12 @@
+             while True:
+                 self._verify_run_context(Path(state.task_root))
+                 phase = state.current_phase
++                live_event(
++                    phase,
++                    "phase active",
++                    f"task={state.task_id}; attempt={int(state.phase_attempts.get(phase, 0)) + 1}",
++                    data={"task_id": state.task_id, "phase": phase, "completed_phases": list(state.completed_phases)},
++                )
+                 if phase == Phase.UNDERSTAND.value:
+                     self._understand(state, store, profile, request)
+                 elif phase == Phase.DECIDE.value:
+@@ -579,6 +810,12 @@
+                     if not state.approval_path:
+                         state.verdict = Verdict.READY_FOR_OWNER_APPROVAL.value
+                         store.save(state)
++                        live_event(
++                            "OWNER GATE",
++                            "contract ready for inspection",
++                            f"Echo Music remains untouched; contract={state.contract_sha256}",
++                            data={"contract_path": state.contract_path, "contract_sha256": state.contract_sha256},
++                        )
+                         return state
+                     self._execute(state, store, profile, request)
+                 elif phase == Phase.BUILD_VERIFY.value:
+@@ -866,6 +1103,12 @@
+             "fact_count": len(facts),
+             "checkpointed_chunks": checkpoint_count,
+         })
++        live_event(
++            "UNDERSTAND",
++            "evidence map complete",
++            f"files={len(manifest.selected)}; chunks={checkpoint_count}; facts={len(facts)}; no source mutation",
++            data={"selected_files": len(manifest.selected), "checkpointed_chunks": checkpoint_count, "fact_count": len(facts)},
++        )
+         store.mark_phase_complete(state, Phase.UNDERSTAND.value, Phase.DECIDE.value)
+ 
+     @staticmethod
+@@ -1121,6 +1364,12 @@
+         decision_facts = select_decision_facts(request, profile, manifest, facts)
+         decision_facts_path = task_root / "evidence" / "decision_facts.json"
+         atomic_write_json(decision_facts_path, [asdict(fact) for fact in decision_facts])
++        live_event(
++            "DECIDE",
++            "bounded evidence loaded",
++            f"reusing {state.evidence.get('checkpointed_chunks', 0)} checkpoints and {state.evidence.get('fact_count', 0)} facts; decision projection={len(decision_facts)} facts",
++            data={"decision_fact_count": len(decision_facts), "all_fact_count": state.evidence.get("fact_count", 0)},
++        )
+         selected_paths = [
+             normalize_relative_path(str(item.get("relative_path", "")))
+             for item in manifest.get("selected", [])
+@@ -1143,9 +1392,11 @@
+             request.success_criteria,
+         )
+         if decision_path.is_file() and decision_meta_path.is_file():
++            live_event("DECIDE", "revalidating saved decision", "no model call will be repeated unless the saved transaction was rejected")
+             decision = self._validate_decision(load_json(decision_path), profile, request, facts)
+             decision_provider = load_json(decision_meta_path)
+         else:
++            live_event("DECIDE", "engineering decision requested", "local analysis model is selecting exact target paths and verification obligations")
+             decision_response = self.router.call_json(
+                 purpose="decision",
+                 system_prompt=decision_system_prompt(),
+@@ -1163,6 +1414,12 @@
+             }
+             atomic_write_json(decision_path, decision)
+             atomic_write_json(decision_meta_path, decision_provider)
++        live_event(
++            "DECIDE",
++            "target plan validated",
++            f"targets={len(decision['target_paths'])}; paths={', '.join(decision['target_paths'])}",
++            data={"target_paths": list(decision["target_paths"]), "fact_ids": list(decision["fact_ids"])},
++        )
+         selected_paths = {str(item.get("relative_path", "")) for item in manifest.get("selected", [])}
+         unsupported_targets = []
+         owner_root_for_selection = Path(profile.project_root).resolve()
+@@ -1193,6 +1450,13 @@
+         all_changes = []
+         implementation_identities = []
+         for index, path in enumerate(decision["target_paths"], start=1):
++            mode = "ADOPT exact owner bytes" if path in request.adopt_existing_paths else "MODIFY through bounded line edits"
++            live_event(
++                "IMPLEMENT",
++                f"target {index}/{len(decision['target_paths'])}",
++                f"{path}; {mode}",
++                data={"index": index, "total": len(decision["target_paths"]), "path": path, "mode": mode},
++            )
+             target_facts = [
+                 item for item in cited_facts
+                 if selected_path_by_key.get(item.file_key) == path
+@@ -1210,6 +1474,7 @@
+                 else []
+             )
+             if checkpoint_path.is_file():
++                live_event("IMPLEMENT", "checkpoint reused", f"{path}; decision-bound candidate checkpoint already validated")
+                 checkpoint = load_json(checkpoint_path)
+                 if (
+                     checkpoint.get("path") != path
+@@ -1232,6 +1497,7 @@
+                 narrowed["target_paths"] = [path]
+                 narrowed["fact_ids"] = sorted(target_fact_ids)
+                 if path in request.adopt_existing_paths:
++                    live_event("IMPLEMENT", "controller sealing ADOPT", f"{path}; exact current owner hash={target_payload.get('before_sha256')}")
+                     payload = controller_adopt_payload(
+                         path,
+                         target_payload.get("before_sha256"),
+@@ -1243,6 +1509,7 @@
+                         "mode": "controller-sealed-exact-owner-bytes",
+                     }
+                 else:
++                    live_event("IMPLEMENT", "bounded edit requested", f"{path}; full-file rewrite is forbidden")
+                     implementation_response = self.router.call_json(
+                         purpose="implementation",
+                         system_prompt=implementation_system_prompt(),
+@@ -1294,6 +1561,7 @@
+                     "provider": provider_identity,
+                     "payload": payload,
+                 })
++                live_event("IMPLEMENT", "target checkpoint sealed", f"{path}; provider={provider_identity.get('model', provider_identity.get('provider_id', 'controller'))}")
+             implementation_identities.append((
+                 str(provider_identity.get("provider_id", "")),
+                 str(provider_identity.get("model", "")),
+@@ -1306,6 +1574,12 @@
+             ))
+ 
+         targets = materialize_candidate(owner_root, candidate_root, all_changes)
++        live_event(
++            "IMPLEMENT",
++            "candidate materialized",
++            f"{len(targets)} targets in isolated task storage; owner repository still untouched",
++            data={"targets": [{"path": item.path, "action": item.action, "after_sha256": item.after_sha256} for item in targets]},
++        )
+ 
+         review_records = [self._target_review_record(owner_root, candidate_root, target) for target in targets]
+         total_diff_bytes = sum(len(item["unified_diff"].encode("utf-8")) for item in review_records)
+@@ -1324,6 +1598,7 @@
+                 ):
+                     raise EvidenceError("Saved independent review does not match the current decision/candidate.")
+             else:
++                live_event("REVIEW", "independent review requested", f"diff_bytes={total_diff_bytes}; implementation model cannot review itself")
+                 review_response = self.router.call_json(
+                     purpose="review",
+                     system_prompt=review_system_prompt(),
+@@ -1348,6 +1623,7 @@
+                 )
+             if not isinstance(review, dict) or not review.get("approved"):
+                 raise VerificationError("Independent review blocked the candidate.", details={"findings": review.get("findings", []) if isinstance(review, dict) else []})
++            live_event("REVIEW", "candidate approved", f"review model={review_meta.get('model')}; findings=0")
+             review_fact_ids = {str(item) for item in review.get("fact_ids", [])}
+             if review_fact_ids and not review_fact_ids.issubset(valid_fact_ids):
+                 raise ProviderProtocolError("Review cited unknown fact IDs.")
+@@ -1410,6 +1686,12 @@
+         }
+         state.contract_path = str(contract_path)
+         state.contract_sha256 = contract.contract_sha256
++        live_event(
++            "CONTRACT",
++            "new contract sealed",
++            f"targets={len(targets)}; sha256={contract.contract_sha256}; waiting for independent owner inspection",
++            data={"contract_path": str(contract_path), "contract_sha256": contract.contract_sha256, "target_count": len(targets)},
++        )
+         store.mark_phase_complete(state, Phase.DECIDE.value, Phase.EXECUTE.value)
+         state.verdict = Verdict.READY_FOR_OWNER_APPROVAL.value
+         store.save(state)
+diff -ruN '--exclude=RELEASE_MANIFEST.json' '--exclude=OFFLINE_ACCEPTANCE_OUTPUT.txt' '--exclude=OFFLINE_ACCEPTANCE_REPORT.json' '--exclude=__pycache__' '--exclude=*.pyc' g4_reject_fix_work/workspace/providers.py g4_live_fix_work/workspace/providers.py
+--- g4_reject_fix_work/workspace/providers.py	2026-08-02 13:05:03.587347149 +0000
++++ g4_live_fix_work/workspace/providers.py	2026-08-02 15:12:37.131155659 +0000
+@@ -14,7 +14,7 @@
+ import urllib.parse
+ from dataclasses import asdict, dataclass
+ from pathlib import Path
+-from typing import Any, Dict, List, Mapping, Optional, Protocol, Sequence
++from typing import Any, Callable, Dict, List, Mapping, Optional, Protocol, Sequence
+ 
+ from .constants import (
+     DEFAULT_DECISION_NUM_CTX,
+@@ -27,6 +27,7 @@
+ )
+ from .errors import ProviderProtocolError, ProviderQuota, ProviderUnavailable
+ from .io_utils import atomic_write_bytes, atomic_write_json, atomic_write_text, canonical_json_bytes, sha256_bytes, utc_now
++from .live_progress import event as live_event, model_stream as live_model_stream
+ 
+ _HIGH_RISK_PURPOSES = {"decision", "implementation", "review"}
+ 
+@@ -99,6 +100,7 @@
+     first_byte_timeout: float,
+     wall_timeout: float,
+     max_response_bytes: int,
++    progress_callback: Optional[Callable[[Mapping[str, Any]], None]] = None,
+ ) -> _HttpTransportResult:
+     parsed = urllib.parse.urlsplit(url)
+     if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+@@ -113,6 +115,9 @@
+     reason = ""
+     headers: Dict[str, str] = {}
+     phase = "connect"
++    stream_event_count = 0
++    stream_chunk_count = 0
++    last_progress_report = started
+     try:
+         connection.request(
+             "POST",
+@@ -132,6 +137,15 @@
+         reason = str(response.reason or "")
+         headers = {str(key): str(value) for key, value in response.getheaders()}
+         phase = "body"
++        if progress_callback is not None:
++            progress_callback({
++                "phase": "headers",
++                "elapsed_seconds": time.monotonic() - started,
++                "response_bytes": 0,
++                "event_count": 0,
++                "chunk_count": 0,
++                "final": False,
++            })
+         while True:
+             elapsed = time.monotonic() - started
+             remaining = wall_timeout - elapsed if wall_timeout > 0 else idle_timeout
+@@ -150,6 +164,19 @@
+             if not chunk:
+                 break
+             body.extend(chunk)
++            stream_chunk_count += 1
++            stream_event_count += chunk.count(b"\n")
++            now = time.monotonic()
++            if progress_callback is not None and (stream_chunk_count == 1 or now - last_progress_report >= 5.0):
++                progress_callback({
++                    "phase": "body",
++                    "elapsed_seconds": now - started,
++                    "response_bytes": len(body),
++                    "event_count": stream_event_count,
++                    "chunk_count": stream_chunk_count,
++                    "final": False,
++                })
++                last_progress_report = now
+             if len(body) > max_response_bytes:
+                 raise _HttpTransportFailure(
+                     "Provider response exceeded the configured byte boundary.",
+@@ -181,12 +208,22 @@
+                     partial_body=bytes(body),
+                     duration_seconds=time.monotonic() - started,
+                 )
++        duration = time.monotonic() - started
++        if progress_callback is not None:
++            progress_callback({
++                "phase": "complete",
++                "elapsed_seconds": duration,
++                "response_bytes": len(body),
++                "event_count": stream_event_count,
++                "chunk_count": stream_chunk_count,
++                "final": True,
++            })
+         return _HttpTransportResult(
+             status=status,
+             reason=reason,
+             headers=headers,
+             body=bytes(body),
+-            duration_seconds=time.monotonic() - started,
++            duration_seconds=duration,
+         )
+     except _HttpTransportFailure:
+         raise
+@@ -809,6 +846,38 @@
+                 )
+             atomic_write_bytes(attempt_dir / "request.raw.json", request_bytes)
+             atomic_write_json(attempt_dir / "request.json", request_payload)
++            live_event(
++                "LOCAL MODEL",
++                "request started" if attempt == 1 else "protocol repair started",
++                f"{model} / {purpose}; request={len(request_bytes)} bytes; attempt={attempt}/2",
++                data={
++                    "provider_id": self.provider_id,
++                    "model": model,
++                    "purpose": purpose,
++                    "attempt": attempt,
++                    "request_bytes": len(request_bytes),
++                    "call_dir": str(call_dir),
++                },
++            )
++
++            def _live_transport_progress(progress: Mapping[str, Any]) -> None:
++                phase_name = str(progress.get("phase", ""))
++                if phase_name == "headers":
++                    live_event(
++                        "LOCAL MODEL",
++                        "connection established",
++                        f"{model} / {purpose}; waiting for streamed JSON",
++                    )
++                    return
++                live_model_stream(
++                    purpose=purpose,
++                    model=model,
++                    elapsed_seconds=float(progress.get("elapsed_seconds", 0.0)),
++                    response_bytes=int(progress.get("response_bytes", 0)),
++                    event_count=int(progress.get("event_count", 0)),
++                    final=bool(progress.get("final", False)),
++                )
++
+             try:
+                 transport = _post_json_bounded(
+                     f"{self.base_url}/api/chat",
+@@ -818,6 +887,7 @@
+                     first_byte_timeout=self.first_byte_timeout_seconds,
+                     wall_timeout=self.timeout_seconds,
+                     max_response_bytes=self.max_response_bytes,
++                    progress_callback=_live_transport_progress,
+                 )
+             except _HttpTransportFailure as exc:
+                 record = _transport_record(
+@@ -979,6 +1049,20 @@
+                 )
+                 atomic_write_json(call_dir / "attempt-summary.json", {"attempts": attempts, "status": "PASS"})
+                 atomic_write_json(call_dir / "validated-response.json", asdict(result))
++                live_event(
++                    "LOCAL MODEL",
++                    "validated response",
++                    f"{actual_model} / {purpose}; strict schema PASS; {event_count} events; {transport.duration_seconds:.1f}s",
++                    data={
++                        "provider_id": self.provider_id,
++                        "model": actual_model,
++                        "purpose": purpose,
++                        "attempt": attempt,
++                        "event_count": event_count,
++                        "duration_seconds": transport.duration_seconds,
++                        "raw_sha256": raw_sha,
++                    },
++                )
+                 return result
+ 
+             last_protocol_error = protocol_error
+@@ -997,6 +1081,12 @@
+             }
+             attempts.append(error_record)
+             atomic_write_json(attempt_dir / "protocol-error.json", error_record)
++            live_event(
++                "LOCAL MODEL",
++                "response rejected",
++                f"{model} / {purpose}; {protocol_error}; attempt={attempt}/2",
++                data={"purpose": purpose, "model": model, "attempt": attempt, "details": protocol_error.details},
++            )
+             if non_retryable_protocol:
+                 break
+ 

@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-09-16T00:58:15.783191+00:00",
+  "output_root": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1",
+  "exact_logical_accepted_states": 35,
+  "exact_materializations": 36,
+  "exact_full_source_snapshot_materializations": 33,
+  "exact_managed_state_materializations": 3,
+  "partial_or_acceptance_unconfirmed_materializations": 47,
+  "unresolved_unmaterialized_candidates": 0,
+  "deferred_expensive_candidates": 1,
+  "unresolved_or_deferred_candidate_rows": 48,
+  "unresolved_or_deferred_issue_records": 130,
+  "earliest_exact_state": "v1.5.3 (S001; complete archived Agent backup, acceptance supported by historical audit)",
+  "latest_exact_state": "V7 R8 (M_R8; all 191 manifest files plus manifest = 192 files; historical success receipt)",
+  "latest_complete_filesystem_snapshot": "V7 G4_CONCRETE_REVIEW_FIX (S067; documented 337-test owner acceptance; unmanaged files retained)",
+  "duplicate_logical_state_artifacts": [
+    [
+      "S044",
+      "S068"
+    ]
+  ],
+  "candidate_rows": 84,
+  "materialized_file_instances": 18947,
+  "materialized_byte_instances": 1170113465,
+  "tree_fingerprint_algorithm": "SHA-256 of compact UTF-8 JSON array: sorted [D,relative_posix_path] directory rows, followed by sorted [F,relative_posix_path,size_bytes,lowercase_sha256] file rows. Case and bytes preserved. Root container name excluded, recorded separately.",
+  "fingerprint_exclusions": "NTFS ACLs, creation/access times, alternate data streams and hard-link topology are not certified. Byte content, relative file/directory structure and empty directories are certified for copied snapshots. ZIP implicit directories are included.",
+  "budgets": {
+    "max_files_per_source": 10000,
+    "max_bytes_per_source": 805306368,
+    "aggregate_source_copy_budget": 2147483648
+  },
+  "completed_states_rehashed_on_resume": false,
+  "completed_states_recopied_on_resume": false,
+  "verification": {
+    "saved_inventory_counts_and_fingerprints": "PASS",
+    "unique_state_ids_and_parent_references": "PASS",
+    "managed_R5_R7_R8_pre_post_manifest_relationships": "PASS",
+    "original_access": "Read-only; prior copy checks reused. Source folders checked for stable membership/size/mtime and source-read hashes equaled copy hashes; ZIP source hash verified before/after.",
+    "tests_or_installers_executed": false,
+    "git_initialized": false,
+    "web_used": false,
+    "whole_pc_scan": false
+  },
+  "remaining_blockers": [
+    "Resolve early independent accepted trees before v1.5.3.",
+    "Recover complete v4/v5 overlay states from exact bases; packages alone are insufficient.",
+    "Resolve mixed v4/v5 predecessor of v6.0.2 and v6 -> V7 source ancestry.",
+    "Link remaining V7 backup candidates to exact owner acceptance evidence.",
+    "Full current unmanaged/runtime tree deferred; define Git scope explicitly using managed R8 versus evidence/runtime archive.",
+    "Choose which accepted full snapshots and managed trees belong in Git; do not turn semver-inferred parents into asserted history."
+  ]
+}

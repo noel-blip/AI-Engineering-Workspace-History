@@ -1,0 +1,103 @@
+# Changelog
+
+## v1.6.5 — Exact Full-File Evidence Anchors — July 18, 2026
+
+- Added supplemental exact source ranges verified directly from the current project file.
+- Preserved evidence-record and DECIDE checkpoint fingerprints while repairing miscentered legacy windows.
+- Fixed required `PreferenceKeys.kt` evidence recovery when `CollectorModeKey` is outside the selected primary window.
+- Made deterministic exact-source Stage A the default for Phase-7 architecture investigations, including fresh runs.
+- Kept strict citation bounds, semantic surface validation, fact-set SHA-256 binding, LOW-confidence rejection, and no-model failure behavior.
+- Added regression tests for the real E4 miscentered-window failure and fresh Phase-7 zero-Stage-A-model behavior.
+
+## v1.6.4 — Deterministic Stage-A Recovery and Fact-Set Binding — July 18, 2026
+
+- Replaced whole-batch Phase-7 checkpoint regeneration with deterministic fact-level recovery from exact source anchors.
+- Valid facts are retained; only semantically invalid facts are removed.
+- Interrupted missing batches are reconstructed and checkpointed without a model call.
+- Added a direct seven-batch regression reproducing the real Echo Music interruption: batches 1–3 resume, batch 4 reconstructs, batches 5–7 sanitize, and no Stage-A model is called.
+- Required `supporting` facts must contain goal-relevant architecture markers, closing the unrelated-evidence loophole.
+- If exact source anchors are unavailable, recovery blocks before any local-model retry instead of spending another 40+ minutes on two models.
+- Stage-B packages are now bound to the SHA-256 of the validated Stage-A fact set; stale or legacy packages are discarded automatically.
+- Stage-B invalidation is persisted immediately after every Stage-A change, so interruption cannot leave a stale decision marked reusable.
+- Existing configuration, runtime state, logs, telemetry, and `1.5.6`-keyed checkpoints remain compatible.
+- Consolidated suite: **55/55 offline tests passed**.
+
+## v1.6.3 — Decision Quality and Semantic Checkpoint Revalidation — July 18, 2026
+
+- Added a deterministic decision-quality gate before planning and owner approval.
+- LOW-confidence source-change decisions are blocked.
+- Speculative root-cause wording, unresolved assumptions/unknowns, missing risks, vague code tasks, and target/task mismatches are blocked.
+- Added a second Review Engine defense so an invalid package cannot bypass the collaboration validator.
+- Expanded compact repair so it can correct root cause, risks, strategy, assumptions, unknowns, confidence, citations, and plan fields.
+- Final DECIDE citations are target/claim scoped; investigation windows are not cited merely because they were selected.
+- Added semantic Stage-A surface validation. A cited excerpt must contain implementation markers for the assigned architecture surface.
+- Saved Stage-A checkpoints are revalidated on resume. Only invalid batches are regenerated.
+- Regenerating any Stage-A batch invalidates the stale Stage-B package and forces a new synthesis from corrected facts.
+- Existing checkpoint key remains `1.5.6` for selective reuse.
+- Consolidated suite: **49/49 offline tests passed**.
+
+## v1.6.2 — Claim-Scoped Decision Validation — July 18, 2026
+
+- Removed the false Stage-B requirement to cite every architecture surface investigated during UNDERSTAND.
+- Preserved strict Stage-A architecture coverage before DECIDE.
+- Preserved original source-line bounds, Stage-A citation provenance, required-evidence citations, bounded schemas, and rollback safeguards.
+- Canonical citation repair now prioritizes required and targeted evidence records instead of trying to satisfy an impossible global surface checklist within the 12-reference schema cap.
+- Existing v1.5.6-compatible Stage-A and v1.6.1 Stage-B checkpoints remain reusable.
+- Consolidated suite: **43/43 offline tests passed**.
+
+# AI Engineering Workspace — Changelog
+
+## v1.6.1 — Resumable Decision Repair — July 17, 2026
+
+### Repair Pipeline
+
+- Removed the full owner goal and raw source excerpts from decision-repair prompts.
+- Repair now uses exact deterministic validation failures, the Stage-A validated fact catalogue, and only current fields that may need correction.
+- Added a bounded repair-specific JSON schema and adaptive 900–2,048-token output reserve.
+- Added deterministic citation canonicalization using only Stage-A validated ranges.
+- The fallback repair model receives validation errors from the fully merged candidate package, not merely the patch object.
+
+### Resume and Failure Recovery
+
+- Completed Stage-B packages are now stored in the DECIDE checkpoint, not only their SHA-256.
+- Restarting after a repair failure resumes the Stage-B package and goes directly to repair.
+- Deterministically repaired packages are checkpointed without a model call.
+- The Stage-A checkpoint version remains `1.5.6`, preserving all existing Phase 7 extraction work.
+
+### Verification
+
+- Added five regression tests for compact repair preflight, validated-fact citation repair, Stage-B package resume, deterministic repair checkpointing, and bounded repair schemas.
+- Consolidated suite: **42/42 offline tests passed**.
+
+## v1.6.0 — Consolidated Release — July 17, 2026
+
+### Consolidation
+
+- Replaced the v1.5.3–v1.5.8 overlay chain with one complete Workspace distribution.
+- Removed historical patch-application files from the active installation.
+- Added a transactional full installer that preserves configuration, runtime state, logs, and DECIDE checkpoints.
+
+### DECIDE Reliability
+
+- Preserved semantic evidence ranking, architecture coverage, strict citations, evidence deduplication, practical Stage-A batches, resumable checkpoints, timeout telemetry, strict complete JSON parsing, and truncation classification.
+- Increased bounded Stage-B output capacity to 4,096 tokens.
+- Tightened Stage-B field sizes and item counts to reduce truncation risk.
+
+### Device Verification
+
+- Added a real grouped Android ADB verification engine.
+- Desktop work must complete before the phone is requested.
+- Captures and restores `stay_on_while_plugged_in` and `screen_off_timeout`.
+- Installs and launches only the verified APK recorded by the build task.
+- Captures package, window, Logcat, and owner-observation evidence.
+- Prints exactly: `You can disconnect the phone now.`
+
+### Learning and Closure
+
+- Learning now targets the selected project’s six permanent documents.
+- Final Git closure stages and commits only approved source and updated project-documentation paths.
+- Unrelated dirty files remain untouched.
+
+### Verification
+
+- Added offline tests for desktop/device queue separation, target-project documentation discovery, phone-state restoration, and scoped Git closure.

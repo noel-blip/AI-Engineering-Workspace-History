@@ -1,0 +1,31 @@
+# Current Operational Handoff
+
+## Verified owner state
+
+The latest `G4_STAGE5_FIX` run passed the safety rehearsals, both real local-worker checks, transactional installation, runtime preservation, and Echo Music read-only preflight. Stage 5 blocked before changing the task. The visible output reported both old per-attempt receipt flags false. Echo Music remained untouched and no later stage started.
+
+## Proven correction target
+
+The durable blocker originated in `G4_FOUR_PIECE_FIX`. That historical provider source omitted only the `attempt` key from request-boundary details. The previous recovery patch mistakenly required `attempt: 2`, so its exact-state fallback could never match the real legacy state.
+
+## Current release behavior
+
+The release accepts the missing-attempt shape only when all immutable identity fields match the one known failure:
+
+- request SHA-256 `3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b`
+- request bytes `15550`
+- maximum bytes `14336`
+- exact provider-boundary message
+- exact status/kind when present
+- canonical `state.failure` and `failure.json` equality
+- DECIDE phase with completed UNDERSTAND
+- no contract, approval, or side effects
+- unchanged Git and all four guarded source hashes
+
+Successful recovery records `exact-legacy-state-boundary-signature` and `legacy_attempt_field_missing: true`, preserves the same task, 49 checkpoints, and 207 facts, then redraws the four-piece plan.
+
+## Exact next action
+
+Run `RUN_OWNER_ACCEPTANCE_INSTALL_AND_RESUME_BASELINE.cmd` from a fresh extraction of `G4_LEGACY_ATTEMPT_FIX.zip`.
+
+Do not approve any resulting contract. Return the final visible output for independent contract inspection.

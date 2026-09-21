@@ -1,0 +1,4125 @@
+"""Offline acceptance suite for AI Engineering Workspace v2.2.0 deterministic decision compiler release.
+
+Run from the Agent root:
+    python workspace_acceptance_test.py
+
+The suite uses only temporary repositories and fake local-model responses.
+It does not touch Echo Music, Ollama, Open WebUI, ADB, or a phone.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from hashlib import sha256
+from pathlib import Path
+from types import SimpleNamespace
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+from core.orchestrator import Orchestrator
+from core.execution_engine import (
+    ExecutionEngine,
+    ExecutionTask,
+    ExecutionTaskStatus,
+    ExecutionTaskType,
+    ExecutionQueue,
+)
+from engines.code_review_engine import CodeReviewEngine
+from engines.build_engine import BuildEngine
+from engines.investigation_engine import investigate_request
+from engines.evaluation_engine import EvaluationEngine
+from engines.implementation_engine import (
+    ImplementationEngine,
+    ImplementationPatch,
+)
+from engines.change_engine import ChangeEngine
+from engines.learning_engine import LearningEngine
+from engines.verification_engine import VerificationEngine
+from engines.device_engine import DeviceEngine
+from engines.planning_engine import PlanningEngine
+from engines.review_engine import ReviewEngine
+from integrations.ai_collaboration import (
+    AICollaborationLayer,
+    EvidenceRecord,
+)
+from integrations.openwebui_client import (
+    OpenWebUIClient,
+    StructuredRequestTimeout,
+)
+from support.build_task_resolver import BuildTaskResolver
+from support.git_engine import GitEngine
+from support.project_docs import find_project_documentation_root
+
+
+class FakeRouter:
+    def resolve(self, capability: str, prompt: str = "") -> str:
+        return "fake-model"
+
+
+class NeverCallClient:
+    def structured_chat(self, *args, **kwargs):
+        raise AssertionError("This deterministic path must not call a model.")
+
+
+class ApprovingReviewClient:
+    def structured_chat(self, *args, **kwargs):
+        return json.dumps(
+            {
+                "status": "APPROVED",
+                "summary": "The actual applied patch satisfies the goal.",
+                "findings": [],
+            }
+        )
+
+
+class FixedImplementationEngine:
+    def __init__(self, old_text: str, new_text: str):
+        self.old_text = old_text
+        self.new_text = new_text
+
+    def generate_patch(self, project_root, goal, task):
+        return ImplementationPatch(
+            model="fake-implementation-model",
+            attempts=1,
+            changes=[
+                {
+                    "relative_path": task.targets[0],
+                    "operation": "replace_exact",
+                    "old_text": self.old_text,
+                    "new_text": self.new_text,
+                    "expected_occurrences": 1,
+                }
+            ],
+        )
+
+
+class SequencedImplementationEngine:
+    def __init__(self, patches: list[tuple[str, str]]):
+        self.patches = list(patches)
+        self.calls = 0
+
+    def generate_patch(self, project_root, goal, task):
+        if self.calls >= len(self.patches):
+            raise AssertionError("Unexpected extra implementation request.")
+        old_text, new_text = self.patches[self.calls]
+        self.calls += 1
+        return ImplementationPatch(
+            model="fake-repair-model",
+            attempts=1,
+            changes=[
+                {
+                    "relative_path": task.targets[0],
+                    "operation": "replace_exact",
+                    "old_text": old_text,
+                    "new_text": new_text,
+                    "expected_occurrences": 1,
+                }
+            ],
+        )
+
+
+class FailingBuildEngine:
+    def __init__(self, project_root: str):
+        self.project_root = project_root
+
+    def run_gradle(self, tasks, *, extra_args=None, print_output=False):
+        return SimpleNamespace(
+            success=False,
+            exit_code=1,
+            duration_seconds=0.01,
+            log_path=str(Path(self.project_root) / "failed-build.log"),
+            timed_out=False,
+            artifacts=[],
+            error_lines=["Compilation error"],
+            output_tail=["BUILD FAILED"],
+        )
+
+
+@dataclass
+class TestPlan:
+    goal: str
+    target_files: list[str]
+    implementation_tasks: list[str]
+    verification_plan: list[str]
+    expected_outcome: str = "Desktop build and verification pass."
+    summary: str = "Add one safe diagnostic log."
+    change_required: bool = True
+    verification_only: bool = False
+    rollback_plan: list[str] = None
+
+    def __post_init__(self):
+        if self.rollback_plan is None:
+            self.rollback_plan = ["Restore the verified checkpoint on failure."]
+
+
+def run(command: list[str], cwd: Path) -> str:
+    result = subprocess.run(
+        command,
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    if result.returncode != 0:
+        raise AssertionError(
+            f"Command failed: {command}\n{result.stdout}\n{result.stderr}"
+        )
+    return result.stdout
+
+
+def create_git_project(root: Path) -> tuple[str, str, str]:
+    source = root / "src" / "Fetcher.kt"
+    source.parent.mkdir(parents=True)
+    old_text = (
+        "class Fetcher {\n"
+        "    fun bytes(artwork: ByteArray): Int {\n"
+        "        return artwork.size\n"
+        "    }\n"
+        "}\n"
+    )
+    new_text = (
+        "class Fetcher {\n"
+        "    fun bytes(artwork: ByteArray): Int {\n"
+        "        Timber.tag(\"EchoMusic\").d(\"%d\", artwork.size)\n"
+        "        return artwork.size\n"
+        "    }\n"
+        "}\n"
+    )
+    # Write deterministic LF bytes. Path.write_text() translates "\n" to
+    # CRLF on Windows, which made the fake patch fixture disagree with the
+    # actual temporary file even though the production implementation engine
+    # already normalizes source line endings.
+    source.write_bytes(old_text.encode("utf-8"))
+
+    (root / "settings.gradle.kts").write_bytes(
+        b'rootProject.name = "acceptance"\n'
+    )
+
+    fake_gradle = root / "fake_gradle.py"
+    fake_gradle.write_bytes(
+        b"""from pathlib import Path
+import zipfile
+
+artifact = Path(
+    'app/build/outputs/apk/arm64Foss/debug/'
+    'app-arm64-foss-debug.apk'
+)
+artifact.parent.mkdir(parents=True, exist_ok=True)
+with zipfile.ZipFile(
+    artifact,
+    'w',
+    zipfile.ZIP_DEFLATED,
+) as archive:
+    archive.writestr('AndroidManifest.xml', b'manifest')
+    archive.writestr('classes.dex', b'dex')
+print('BUILD SUCCESSFUL')
+"""
+    )
+
+    python_executable = sys.executable
+
+    wrapper = root / "gradlew"
+    wrapper.write_bytes(
+        (
+            "#!/bin/sh\n"
+            f'"{python_executable}" '
+            '"$(dirname "$0")/fake_gradle.py" "$@"\n'
+        ).encode("utf-8")
+    )
+    wrapper.chmod(0o755)
+
+    # BuildEngine selects gradlew.bat on Windows. The original acceptance
+    # fixture created only a POSIX wrapper, so its next failure would have
+    # been platform-specific even after fixing the source newline mismatch.
+    windows_wrapper = root / "gradlew.bat"
+    windows_wrapper.write_bytes(
+        (
+            "@echo off\r\n"
+            f'"{python_executable}" '
+            '"%~dp0fake_gradle.py" %*\r\n'
+            "exit /b %errorlevel%\r\n"
+        ).encode("utf-8")
+    )
+
+    run(["git", "init"], root)
+    run(["git", "config", "user.name", "Acceptance Test"], root)
+    run(["git", "config", "user.email", "acceptance@example.invalid"], root)
+    run(["git", "add", "-A"], root)
+    run(["git", "commit", "-m", "baseline"], root)
+    return source.relative_to(root).as_posix(), old_text, new_text
+
+
+def create_documentation(root: Path) -> dict[str, str]:
+    source_docs = Path(__file__).resolve().parent / "documentation"
+    root.mkdir(parents=True, exist_ok=True)
+    hashes = {}
+    for name in (
+        "PROJECT_STATE.md",
+        "CHANGELOG.md",
+        "KNOWLEDGE_BASE.md",
+        "INVESTIGATION_LOG.md",
+        "VISION.md",
+        "WORKSPACE_SPECIFICATION.md",
+    ):
+        destination = root / name
+        shutil.copy2(source_docs / name, destination)
+        hashes[name] = sha256(destination.read_bytes()).hexdigest().upper()
+    return hashes
+
+
+def exact_goal() -> str:
+    return """Goal:
+Add one diagnostic debug log when a non-empty artwork byte array is extracted.
+
+Required log:
+- Tag: EchoMusic
+- Message must include only the extracted artwork byte count.
+- Do not log the song name, URI, file path, metadata, or artwork contents.
+
+Build:
+Run gradlew.bat assembleArm64FossDebug.
+
+Verification:
+- Check that the build completes without errors or warnings.
+- Confirm app-arm64-foss-debug.apk exists.
+- Record file hash and size.
+- Ensure no unintended files were modified.
+- Do not use a phone, ADB, emulator, or runtime testing.
+"""
+
+
+def test_build_resolution() -> None:
+    resolver = BuildTaskResolver()
+    assert resolver.extract_explicit_tasks(
+        "Check that the build completes without errors or warnings."
+    ) == []
+    assert resolver.extract_explicit_tasks("testing") == []
+    assert resolver.extract_explicit_tasks(
+        "testing, assembleArm64FossDebug"
+    ) == ["assembleArm64FossDebug"]
+    assert resolver.extract_explicit_tasks(
+        "Run gradlew.bat assembleArm64FossDebug."
+    ) == ["assembleArm64FossDebug"]
+    assert resolver.extract_explicit_tasks(
+        "Run testDebugUnitTest"
+    ) == ["testDebugUnitTest"]
+
+
+def test_specific_task_supersedes_accidental_generic_build() -> None:
+    resolver = BuildTaskResolver()
+    flattened = (
+        "Build command: gradlew.bat assembleArm64FossDebug "
+        "MANDATORY SIX-PHASE LIFECYCLE UNDERSTAND DECIDE EXECUTE "
+        "BUILD VERIFY EVALUATE LEARN"
+    )
+    assert resolver.extract_approved_tasks(flattened) == [
+        "assembleArm64FossDebug"
+    ]
+    assert resolver.canonicalize_task_set(
+        ["assembleArm64FossDebug", "BUILD"]
+    ) == ["assembleArm64FossDebug"]
+
+
+def test_phase7_long_goal_schedules_only_approved_variant() -> None:
+    plan = TestPlan(
+        goal=phase7_execution_goal(),
+        target_files=["Echo-Music-main/app/src/main/kotlin/com/music/echo/MainActivity.kt"],
+        implementation_tasks=[
+            "Modify MainActivity.kt with the bounded Collector Mode transition."
+        ],
+        verification_plan=[
+            "Run grouped device verification after desktop completion."
+        ],
+    )
+    queue = ExecutionEngine().create_queue(plan)
+    build = next(
+        task for task in queue.tasks
+        if task.task_type == ExecutionTaskType.BUILD
+    )
+    assert build.payload["gradle_tasks"] == ["assembleArm64FossDebug"]
+    assert build.description == (
+        "Run approved Gradle task(s): assembleArm64FossDebug"
+    )
+
+
+def test_build_artifact_evidence_excludes_intermediates() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outer = Path(directory) / "outer"
+        outer.mkdir()
+        _, _ = create_phase7_execution_project(outer)
+        result = BuildEngine(str(outer)).run_gradle(
+            ["assembleArm64FossDebug"],
+            print_output=False,
+        )
+        assert result.success
+        paths = [artifact.relative_path for artifact in result.artifacts]
+        assert paths == [
+            "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk"
+        ], paths
+        assert not any("intermediates" in path for path in paths)
+
+
+def test_queue_normalization() -> None:
+    plan = TestPlan(
+        goal=exact_goal(),
+        target_files=["src/Fetcher.kt"],
+        implementation_tasks=[
+            "Modify Fetcher.kt with the smallest safe diagnostic.",
+            "Rebuild project using gradlew.bat assembleArm64FossDebug.",
+            "Verify APK generation, size, SHA-256, ZIP integrity.",
+        ],
+        verification_plan=[
+            "Check that the build completes without errors or warnings.",
+            "Confirm app-arm64-foss-debug.apk exists in output directory.",
+            "Record file hash and size.",
+            "Ensure no unintended files were modified.",
+        ],
+    )
+    queue = ExecutionEngine().create_queue(plan)
+    types = [task.task_type for task in queue.tasks]
+    assert types == [
+        ExecutionTaskType.READ_SOURCE,
+        ExecutionTaskType.GIT_CHECKPOINT,
+        ExecutionTaskType.MODIFY_FILE,
+        ExecutionTaskType.CODE_REVIEW,
+        ExecutionTaskType.BUILD,
+        ExecutionTaskType.VERIFY,
+    ], types
+    build = next(
+        task for task in queue.tasks
+        if task.task_type == ExecutionTaskType.BUILD
+    )
+    assert build.payload["gradle_tasks"] == ["assembleArm64FossDebug"]
+    assert "testing" not in build.payload["gradle_tasks"]
+    verify_tasks = [
+        task for task in queue.tasks
+        if task.task_type == ExecutionTaskType.VERIFY
+    ]
+    assert len(verify_tasks) == 1
+    assert len(verify_tasks[0].payload["requirements"]) == 5
+
+
+def test_timber_contract_guard() -> None:
+    wrong = [
+        {
+            "relative_path": "src/Fetcher.kt",
+            "old_text": "return artwork.size",
+            "new_text": (
+                'Timber.d("EchoMusic", '
+                '"Extracted ${artwork.size} bytes")\n'
+                "return artwork.size"
+            ),
+        }
+    ]
+    review = CodeReviewEngine(NeverCallClient(), FakeRouter()).review(
+        goal=exact_goal(),
+        task_description="Add the diagnostic log.",
+        applied_changes=wrong,
+    )
+    assert not review.approved
+    assert any(
+        "requested logging tag" in finding.requirement.lower()
+        for finding in review.findings
+    )
+    assert any(
+        "only the extracted byte count" in finding.requirement.lower()
+        for finding in review.findings
+    )
+
+
+
+
+def _decision_package(change_required: bool = False) -> dict:
+    return {
+        "analysis": {
+            "evidence_summary": "Current source was inspected.",
+            "evidence_references": [
+                {
+                    "evidence_id": "E1",
+                    "line_start": 1,
+                    "line_end": 1,
+                    "claim": "Current diagnostic source line.",
+                }
+            ],
+            "root_cause": [],
+            "risks": [],
+            "tradeoffs": [],
+            "implementation_strategy": [],
+            "assumptions": [],
+            "unknowns": [],
+            "confidence": "LOW",
+        },
+        "plan": {
+            "change_required": change_required,
+            "verification_only": False,
+            "decision_reason": "Existing source appears sufficient.",
+            "summary": "No source edit appears necessary.",
+            "target_evidence_ids": [],
+            "implementation_tasks": [],
+            "verification_plan": [],
+            "rollback_plan": [],
+            "risks": [],
+            "expected_outcome": "",
+            "estimated_impact": "LOW",
+        },
+    }
+
+
+def test_false_no_change_is_overridden() -> None:
+    bad_line = 'Timber.d("EchoMusic", "Extracted ${artwork.size} bytes")'
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="EmbeddedArtworkFetcher.kt",
+        path="src/EmbeddedArtworkFetcher.kt",
+        lines=[bad_line],
+        total_lines=1,
+        required_for_decision=True,
+        selection_reason="explicit_decision_source",
+    )
+    package = _decision_package(False)
+    errors = AICollaborationLayer(
+        NeverCallClient(),
+        FakeRouter(),
+    ).validate_decision_package(
+        package,
+        [record],
+        exact_goal(),
+    )
+
+    assert errors == [], errors
+    assert package["plan"]["change_required"] is True
+    assert package["plan"]["verification_only"] is False
+    assert package["plan"]["target_evidence_ids"] == ["E1"]
+    assert package["plan"]["implementation_tasks"]
+    assert package["analysis"]["implementation_strategy"]
+    assert (
+        package["decision_guard"]["action"]
+        == "FALSE_NO_CHANGE_OVERRIDDEN"
+    )
+
+
+def test_verification_only_no_change_cycle() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "project"
+        root.mkdir()
+        source_path, old_text, correct_text = create_git_project(root)
+        (root / source_path).write_bytes(correct_text.encode("utf-8"))
+        run(["git", "add", "-A"], root)
+        run(["git", "commit", "-m", "correct-state"], root)
+
+        record = EvidenceRecord(
+            evidence_id="E1",
+            name="Fetcher.kt",
+            path=source_path,
+            lines=correct_text.splitlines(),
+            total_lines=len(correct_text.splitlines()),
+            required_for_decision=True,
+            selection_reason="explicit_decision_source",
+        )
+        package = _decision_package(False)
+        package["analysis"]["evidence_references"][0][
+            "line_end"
+        ] = len(record.lines)
+
+        errors = AICollaborationLayer(
+            NeverCallClient(),
+            FakeRouter(),
+        ).validate_decision_package(
+            package,
+            [record],
+            (
+                "Perform one complete six-phase engineering cycle.\n\n"
+                + exact_goal()
+                + "\nEvaluation:\nEvaluate all verified desktop evidence."
+                + "\nLearning:\nRun Phase 6 after GOAL_ACHIEVED."
+                + "\nSuccess condition:\nFinish only with GOAL_ACHIEVED."
+            ),
+        )
+        assert errors == [], errors
+        assert package["plan"]["change_required"] is False
+        assert package["plan"]["verification_only"] is True
+        assert package["plan"]["target_files"] == [source_path]
+
+        plan = PlanningEngine().build_from_dict(
+            exact_goal(),
+            package["plan"],
+        )
+        assert plan.ready_for_review
+        review_engine = ReviewEngine()
+        review_engine.calculate_risk(plan)
+        review = review_engine.validate(plan)
+        assert review.status == "APPROVED"
+
+        engine = ExecutionEngine(
+            implementation_engine=None,
+            code_review_engine=CodeReviewEngine(
+                ApprovingReviewClient(),
+                FakeRouter(),
+            ),
+            verification_engine=VerificationEngine(),
+        )
+        queue = engine.create_queue(plan)
+        assert [
+            task.task_type
+            for task in queue.tasks
+        ] == [
+            ExecutionTaskType.READ_SOURCE,
+            ExecutionTaskType.GIT_CHECKPOINT,
+            ExecutionTaskType.CODE_REVIEW,
+            ExecutionTaskType.BUILD,
+            ExecutionTaskType.VERIFY,
+        ]
+
+        status = engine.run_desktop_tasks(str(root), queue)
+        assert status == "COMPLETED", engine.generate_report(queue)
+        assert (root / source_path).read_text(encoding="utf-8") == correct_text
+
+        evaluation = EvaluationEngine(
+            NeverCallClient(),
+            FakeRouter(),
+        ).evaluate(
+            goal=plan.goal,
+            queue=queue,
+            plan=plan,
+        )
+        assert evaluation.verdict == "GOAL_ACHIEVED"
+        assert evaluation.model == "deterministic-evidence-evaluator"
+
+
+def test_production_crlf_patch_normalization() -> None:
+    """Prove the real implementation engine accepts LF model text for CRLF files."""
+
+    class StaticPatchClient:
+        def structured_chat(self, *args, **kwargs):
+            return json.dumps(
+                {
+                    "changes": [
+                        {
+                            "relative_path": "src/Fetcher.kt",
+                            "operation": "replace_exact",
+                            "old_text": (
+                                "class Fetcher {\n"
+                                "    fun bytes(artwork: ByteArray): Int {\n"
+                                "        return artwork.size\n"
+                                "    }\n"
+                                "}\n"
+                            ),
+                            "new_text": (
+                                "class Fetcher {\n"
+                                "    fun bytes(artwork: ByteArray): Int {\n"
+                                "        Timber.tag(\"EchoMusic\")"
+                                ".d(\"%d\", artwork.size)\n"
+                                "        return artwork.size\n"
+                                "    }\n"
+                                "}\n"
+                            ),
+                            "expected_occurrences": 1,
+                        }
+                    ]
+                }
+            )
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        source = root / "src" / "Fetcher.kt"
+        source.parent.mkdir(parents=True)
+
+        old_lf = (
+            "class Fetcher {\n"
+            "    fun bytes(artwork: ByteArray): Int {\n"
+            "        return artwork.size\n"
+            "    }\n"
+            "}\n"
+        )
+        new_lf = (
+            "class Fetcher {\n"
+            "    fun bytes(artwork: ByteArray): Int {\n"
+            "        Timber.tag(\"EchoMusic\").d(\"%d\", artwork.size)\n"
+            "        return artwork.size\n"
+            "    }\n"
+            "}\n"
+        )
+        source.write_bytes(
+            old_lf.replace("\n", "\r\n").encode("utf-8")
+        )
+
+        task = SimpleNamespace(
+            task_id="T-CRLF",
+            description="Add the count-only Timber diagnostic.",
+            targets=["src/Fetcher.kt"],
+            payload={},
+        )
+        patch = ImplementationEngine(
+            StaticPatchClient(),
+            FakeRouter(),
+            max_attempts=1,
+            logs_dir=str(root / "implementation_logs"),
+        ).generate_patch(
+            str(root),
+            exact_goal(),
+            task,
+        )
+
+        assert len(patch.changes) == 1
+        change = patch.changes[0]
+        assert "\r\n" in change["old_text"]
+        assert "\r\n" in change["new_text"]
+
+        ChangeEngine(str(root)).replace_exact(
+            change["relative_path"],
+            change["old_text"],
+            change["new_text"],
+            expected_sha256=change["expected_sha256"],
+            expected_occurrences=change["expected_occurrences"],
+        )
+
+        expected_bytes = new_lf.replace(
+            "\n",
+            "\r\n",
+        ).encode("utf-8")
+        assert source.read_bytes() == expected_bytes
+
+
+def test_full_desktop_cycle() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "project"
+        root.mkdir()
+        source_path, old_text, new_text = create_git_project(root)
+
+        plan = TestPlan(
+            goal=exact_goal(),
+            target_files=[source_path],
+            implementation_tasks=[
+                "Add the smallest safe count-only Timber diagnostic.",
+                "Run gradlew assembleArm64FossDebug.",
+            ],
+            verification_plan=[
+                "Check that the build completes successfully.",
+                "Verify APK hash, archive integrity, manifest, and dex.",
+                "Ensure no unintended files were modified.",
+            ],
+        )
+
+        code_review = CodeReviewEngine(
+            ApprovingReviewClient(),
+            FakeRouter(),
+        )
+        engine = ExecutionEngine(
+            implementation_engine=FixedImplementationEngine(
+                old_text,
+                new_text,
+            ),
+            code_review_engine=code_review,
+            verification_engine=VerificationEngine(),
+        )
+        queue = engine.create_queue(plan)
+        status = engine.run_desktop_tasks(str(root), queue)
+        assert status == "COMPLETED", engine.generate_report(queue)
+        assert not queue.rollback_performed
+        assert (root / source_path).read_text(encoding="utf-8") == new_text
+
+        evaluation = EvaluationEngine(
+            NeverCallClient(),
+            FakeRouter(),
+        ).evaluate(
+            goal=plan.goal,
+            queue=queue,
+            plan=plan,
+        )
+        assert evaluation.verdict == "GOAL_ACHIEVED"
+        assert evaluation.model == "deterministic-evidence-evaluator"
+
+        documentation = Path(directory) / "documentation"
+        before_hashes = create_documentation(documentation)
+        learning = LearningEngine(
+            NeverCallClient(),
+            FakeRouter(),
+            documentation_root=str(documentation),
+            logs_dir=str(Path(directory) / "learning_logs"),
+        ).learn(
+            goal=plan.goal,
+            queue=queue,
+            evaluation=evaluation,
+            plan=plan,
+            milestone_completed=False,
+            architecture_changed=False,
+        )
+        assert learning.success
+        assert learning.model == "deterministic-evidence-normal-session"
+        assert learning.updated_documents == ["INVESTIGATION_LOG.md"]
+        for name, digest in before_hashes.items():
+            current = sha256((documentation / name).read_bytes()).hexdigest().upper()
+            if name == "INVESTIGATION_LOG.md":
+                assert current != digest
+            else:
+                assert current == digest
+
+
+def test_code_review_auto_repair() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "project"
+        root.mkdir()
+        source_path, old_text, correct_text = create_git_project(root)
+        wrong_text = old_text.replace(
+            "        return artwork.size\n",
+            (
+                '        Timber.d("EchoMusic", '
+                '"Extracted ${artwork.size} bytes")\n'
+                "        return artwork.size\n"
+            ),
+        )
+
+        plan = TestPlan(
+            goal=exact_goal(),
+            target_files=[source_path],
+            implementation_tasks=[
+                "Add the smallest safe count-only Timber diagnostic.",
+                "Run gradlew assembleArm64FossDebug.",
+            ],
+            verification_plan=[
+                "Verify semantic correctness and build evidence.",
+                "Ensure no unintended files were modified.",
+            ],
+        )
+
+        implementation = SequencedImplementationEngine(
+            [
+                (old_text, wrong_text),
+                (wrong_text, correct_text),
+            ]
+        )
+        engine = ExecutionEngine(
+            implementation_engine=implementation,
+            code_review_engine=CodeReviewEngine(
+                ApprovingReviewClient(),
+                FakeRouter(),
+            ),
+            verification_engine=VerificationEngine(),
+            max_code_review_repairs=1,
+        )
+        queue = engine.create_queue(plan)
+        status = engine.run_desktop_tasks(str(root), queue)
+
+        assert status == "COMPLETED", engine.generate_report(queue)
+        assert implementation.calls == 2
+        assert (root / source_path).read_text(encoding="utf-8") == correct_text
+        review_task = next(
+            task
+            for task in queue.tasks
+            if task.task_type == ExecutionTaskType.CODE_REVIEW
+        )
+        assert review_task.payload.get("repair_changes")
+        assert review_task.payload["review_result"]["approved"] is True
+        assert not queue.rollback_performed
+
+
+def test_failed_build_rolls_back() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "project"
+        root.mkdir()
+        source_path, old_text, new_text = create_git_project(root)
+        plan = TestPlan(
+            goal=exact_goal(),
+            target_files=[source_path],
+            implementation_tasks=[
+                "Add the smallest safe count-only Timber diagnostic.",
+                "Run gradlew assembleArm64FossDebug.",
+            ],
+            verification_plan=["Verify the build and source scope."],
+        )
+        engine = ExecutionEngine(
+            implementation_engine=FixedImplementationEngine(old_text, new_text),
+            code_review_engine=CodeReviewEngine(
+                ApprovingReviewClient(),
+                FakeRouter(),
+            ),
+            verification_engine=VerificationEngine(),
+            build_engine_factory=FailingBuildEngine,
+        )
+        queue = engine.create_queue(plan)
+        status = engine.run_desktop_tasks(str(root), queue)
+        assert status == "FAILED"
+        assert queue.rollback_performed
+        assert (root / source_path).read_text(encoding="utf-8") == old_text
+        assert any(
+            "Rolled back" in item for item in queue.rollback_evidence
+        )
+
+
+def test_repair_cycle_shape() -> None:
+    plan = TestPlan(
+        goal=exact_goal(),
+        target_files=["src/Fetcher.kt"],
+        implementation_tasks=[
+            "Modify Fetcher.kt.",
+            "Run gradlew assembleArm64FossDebug.",
+        ],
+        verification_plan=["Verify everything."],
+    )
+    engine = ExecutionEngine()
+    queue = engine.create_queue(plan)
+    for task in queue.tasks:
+        task.status = task.status.COMPLETED
+    queue.status = "COMPLETED"
+    original_count = len(queue.tasks)
+    engine.append_repair_cycle(
+        queue,
+        ["Correct the message format without changing unrelated code."],
+    )
+    assert len(queue.tasks) == original_count + 4
+    assert [task.task_type for task in queue.tasks[-4:]] == [
+        ExecutionTaskType.MODIFY_FILE,
+        ExecutionTaskType.CODE_REVIEW,
+        ExecutionTaskType.BUILD,
+        ExecutionTaskType.VERIFY,
+    ]
+    assert queue.cycle_count == 2
+    assert queue.status == "READY"
+
+
+
+def phase7_regression_goal() -> str:
+    return (
+        "Investigate and fix the Collector Mode live-disable navigation "
+        "crash. When Collector Mode is disabled while Library is active, "
+        "expose anonymous Online Home without an invalid destination. "
+        "Do not assume root cause. After GOAL_ACHIEVED update "
+        "PROJECT_STATE.md and CHANGELOG.md, complete Learning and Git "
+        "closure. Build with gradlew.bat assembleArm64FossDebug and verify "
+        "the APK."
+    )
+
+
+def test_phase7_evidence_selection_prefers_navigation_sources() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        docs = root / "documentation"
+        source = root / "app" / "src" / "main" / "java" / "echo"
+        docs.mkdir(parents=True)
+        source.mkdir(parents=True)
+
+        (docs / "PROJECT_STATE.md").write_text(
+            ("Collector Mode navigation crash Online Home history\n" * 300),
+            encoding="utf-8",
+        )
+        (docs / "CHANGELOG.md").write_text(
+            ("Collector Mode live-disable navigation crash Online Home\n" * 300),
+            encoding="utf-8",
+        )
+        (source / "MainActivity.kt").write_text(
+            "class MainActivity {\n"
+            "  val collectorMode = preferences[CollectorModeKey]\n"
+            "  NavHost(navController, startDestination = "
+            "if (collectorMode) LIBRARY else HOME) {\n"
+            "    composable(HOME) { OnlineHome(anonymous = true) }\n"
+            "    composable(LIBRARY) { LibraryScreen() }\n"
+            "  }\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        (source / "ContentSettings.kt").write_text(
+            "fun ContentSettings() { Switch(checked = collectorMode, "
+            "onCheckedChange = { preferences[CollectorModeKey] = it }) }\n",
+            encoding="utf-8",
+        )
+        (source / "PreferenceKeys.kt").write_text(
+            'val CollectorModeKey = booleanPreferencesKey("collectorMode")\n',
+            encoding="utf-8",
+        )
+        (source / "Unrelated.kt").write_text(
+            "class Unrelated { fun value() = 1 }\n",
+            encoding="utf-8",
+        )
+
+        investigation = investigate_request(
+            str(root),
+            phase7_regression_goal(),
+        )
+        selected_names = [
+            str(item["name"])
+            for item in investigation["files"]
+        ]
+        assert selected_names[:3] == [
+            "MainActivity.kt",
+            "ContentSettings.kt",
+            "PreferenceKeys.kt",
+        ], selected_names
+        assert investigation["adequate"] is True
+
+        collaboration = AICollaborationLayer(
+            NeverCallClient(),
+            FakeRouter(),
+        )
+        records = collaboration.prepare_evidence(
+            str(root),
+            investigation,
+            phase7_regression_goal(),
+        )
+        assert [record.name for record in records] == [
+            "MainActivity.kt",
+            "ContentSettings.kt",
+            "PreferenceKeys.kt",
+        ]
+        assert all(
+            record.artifact_kind != "documentation"
+            for record in records
+        )
+        assert records[0].required_for_decision is True
+        assert collaboration.validate_evidence_adequacy(
+            records,
+            phase7_regression_goal(),
+        ) == []
+
+
+def test_source_line_windows_and_strict_citations() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "project"
+        source = root / "src"
+        source.mkdir(parents=True)
+
+        lines = [f"// filler source line {index}" for index in range(1, 701)]
+        lines[603] = (
+            'val CollectorModeKey = booleanPreferencesKey("collectorMode")'
+        )
+        (source / "Navigation.kt").write_text(
+            "\n".join(lines) + "\n",
+            encoding="utf-8",
+        )
+        goal = (
+            "Investigate and fix the CollectorModeKey navigation crash in "
+            "Navigation.kt."
+        )
+        collaboration = AICollaborationLayer(
+            NeverCallClient(),
+            FakeRouter(),
+        )
+        investigation = investigate_request(str(root), goal)
+        records = collaboration.prepare_evidence(
+            str(root),
+            investigation,
+            goal,
+        )
+        record = records[0]
+        assert record.source_line_start <= 604 <= record.source_line_end
+        numbered = collaboration._numbered_evidence(records)
+        assert "L0604 | val CollectorModeKey" in numbered
+
+        valid = _decision_package(False)
+        valid["analysis"]["evidence_references"][0].update(
+            {
+                "line_start": 604,
+                "line_end": 604,
+                "claim": "CollectorModeKey is defined on source line 604.",
+            }
+        )
+        assert collaboration.validate_decision_package(
+            valid,
+            records,
+            goal,
+        ) == []
+        assert (
+            valid["analysis"]["evidence_references"][0][
+                "verified_source_line_start"
+            ]
+            == 604
+        )
+
+        invalid = _decision_package(False)
+        invalid["analysis"]["evidence_references"][0].update(
+            {
+                "line_start": 300,
+                "line_end": 300,
+                "claim": "This range was not supplied to the model.",
+            }
+        )
+        errors = collaboration.validate_decision_package(
+            invalid,
+            records,
+            goal,
+        )
+        assert any(
+            "outside the supplied source-line window" in error
+            for error in errors
+        ), errors
+
+        collaboration._last_validated_facts = [{
+            "evidence_id": "E1",
+            "line_start": 604,
+            "line_end": 604,
+            "surface": "supporting",
+            "fact": "CollectorModeKey is defined on source line 604.",
+        }]
+        repair_prompt = collaboration.build_repair_prompt(
+            goal,
+            records,
+            invalid,
+            "Citation is outside the supplied source-line window.",
+        )
+        assert '"evidence_id":"E1"' in repair_prompt
+        assert '"line_start":604' in repair_prompt
+        assert "L0604 |" not in repair_prompt
+
+
+def test_evidence_adequacy_blocks_documentation_only_code_decision() -> None:
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="PROJECT_STATE.md",
+        path="documentation/PROJECT_STATE.md",
+        lines=["Historical Collector Mode notes."],
+        total_lines=1,
+        required_for_decision=True,
+        selection_reason="explicit_reference",
+        artifact_kind="documentation",
+        relevance_score=100,
+    )
+    errors = AICollaborationLayer(
+        NeverCallClient(),
+        FakeRouter(),
+    ).validate_evidence_adequacy(
+        [record],
+        phase7_regression_goal(),
+    )
+    assert any("only project documentation" in error for error in errors)
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "project"
+        root.mkdir()
+        doc = root / "PROJECT_STATE.md"
+        doc.write_text("Historical project record.\n", encoding="utf-8")
+        investigation = {
+            "goal": phase7_regression_goal(),
+            "files": [
+                {
+                    "name": doc.name,
+                    "path": str(doc),
+                    "extension": ".md",
+                    "artifact_kind": "documentation",
+                    "relevance_score": 100,
+                    "matched_terms": ["collector", "navigation"],
+                    "match_lines": [1],
+                    "match_reasons": ["documentation_history"],
+                    "explicit_reference": True,
+                }
+            ],
+            "summary": "Documentation-only evidence.",
+            "context": "Historical project record.",
+            "adequacy_errors": [],
+        }
+        orchestrator = Orchestrator()
+        orchestrator.configure(phase7_regression_goal())
+        result = orchestrator.run_foundation_cycle(
+            project_path=str(root),
+            project_context="",
+            investigation_runner=lambda _path, _goal: investigation,
+            collaboration=AICollaborationLayer(
+                NeverCallClient(),
+                FakeRouter(),
+            ),
+            analysis_engine=None,
+            planning_engine=None,
+            review_engine=None,
+        )
+        assert result.outcome == "BLOCKED"
+        assert any(
+            "No readable decision evidence" in error
+            for error in result.validation_errors
+        )
+
+
+def test_repair_prompt_exposes_valid_citation_bounds() -> None:
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="Navigation.kt",
+        path="src/Navigation.kt",
+        lines=["line 580", "line 581", "line 582"],
+        total_lines=900,
+        required_for_decision=True,
+        selection_reason="semantic_ranked_source",
+        source_line_start=580,
+        artifact_kind="source",
+        relevance_score=60,
+    )
+    previous = _decision_package(True)
+    previous["analysis"]["evidence_references"][0].update(
+        {
+            "line_start": 950,
+            "line_end": 960,
+            "claim": "Invalid fabricated range.",
+        }
+    )
+    previous["plan"].update(
+        {
+            "target_evidence_ids": ["E1"],
+            "implementation_tasks": ["Repair navigation."],
+            "verification_plan": ["Verify navigation source."],
+            "rollback_plan": ["Restore checkpoint."],
+        }
+    )
+    collaboration = AICollaborationLayer(
+        NeverCallClient(),
+        FakeRouter(),
+    )
+    collaboration._last_validated_facts = [{
+        "evidence_id": "E1",
+        "line_start": 580,
+        "line_end": 580,
+        "surface": "supporting",
+        "fact": "Navigation uses the current destination state.",
+    }]
+    prompt = collaboration.build_repair_prompt(
+        "Fix navigation crash.",
+        [record],
+        previous,
+        "Citation is outside supplied evidence.",
+    )
+    assert "E1=580-582" in prompt
+    assert "CITATION-VALIDATED STAGE-A FACT CATALOG" in prompt
+    assert '"line_start":580' in prompt
+    assert "L0580 | line 580" not in prompt
+
+
+
+def test_phase7_multiregion_windows_cover_architecture() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        source = root / "app" / "src" / "main" / "kotlin" / "echo"
+        source.mkdir(parents=True)
+
+        main_lines = [f"// main filler {index}" for index in range(1, 1001)]
+        main_lines[99] = (
+            "val collectorMode by dataStore.data.map { "
+            "it[CollectorModeKey] ?: false }.collectAsState(false)"
+        )
+        main_lines[499] = (
+            "NavHost(navController, startDestination = "
+            "if (collectorMode) LIBRARY else HOME) {"
+        )
+        main_lines[519] = "composable(HOME) { HomeScreen() }"
+        main_lines[899] = (
+            "LaunchedEffect(collectorMode) { "
+            "if (!collectorMode) navController.navigate(HOME) }"
+        )
+        (source / "MainActivity.kt").write_text(
+            "\n".join(main_lines) + "\n",
+            encoding="utf-8",
+        )
+
+        settings_lines = [
+            f"// settings filler {index}" for index in range(1, 701)
+        ]
+        settings_lines[599] = (
+            "SwitchPreference(checked = collectorMode, "
+            "onCheckedChange = { enabled -> dataStore.edit { "
+            "it[CollectorModeKey] = enabled } })"
+        )
+        (source / "ContentSettings.kt").write_text(
+            "\n".join(settings_lines) + "\n",
+            encoding="utf-8",
+        )
+
+        key_lines = [f"// key filler {index}" for index in range(1, 401)]
+        key_lines[299] = (
+            'val CollectorModeKey = booleanPreferencesKey("collectorMode")'
+        )
+        (source / "PreferenceKeys.kt").write_text(
+            "\n".join(key_lines) + "\n",
+            encoding="utf-8",
+        )
+
+        investigation = investigate_request(
+            str(root),
+            phase7_regression_goal(),
+        )
+        assert investigation["adequate"] is True, investigation[
+            "adequacy_errors"
+        ]
+
+        collaboration = AICollaborationLayer(
+            NeverCallClient(),
+            FakeRouter(),
+        )
+        records = collaboration.prepare_evidence(
+            str(root),
+            investigation,
+            phase7_regression_goal(),
+        )
+        covered = {
+            tag for record in records for tag in record.coverage_tags
+        }
+        required = set(investigation["required_coverage"])
+        assert required.issubset(covered), (required, covered)
+        assert collaboration.validate_evidence_adequacy(
+            records,
+            phase7_regression_goal(),
+        ) == []
+
+        main_records = [
+            record for record in records if record.name == "MainActivity.kt"
+        ]
+        assert len(main_records) >= 2, [
+            (record.source_line_start, record.source_line_end)
+            for record in main_records
+        ]
+        supplied_main = "\n".join(
+            line for record in main_records for line in record.lines
+        )
+        assert "collectAsState" in supplied_main
+        assert "NavHost" in supplied_main
+        assert "HomeScreen" in supplied_main
+        assert "LaunchedEffect" in supplied_main
+
+        prompt = collaboration.build_decision_prompt(
+            "Historical documentation context. " * 500,
+            investigation,
+            phase7_regression_goal(),
+            records,
+        )
+        assert len(prompt) < 50000, len(prompt)
+        assert "Investigation Goal:" not in prompt
+
+
+def test_decision_timeout_retries_with_fallback_model() -> None:
+    class FallbackRouter:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+
+        def describe_routes(self):
+            return {"decision": ["model-a", "model-b"]}
+
+        def installed_models(self):
+            return {"model-a", "model-b"}
+
+    class TimeoutThenSuccessClient:
+        def __init__(self):
+            self.calls = []
+            self.unloaded = []
+            self.last_structured_response_metadata = {}
+
+        def structured_chat(self, *args, **kwargs):
+            self.calls.append(kwargs)
+            call_number = len(self.calls)
+            if call_number == 1:
+                self.last_structured_response_metadata = {
+                    "model": kwargs["model"],
+                    "timed_out": True,
+                    "timeout_kind": "hard",
+                    "timeout_seconds": kwargs["read_timeout"],
+                }
+                raise StructuredRequestTimeout(
+                    kwargs["model"],
+                    kwargs["read_timeout"],
+                )
+            self.last_structured_response_metadata = {
+                "model": kwargs["model"],
+                "elapsed_seconds": 1.0,
+                "prompt_tokens_per_second": 20.0,
+                "output_tokens_per_second": 10.0,
+                "first_token_latency_seconds": 0.1,
+            }
+            if call_number == 2:
+                return json.dumps(
+                    {
+                        "facts": [
+                            {
+                                "evidence_id": "E1",
+                                "line_start": 1,
+                                "line_end": 1,
+                                "surface": "supporting",
+                                "fact": "The navigation function currently exists.",
+                            }
+                        ],
+                        "unknowns": [],
+                    }
+                )
+            return json.dumps(_decision_package(False))
+
+        def unload_model(self, model):
+            self.unloaded.append(model)
+            return True
+
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="Navigation.kt",
+        path="src/Navigation.kt",
+        lines=["fun navigation() = Unit"],
+        total_lines=1,
+        required_for_decision=True,
+        selection_reason="coverage_ranked_window",
+        source_line_start=1,
+        artifact_kind="source",
+        relevance_score=50,
+    )
+    client = TimeoutThenSuccessClient()
+    collaboration = AICollaborationLayer(client, FallbackRouter())
+    previous_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            package = collaboration.request_decision_package(
+                "",
+                {"summary": "One source file selected."},
+                "Investigate Navigation.kt and determine whether a change is needed.",
+                [record],
+            )
+        finally:
+            os.chdir(previous_cwd)
+    assert package["plan"]["change_required"] is False
+    assert [call["model"] for call in client.calls] == [
+        "model-a",
+        "model-b",
+        "model-a",
+    ]
+    assert all(call["read_timeout"] >= 600 for call in client.calls)
+    assert all(call["idle_timeout"] >= 240 for call in client.calls)
+    assert client.calls[0]["response_format"]["type"] == "object"
+    assert client.unloaded == ["model-a"]
+
+
+def test_double_decision_timeout_blocks_without_workspace_crash() -> None:
+    class FallbackRouter:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+
+        def describe_routes(self):
+            return {"decision": ["model-a", "model-b"]}
+
+        def installed_models(self):
+            return {"model-a", "model-b"}
+
+    class AlwaysTimeoutClient:
+        def __init__(self):
+            self.last_structured_response_metadata = {}
+
+        def structured_chat(self, *args, **kwargs):
+            self.last_structured_response_metadata = {
+                "model": kwargs["model"],
+                "timed_out": True,
+                "timeout_seconds": kwargs["read_timeout"],
+            }
+            raise StructuredRequestTimeout(
+                kwargs["model"],
+                kwargs["read_timeout"],
+            )
+
+        def unload_model(self, model):
+            return True
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "project"
+        source = root / "src"
+        source.mkdir(parents=True)
+        (source / "Navigation.kt").write_text(
+            "fun navigationCrashSurface() = Unit\n",
+            encoding="utf-8",
+        )
+        goal = "Investigate the navigation crash in Navigation.kt."
+        orchestrator = Orchestrator()
+        orchestrator.configure(goal)
+        result = orchestrator.run_foundation_cycle(
+            project_path=str(root),
+            project_context="",
+            investigation_runner=investigate_request,
+            collaboration=AICollaborationLayer(
+                AlwaysTimeoutClient(),
+                FallbackRouter(),
+            ),
+            analysis_engine=None,
+            planning_engine=None,
+            review_engine=None,
+        )
+        assert result.outcome == "BLOCKED"
+        assert orchestrator.current_phase() == "STOP"
+        assert any(
+            "timeout" in error.lower()
+            for error in result.validation_errors
+        ), result.validation_errors
+
+
+
+
+def test_evidence_overlap_dedup_and_minimal_required_set() -> None:
+    records = [
+        EvidenceRecord(
+            evidence_id="E1",
+            name="MainActivity.kt",
+            path="src/MainActivity.kt",
+            lines=[f"line {number}" for number in range(100, 172)],
+            total_lines=500,
+            required_for_decision=True,
+            source_line_start=100,
+            relevance_score=100,
+            coverage_tags=[
+                "preference_observation_path",
+                "navigation_graph",
+                "live_destination_transition",
+                "online_home_reachability",
+            ],
+        ),
+        EvidenceRecord(
+            evidence_id="E2",
+            name="MainActivity.kt",
+            path="src/MainActivity.kt",
+            lines=[f"line {number}" for number in range(150, 222)],
+            total_lines=500,
+            required_for_decision=True,
+            source_line_start=150,
+            relevance_score=90,
+            coverage_tags=[
+                "navigation_graph",
+                "live_destination_transition",
+            ],
+        ),
+        EvidenceRecord(
+            evidence_id="E3",
+            name="PreferenceKeys.kt",
+            path="src/PreferenceKeys.kt",
+            lines=["val CollectorModeKey = key()"],
+            total_lines=1,
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=80,
+            coverage_tags=["preference_declaration"],
+        ),
+        EvidenceRecord(
+            evidence_id="E4",
+            name="ContentSettings.kt",
+            path="src/ContentSettings.kt",
+            lines=["set CollectorModeKey"],
+            total_lines=1,
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=70,
+            coverage_tags=["preference_write_path"],
+        ),
+    ]
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    merged = collaboration._merge_overlapping_evidence_records(records)
+    assert len([r for r in merged if r.path == "src/MainActivity.kt"]) == 2
+    # Union is 122 lines, beyond the 120-line merge cap, so no unsafe giant
+    # window is created. A smaller overlap is covered by the dedicated budget
+    # batching test below.
+    collaboration._mark_minimal_required_records(
+        merged,
+        phase7_regression_goal(),
+    )
+    required = [record for record in merged if record.required_for_decision]
+    covered = {tag for record in required for tag in record.coverage_tags}
+    assert set(collaboration._required_architecture_coverage(
+        phase7_regression_goal()
+    )).issubset(covered)
+    assert len(required) == 3
+
+
+def test_prompt_budget_splits_large_evidence() -> None:
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    records = []
+    for index in range(6):
+        lines = [
+            (f"fun block{index}_{line}() = \"" + "x" * 120 + "\"")
+            for line in range(72)
+        ]
+        records.append(
+            EvidenceRecord(
+                evidence_id=f"E{index + 1}",
+                name=f"Source{index}.kt",
+                path=f"src/Source{index}.kt",
+                lines=lines,
+                total_lines=72,
+                required_for_decision=index < 3,
+                source_line_start=1,
+                relevance_score=100 - index,
+                coverage_tags=["navigation_graph"] if index == 0 else [],
+            )
+        )
+    batches = collaboration._pack_stage_a_batches(
+        "Investigate a navigation defect.",
+        records,
+    )
+    assert len(batches) > 1
+    for number, batch in enumerate(batches, start=1):
+        prompt = collaboration._stage_a_prompt(
+            "Investigate a navigation defect.",
+            batch,
+            number,
+            len(batches),
+        )
+        output_tokens = collaboration._stage_a_output_tokens(batch)
+        assert collaboration._choose_context_window(
+            prompt,
+            output_tokens,
+        ) is not None
+        if len(batch) > 1:
+            assert collaboration._estimate_tokens(prompt) <= (
+                collaboration.MAX_STAGE_A_ESTIMATED_INPUT_TOKENS
+            )
+
+
+def test_stage_a_checkpoint_resume() -> None:
+    class Router:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+
+        def describe_routes(self):
+            return {"decision": ["model-a", "model-b"]}
+
+        def installed_models(self):
+            return {"model-a", "model-b"}
+
+    class SuccessfulClient:
+        def __init__(self):
+            self.calls = []
+            self.last_structured_response_metadata = {}
+
+        def structured_chat(self, *args, **kwargs):
+            call = dict(kwargs)
+            call["messages"] = args[0]
+            self.calls.append(call)
+            self.last_structured_response_metadata = {
+                "model": kwargs["model"],
+                "elapsed_seconds": 1.0,
+                "prompt_tokens_per_second": 20.0,
+                "output_tokens_per_second": 10.0,
+                "first_token_latency_seconds": 0.1,
+            }
+            prompt = args[0][0]["content"]
+            if "STAGE A" in prompt:
+                match = re.search(
+                    r"(E\d+) \| .*?\n.*?source-line window: (\d+)-(\d+)",
+                    prompt,
+                    re.DOTALL,
+                )
+                assert match, prompt
+                return json.dumps(
+                    {
+                        "facts": [
+                            {
+                                "evidence_id": match.group(1),
+                                "line_start": int(match.group(2)),
+                                "line_end": int(match.group(2)),
+                                "surface": "supporting",
+                                "fact": "The current source contains the navigation function.",
+                            }
+                        ],
+                        "unknowns": [],
+                    }
+                )
+            return json.dumps(_decision_package(False))
+
+        def unload_model(self, model):
+            return True
+
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="Navigation.kt",
+        path="src/Navigation.kt",
+        lines=["fun navigation() = Unit"],
+        total_lines=1,
+        required_for_decision=True,
+        source_line_start=1,
+        relevance_score=50,
+    )
+    previous_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            first_client = SuccessfulClient()
+            first = AICollaborationLayer(first_client, Router())
+            first.request_decision_package(
+                "",
+                {"summary": "Navigation source selected."},
+                "Investigate Navigation.kt.",
+                [record],
+            )
+            assert len(first_client.calls) == 2
+
+            second_client = SuccessfulClient()
+            second = AICollaborationLayer(second_client, Router())
+            second.request_decision_package(
+                "",
+                {"summary": "Navigation source selected."},
+                "Investigate Navigation.kt.",
+                [record],
+            )
+            assert len(second_client.calls) == 0
+        finally:
+            os.chdir(previous_cwd)
+
+
+def test_streaming_structured_chat_records_progress() -> None:
+    class FakeResponse:
+        ok = True
+        status_code = 200
+        text = ""
+
+        def iter_lines(self):
+            yield json.dumps(
+                {
+                    "model": "fake-model",
+                    "message": {"content": '{"ok":'},
+                    "done": False,
+                }
+            ).encode("utf-8")
+            yield json.dumps(
+                {
+                    "model": "fake-model",
+                    "message": {"content": "true}"},
+                    "done": True,
+                    "done_reason": "stop",
+                    "prompt_eval_count": 10,
+                    "eval_count": 3,
+                    "prompt_eval_duration": 1_000_000_000,
+                    "eval_duration": 1_000_000_000,
+                }
+            ).encode("utf-8")
+
+        def close(self):
+            return None
+
+    import integrations.openwebui_client as client_module
+
+    original_post = client_module.requests.post
+    client_module.requests.post = lambda *args, **kwargs: FakeResponse()
+    try:
+        client = OpenWebUIClient(
+            "http://localhost:3000",
+            "a@example.invalid",
+            "password",
+            model="fake-model",
+        )
+        result = client.structured_chat(
+            [{"role": "user", "content": "Return JSON."}],
+            response_format={"type": "json_object"},
+            context_window=8192,
+            read_timeout=600,
+            idle_timeout=240,
+        )
+    finally:
+        client_module.requests.post = original_post
+
+    assert json.loads(result) == {"ok": True}
+    metadata = client.last_structured_response_metadata
+    assert metadata["chunks_seen"] == 2
+    assert metadata["prompt_tokens_per_second"] == 10.0
+    assert metadata["output_tokens_per_second"] == 3.0
+    assert metadata["hard_timeout_seconds"] == 600
+    assert metadata["idle_timeout_seconds"] == 240
+
+def test_stage_b_citations_must_reuse_validated_facts() -> None:
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="Navigation.kt",
+        path="src/Navigation.kt",
+        lines=[
+            "fun observedFact() = true",
+            "fun unrelatedLine() = false",
+        ],
+        total_lines=2,
+        required_for_decision=True,
+        source_line_start=1,
+        relevance_score=50,
+    )
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    collaboration._last_validated_facts = [
+        {
+            "evidence_id": "E1",
+            "line_start": 1,
+            "line_end": 1,
+            "surface": "supporting",
+            "fact": "The observed fact returns true.",
+        }
+    ]
+    package = _decision_package(False)
+    package["analysis"]["evidence_references"][0].update(
+        {
+            "line_start": 2,
+            "line_end": 2,
+            "claim": "The unrelated line returns false.",
+        }
+    )
+    errors = collaboration.validate_decision_package(
+        package,
+        [record],
+        "Investigate Navigation.kt.",
+    )
+    assert any(
+        "not validated by Stage A" in error
+        for error in errors
+    ), errors
+
+
+
+def test_phase7_shape_uses_practical_stage_a_batches() -> None:
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    records = []
+    coverage = [
+        ["live_destination_transition", "navigation_graph", "online_home_reachability"],
+        ["navigation_graph", "preference_observation_path"],
+        ["live_destination_transition", "navigation_graph"],
+        ["preference_declaration", "preference_write_path"],
+        ["preference_observation_path", "preference_write_path"],
+        ["online_home_reachability", "navigation_graph"],
+        ["navigation_graph"],
+    ]
+    line_counts = [72, 72, 72, 72, 110, 72, 72]
+    for index, (tags, count) in enumerate(zip(coverage, line_counts), start=1):
+        records.append(
+            EvidenceRecord(
+                evidence_id=f"E{index}",
+                name=f"Source{index}.kt",
+                path=f"src/Source{index}.kt",
+                lines=[
+                    f"fun source_{index}_{line}() = \"" + "x" * 48 + "\""
+                    for line in range(count)
+                ],
+                total_lines=count,
+                required_for_decision=True,
+                source_line_start=1,
+                relevance_score=500 - index,
+                coverage_tags=tags,
+            )
+        )
+    batches = collaboration._pack_stage_a_batches(
+        phase7_regression_goal(),
+        records,
+    )
+    assert len(batches) >= 3, len(batches)
+    assert sum(len(batch) for batch in batches) == len(records)
+    for number, batch in enumerate(batches, start=1):
+        prompt = collaboration._stage_a_prompt(
+            phase7_regression_goal(),
+            batch,
+            number,
+            len(batches),
+        )
+        if len(batch) > 1:
+            assert collaboration._estimate_tokens(prompt) <= (
+                collaboration.MAX_STAGE_A_ESTIMATED_INPUT_TOKENS
+            )
+
+
+def test_incomplete_outer_json_never_salvages_nested_fact() -> None:
+    truncated = (
+        '{"facts":[{"evidence_id":"E1","line_start":1,'
+        '"line_end":1,"surface":"supporting","fact":"valid nested fact"}'
+    )
+    try:
+        AICollaborationLayer._extract_json_object(truncated)
+    except ValueError as error:
+        assert "complete top-level JSON" in str(error)
+    else:
+        raise AssertionError("Truncated outer JSON was incorrectly accepted.")
+
+
+def test_markdown_fenced_complete_json_is_accepted() -> None:
+    payload = AICollaborationLayer._extract_json_object(
+        '```json\n{"facts": [], "unknowns": []}\n```'
+    )
+    assert payload == {"facts": [], "unknowns": []}
+
+
+def test_stage_a_output_budget_scales_with_required_records() -> None:
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    one = [
+        EvidenceRecord(
+            evidence_id="E1",
+            name="One.kt",
+            path="src/One.kt",
+            lines=["fun one() = Unit"],
+            total_lines=1,
+            required_for_decision=True,
+        )
+    ]
+    three = one + [
+        EvidenceRecord(
+            evidence_id=f"E{index}",
+            name=f"{index}.kt",
+            path=f"src/{index}.kt",
+            lines=["fun x() = Unit"],
+            total_lines=1,
+            required_for_decision=True,
+        )
+        for index in (2, 3)
+    ]
+    assert collaboration._stage_a_output_tokens(one) >= 700
+    assert collaboration._stage_a_output_tokens(three) > (
+        collaboration._stage_a_output_tokens(one)
+    )
+    assert collaboration._stage_a_output_tokens(three) <= 1200
+
+
+def test_done_reason_length_is_classified_before_nested_json() -> None:
+    class Router:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+
+        def describe_routes(self):
+            return {"decision": ["model-a", "model-b"]}
+
+        def installed_models(self):
+            return {"model-a", "model-b"}
+
+    class Client:
+        def __init__(self):
+            self.calls = []
+            self.last_structured_response_metadata = {}
+
+        def structured_chat(self, *args, **kwargs):
+            self.calls.append(kwargs["model"])
+            if kwargs["model"] == "model-a":
+                self.last_structured_response_metadata = {
+                    "done_reason": "length",
+                    "eval_count": kwargs["max_tokens"],
+                    "elapsed_seconds": 1.0,
+                }
+                return (
+                    '{"facts":[{"evidence_id":"E1","line_start":1,'
+                    '"line_end":1,"surface":"supporting",'
+                    '"fact":"complete nested fact"}'
+                )
+            self.last_structured_response_metadata = {
+                "done_reason": "stop",
+                "elapsed_seconds": 1.0,
+                "prompt_tokens_per_second": 10.0,
+                "output_tokens_per_second": 5.0,
+                "first_token_latency_seconds": 0.1,
+            }
+            return '{"facts": [], "unknowns": []}'
+
+        def unload_model(self, model):
+            return True
+
+    previous_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            client = Client()
+            collaboration = AICollaborationLayer(client, Router())
+            payload = collaboration._run_bounded_structured_request(
+                prompt="Return facts.",
+                response_format={"type": "json_object"},
+                output_tokens=700,
+                goal="Investigate navigation.",
+                stage="decision_fact_extraction",
+            )
+            assert payload == {"facts": [], "unknowns": []}
+            assert client.calls == ["model-a", "model-b"]
+            protocol_logs = list(
+                (Path(directory) / "workspace_logs" / "decision_protocol").glob("*.json")
+            )
+            assert protocol_logs
+            logged = json.loads(protocol_logs[0].read_text(encoding="utf-8"))
+            assert "truncated" in logged["error"].lower()
+            assert "facts must be a list" not in logged["error"].lower()
+        finally:
+            os.chdir(previous_cwd)
+
+
+
+def test_stage_a_prompt_and_schema_constrain_surface_contract() -> None:
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    record = EvidenceRecord(
+        evidence_id="E5",
+        name="ContentSettings.kt",
+        path="src/ContentSettings.kt",
+        lines=[
+            "val collectorMode by rememberPreference(CollectorModeKey, false)",
+            "Switch(checked = collectorMode, onCheckedChange = { collectorMode = it })",
+        ],
+        total_lines=2,
+        required_for_decision=True,
+        source_line_start=103,
+        relevance_score=422,
+        coverage_tags=[
+            "navigation_graph",
+            "preference_observation_path",
+            "preference_write_path",
+        ],
+    )
+    prompt = collaboration._stage_a_prompt(
+        phase7_regression_goal(),
+        [record],
+        3,
+        7,
+    )
+    allowed_section = prompt.split(
+        "ALLOWED SURFACES BY EVIDENCE ID", 1
+    )[1].split("REQUIRED EVIDENCE IDS IN THIS BATCH", 1)[0]
+    assert "E5:" in allowed_section
+    assert "navigation_graph" in allowed_section
+    assert "preference_observation_path" in allowed_section
+    assert "preference_write_path" in allowed_section
+    assert "supporting" in allowed_section
+    assert "preference_declaration" not in allowed_section
+    assert "online_home_reachability" not in allowed_section
+    assert "surface MUST be exactly one label" in prompt
+
+    schema = collaboration._fact_extraction_schema([record])
+    properties = schema["properties"]["facts"]["items"]["properties"]
+    assert properties["evidence_id"]["enum"] == ["E5"]
+    assert set(properties["surface"]["enum"]) == {
+        "navigation_graph",
+        "preference_observation_path",
+        "preference_write_path",
+        "supporting",
+    }
+    assert properties["line_start"]["minimum"] == 103
+    assert properties["line_end"]["maximum"] == 104
+
+
+def test_stage_a_fallback_receives_exact_validation_feedback() -> None:
+    class Router:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+
+        def describe_routes(self):
+            return {"decision": ["model-a", "model-b"]}
+
+        def installed_models(self):
+            return {"model-a", "model-b"}
+
+    class Client:
+        def __init__(self):
+            self.calls = []
+            self.last_structured_response_metadata = {}
+
+        def structured_chat(self, messages, **kwargs):
+            self.calls.append({
+                "model": kwargs["model"],
+                "prompt": messages[0]["content"],
+            })
+            self.last_structured_response_metadata = {
+                "done_reason": "stop",
+                "elapsed_seconds": 1.0,
+                "prompt_tokens_per_second": 10.0,
+                "output_tokens_per_second": 5.0,
+                "first_token_latency_seconds": 0.1,
+            }
+            if kwargs["model"] == "model-a":
+                return json.dumps({
+                    "facts": [{
+                        "evidence_id": "E5",
+                        "line_start": 103,
+                        "line_end": 104,
+                        "surface": "online_home_reachability",
+                        "fact": "The toggle observes and writes Collector Mode state.",
+                    }],
+                    "unknowns": [],
+                })
+            return json.dumps({
+                "facts": [{
+                    "evidence_id": "E5",
+                    "line_start": 103,
+                    "line_end": 104,
+                    "surface": "preference_write_path",
+                    "fact": "The toggle writes the Collector Mode preference.",
+                }],
+                "unknowns": [],
+            })
+
+        def unload_model(self, model):
+            return True
+
+    previous_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            record = EvidenceRecord(
+                evidence_id="E5",
+                name="ContentSettings.kt",
+                path="src/ContentSettings.kt",
+                lines=[
+                    "Switch(checked = collectorMode,",
+                    "onCheckedChange = onCollectorModeChange)",
+                ],
+                total_lines=2,
+                required_for_decision=True,
+                source_line_start=103,
+                coverage_tags=["preference_write_path"],
+            )
+            client = Client()
+            collaboration = AICollaborationLayer(client, Router())
+
+            def validator(payload):
+                return collaboration._validate_fact_payload(
+                    payload,
+                    [record],
+                )[2]
+
+            payload = collaboration._run_bounded_structured_request(
+                prompt="Extract facts for E5. E5 allows preference_write_path or supporting.",
+                response_format=collaboration._fact_extraction_schema([record]),
+                output_tokens=700,
+                goal="Investigate Collector Mode navigation.",
+                stage="decision_fact_extraction",
+                validator=validator,
+            )
+            assert payload["facts"][0]["surface"] == "preference_write_path"
+            assert [call["model"] for call in client.calls] == [
+                "model-a",
+                "model-b",
+            ]
+            retry_prompt = client.calls[1]["prompt"]
+            assert "VALIDATION FEEDBACK FROM THE DETERMINISTIC GATE" in retry_prompt
+            assert (
+                "unsupported surface online_home_reachability to E5"
+                in retry_prompt
+            )
+        finally:
+            os.chdir(previous_cwd)
+
+
+def test_v156_stage_a_checkpoint_compatibility_is_preserved() -> None:
+    assert AICollaborationLayer.CHECKPOINT_VERSION == "1.5.6"
+
+
+def test_stage_b_phase7_prompt_reserves_full_output_budget() -> None:
+    collaboration = AICollaborationLayer(None, None)
+    prompt = "x" * 19625
+    output_tokens = collaboration._stage_b_output_tokens(prompt)
+    assert output_tokens == 4096
+    context = collaboration._choose_context_window(prompt, output_tokens)
+    assert context == 12288
+
+
+def test_stage_b_truncation_fallback_expands_output_budget() -> None:
+    class Router:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+
+        def describe_routes(self):
+            return {"decision": ["model-a", "model-b"]}
+
+        def installed_models(self):
+            return {"model-a", "model-b"}
+
+    class Client:
+        def __init__(self):
+            self.calls = []
+            self.last_structured_response_metadata = {}
+
+        def structured_chat(self, messages, **kwargs):
+            self.calls.append((kwargs["model"], kwargs["max_tokens"]))
+            if kwargs["model"] == "model-a":
+                self.last_structured_response_metadata = {
+                    "done_reason": "length",
+                    "elapsed_seconds": 1.0,
+                }
+                return '{"analysis":{'
+            self.last_structured_response_metadata = {
+                "done_reason": "stop",
+                "elapsed_seconds": 1.0,
+                "prompt_tokens_per_second": 10.0,
+                "output_tokens_per_second": 5.0,
+                "first_token_latency_seconds": 0.1,
+            }
+            return json.dumps({"analysis": {}, "plan": {}})
+
+        def unload_model(self, model):
+            return True
+
+    previous_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            client = Client()
+            collaboration = AICollaborationLayer(client, Router())
+            package = collaboration._run_bounded_structured_request(
+                prompt="Produce the decision JSON.",
+                response_format=collaboration.DECISION_JSON_SCHEMA,
+                output_tokens=3200,
+                goal="Investigate Collector Mode navigation.",
+                stage="decision_synthesis",
+                validator=lambda payload: [],
+            )
+            assert package == {"analysis": {}, "plan": {}}
+            assert client.calls == [("model-a", 3200), ("model-b", 4096)]
+        finally:
+            os.chdir(previous_cwd)
+
+
+def test_stage_b_schema_has_concise_bounded_fields() -> None:
+    schema = AICollaborationLayer.DECISION_JSON_SCHEMA
+    analysis = schema["properties"]["analysis"]["properties"]
+    plan = schema["properties"]["plan"]["properties"]
+    assert analysis["evidence_references"]["maxItems"] == 12
+    assert analysis["root_cause"]["maxItems"] == 4
+    assert plan["implementation_tasks"]["maxItems"] == 6
+    assert plan["verification_plan"]["maxItems"] == 10
+    assert plan["expected_outcome"]["maxLength"] == 600
+
+
+
+
+def _phase7_repair_records_and_facts():
+    records = [
+        EvidenceRecord(
+            evidence_id="E1",
+            name="PreferenceKeys.kt",
+            path="src/PreferenceKeys.kt",
+            lines=[
+                'val CollectorModeKey = booleanPreferencesKey("collectorMode")',
+                'dataStore[CollectorModeKey] = enabled',
+            ],
+            total_lines=2,
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=100,
+            coverage_tags=["preference_declaration", "preference_write_path"],
+        ),
+        EvidenceRecord(
+            evidence_id="E2",
+            name="ContentSettings.kt",
+            path="src/ContentSettings.kt",
+            lines=[
+                'val (collectorMode) = rememberPreference(CollectorModeKey, false)',
+                'val navigationItems = remember(collectorMode) { Screens.MainScreens }',
+            ],
+            total_lines=2,
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=95,
+            coverage_tags=["preference_observation_path", "navigation_graph"],
+        ),
+        EvidenceRecord(
+            evidence_id="E3",
+            name="MainActivity.kt",
+            path="src/MainActivity.kt",
+            lines=[
+                'LaunchedEffect(collectorMode, currentRoute) { navController.navigate(Screens.Library.route) }',
+                'val fallback = Screens.Home.route',
+            ],
+            total_lines=2,
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=90,
+            coverage_tags=["live_destination_transition", "online_home_reachability"],
+        ),
+    ]
+    facts = [
+        {"evidence_id": "E1", "line_start": 1, "line_end": 1, "surface": "preference_declaration", "fact": "Collector Mode has a persisted preference key."},
+        {"evidence_id": "E1", "line_start": 2, "line_end": 2, "surface": "preference_write_path", "fact": "The settings toggle writes the persisted value."},
+        {"evidence_id": "E2", "line_start": 1, "line_end": 1, "surface": "preference_observation_path", "fact": "The UI observes the Collector Mode preference live."},
+        {"evidence_id": "E2", "line_start": 2, "line_end": 2, "surface": "navigation_graph", "fact": "The navigation graph is built from the observed mode."},
+        {"evidence_id": "E3", "line_start": 1, "line_end": 1, "surface": "live_destination_transition", "fact": "The active destination must change when the mode changes."},
+        {"evidence_id": "E3", "line_start": 2, "line_end": 2, "surface": "online_home_reachability", "fact": "Online Home is the non-Collector destination."},
+    ]
+    return records, facts
+
+
+def _valid_phase7_change_package():
+    package = _decision_package(True)
+    package["analysis"]["root_cause"] = [
+        "MainActivity.kt keeps the active destination on the Collector-only route because currentRoute is not redirected when collectorMode changes to false."
+    ]
+    package["analysis"]["risks"] = [
+        "Changing navController back-stack handling can regress restored top-level destinations."
+    ]
+    package["analysis"]["implementation_strategy"] = [
+        "Update the LaunchedEffect collectorMode/currentRoute branch in MainActivity.kt to navigate from the Collector-only route to Screens.Home when the mode becomes false."
+    ]
+    package["analysis"]["confidence"] = "HIGH"
+    package["plan"].update({
+        "decision_reason": "A bounded navigation correction is required.",
+        "summary": "Correct the live destination transition.",
+        "target_evidence_ids": ["E3"],
+        "implementation_tasks": [
+            "Update MainActivity.kt LaunchedEffect(collectorMode, currentRoute) to call navController.navigate(Screens.Home.route) only when collectorMode becomes false on the Collector-only route."
+        ],
+        "verification_plan": ["Build the APK.", "Verify the grouped runtime transition."],
+        "rollback_plan": ["Restore the pre-change Git checkpoint."],
+        "risks": ["Navigation state may retain a stale route."],
+        "expected_outcome": "Disabling Collector Mode reaches Online Home without a crash.",
+        "estimated_impact": "LOW",
+    })
+    return package
+
+
+def test_decision_repair_prompt_is_compact_by_construction() -> None:
+    records, facts = _phase7_repair_records_and_facts()
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    collaboration._last_validated_facts = facts
+    package = _valid_phase7_change_package()
+    long_goal = "OWNER_GOAL_MUST_NOT_BE_REPLAYED " + ("x" * 30000)
+    prompt = collaboration.build_repair_prompt(
+        long_goal,
+        records,
+        package,
+        "Stage-B citations do not cover all required architecture surfaces.",
+    )
+    assert "OWNER_GOAL_MUST_NOT_BE_REPLAYED" not in prompt
+    assert "LINE-NUMBERED SOURCE EVIDENCE" not in prompt
+    assert "CITATION-VALIDATED STAGE-A FACT CATALOG" in prompt
+    output_tokens = collaboration._repair_output_tokens(prompt)
+    assert collaboration._choose_context_window(prompt, output_tokens) is not None
+    assert collaboration._estimate_tokens(prompt) < 6000
+
+
+def test_deterministic_citation_repair_uses_only_validated_facts() -> None:
+    records, facts = _phase7_repair_records_and_facts()
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    collaboration._last_validated_facts = facts
+    package = _valid_phase7_change_package()
+    package["analysis"]["evidence_references"] = [{
+        "evidence_id": "E3",
+        "line_start": 99,
+        "line_end": 99,
+        "claim": "Invalid range.",
+    }]
+    collaboration._canonicalize_decision_references(
+        package,
+        records,
+        phase7_regression_goal(),
+    )
+    errors = collaboration.validate_decision_package(
+        package,
+        records,
+        phase7_regression_goal(),
+    )
+    assert errors == [], errors
+    ranges = {
+        (item["evidence_id"], item["line_start"], item["line_end"])
+        for item in package["analysis"]["evidence_references"]
+    }
+    expected = {
+        (fact["evidence_id"], fact["line_start"], fact["line_end"])
+        for fact in facts
+    }
+    assert ranges.issubset(expected)
+    assert len(ranges) == 1
+    assert {evidence_id for evidence_id, _, _ in ranges} == {"E3"}
+
+
+def test_stage_b_complete_package_resumes_without_model_call() -> None:
+    goal = "Investigate a navigation function."
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="Navigation.kt",
+        path="src/Navigation.kt",
+        lines=["fun navigation() = Unit"],
+        total_lines=1,
+        required_for_decision=False,
+        source_line_start=1,
+        relevance_score=100,
+        coverage_tags=[],
+    )
+    fact = {
+        "evidence_id": "E1",
+        "file": record.path,
+        "line_start": 1,
+        "line_end": 1,
+        "surface": "supporting",
+        "fact": "The current source defines the navigation function.",
+        "verified_excerpt": record.lines[0],
+    }
+    package = _decision_package(False)
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            batch_key = collaboration._batch_fingerprint([record])
+            factset_sha256 = collaboration._factset_fingerprint([fact], [])
+            checkpoint = {
+                "completed_batches": {
+                    batch_key: {"facts": [fact], "unknowns": []}
+                },
+                "stage_a_factset_sha256": factset_sha256,
+                "stage_b_completed": True,
+                "stage_b_package": package,
+                "stage_b_factset_sha256": factset_sha256,
+            }
+            collaboration._save_decision_checkpoint(goal, [record], checkpoint)
+            returned = collaboration.request_decision_package(
+                "", {"summary": ""}, goal, [record]
+            )
+            assert returned["plan"] == package["plan"]
+            assert collaboration._last_decision_package is not None
+        finally:
+            os.chdir(previous)
+
+
+def test_deterministic_repair_is_checkpointed_without_model() -> None:
+    records, facts = _phase7_repair_records_and_facts()
+    package = _valid_phase7_change_package()
+    package["analysis"]["evidence_references"] = []
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            collaboration._last_validated_facts = facts
+            collaboration._last_decision_package = package
+            repaired = collaboration.request_decision_package(
+                "",
+                {"summary": ""},
+                phase7_regression_goal(),
+                records,
+                "- At least one evidence reference is required.",
+            )
+            assert collaboration.validate_decision_package(
+                repaired, records, phase7_regression_goal()
+            ) == []
+            checkpoint = collaboration._load_decision_checkpoint(
+                phase7_regression_goal(), records
+            )
+            assert checkpoint["stage_b_completed"] is True
+            assert isinstance(checkpoint["stage_b_package"], dict)
+        finally:
+            os.chdir(previous)
+
+
+def test_repair_schema_is_bounded_to_known_evidence() -> None:
+    records, _ = _phase7_repair_records_and_facts()
+    schema = AICollaborationLayer(None, None)._decision_repair_schema(records)
+    evidence_enum = (
+        schema["properties"]["analysis"]["properties"]
+        ["evidence_references"]["items"]["properties"]
+        ["evidence_id"]["enum"]
+    )
+    target_enum = (
+        schema["properties"]["plan"]["properties"]
+        ["target_evidence_ids"]["items"]["enum"]
+    )
+    assert evidence_enum == ["E1", "E2", "E3"]
+    assert target_enum == ["E1", "E2", "E3"]
+
+
+
+def test_stage_b_claim_scoped_citations_do_not_require_every_surface() -> None:
+    """Stage B cites actual claims, while Stage A owns global coverage."""
+    records = []
+    facts = []
+    coverage = [
+        "preference_declaration",
+        "preference_write_path",
+        "preference_observation_path",
+        "navigation_graph",
+        "live_destination_transition",
+        "online_home_reachability",
+        "supporting",
+    ]
+    for index, surface in enumerate(coverage, start=1):
+        lines = (
+            ["LaunchedEffect(collectorMode, currentRoute) { navController.navigate(Screens.Home.route) }"]
+            if index == 5
+            else [f"claim-scoped fact {index}"]
+        )
+        record = EvidenceRecord(
+            evidence_id=f"E{index}",
+            name=f"Source{index}.kt",
+            path=f"src/Source{index}.kt",
+            lines=lines,
+            total_lines=len(lines),
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=100 - index,
+            coverage_tags=[surface],
+        )
+        records.append(record)
+        # E3/E4 deliberately expose claim-scoped supporting facts even though
+        # their records provided observation/graph coverage during UNDERSTAND.
+        fact_surface = "supporting" if index in {3, 4} else surface
+        facts.append({
+            "evidence_id": record.evidence_id,
+            "line_start": 1,
+            "line_end": 1,
+            "surface": fact_surface,
+            "fact": f"Validated implementation fact {index} supports the decision claim.",
+        })
+
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    collaboration._last_validated_facts = facts
+    package = _valid_phase7_change_package()
+    package["analysis"]["evidence_references"] = [
+        {
+            "evidence_id": fact["evidence_id"],
+            "line_start": 1,
+            "line_end": 1,
+            "claim": fact["fact"],
+        }
+        for fact in facts
+    ]
+    package["plan"]["target_evidence_ids"] = ["E5"]
+    package["plan"]["implementation_tasks"] = [
+        "Update Source5.kt LaunchedEffect(collectorMode, currentRoute) to call navController.navigate(Screens.Home.route) when collectorMode becomes false."
+    ]
+
+    referenced_surfaces = {fact["surface"] for fact in facts}
+    assert "navigation_graph" not in referenced_surfaces
+    assert "preference_observation_path" not in referenced_surfaces
+    errors = collaboration.validate_decision_package(
+        package, records, phase7_regression_goal()
+    )
+    assert errors == [], errors
+
+    # UNDERSTAND remains strict: removing a coverage record still blocks.
+    incomplete = [record for record in records if record.evidence_id != "E6"]
+    adequacy_errors = collaboration.validate_evidence_adequacy(
+        incomplete, phase7_regression_goal()
+    )
+    assert any(
+        "online_home_reachability" in error
+        for error in adequacy_errors
+    ), adequacy_errors
+
+def test_desktop_and_device_verification_are_separated() -> None:
+    plan = SimpleNamespace(
+        goal=(
+            "Fix navigation, run gradlew.bat assembleArm64FossDebug, "
+            "then verify runtime on the phone with ADB and Logcat."
+        ),
+        target_files=["src/Main.kt"],
+        implementation_tasks=["Modify the navigation transition."],
+        verification_plan=[
+            "Verify the source patch and APK integrity on desktop.",
+            "Use ADB on the phone to verify live navigation and playback runtime.",
+        ],
+        verification_only=False,
+    )
+    queue = ExecutionEngine().create_queue(plan)
+    desktop = [task for task in queue.tasks if task.task_type == ExecutionTaskType.VERIFY]
+    device = [task for task in queue.tasks if task.task_type == ExecutionTaskType.DEVICE_VERIFY]
+    assert len(desktop) == 1
+    assert desktop[0].requires_phone is False
+    assert len(device) == 1
+    assert device[0].requires_phone is True
+    assert queue.tasks.index(desktop[0]) < queue.tasks.index(device[0])
+    assert "APK integrity" in " ".join(desktop[0].payload["requirements"])
+    assert "phone" in " ".join(device[0].payload["requirements"]).lower()
+
+
+def test_project_documentation_root_is_target_project() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outer = Path(directory)
+        docs = outer / "nested" / "repo"
+        docs.mkdir(parents=True)
+        for name in (
+            "VISION.md",
+            "WORKSPACE_SPECIFICATION.md",
+            "PROJECT_STATE.md",
+            "CHANGELOG.md",
+            "KNOWLEDGE_BASE.md",
+            "INVESTIGATION_LOG.md",
+        ):
+            (docs / name).write_text(f"# {name}\n", encoding="utf-8")
+        assert Path(find_project_documentation_root(str(outer))) == docs.resolve()
+
+
+def test_grouped_device_block_restores_phone_state() -> None:
+    class FakeProcess:
+        def __init__(self):
+            self.running = True
+        def poll(self):
+            return None if self.running else 0
+        def terminate(self):
+            self.running = False
+        def wait(self, timeout=None):
+            return 0
+        def kill(self):
+            self.running = False
+
+    commands = []
+    def runner(command, **kwargs):
+        commands.append(list(command))
+        text = ""
+        if command[-1:] == ["devices"]:
+            text = "List of devices attached\nSERIAL123\tdevice\n"
+        elif command[-5:] == ["settings", "get", "global", "stay_on_while_plugged_in"]:
+            text = "0\n"
+        elif command[-5:] == ["settings", "get", "system", "screen_off_timeout"]:
+            text = "60000\n"
+        elif "install" in command:
+            text = "Success\n"
+        elif "monkey" in command:
+            text = "Events injected: 1\n"
+        return subprocess.CompletedProcess(command, 0, text, "")
+
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            apk = Path("app.apk")
+            with zipfile.ZipFile(apk, "w") as archive:
+                archive.writestr("AndroidManifest.xml", b"manifest")
+                archive.writestr("classes.dex", b"dex")
+            build = ExecutionTask(
+                task_id="T001",
+                task_type=ExecutionTaskType.BUILD,
+                description="build",
+                status=ExecutionTaskStatus.COMPLETED,
+                payload={
+                    "build_result": {
+                        "artifacts": [{
+                            "path": str(apk.resolve()),
+                            "relative_path": "app.apk",
+                            "size_bytes": apk.stat().st_size,
+                            "created_or_updated": True,
+                        }]
+                    }
+                },
+            )
+            phone = ExecutionTask(
+                task_id="T002",
+                task_type=ExecutionTaskType.DEVICE_VERIFY,
+                description="grouped runtime",
+                requires_phone=True,
+                payload={"requirements": ["Verify Collector Mode runtime."]},
+            )
+            queue = ExecutionQueue(goal="runtime", tasks=[build, phone])
+            answers = iter(["PASS", "Observed correct transition."])
+            output = []
+            engine = DeviceEngine(
+                runner=runner,
+                popen_factory=lambda *a, **k: FakeProcess(),
+                input_fn=lambda prompt: next(answers),
+                print_fn=lambda *values: output.append(" ".join(map(str, values))),
+            )
+            engine.find_adb = lambda: "adb"
+            engine.package_name = lambda apk_path, configured="": "iad1tya.echo.music.debug"
+            result = engine.run_grouped_block(queue, interactive=True)
+            assert result.success is True
+            assert result.restored is True
+            assert queue.status == "COMPLETED"
+            assert phone.status == ExecutionTaskStatus.COMPLETED
+            flattened = [" ".join(command) for command in commands]
+            assert any("settings put global stay_on_while_plugged_in 0" in item for item in flattened)
+            assert any("settings put system screen_off_timeout 60000" in item for item in flattened)
+            assert any("You can disconnect the phone now." in line for line in output)
+        finally:
+            os.chdir(previous)
+
+
+def test_git_closure_commits_only_approved_paths() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        repo = Path(directory) / "repo"
+        repo.mkdir()
+        subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=repo, check=True)
+        (repo / "approved.txt").write_text("before\n", encoding="utf-8")
+        (repo / "unrelated.txt").write_text("before\n", encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-m", "initial"], cwd=repo, check=True, capture_output=True)
+        (repo / "approved.txt").write_text("after\n", encoding="utf-8")
+        (repo / "unrelated.txt").write_text("unrelated change\n", encoding="utf-8")
+        result = GitEngine().commit_verified_state(
+            str(repo),
+            message="verified",
+            paths=["approved.txt"],
+        )
+        assert result["committed"] is True
+        assert result["paths"] == ["approved.txt"]
+        status = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=repo,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        assert "unrelated.txt" in status
+        assert "approved.txt" not in status
+
+
+
+def test_low_confidence_speculative_change_is_blocked_before_approval() -> None:
+    records, facts = _phase7_repair_records_and_facts()
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    collaboration._last_validated_facts = facts
+    package = _valid_phase7_change_package()
+    package["analysis"]["root_cause"] = [
+        "The failure is potentially caused by an unobserved state transition or blocking logic."
+    ]
+    package["analysis"]["risks"] = []
+    package["analysis"]["confidence"] = "LOW"
+    package["plan"]["target_evidence_ids"] = ["E2", "E3"]
+    package["plan"]["implementation_tasks"] = [
+        "Modify MainActivity.kt to remove any blocking logic or stale state retention."
+    ]
+    package["plan"]["risks"] = []
+    collaboration._canonicalize_decision_references(
+        package,
+        records,
+        phase7_regression_goal(),
+    )
+    errors = collaboration.validate_decision_package(
+        package,
+        records,
+        phase7_regression_goal(),
+    )
+    joined = "\n".join(errors)
+    assert "LOW-confidence change decisions" in joined
+    assert "speculative or alternative wording" in joined
+    assert "engineering analysis must identify" in joined
+    assert "implementation plan must record" in joined
+    assert "E2" in joined and "no corresponding implementation task" in joined
+    assert "E3" in joined and "exact code symbol" in joined
+
+
+def test_precise_high_confidence_change_passes_quality_gate() -> None:
+    records, facts = _phase7_repair_records_and_facts()
+    collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+    collaboration._last_validated_facts = facts
+    package = _valid_phase7_change_package()
+    collaboration._canonicalize_decision_references(
+        package,
+        records,
+        phase7_regression_goal(),
+    )
+    assert collaboration.validate_decision_package(
+        package,
+        records,
+        phase7_regression_goal(),
+    ) == []
+
+
+def test_repair_schema_can_patch_analysis_quality_fields() -> None:
+    records, _ = _phase7_repair_records_and_facts()
+    schema = AICollaborationLayer(None, None)._decision_repair_schema(records)
+    analysis = schema["properties"]["analysis"]["properties"]
+    for field in (
+        "evidence_summary",
+        "evidence_references",
+        "root_cause",
+        "risks",
+        "tradeoffs",
+        "implementation_strategy",
+        "assumptions",
+        "unknowns",
+        "confidence",
+    ):
+        assert field in analysis
+
+
+def test_review_engine_defense_blocks_low_confidence_change() -> None:
+    plan = PlanningEngine().build_from_dict(
+        "Fix navigation.",
+        {
+            "change_required": True,
+            "verification_only": False,
+            "summary": "Bounded navigation correction.",
+            "target_files": ["src/MainActivity.kt"],
+            "target_evidence_ids": ["E1"],
+            "implementation_tasks": [
+                "Update MainActivity.kt LaunchedEffect to navigate Screens.Home."
+            ],
+            "verification_plan": ["Build and verify APK."],
+            "rollback_plan": ["Restore checkpoint."],
+            "risks": ["Back-stack restoration regression."],
+            "expected_outcome": "Home becomes reachable.",
+            "estimated_impact": "LOW",
+        },
+    )
+    # PlanningEngine canonical target_files normally comes from decision
+    # validation; set it explicitly for this isolated defense-in-depth test.
+    plan.target_files = ["src/MainActivity.kt"]
+    plan.ready_for_review = True
+    analysis = SimpleNamespace(
+        confidence="LOW",
+        root_cause=["Potential navigation issue."],
+        risks=[],
+        assumptions=[],
+        unknowns=[],
+    )
+    engine = ReviewEngine()
+    engine.calculate_risk(plan)
+    review = engine.validate(plan, analysis)
+    assert review.status == "BLOCKED"
+    joined = "\n".join(review.blocked_reasons)
+    assert "LOW-confidence" in joined
+    assert "no recorded regression risk" in joined
+
+
+def test_semantic_surface_validation_rejects_irrelevant_preference_fact() -> None:
+    record = EvidenceRecord(
+        evidence_id="E4",
+        name="PreferenceKeys.kt",
+        path="src/PreferenceKeys.kt",
+        lines=[
+            'val EnableListenTogetherKey = booleanPreferencesKey("enableListenTogether")',
+        ],
+        total_lines=1,
+        required_for_decision=True,
+        source_line_start=162,
+        coverage_tags=["preference_declaration"],
+    )
+    payload = {
+        "facts": [{
+            "evidence_id": "E4",
+            "line_start": 162,
+            "line_end": 162,
+            "surface": "preference_declaration",
+            "fact": "Collector Mode has a persisted preference declaration.",
+        }],
+        "unknowns": [],
+    }
+    errors = AICollaborationLayer(
+        NeverCallClient(), FakeRouter()
+    )._validate_fact_payload(payload, [record])[2]
+    assert any(
+        "does not contain the implementation markers" in error
+        for error in errors
+    ), errors
+
+
+
+def test_phase7_required_supporting_fact_must_be_goal_relevant() -> None:
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="PreferenceKeys.kt",
+        path="src/PreferenceKeys.kt",
+        lines=[
+            'val EnableListenTogetherKey = booleanPreferencesKey("enableListenTogether")'
+        ],
+        total_lines=1,
+        required_for_decision=True,
+        source_line_start=1,
+        coverage_tags=["preference_declaration"],
+    )
+    payload = {
+        "facts": [{
+            "evidence_id": "E1",
+            "line_start": 1,
+            "line_end": 1,
+            "surface": "supporting",
+            "fact": "This required source declares a preference key.",
+        }],
+        "unknowns": [],
+    }
+    errors = AICollaborationLayer(
+        NeverCallClient(),
+        FakeRouter(),
+    )._validate_fact_payload(
+        payload,
+        [record],
+        goal=phase7_regression_goal(),
+    )[2]
+    assert any("labels unrelated source as supporting" in error for error in errors)
+
+def test_checkpoint_revalidation_regenerates_only_invalid_stage_a() -> None:
+    class Router:
+        def resolve(self, capability: str, prompt: str = "") -> str:
+            return "model-a"
+        def describe_routes(self):
+            return {"decision": ["model-a"]}
+        def installed_models(self):
+            return {"model-a"}
+
+    class Client:
+        def __init__(self):
+            self.calls = []
+            self.last_structured_response_metadata = {
+                "done_reason": "stop",
+                "elapsed_seconds": 0.1,
+            }
+        def structured_chat(self, messages, **kwargs):
+            prompt = messages[0]["content"]
+            self.calls.append(prompt.splitlines()[0])
+            if prompt.startswith("STAGE A"):
+                return json.dumps({
+                    "facts": [{
+                        "evidence_id": "E1",
+                        "line_start": 1,
+                        "line_end": 1,
+                        "surface": "supporting",
+                        "fact": "The file declares an unrelated preference key.",
+                    }],
+                    "unknowns": [],
+                })
+            return json.dumps(_decision_package(False))
+        def unload_model(self, model):
+            return True
+
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            record = EvidenceRecord(
+                evidence_id="E1",
+                name="PreferenceKeys.kt",
+                path="src/PreferenceKeys.kt",
+                lines=[
+                    'val EnableListenTogetherKey = booleanPreferencesKey("enableListenTogether")',
+                ],
+                total_lines=1,
+                required_for_decision=True,
+                source_line_start=1,
+                coverage_tags=["preference_declaration"],
+            )
+            goal = "Investigate PreferenceKeys.kt without modifying files."
+            collaboration = AICollaborationLayer(Client(), Router())
+            batches = collaboration._pack_stage_a_batches(goal, [record])
+            batch_key = collaboration._batch_fingerprint(batches[0])
+            checkpoint = collaboration._load_decision_checkpoint(goal, [record])
+            checkpoint["completed_batches"] = {
+                batch_key: {
+                    "batch_number": 1,
+                    "record_ids": ["E1"],
+                    "facts": [{
+                        "evidence_id": "E1",
+                        "line_start": 1,
+                        "line_end": 1,
+                        "surface": "preference_declaration",
+                        "fact": "Collector Mode has a persisted key.",
+                    }],
+                    "unknowns": [],
+                }
+            }
+            checkpoint["stage_b_completed"] = True
+            checkpoint["stage_b_package"] = _decision_package(False)
+            collaboration._save_decision_checkpoint(goal, [record], checkpoint)
+            package = collaboration.request_decision_package(
+                "",
+                {"summary": "Inspect preference declarations."},
+                goal,
+                [record],
+            )
+            assert isinstance(package, dict)
+            assert collaboration.client.calls == [
+                "STAGE A — CITATION-VALIDATED SOURCE FACT EXTRACTION",
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION",
+            ]
+        finally:
+            os.chdir(previous)
+
+
+class StageBOnlyClient:
+    def __init__(self, package=None):
+        self.package = package or _valid_phase7_change_package()
+        self.calls = []
+        self.last_structured_response_metadata = {
+            "done_reason": "stop",
+            "elapsed_seconds": 0.1,
+            "prompt_tokens_per_second": 100.0,
+            "output_tokens_per_second": 100.0,
+            "first_token_latency_seconds": 0.0,
+        }
+
+    def structured_chat(self, messages, **kwargs):
+        prompt = messages[0]["content"]
+        first_line = prompt.splitlines()[0]
+        self.calls.append(first_line)
+        if not first_line.startswith("STAGE B"):
+            raise AssertionError(
+                "Checkpoint recovery must not start a Stage-A model call: "
+                + first_line
+            )
+        return json.dumps(self.package)
+
+    def unload_model(self, model):
+        return True
+
+
+def _phase7_checkpoint_records_with_irrelevant_saved_fact():
+    records, facts = _phase7_repair_records_and_facts()
+    records[0].lines.append(
+        'val EnableListenTogetherKey = booleanPreferencesKey("enableListenTogether")'
+    )
+    records[0].total_lines = 3
+    return records, facts
+
+
+def _save_completed_phase7_batches(
+    collaboration,
+    goal,
+    records,
+    facts,
+    *,
+    invalid_evidence_id=None,
+    omitted_batch_index=None,
+    include_stale_stage_b=True,
+):
+    batches = collaboration._pack_stage_a_batches(goal, records)
+    checkpoint = collaboration._load_decision_checkpoint(goal, records)
+    completed = {}
+    for batch_index, batch in enumerate(batches, start=1):
+        if batch_index == omitted_batch_index:
+            continue
+        record_ids = {record.evidence_id for record in batch}
+        batch_facts = [
+            dict(fact)
+            for fact in facts
+            if fact["evidence_id"] in record_ids
+        ]
+        if invalid_evidence_id in record_ids:
+            batch_facts = [
+                fact
+                for fact in batch_facts
+                if fact["evidence_id"] != invalid_evidence_id
+            ]
+            batch_facts.append({
+                "evidence_id": invalid_evidence_id,
+                "line_start": 3,
+                "line_end": 3,
+                "surface": "preference_declaration",
+                "fact": "Collector Mode has a persisted preference declaration.",
+            })
+        completed[collaboration._batch_fingerprint(batch)] = {
+            "batch_number": batch_index,
+            "record_ids": sorted(record_ids),
+            "facts": batch_facts,
+            "unknowns": [],
+        }
+    checkpoint["completed_batches"] = completed
+    if include_stale_stage_b:
+        checkpoint["stage_b_completed"] = True
+        checkpoint["stage_b_package"] = _valid_phase7_change_package()
+        checkpoint["stage_b_factset_sha256"] = "STALE"
+    collaboration._save_decision_checkpoint(goal, records, checkpoint)
+    return batches
+
+
+def test_phase7_invalid_saved_facts_recover_without_stage_a_model() -> None:
+    records, facts = _phase7_checkpoint_records_with_irrelevant_saved_fact()
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            client = StageBOnlyClient()
+            collaboration = AICollaborationLayer(client, FakeRouter())
+            _save_completed_phase7_batches(
+                collaboration,
+                goal,
+                records,
+                facts,
+                invalid_evidence_id="E1",
+            )
+            package = collaboration.request_decision_package(
+                "",
+                {"summary": "Phase 7 checkpoint recovery."},
+                goal,
+                records,
+            )
+            assert package["plan"]["change_required"] is True
+            assert client.calls == [
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION"
+            ]
+            checkpoint = collaboration._load_decision_checkpoint(goal, records)
+            assert checkpoint["stage_b_completed"] is True
+            assert (
+                checkpoint["stage_b_factset_sha256"]
+                == checkpoint["stage_a_factset_sha256"]
+            )
+            recovered = [
+                saved
+                for saved in checkpoint["completed_batches"].values()
+                if saved.get("recovery_mode") == "deterministic_fact_level"
+            ]
+            assert recovered, checkpoint
+            assert any(
+                fact["evidence_id"] == "E1"
+                and fact["surface"] == "preference_declaration"
+                and fact["line_start"] <= 1 <= fact["line_end"]
+                for saved in recovered
+                for fact in saved["facts"]
+            )
+        finally:
+            os.chdir(previous)
+
+
+def test_phase7_interrupted_missing_batch_reconstructs_without_model() -> None:
+    records, facts = _phase7_repair_records_and_facts()
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            client = StageBOnlyClient()
+            collaboration = AICollaborationLayer(client, FakeRouter())
+            batches = collaboration._pack_stage_a_batches(goal, records)
+            omitted = max(1, len(batches))
+            _save_completed_phase7_batches(
+                collaboration,
+                goal,
+                records,
+                facts,
+                omitted_batch_index=omitted,
+            )
+            collaboration.request_decision_package(
+                "",
+                {"summary": "Resume after Ctrl+C."},
+                goal,
+                records,
+            )
+            assert client.calls == [
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION"
+            ]
+            checkpoint = collaboration._load_decision_checkpoint(goal, records)
+            assert len(checkpoint["completed_batches"]) == len(batches)
+            assert any(
+                saved.get("recovery_mode")
+                == "deterministic_interrupted_batch"
+                for saved in checkpoint["completed_batches"].values()
+            )
+        finally:
+            os.chdir(previous)
+
+
+
+def test_real_seven_batch_resume_repairs_without_stage_a_models() -> None:
+    surfaces_and_markers = [
+        ("preference_declaration", 'val CollectorModeKey = booleanPreferencesKey("collectorMode")'),
+        ("preference_write_path", 'onCheckedChange = { onCollectorModeChange(it) }'),
+        ("preference_observation_path", 'val collectorMode = rememberPreference(CollectorModeKey, false)'),
+        ("navigation_graph", 'val navigationItems = remember(collectorMode) { Screens.MainScreens }'),
+        ("live_destination_transition", 'LaunchedEffect(collectorMode, currentRoute) { navController.navigate(Screens.Library.route) }'),
+        ("online_home_reachability", 'val homeRoute = Screens.Home.route'),
+        ("navigation_graph", 'NavHost(navController, startDestination = Screens.Home.route)'),
+    ]
+    records = []
+    for index, (surface, marker_line) in enumerate(surfaces_and_markers, start=1):
+        lines = [
+            f"// filler {index}-{line_number} " + ("x" * 100)
+            for line_number in range(1, 73)
+        ]
+        lines[35] = marker_line
+        records.append(EvidenceRecord(
+            evidence_id=f"E{index}",
+            name=f"Evidence{index}.kt",
+            path=f"src/Evidence{index}.kt",
+            lines=lines,
+            total_lines=len(lines),
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=100 - index,
+            coverage_tags=[surface],
+        ))
+
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            client = StageBOnlyClient()
+            collaboration = AICollaborationLayer(client, FakeRouter())
+            batches = collaboration._pack_stage_a_batches(goal, records)
+            assert len(batches) == 7, len(batches)
+            checkpoint = collaboration._load_decision_checkpoint(goal, records)
+            completed = {}
+            for batch_index, batch in enumerate(batches, start=1):
+                if batch_index == 4:
+                    continue
+                record = batch[0]
+                surface = record.coverage_tags[0]
+                if batch_index <= 3:
+                    fact = collaboration._deterministic_fact(record, surface)
+                    assert fact is not None
+                else:
+                    fact = {
+                        "evidence_id": record.evidence_id,
+                        "line_start": 1,
+                        "line_end": 1,
+                        "surface": surface,
+                        "fact": "This intentionally stale fact cites filler text.",
+                    }
+                completed[collaboration._batch_fingerprint(batch)] = {
+                    "batch_number": batch_index,
+                    "record_ids": [record.evidence_id],
+                    "facts": [fact],
+                    "unknowns": [],
+                }
+            checkpoint["completed_batches"] = completed
+            checkpoint["stage_b_completed"] = True
+            checkpoint["stage_b_package"] = _valid_phase7_change_package()
+            checkpoint["stage_b_factset_sha256"] = "STALE"
+            collaboration._save_decision_checkpoint(goal, records, checkpoint)
+
+            collaboration.request_decision_package(
+                "",
+                {"summary": "Real seven-batch interruption shape."},
+                goal,
+                records,
+            )
+            assert client.calls == [
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION"
+            ]
+            updated = collaboration._load_decision_checkpoint(goal, records)
+            assert len(updated["completed_batches"]) == 7
+            recovery_modes = {
+                saved.get("recovery_mode")
+                for saved in updated["completed_batches"].values()
+            }
+            assert "deterministic_interrupted_batch" in recovery_modes
+            assert "deterministic_fact_level" in recovery_modes
+        finally:
+            os.chdir(previous)
+
+def test_phase7_unrecoverable_checkpoint_blocks_before_model_retry() -> None:
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="PreferenceKeys.kt",
+        path="src/PreferenceKeys.kt",
+        lines=[
+            'val EnableListenTogetherKey = booleanPreferencesKey("enableListenTogether")'
+        ],
+        total_lines=1,
+        required_for_decision=True,
+        source_line_start=1,
+        relevance_score=100,
+        coverage_tags=["preference_declaration"],
+    )
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            collaboration = AICollaborationLayer(
+                NeverCallClient(),
+                FakeRouter(),
+            )
+            batch = collaboration._pack_stage_a_batches(goal, [record])[0]
+            batch_key = collaboration._batch_fingerprint(batch)
+            checkpoint = collaboration._load_decision_checkpoint(goal, [record])
+            checkpoint["completed_batches"] = {
+                batch_key: {
+                    "batch_number": 1,
+                    "record_ids": ["E1"],
+                    "facts": [{
+                        "evidence_id": "E1",
+                        "line_start": 1,
+                        "line_end": 1,
+                        "surface": "preference_declaration",
+                        "fact": "Collector Mode has a persisted key.",
+                    }],
+                    "unknowns": [],
+                }
+            }
+            collaboration._save_decision_checkpoint(goal, [record], checkpoint)
+            try:
+                collaboration.request_decision_package(
+                    "",
+                    {"summary": "Invalid checkpoint."},
+                    goal,
+                    [record],
+                )
+            except RuntimeError as error:
+                message = str(error)
+                assert "before any local-model retry" in message
+                assert "batch 1" in message
+            else:
+                raise AssertionError("Unrecoverable checkpoint must block.")
+            preserved = collaboration._load_decision_checkpoint(goal, [record])
+            assert batch_key in preserved["completed_batches"]
+        finally:
+            os.chdir(previous)
+
+
+def test_stage_b_factset_fingerprint_rejects_stale_package() -> None:
+    goal = "Investigate a navigation function."
+    record = EvidenceRecord(
+        evidence_id="E1",
+        name="Navigation.kt",
+        path="src/Navigation.kt",
+        lines=["fun navigation() = Unit"],
+        total_lines=1,
+        required_for_decision=False,
+        source_line_start=1,
+        relevance_score=100,
+        coverage_tags=[],
+    )
+    fact = {
+        "evidence_id": "E1",
+        "file": record.path,
+        "line_start": 1,
+        "line_end": 1,
+        "surface": "supporting",
+        "fact": "The current source defines the navigation function.",
+        "verified_excerpt": record.lines[0],
+    }
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            client = StageBOnlyClient(_decision_package(False))
+            collaboration = AICollaborationLayer(client, FakeRouter())
+            batch_key = collaboration._batch_fingerprint([record])
+            factset_sha256 = collaboration._factset_fingerprint([fact], [])
+            checkpoint = {
+                "completed_batches": {
+                    batch_key: {"facts": [fact], "unknowns": []}
+                },
+                "stage_a_factset_sha256": factset_sha256,
+                "stage_b_completed": True,
+                "stage_b_package": _decision_package(False),
+                "stage_b_factset_sha256": "STALE",
+            }
+            collaboration._save_decision_checkpoint(goal, [record], checkpoint)
+            collaboration.request_decision_package(
+                "",
+                {"summary": ""},
+                goal,
+                [record],
+            )
+            assert client.calls == [
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION"
+            ]
+            updated = collaboration._load_decision_checkpoint(goal, [record])
+            assert updated["stage_b_factset_sha256"] == factset_sha256
+        finally:
+            os.chdir(previous)
+
+
+def test_miscentered_required_preference_window_uses_full_source_anchor() -> None:
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "project"
+        source = root / "src" / "PreferenceKeys.kt"
+        source.parent.mkdir(parents=True)
+        full_lines = [f"// filler {index}" for index in range(1, 781)]
+        full_lines[164] = (
+            'val EnableListenTogetherKey = booleanPreferencesKey('
+            '"enableListenTogether")'
+        )
+        full_lines[759] = (
+            'val CollectorModeKey = booleanPreferencesKey("collectorMode")'
+        )
+        source.write_text("\n".join(full_lines) + "\n", encoding="utf-8")
+
+        primary_lines = full_lines[159:231]
+        record = EvidenceRecord(
+            evidence_id="E4",
+            name="PreferenceKeys.kt",
+            path="src/PreferenceKeys.kt",
+            lines=primary_lines,
+            total_lines=len(full_lines),
+            required_for_decision=True,
+            source_line_start=160,
+            relevance_score=100,
+            coverage_tags=["preference_declaration"],
+        )
+        before = AICollaborationLayer._record_fingerprint(record)
+        collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+        collaboration._hydrate_verified_source_ranges(
+            str(root), [record], goal
+        )
+        after = collaboration._record_fingerprint(record)
+        assert before == after
+        fact = collaboration._deterministic_fact(
+            record, "preference_declaration"
+        )
+        assert fact is not None
+        assert 757 <= fact["line_start"] <= 760
+        assert fact["line_end"] >= 760
+        excerpt = record.excerpt(fact["line_start"], fact["line_end"])
+        assert any("CollectorModeKey" in line for line in excerpt)
+        facts, unknowns, errors = collaboration._validate_fact_payload(
+            {"facts": [fact], "unknowns": []},
+            [record],
+            goal=goal,
+        )
+        assert errors == [], errors
+        assert facts and unknowns == []
+        os.chdir(previous)
+
+
+def test_phase7_fresh_stage_a_uses_deterministic_source_without_model() -> None:
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "project"
+        source_dir = root / "src"
+        source_dir.mkdir(parents=True)
+        files = {
+            "PreferenceKeys.kt": [
+                'val CollectorModeKey = booleanPreferencesKey("collectorMode")'
+            ],
+            "ContentSettings.kt": [
+                'val collectorMode = rememberPreference(CollectorModeKey, false)',
+                'onCheckedChange = { onCollectorModeChange(it) }',
+            ],
+            "MainActivity.kt": [
+                'val navigationItems = remember(collectorMode) { Screens.MainScreens }',
+                'LaunchedEffect(collectorMode, currentRoute) { navController.navigate(Screens.Library.route) }',
+                'val homeRoute = Screens.Home.route',
+            ],
+        }
+        for name, lines in files.items():
+            (source_dir / name).write_text(
+                "\n".join(lines) + "\n", encoding="utf-8"
+            )
+        records = [
+            EvidenceRecord(
+                evidence_id="E1", name="PreferenceKeys.kt",
+                path="src/PreferenceKeys.kt", lines=files["PreferenceKeys.kt"],
+                total_lines=1, required_for_decision=True,
+                source_line_start=1, relevance_score=100,
+                coverage_tags=["preference_declaration"],
+            ),
+            EvidenceRecord(
+                evidence_id="E2", name="ContentSettings.kt",
+                path="src/ContentSettings.kt", lines=files["ContentSettings.kt"],
+                total_lines=2, required_for_decision=True,
+                source_line_start=1, relevance_score=90,
+                coverage_tags=[
+                    "preference_write_path",
+                    "preference_observation_path",
+                ],
+            ),
+            EvidenceRecord(
+                evidence_id="E3", name="MainActivity.kt",
+                path="src/MainActivity.kt", lines=files["MainActivity.kt"],
+                total_lines=3, required_for_decision=True,
+                source_line_start=1, relevance_score=80,
+                coverage_tags=[
+                    "navigation_graph",
+                    "live_destination_transition",
+                    "online_home_reachability",
+                ],
+            ),
+        ]
+        os.chdir(root)
+        try:
+            client = StageBOnlyClient()
+            collaboration = AICollaborationLayer(client, FakeRouter())
+            package = collaboration.request_decision_package(
+                "", {"summary": "fresh deterministic Stage A"}, goal, records
+            )
+            assert isinstance(package, dict)
+            assert client.calls == [
+                "STAGE B — EVIDENCE-GROUNDED ENGINEERING DECISION"
+            ]
+            checkpoint = collaboration._load_decision_checkpoint(goal, records)
+            assert len(checkpoint["completed_batches"]) >= 1
+        finally:
+            os.chdir(previous)
+
+
+def _phase7_compiler_fixture(root: Path, *, already_fixed: bool = False):
+    main_path = (
+        root / "app" / "src" / "main" / "kotlin" / "com" / "music"
+        / "echo" / "MainActivity.kt"
+    )
+    settings_path = (
+        root / "app" / "src" / "main" / "kotlin" / "com" / "music"
+        / "echo" / "ui" / "screens" / "settings" / "ContentSettings.kt"
+    )
+    keys_path = (
+        root / "app" / "src" / "main" / "kotlin" / "com" / "music"
+        / "echo" / "constants" / "PreferenceKeys.kt"
+    )
+    library_path = (
+        root / "app" / "src" / "main" / "kotlin" / "com" / "music"
+        / "echo" / "ui" / "screens" / "library" / "LibraryScreen.kt"
+    )
+    for path in (main_path, settings_path, keys_path, library_path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+    transition_lines = [
+        "                LaunchedEffect(collectorMode, currentRoute) {",
+        "                    if (collectorMode && (currentRoute == Screens.Home.route || currentRoute == Screens.ListenTogether.route)) {",
+        "                        navController.navigate(Screens.Library.route) {",
+        "                            popUpTo(Screens.Home.route) { inclusive = true }",
+        "                        }",
+        "                    }",
+    ]
+    if already_fixed:
+        transition_lines.extend(
+            [
+                "                    else if (previousCollectorMode && !collectorMode) {",
+                "                        navController.navigate(Screens.Home.route) {",
+                "                            popUpTo(navController.graph.startDestinationId) { inclusive = true }",
+                "                            launchSingleTop = true",
+                "                        }",
+                "                    }",
+                "                    previousCollectorMode = collectorMode",
+            ]
+        )
+    transition_lines.append("                }")
+
+    main_lines = [
+        "class MainActivity {",
+        "    @Composable fun App() {",
+        "        val navController = rememberNavController()",
+        "        val navBackStackEntry by navController.currentBackStackEntryAsState()",
+        "        val (listenTogetherInTopBar) = rememberPreference(ListenTogetherInTopBarKey, defaultValue = true)",
+        "        val (collectorMode) = rememberPreference(CollectorModeKey, defaultValue = false)",
+    ]
+    if already_fixed:
+        main_lines.append(
+            "        var previousCollectorMode by remember { mutableStateOf(collectorMode) }"
+        )
+    main_lines.extend(
+        [
+            "        val navigationItems = remember(listenTogetherInTopBar, collectorMode) {",
+            "            if (collectorMode) listOf(Screens.Library, Screens.Search) else Screens.MainScreens",
+            "        }",
+            "        val defaultOpenTab = remember(collectorMode) {",
+            "            if (collectorMode) NavigationTab.LIBRARY else NavigationTab.HOME",
+            "        }",
+            "        val currentRoute by remember {",
+            "            derivedStateOf { navBackStackEntry?.destination?.route }",
+            "        }",
+        ]
+    )
+    main_lines.extend(transition_lines)
+    main_lines.extend(
+        [
+            "        NavHost(",
+            "            navController = navController,",
+            "            startDestination = when (defaultOpenTab) {",
+            "                NavigationTab.HOME -> Screens.Home.route",
+            "                NavigationTab.LIBRARY -> Screens.Library.route",
+            "            },",
+            "        ) { navigationBuilder(navController) }",
+            "    }",
+            "}",
+        ]
+    )
+
+    settings_lines = [
+        "@Composable fun ContentSettings(navController: NavController) {",
+        "    val (collectorMode, onCollectorModeChange) = rememberPreference(key = CollectorModeKey, defaultValue = false)",
+        "    Switch(",
+        "        checked = collectorMode,",
+        "        onCheckedChange = { enabled -> onCollectorModeChange(enabled) },",
+        "    )",
+        "}",
+    ]
+    key_lines = [
+        'val CollectorModeKey = booleanPreferencesKey("collectorMode")',
+    ]
+    library_lines = [
+        "@Composable fun LibraryScreen() {",
+        "    val (collectorMode) = rememberPreference(CollectorModeKey, false)",
+        "    val defaultFilter = if (collectorMode) LibraryFilter.ALBUMS else LibraryFilter.SONGS",
+        "}",
+    ]
+
+    main_path.write_text("\n".join(main_lines) + "\n", encoding="utf-8")
+    settings_path.write_text("\n".join(settings_lines) + "\n", encoding="utf-8")
+    keys_path.write_text("\n".join(key_lines) + "\n", encoding="utf-8")
+    library_path.write_text("\n".join(library_lines) + "\n", encoding="utf-8")
+
+    records = [
+        EvidenceRecord(
+            evidence_id="E1",
+            name="MainActivity.kt",
+            path=str(main_path.relative_to(root)),
+            lines=main_lines,
+            total_lines=len(main_lines),
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=200,
+            coverage_tags=[
+                "preference_observation_path",
+                "navigation_graph",
+                "live_destination_transition",
+                "online_home_reachability",
+            ],
+        ),
+        EvidenceRecord(
+            evidence_id="E2",
+            name="ContentSettings.kt",
+            path=str(settings_path.relative_to(root)),
+            lines=settings_lines,
+            total_lines=len(settings_lines),
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=180,
+            coverage_tags=["preference_write_path"],
+        ),
+        EvidenceRecord(
+            evidence_id="E3",
+            name="PreferenceKeys.kt",
+            path=str(keys_path.relative_to(root)),
+            lines=key_lines,
+            total_lines=len(key_lines),
+            required_for_decision=True,
+            source_line_start=1,
+            relevance_score=160,
+            coverage_tags=["preference_declaration"],
+        ),
+        EvidenceRecord(
+            evidence_id="E4",
+            name="LibraryScreen.kt",
+            path=str(library_path.relative_to(root)),
+            lines=library_lines,
+            total_lines=len(library_lines),
+            required_for_decision=False,
+            source_line_start=1,
+            relevance_score=100,
+            coverage_tags=["preference_observation_path", "navigation_graph"],
+        ),
+    ]
+    return records
+
+
+def test_phase7_stage_b_compiles_without_any_model() -> None:
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        records = _phase7_compiler_fixture(root)
+        os.chdir(root)
+        try:
+            collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            collaboration._prepared_project_path = str(root)
+            package = collaboration.request_decision_package(
+                "", {"summary": "exact Phase-7 fixture"}, goal, records
+            )
+            assert package["decision_guard"]["action"] == (
+                "DETERMINISTIC_PHASE7_TRANSITION_COMPILER"
+            )
+            assert package["analysis"]["confidence"] == "HIGH"
+            assert package["analysis"]["assumptions"] == []
+            assert package["analysis"]["unknowns"] == []
+            assert package["plan"]["target_files"] == [records[0].path]
+            assert package["plan"]["target_evidence_ids"] == ["E1"]
+            assert any(
+                "LaunchedEffect(collectorMode, currentRoute)" in task
+                and "previousCollectorMode" in task
+                and "Screens.Home.route" in task
+                for task in package["plan"]["implementation_tasks"]
+            )
+            assert collaboration.validate_decision_package(
+                package, records, goal
+            ) == []
+            checkpoint = collaboration._load_decision_checkpoint(goal, records)
+            assert checkpoint["decision_compiler"] == "phase7-transition-v2.0.0"
+            assert checkpoint["stage_b_completed"] is True
+        finally:
+            os.chdir(previous)
+
+
+def test_phase7_compiled_decision_resumes_without_model() -> None:
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        records = _phase7_compiler_fixture(root)
+        os.chdir(root)
+        try:
+            first = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            first._prepared_project_path = str(root)
+            initial = first.request_decision_package(
+                "", {"summary": "first"}, goal, records
+            )
+            second_records = _phase7_compiler_fixture(root)
+            second = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            second._prepared_project_path = str(root)
+            resumed = second.request_decision_package(
+                "", {"summary": "second"}, goal, second_records
+            )
+            assert resumed["decision_guard"] == initial["decision_guard"]
+            assert resumed["plan"]["implementation_tasks"] == (
+                initial["plan"]["implementation_tasks"]
+            )
+        finally:
+            os.chdir(previous)
+
+
+def test_phase7_already_fixed_compiles_verification_only_without_model() -> None:
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        records = _phase7_compiler_fixture(root, already_fixed=True)
+        os.chdir(root)
+        try:
+            collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            collaboration._prepared_project_path = str(root)
+            package = collaboration.request_decision_package(
+                "", {"summary": "already fixed"}, goal, records
+            )
+            assert package["plan"]["change_required"] is False
+            assert package["plan"]["verification_only"] is True
+            assert package["plan"]["implementation_tasks"] == []
+            assert package["decision_guard"]["source_state"] == (
+                "ALREADY_HAS_DISABLE_TRANSITION"
+            )
+            assert collaboration.validate_decision_package(
+                package, records, goal
+            ) == []
+        finally:
+            os.chdir(previous)
+
+
+def test_phase7_orchestrator_reaches_approval_without_model() -> None:
+    from engines.engineering_analysis import EngineeringAnalysisEngine
+
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        _phase7_compiler_fixture(root)
+        os.chdir(root)
+        try:
+            orchestrator = Orchestrator(max_decision_attempts=2)
+            orchestrator.configure(goal=goal)
+            collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            result = orchestrator.run_foundation_cycle(
+                project_path=str(root),
+                project_context="",
+                investigation_runner=investigate_request,
+                collaboration=collaboration,
+                analysis_engine=EngineeringAnalysisEngine(),
+                planning_engine=PlanningEngine(),
+                review_engine=ReviewEngine(),
+            )
+            assert result.outcome == "AWAITING_APPROVAL", result.validation_errors
+            assert result.attempts == 1
+            assert result.package is not None
+            assert result.package["decision_guard"]["action"] == (
+                "DETERMINISTIC_PHASE7_TRANSITION_COMPILER"
+            )
+            assert orchestrator.outcome == "AWAITING_APPROVAL"
+        finally:
+            os.chdir(previous)
+
+
+
+def test_v165_stage_b_package_is_replaced_by_compiler_without_model() -> None:
+    goal = phase7_regression_goal()
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory) / "echo"
+        records = _phase7_compiler_fixture(root)
+        os.chdir(root)
+        try:
+            collaboration = AICollaborationLayer(NeverCallClient(), FakeRouter())
+            collaboration._prepared_project_path = str(root)
+            batches = collaboration._pack_stage_a_batches(goal, records)
+            completed = {}
+            all_facts = []
+            all_unknowns = []
+            for index, batch in enumerate(batches, start=1):
+                payload = collaboration._deterministic_stage_a_payload(
+                    goal, batch
+                )
+                facts, unknowns, errors = collaboration._validate_fact_payload(
+                    payload, batch, goal=goal
+                )
+                assert errors == [], errors
+                completed[collaboration._batch_fingerprint(batch)] = {
+                    "batch_number": index,
+                    "record_ids": [record.evidence_id for record in batch],
+                    "facts": facts,
+                    "unknowns": unknowns,
+                }
+                all_facts.extend(facts)
+                all_unknowns.extend(unknowns)
+
+            old_factset = collaboration._factset_fingerprint(
+                all_facts, all_unknowns
+            )
+            old_package = {
+                "analysis": {
+                    "evidence_summary": "Old model-generated package.",
+                    "evidence_references": [],
+                    "root_cause": ["Potential stale state or blocking logic."],
+                    "risks": [],
+                    "tradeoffs": [],
+                    "implementation_strategy": ["Re-evaluate destinations."],
+                    "assumptions": ["The active route may remain stale."],
+                    "unknowns": ["Exact operation is unknown."],
+                    "confidence": "LOW",
+                },
+                "plan": {
+                    "change_required": True,
+                    "verification_only": False,
+                    "decision_reason": "Old speculative result.",
+                    "summary": "Fix navigation.",
+                    "target_evidence_ids": ["E1"],
+                    "implementation_tasks": ["Remove any blocking logic."],
+                    "verification_plan": ["Build."],
+                    "rollback_plan": ["Revert."],
+                    "risks": [],
+                    "expected_outcome": "Home works.",
+                    "estimated_impact": "LOW",
+                },
+            }
+            checkpoint = {
+                "completed_batches": completed,
+                "stage_a_factset_sha256": old_factset,
+                "stage_b_completed": True,
+                "stage_b_package": old_package,
+                "stage_b_factset_sha256": old_factset,
+            }
+            collaboration._save_decision_checkpoint(goal, records, checkpoint)
+
+            package = collaboration.request_decision_package(
+                "", {"summary": "migrate v1.6.5"}, goal, records
+            )
+            assert package["decision_guard"]["action"] == (
+                "DETERMINISTIC_PHASE7_TRANSITION_COMPILER"
+            )
+            assert package["analysis"]["confidence"] == "HIGH"
+            assert package["analysis"]["assumptions"] == []
+            assert package["analysis"]["unknowns"] == []
+            assert "Potential stale state" not in json.dumps(package)
+            updated = collaboration._load_decision_checkpoint(goal, records)
+            assert updated["decision_compiler"] == "phase7-transition-v2.0.0"
+            assert updated["stage_b_package"]["decision_guard"]["action"] == (
+                "DETERMINISTIC_PHASE7_TRANSITION_COMPILER"
+            )
+        finally:
+            os.chdir(previous)
+
+
+
+def create_phase7_execution_project(outer_root: Path) -> tuple[str, Path]:
+    repo = outer_root / "Echo-Music-main"
+    source = repo / "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_bytes(
+        b'''package com.music.echo
+
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+
+fun MainContent() {
+                val navController = rememberNavController()
+                val navBackStackEntry by navController.currentBackStackEntryAsState()
+                val (listenTogetherInTopBar) = rememberPreference(ListenTogetherInTopBarKey, defaultValue = true)
+                val (collectorMode) = rememberPreference(CollectorModeKey, defaultValue = false)
+                val navigationItems = remember(listenTogetherInTopBar, collectorMode) {
+                    if (collectorMode) {
+                        listOf(Screens.Library, Screens.Search)
+                    } else {
+                        Screens.MainScreens
+                    }
+                }
+                val defaultOpenTab = remember(collectorMode) {
+                    if (collectorMode) NavigationTab.LIBRARY else NavigationTab.HOME
+                }
+                val currentRoute by remember {
+                    derivedStateOf { navBackStackEntry?.destination?.route }
+                }
+
+                LaunchedEffect(collectorMode, currentRoute) {
+                    if (collectorMode && (currentRoute == Screens.Home.route || currentRoute == Screens.ListenTogether.route)) {
+                        navController.navigate(Screens.Library.route) {
+                            popUpTo(Screens.Home.route) { inclusive = true }
+                        }
+                    }
+                }
+}
+'''
+    )
+    (repo / "settings.gradle.kts").write_bytes(b'rootProject.name = "phase7"\n')
+    (repo / ".gitignore").write_bytes(b"**/build/\n")
+    fake_gradle = repo / "fake_gradle.py"
+    fake_gradle.write_bytes(
+        b'''from pathlib import Path
+import sys
+import zipfile
+args = sys.argv[1:]
+if args != ['assembleArm64FossDebug']:
+    print('FAILURE: unexpected Gradle tasks: ' + repr(args))
+    raise SystemExit(17)
+artifact = Path('app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk')
+artifact.parent.mkdir(parents=True, exist_ok=True)
+intermediate = Path('app/build/intermediates/classes/debug/generated.jar')
+intermediate.parent.mkdir(parents=True, exist_ok=True)
+intermediate.write_bytes(b'intermediate')
+with zipfile.ZipFile(artifact, 'w', zipfile.ZIP_DEFLATED) as archive:
+    archive.writestr('AndroidManifest.xml', b'manifest')
+    archive.writestr('classes.dex', b'dex')
+print('BUILD SUCCESSFUL')
+'''
+    )
+    wrapper = repo / "gradlew"
+    wrapper.write_bytes(
+        (
+            "#!/bin/sh\n"
+            f'"{sys.executable}" "$(dirname "$0")/fake_gradle.py" "$@"\n'
+        ).encode("utf-8")
+    )
+    wrapper.chmod(0o755)
+    (repo / "gradlew.bat").write_bytes(
+        (
+            "@echo off\r\n"
+            f'"{sys.executable}" "%~dp0fake_gradle.py" %*\r\n'
+            "exit /b %errorlevel%\r\n"
+        ).encode("utf-8")
+    )
+    run(["git", "init"], repo)
+    run(["git", "config", "user.name", "Phase7 Test"], repo)
+    run(["git", "config", "user.email", "phase7@example.invalid"], repo)
+    run(["git", "add", "-A"], repo)
+    run(["git", "commit", "-m", "baseline"], repo)
+    return source.relative_to(outer_root).as_posix(), source
+
+
+def phase7_execution_goal() -> str:
+    return '''PHASE 7 CLOSURE — REAL ECHO MUSIC INVESTIGATION RERUN
+
+ENGINEERING GOAL
+Investigate and fix the Collector Mode live-disable navigation defect so disabling Collector Mode reaches anonymous Online Home without restart.
+
+Build command:
+gradlew.bat assembleArm64FossDebug
+
+MANDATORY SIX-PHASE LIFECYCLE
+UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN
+
+Complete all desktop work before grouped device verification.
+'''
+
+
+def test_phase7_implementation_compiles_without_model() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outer = Path(directory) / "outer"
+        outer.mkdir()
+        target, source = create_phase7_execution_project(outer)
+        engine = ImplementationEngine(NeverCallClient(), FakeRouter())
+        task3 = SimpleNamespace(
+            task_id="T003",
+            targets=[target],
+            description=(
+                "In MainActivity.kt, add a previousCollectorMode state adjacent "
+                "to rememberPreference(CollectorModeKey) so initial composition "
+                "is not treated as a live mode change."
+            ),
+            payload={},
+        )
+        patch3 = engine.generate_patch(str(outer), phase7_execution_goal(), task3)
+        assert patch3.model == "deterministic-phase7-implementation"
+        assert patch3.attempts == 0
+        ChangeEngine(str(outer)).replace_exact(
+            patch3.changes[0]["relative_path"],
+            patch3.changes[0]["old_text"],
+            patch3.changes[0]["new_text"],
+            expected_sha256=patch3.changes[0]["expected_sha256"],
+            expected_occurrences=1,
+        )
+        task4 = SimpleNamespace(
+            task_id="T004",
+            targets=task3.targets,
+            description=(
+                "Update LaunchedEffect(collectorMode, currentRoute): preserve the "
+                "existing collectorMode=true redirect to Screens.Library.route; "
+                "add a previousCollectorMode && !collectorMode branch that calls "
+                "navController.navigate(Screens.Home.route) with "
+                "popUpTo(navController.graph.startDestinationId) and "
+                "launchSingleTop=true, then set previousCollectorMode=collectorMode."
+            ),
+            payload={},
+        )
+        patch4 = engine.generate_patch(str(outer), phase7_execution_goal(), task4)
+        assert patch4.model == "deterministic-phase7-implementation"
+        assert patch4.attempts == 0
+        final = patch4.changes[0]["new_text"]
+        assert "previousCollectorMode.value && !collectorMode" in final
+        assert "navController.navigate(Screens.Home.route)" in final
+        assert "previousCollectorMode.value = collectorMode" in final
+        assert source.is_file()
+
+
+def test_stale_execution_queue_discards_accidental_generic_build() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outer = Path(directory) / "outer"
+        outer.mkdir()
+        target, _ = create_phase7_execution_project(outer)
+        plan = TestPlan(
+            goal=phase7_execution_goal(),
+            target_files=[target],
+            implementation_tasks=[
+                (
+                    "In MainActivity.kt, add a previousCollectorMode state adjacent "
+                    "to rememberPreference(CollectorModeKey) so initial composition "
+                    "is not treated as a live mode change."
+                ),
+                (
+                    "Update LaunchedEffect(collectorMode, currentRoute): preserve "
+                    "the existing collectorMode=true redirect to Screens.Library.route; "
+                    "add a previousCollectorMode && !collectorMode branch that calls "
+                    "navController.navigate(Screens.Home.route) with "
+                    "popUpTo(navController.graph.startDestinationId) and "
+                    "launchSingleTop=true, then set previousCollectorMode=collectorMode."
+                ),
+            ],
+            verification_plan=[
+                "Run gradlew.bat assembleArm64FossDebug.",
+                "Verify APK integrity and repository diff scope.",
+                "Run grouped device verification after desktop completion.",
+            ],
+        )
+        engine = ExecutionEngine(
+            implementation_engine=ImplementationEngine(
+                NeverCallClient(), FakeRouter()
+            ),
+            code_review_engine=CodeReviewEngine(
+                NeverCallClient(), FakeRouter()
+            ),
+            verification_engine=VerificationEngine(),
+        )
+        queue = engine.create_queue(plan)
+        build_task = next(
+            task for task in queue.tasks
+            if task.task_type == ExecutionTaskType.BUILD
+        )
+        # Reproduce the exact v2.1.0 persisted queue defect. The execution-time
+        # guard must narrow it before Gradle sees the command.
+        build_task.payload["gradle_tasks"] = [
+            "assembleArm64FossDebug", "BUILD"
+        ]
+        status = engine.run_desktop_tasks(str(outer), queue)
+        assert status == "WAITING_FOR_DEVICE_VERIFICATION"
+        assert build_task.payload["gradle_tasks"] == [
+            "assembleArm64FossDebug"
+        ]
+        assert any(
+            "discarded accidental generic task" in evidence
+            for evidence in build_task.evidence
+        )
+        assert not queue.rollback_performed
+
+
+def test_phase7_full_desktop_execution_uses_no_model() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        outer = Path(directory) / "outer"
+        outer.mkdir()
+        target, source = create_phase7_execution_project(outer)
+        plan = TestPlan(
+            goal=phase7_execution_goal(),
+            target_files=[target],
+            implementation_tasks=[
+                (
+                    "In MainActivity.kt, add a previousCollectorMode state adjacent "
+                    "to rememberPreference(CollectorModeKey) so initial composition "
+                    "is not treated as a live mode change."
+                ),
+                (
+                    "Update LaunchedEffect(collectorMode, currentRoute): preserve "
+                    "the existing collectorMode=true redirect to Screens.Library.route; "
+                    "add a previousCollectorMode && !collectorMode branch that calls "
+                    "navController.navigate(Screens.Home.route) with "
+                    "popUpTo(navController.graph.startDestinationId) and "
+                    "launchSingleTop=true, then set previousCollectorMode=collectorMode."
+                ),
+            ],
+            verification_plan=[
+                "Verify the bounded MainActivity navigation change only.",
+                "Run gradlew.bat assembleArm64FossDebug.",
+                "Verify APK integrity and repository diff scope.",
+                "Run grouped device verification after desktop completion.",
+            ],
+            summary="Fix the live Collector Mode true-to-false transition.",
+        )
+        engine = ExecutionEngine(
+            implementation_engine=ImplementationEngine(
+                NeverCallClient(),
+                FakeRouter(),
+            ),
+            code_review_engine=CodeReviewEngine(
+                NeverCallClient(),
+                FakeRouter(),
+            ),
+            verification_engine=VerificationEngine(),
+        )
+        queue = engine.create_queue(plan)
+        build_task = next(
+            task for task in queue.tasks
+            if task.task_type == ExecutionTaskType.BUILD
+        )
+        assert build_task.payload["gradle_tasks"] == [
+            "assembleArm64FossDebug"
+        ]
+        status = engine.run_desktop_tasks(str(outer), queue)
+        assert status == "WAITING_FOR_DEVICE_VERIFICATION", engine.generate_report(queue)
+        text = source.read_text(encoding="utf-8")
+        assert "val previousCollectorMode = remember { mutableStateOf(collectorMode) }" in text
+        assert "else if (previousCollectorMode.value && !collectorMode)" in text
+        assert "navController.navigate(Screens.Home.route)" in text
+        assert "previousCollectorMode.value = collectorMode" in text
+        review = next(task for task in queue.tasks if task.task_type == ExecutionTaskType.CODE_REVIEW)
+        assert review.payload["review_result"]["model"] == "deterministic-phase7-code-review"
+        assert review.payload["review_result"]["approved"] is True
+        modify_tasks = [task for task in queue.tasks if task.task_type == ExecutionTaskType.MODIFY_FILE]
+        assert all(
+            any("deterministic-phase7-implementation" in evidence for evidence in task.evidence)
+            for task in modify_tasks
+        )
+        assert not queue.rollback_performed
+
+def main() -> int:
+    tests = [
+        test_build_resolution,
+        test_specific_task_supersedes_accidental_generic_build,
+        test_phase7_long_goal_schedules_only_approved_variant,
+        test_build_artifact_evidence_excludes_intermediates,
+        test_queue_normalization,
+        test_timber_contract_guard,
+        test_false_no_change_is_overridden,
+        test_verification_only_no_change_cycle,
+        test_production_crlf_patch_normalization,
+        test_full_desktop_cycle,
+        test_code_review_auto_repair,
+        test_failed_build_rolls_back,
+        test_repair_cycle_shape,
+        test_phase7_evidence_selection_prefers_navigation_sources,
+        test_source_line_windows_and_strict_citations,
+        test_evidence_adequacy_blocks_documentation_only_code_decision,
+        test_repair_prompt_exposes_valid_citation_bounds,
+        test_phase7_multiregion_windows_cover_architecture,
+        test_decision_timeout_retries_with_fallback_model,
+        test_double_decision_timeout_blocks_without_workspace_crash,
+        test_evidence_overlap_dedup_and_minimal_required_set,
+        test_prompt_budget_splits_large_evidence,
+        test_phase7_shape_uses_practical_stage_a_batches,
+        test_incomplete_outer_json_never_salvages_nested_fact,
+        test_markdown_fenced_complete_json_is_accepted,
+        test_stage_a_output_budget_scales_with_required_records,
+        test_done_reason_length_is_classified_before_nested_json,
+        test_stage_a_prompt_and_schema_constrain_surface_contract,
+        test_stage_a_fallback_receives_exact_validation_feedback,
+        test_v156_stage_a_checkpoint_compatibility_is_preserved,
+        test_stage_b_phase7_prompt_reserves_full_output_budget,
+        test_stage_b_truncation_fallback_expands_output_budget,
+        test_stage_b_schema_has_concise_bounded_fields,
+        test_decision_repair_prompt_is_compact_by_construction,
+        test_deterministic_citation_repair_uses_only_validated_facts,
+        test_stage_b_complete_package_resumes_without_model_call,
+        test_deterministic_repair_is_checkpointed_without_model,
+        test_repair_schema_is_bounded_to_known_evidence,
+        test_stage_b_claim_scoped_citations_do_not_require_every_surface,
+        test_desktop_and_device_verification_are_separated,
+        test_project_documentation_root_is_target_project,
+        test_grouped_device_block_restores_phone_state,
+        test_git_closure_commits_only_approved_paths,
+        test_stage_a_checkpoint_resume,
+        test_streaming_structured_chat_records_progress,
+        test_stage_b_citations_must_reuse_validated_facts,
+        test_low_confidence_speculative_change_is_blocked_before_approval,
+        test_precise_high_confidence_change_passes_quality_gate,
+        test_repair_schema_can_patch_analysis_quality_fields,
+        test_review_engine_defense_blocks_low_confidence_change,
+        test_semantic_surface_validation_rejects_irrelevant_preference_fact,
+        test_phase7_required_supporting_fact_must_be_goal_relevant,
+        test_checkpoint_revalidation_regenerates_only_invalid_stage_a,
+        test_phase7_invalid_saved_facts_recover_without_stage_a_model,
+        test_phase7_interrupted_missing_batch_reconstructs_without_model,
+        test_real_seven_batch_resume_repairs_without_stage_a_models,
+        test_phase7_unrecoverable_checkpoint_blocks_before_model_retry,
+        test_miscentered_required_preference_window_uses_full_source_anchor,
+        test_phase7_fresh_stage_a_uses_deterministic_source_without_model,
+        test_phase7_stage_b_compiles_without_any_model,
+        test_phase7_compiled_decision_resumes_without_model,
+        test_phase7_already_fixed_compiles_verification_only_without_model,
+        test_phase7_orchestrator_reaches_approval_without_model,
+        test_v165_stage_b_package_is_replaced_by_compiler_without_model,
+        test_phase7_implementation_compiles_without_model,
+        test_stale_execution_queue_discards_accidental_generic_build,
+        test_phase7_full_desktop_execution_uses_no_model,
+        test_stage_b_factset_fingerprint_rejects_stale_package,
+    ]
+    for test in tests:
+        test()
+        print(f"[PASS] {test.__name__}")
+    print("\nAI ENGINEERING WORKSPACE v2.2.0 CONSOLIDATED ACCEPTANCE: PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

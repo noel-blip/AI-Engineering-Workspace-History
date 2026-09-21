@@ -1,0 +1,555 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+import json
+import os
+import re
+import shutil
+import subprocess
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
+
+
+@dataclass
+class DeviceState:
+    serial: str
+    stay_awake_value: str
+    screen_off_timeout: str
+    package_name: str = ""
+    apk_path: str = ""
+
+
+@dataclass
+class DeviceVerificationResult:
+    success: bool
+    serial: str
+    package_name: str
+    apk_path: str
+    report_path: str
+    logcat_path: str
+    checks: List[Dict[str, str]] = field(default_factory=list)
+    evidence: List[str] = field(default_factory=list)
+    failures: List[str] = field(default_factory=list)
+    restored: bool = False
+
+
+class DeviceEngine:
+    """Runs one bounded, grouped Android verification block.
+
+    Safety contracts:
+    - never requests a phone before desktop work is complete;
+    - requires exactly one authorized ADB device;
+    - records the original stay-awake and screen-timeout settings;
+    - enables USB-powered stay-awake only for the grouped block;
+    - restores all changed settings in a finally block;
+    - installs only the verified APK recorded by the build task;
+    - captures package/device/logcat evidence;
+    - never claims visual, artwork, playback, or audio success without an
+      explicit owner observation.
+    """
+
+    def __init__(
+        self,
+        *,
+        logs_dir: Optional[str] = None,
+        command_timeout: int = 120,
+        runner: Optional[Callable[..., subprocess.CompletedProcess]] = None,
+        popen_factory: Optional[Callable[..., subprocess.Popen]] = None,
+        input_fn: Callable[[str], str] = input,
+        print_fn: Callable[..., None] = print,
+    ):
+        self.logs_dir = (
+            Path(logs_dir).resolve()
+            if logs_dir
+            else (Path.cwd() / "workspace_logs" / "device").resolve()
+        )
+        self.logs_dir.mkdir(parents=True, exist_ok=True)
+        self.command_timeout = max(10, int(command_timeout))
+        self.runner = runner or subprocess.run
+        self.popen_factory = popen_factory or subprocess.Popen
+        self.input_fn = input_fn
+        self.print_fn = print_fn
+
+    @staticmethod
+    def _timestamp() -> str:
+        return datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f-UTC")
+
+    @staticmethod
+    def _clean_output(value: str) -> str:
+        return str(value or "").strip().replace("\r", "")
+
+    @staticmethod
+    def _is_windows() -> bool:
+        return os.name == "nt"
+
+    def _adb_candidates(self) -> Iterable[Path]:
+        executable = "adb.exe" if self._is_windows() else "adb"
+        on_path = shutil.which(executable) or shutil.which("adb")
+        if on_path:
+            yield Path(on_path)
+
+        sdk_roots = [
+            os.environ.get("ANDROID_SDK_ROOT", ""),
+            os.environ.get("ANDROID_HOME", ""),
+        ]
+        if self._is_windows():
+            local = os.environ.get("LOCALAPPDATA", "")
+            if local:
+                sdk_roots.append(str(Path(local) / "Android" / "Sdk"))
+
+        for root in sdk_roots:
+            if root:
+                yield Path(root) / "platform-tools" / executable
+
+    def find_adb(self) -> str:
+        seen = set()
+        for candidate in self._adb_candidates():
+            resolved = candidate.expanduser().resolve()
+            key = str(resolved).lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            if resolved.is_file():
+                return str(resolved)
+        raise RuntimeError(
+            "ADB was not found. Install Android platform-tools or set "
+            "ANDROID_SDK_ROOT/ANDROID_HOME."
+        )
+
+    def _run(
+        self,
+        command: Sequence[str],
+        *,
+        timeout: Optional[int] = None,
+        check: bool = True,
+    ) -> subprocess.CompletedProcess:
+        try:
+            result = self.runner(
+                list(command),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=timeout or self.command_timeout,
+                shell=False,
+            )
+        except FileNotFoundError as error:
+            raise RuntimeError(f"Command was not found: {command[0]}") from error
+        except subprocess.TimeoutExpired as error:
+            raise RuntimeError(
+                f"Command timed out after {timeout or self.command_timeout}s: "
+                + " ".join(command)
+            ) from error
+
+        if check and result.returncode != 0:
+            detail = self._clean_output(result.stderr or result.stdout)
+            raise RuntimeError(
+                "Command failed: " + " ".join(command)
+                + (f"\n{detail}" if detail else "")
+            )
+        return result
+
+    def _adb(self, adb: str, serial: str, *args: str, check: bool = True):
+        return self._run([adb, "-s", serial, *args], check=check)
+
+    def authorized_device(self, adb: str) -> str:
+        result = self._run([adb, "devices"])
+        devices: List[str] = []
+        unauthorized: List[str] = []
+        offline: List[str] = []
+
+        for raw in result.stdout.splitlines()[1:]:
+            line = raw.strip()
+            if not line:
+                continue
+            fields = line.split()
+            if len(fields) < 2:
+                continue
+            serial, state = fields[0], fields[1].lower()
+            if state == "device":
+                devices.append(serial)
+            elif state == "unauthorized":
+                unauthorized.append(serial)
+            else:
+                offline.append(f"{serial}:{state}")
+
+        if unauthorized:
+            raise RuntimeError(
+                "ADB device is unauthorized. Unlock the phone and approve the "
+                "USB-debugging prompt: " + ", ".join(unauthorized)
+            )
+        if offline:
+            raise RuntimeError("ADB device is not ready: " + ", ".join(offline))
+        if len(devices) != 1:
+            raise RuntimeError(
+                "Exactly one authorized ADB device is required; found "
+                f"{len(devices)}."
+            )
+        return devices[0]
+
+    def capture_state(self, adb: str, serial: str) -> DeviceState:
+        stay = self._adb(
+            adb, serial, "shell", "settings", "get", "global",
+            "stay_on_while_plugged_in"
+        )
+        timeout = self._adb(
+            adb, serial, "shell", "settings", "get", "system",
+            "screen_off_timeout"
+        )
+        return DeviceState(
+            serial=serial,
+            stay_awake_value=self._clean_output(stay.stdout) or "0",
+            screen_off_timeout=self._clean_output(timeout.stdout) or "60000",
+        )
+
+    def enable_awake(self, adb: str, state: DeviceState) -> None:
+        self._adb(adb, state.serial, "shell", "svc", "power", "stayon", "usb")
+        self._adb(
+            adb, state.serial, "shell", "settings", "put", "system",
+            "screen_off_timeout", "1800000"
+        )
+        self._adb(adb, state.serial, "shell", "input", "keyevent", "224")
+
+    def restore_state(self, adb: str, state: DeviceState) -> List[str]:
+        evidence: List[str] = []
+        failures: List[str] = []
+        commands = [
+            (
+                [
+                    adb, "-s", state.serial, "shell", "settings", "put",
+                    "global", "stay_on_while_plugged_in",
+                    state.stay_awake_value,
+                ],
+                "stay_on_while_plugged_in",
+            ),
+            (
+                [
+                    adb, "-s", state.serial, "shell", "settings", "put",
+                    "system", "screen_off_timeout", state.screen_off_timeout,
+                ],
+                "screen_off_timeout",
+            ),
+        ]
+        for command, label in commands:
+            try:
+                self._run(command)
+                evidence.append(f"Restored {label}={command[-1]}")
+            except Exception as error:  # restoration must attempt every setting
+                failures.append(f"Failed to restore {label}: {error}")
+        if failures:
+            raise RuntimeError(" | ".join([*evidence, *failures]))
+        return evidence
+
+    @staticmethod
+    def _latest_apk(queue: Any) -> str:
+        candidates: List[Dict[str, Any]] = []
+        for task in getattr(queue, "tasks", []):
+            payload = getattr(task, "payload", {}) or {}
+            build = payload.get("build_result", {})
+            for artifact in build.get("artifacts", []) if isinstance(build, dict) else []:
+                if not isinstance(artifact, dict):
+                    continue
+                path = str(artifact.get("path", "")).strip()
+                if path.lower().endswith(".apk"):
+                    candidates.append(artifact)
+        if not candidates:
+            raise RuntimeError("No verified APK was recorded by the build task.")
+        candidates.sort(
+            key=lambda item: (
+                not bool(item.get("created_or_updated", False)),
+                -int(item.get("size_bytes", 0) or 0),
+            )
+        )
+        path = Path(str(candidates[0]["path"])).resolve()
+        if not path.is_file():
+            raise RuntimeError(f"Recorded APK no longer exists: {path}")
+        return str(path)
+
+    @staticmethod
+    def _sdk_roots() -> Iterable[Path]:
+        for value in (
+            os.environ.get("ANDROID_SDK_ROOT", ""),
+            os.environ.get("ANDROID_HOME", ""),
+        ):
+            if value:
+                yield Path(value)
+        if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+            yield Path(os.environ["LOCALAPPDATA"]) / "Android" / "Sdk"
+
+    def _package_tools(self) -> Iterable[List[str]]:
+        apkanalyzer = shutil.which("apkanalyzer.bat") or shutil.which("apkanalyzer")
+        if apkanalyzer:
+            yield [apkanalyzer, "manifest", "application-id"]
+        aapt = shutil.which("aapt2.exe") or shutil.which("aapt2") or shutil.which("aapt.exe") or shutil.which("aapt")
+        if aapt:
+            yield [aapt, "dump", "badging"]
+
+        for root in self._sdk_roots():
+            cmdline = root / "cmdline-tools" / "latest" / "bin"
+            analyzer = cmdline / ("apkanalyzer.bat" if os.name == "nt" else "apkanalyzer")
+            if analyzer.is_file():
+                yield [str(analyzer), "manifest", "application-id"]
+            build_tools = root / "build-tools"
+            if build_tools.is_dir():
+                for version in sorted(build_tools.iterdir(), reverse=True):
+                    for name in (
+                        "aapt2.exe" if os.name == "nt" else "aapt2",
+                        "aapt.exe" if os.name == "nt" else "aapt",
+                    ):
+                        candidate = version / name
+                        if candidate.is_file():
+                            yield [str(candidate), "dump", "badging"]
+
+    def package_name(self, apk_path: str, configured: str = "") -> str:
+        configured = str(configured or "").strip()
+        if configured:
+            return configured
+
+        seen = set()
+        for prefix in self._package_tools():
+            key = tuple(prefix)
+            if key in seen:
+                continue
+            seen.add(key)
+            result = self._run([*prefix, apk_path], check=False)
+            if result.returncode != 0:
+                continue
+            text = self._clean_output(result.stdout)
+            if prefix[1:3] == ["manifest", "application-id"]:
+                first = text.splitlines()[0].strip() if text else ""
+                if re.fullmatch(r"[A-Za-z0-9_.]+", first):
+                    return first
+            match = re.search(r"package:\s+name='([^']+)'", text)
+            if match:
+                return match.group(1)
+
+        raise RuntimeError(
+            "Could not determine the APK package name. Add "
+            "device.package_name to config.json."
+        )
+
+    def _start_logcat(self, adb: str, serial: str, path: Path):
+        self._adb(adb, serial, "logcat", "-c", check=False)
+        handle = path.open("w", encoding="utf-8", errors="replace")
+        process = self.popen_factory(
+            [adb, "-s", serial, "logcat", "-v", "threadtime"],
+            stdout=handle,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            shell=False,
+        )
+        return process, handle
+
+    @staticmethod
+    def _stop_logcat(process: Any, handle: Any) -> None:
+        try:
+            if process is not None and process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except Exception:
+                    process.kill()
+        finally:
+            if handle is not None:
+                handle.close()
+
+    @staticmethod
+    def _phone_requirements(queue: Any) -> List[str]:
+        requirements: List[str] = []
+        for task in getattr(queue, "tasks", []):
+            if not bool(getattr(task, "requires_phone", False)):
+                continue
+            payload = getattr(task, "payload", {}) or {}
+            for item in payload.get("requirements", []):
+                normalized = " ".join(str(item).split())
+                if normalized and normalized not in requirements:
+                    requirements.append(normalized)
+            if not payload.get("requirements"):
+                description = " ".join(str(getattr(task, "description", "")).split())
+                if description and description not in requirements:
+                    requirements.append(description)
+        return requirements
+
+    @staticmethod
+    def _pending_phone_tasks(queue: Any) -> List[Any]:
+        result = []
+        for task in getattr(queue, "tasks", []):
+            status = str(getattr(getattr(task, "status", ""), "value", getattr(task, "status", ""))).upper()
+            if bool(getattr(task, "requires_phone", False)) and status == "PENDING":
+                result.append(task)
+        return result
+
+    def run_grouped_block(
+        self,
+        queue: Any,
+        *,
+        configured_package: str = "",
+        interactive: bool = True,
+    ) -> DeviceVerificationResult:
+        pending = self._pending_phone_tasks(queue)
+        if not pending:
+            raise RuntimeError("No pending phone-verification tasks exist.")
+
+        apk_path = self._latest_apk(queue)
+        adb = self.find_adb()
+        serial = self.authorized_device(adb)
+        state = self.capture_state(adb, serial)
+        state.apk_path = apk_path
+        state.package_name = self.package_name(apk_path, configured_package)
+
+        stamp = self._timestamp()
+        logcat_path = self.logs_dir / f"{stamp}-logcat.txt"
+        report_path = self.logs_dir / f"{stamp}-device-report.json"
+        process = None
+        handle = None
+        checks: List[Dict[str, str]] = []
+        evidence: List[str] = []
+        failures: List[str] = []
+        restored = False
+
+        try:
+            self.enable_awake(adb, state)
+            evidence.extend([
+                f"Authorized device: {serial}",
+                f"Original stay_on_while_plugged_in={state.stay_awake_value}",
+                f"Original screen_off_timeout={state.screen_off_timeout}",
+                "USB-powered stay-awake enabled for grouped verification.",
+            ])
+
+            install = self._adb(
+                adb, serial, "install", "-r", "-t", apk_path,
+                check=False,
+            )
+            install_text = self._clean_output(install.stdout + "\n" + install.stderr)
+            if install.returncode != 0 or "success" not in install_text.lower():
+                raise RuntimeError("APK installation failed: " + install_text)
+            evidence.append(f"Installed APK: {apk_path}")
+
+            package_dump = self._adb(
+                adb, serial, "shell", "dumpsys", "package", state.package_name,
+                check=False,
+            )
+            package_log = self.logs_dir / f"{stamp}-package.txt"
+            package_log.write_text(package_dump.stdout, encoding="utf-8", errors="replace")
+            evidence.append(f"Package evidence: {package_log}")
+
+            launch = self._adb(
+                adb, serial, "shell", "monkey", "-p", state.package_name,
+                "-c", "android.intent.category.LAUNCHER", "1",
+                check=False,
+            )
+            if launch.returncode != 0:
+                raise RuntimeError("App launch failed: " + self._clean_output(launch.stderr or launch.stdout))
+            evidence.append(f"Launched package: {state.package_name}")
+
+            process, handle = self._start_logcat(adb, serial, logcat_path)
+            requirements = self._phone_requirements(queue)
+            if not requirements:
+                requirements = ["Perform the approved grouped runtime verification."]
+
+            self.print_fn("\n" + "=" * 70)
+            self.print_fn("GROUPED PHONE VERIFICATION — KEEP USB CONNECTED")
+            self.print_fn("=" * 70)
+            self.print_fn(
+                "The Workspace has installed and launched the verified APK, "
+                "enabled temporary USB stay-awake, and started Logcat."
+            )
+            self.print_fn(
+                "Your scheduled automatic phone power-off is outside ADB control; "
+                "disable it before this block if necessary."
+            )
+
+            for index, requirement in enumerate(requirements, start=1):
+                self.print_fn(f"\n[{index}/{len(requirements)}] {requirement}")
+                if interactive:
+                    while True:
+                        answer = self.input_fn("Result (PASS/FAIL/SKIP): ").strip().upper()
+                        if answer in {"PASS", "FAIL", "SKIP"}:
+                            break
+                    note = self.input_fn("Evidence note (brief): ").strip()
+                else:
+                    answer, note = "PASS", "Offline test observer accepted."
+                checks.append({
+                    "requirement": requirement,
+                    "status": answer,
+                    "note": note,
+                })
+                if answer == "FAIL":
+                    failures.append(f"Runtime check failed: {requirement} | {note}")
+                elif answer == "SKIP":
+                    failures.append(f"Runtime check not verified: {requirement} | {note}")
+
+            focus = self._adb(
+                adb, serial, "shell", "dumpsys", "window", "windows",
+                check=False,
+            )
+            focus_log = self.logs_dir / f"{stamp}-window.txt"
+            focus_log.write_text(focus.stdout, encoding="utf-8", errors="replace")
+            evidence.append(f"Window evidence: {focus_log}")
+
+        except Exception as error:
+            failures.append(str(error))
+        finally:
+            self._stop_logcat(process, handle)
+            try:
+                evidence.extend(self.restore_state(adb, state))
+                restored = True
+            except Exception as error:
+                failures.append(str(error))
+            self.print_fn("\nYou can disconnect the phone now.")
+
+        success = not failures and all(
+            item.get("status") == "PASS" for item in checks
+        )
+        report = {
+            "version": "1.6.0",
+            "created_utc": datetime.now(timezone.utc).isoformat(),
+            "success": success,
+            "serial": serial,
+            "package_name": state.package_name,
+            "apk_path": apk_path,
+            "logcat_path": str(logcat_path),
+            "checks": checks,
+            "evidence": evidence,
+            "failures": failures,
+            "restored": restored,
+        }
+        report_path.write_text(
+            json.dumps(report, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+        result = DeviceVerificationResult(
+            success=success,
+            serial=serial,
+            package_name=state.package_name,
+            apk_path=apk_path,
+            report_path=str(report_path),
+            logcat_path=str(logcat_path),
+            checks=checks,
+            evidence=evidence,
+            failures=failures,
+            restored=restored,
+        )
+
+        for task in pending:
+            task.evidence.extend([
+                f"Device report: {result.report_path}",
+                f"Logcat: {result.logcat_path}",
+                *result.evidence,
+            ])
+            task.payload["device_result"] = report
+            if success:
+                status_type = type(task.status)
+                task.status = status_type.COMPLETED
+                task.error = ""
+            else:
+                status_type = type(task.status)
+                task.status = status_type.FAILED
+                task.error = " | ".join(failures)
+
+        queue.status = "COMPLETED" if success else "FAILED"
+        return result

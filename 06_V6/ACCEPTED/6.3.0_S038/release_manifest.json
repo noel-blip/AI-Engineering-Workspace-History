@@ -1,0 +1,363 @@
+{
+  "manifest_version": 1,
+  "release_version": "6.3.0",
+  "generated_utc": "2026-07-30T12:22:20.563723+00:00",
+  "policy": "Every managed file is exact. Missing, modified, unexpected, or forbidden legacy files block installation.",
+  "files": [
+    {
+      "relative_path": "INSTALL_WORKSPACE_V6.cmd",
+      "size_bytes": 387,
+      "sha256": "48EA88DF68380F0AE8D96C987E32B7A05C14D252B2CA5639E3889D7C55D7C7A8"
+    },
+    {
+      "relative_path": "README-FIRST.md",
+      "size_bytes": 4652,
+      "sha256": "0411BE4DC8D031D0971FEF07A91125E2B390DF0D7F8C44EC7EAAC8E3669D75B1"
+    },
+    {
+      "relative_path": "RUN_PHASE8_READ_ONLY_ANALYSIS.cmd",
+      "size_bytes": 503,
+      "sha256": "4256C1B46C452B5251638C2C4E4B6B7A9BA5F8075467D01B887961A62E47CA7D"
+    },
+    {
+      "relative_path": "START_WORKSPACE_V6.cmd",
+      "size_bytes": 160,
+      "sha256": "B3A8A5E08D33A8F94685455579957D86C88AA5CDFEBCDC99E920D850AED08859"
+    },
+    {
+      "relative_path": "VALIDATE_WORKSPACE_V6.cmd",
+      "size_bytes": 441,
+      "sha256": "CA5ED55DD9B1885E5710BF79E59AB55620A8B73C42A20CAC12295CE34D4750E0"
+    },
+    {
+      "relative_path": "config.example.json",
+      "size_bytes": 111,
+      "sha256": "37300DC72C5EB08335B66504FABF46EF0A26AB5567D1E6554D468B6C7A8F1B90"
+    },
+    {
+      "relative_path": "core/__init__.py",
+      "size_bytes": 45,
+      "sha256": "EDCA875FD6A67B63736B531B2CACB24D75D43C2DCE8E9F830778BA42B1317F2A"
+    },
+    {
+      "relative_path": "core/analysis_runner.py",
+      "size_bytes": 78550,
+      "sha256": "2C1A2B6EF67E32E37F6A1C111DBA7662BBEBDE2CC44A6C1D766BFEC3F2DD4D3F"
+    },
+    {
+      "relative_path": "core/contract_runner.py",
+      "size_bytes": 19163,
+      "sha256": "7CCD5F2C1C9C46BFF848A3901300C1BB11437BF5F30CDB3FAECA559D87284149"
+    },
+    {
+      "relative_path": "core/immutable_execution.py",
+      "size_bytes": 27567,
+      "sha256": "B0A0581D20F2CED641E99FD8E8D5A501C56C243BD514891610680E41D36B39F7"
+    },
+    {
+      "relative_path": "documentation/CHANGELOG.md",
+      "size_bytes": 9408,
+      "sha256": "63E889AFEF3ADB5DE2E02815933DC78BDEA846E9047CBA4CE3C1790789BE22DB"
+    },
+    {
+      "relative_path": "documentation/EVIDENCE_AUDIT_v5.0.0.md",
+      "size_bytes": 4396,
+      "sha256": "DC59AF36DE7A68C52CC7A3E9523C0C40B49E4A061AEB05680B919A53026018B5"
+    },
+    {
+      "relative_path": "documentation/INVESTIGATION_LOG.md",
+      "size_bytes": 7196,
+      "sha256": "96E7BD07C8FE959FC0D14906E9D68CB982080CE515C78B062FB7023C791154FD"
+    },
+    {
+      "relative_path": "documentation/KNOWLEDGE_BASE.md",
+      "size_bytes": 4282,
+      "sha256": "7EEA352B195CD5C58882DEEE5F2676C14502AA0BD9C37EE9B3BD567FA7D5C2E3"
+    },
+    {
+      "relative_path": "documentation/PROJECT_STATE.md",
+      "size_bytes": 3297,
+      "sha256": "73232779CEFB6AE7733DD0CBC81D54843CB0E089592272443E3C6DEAF86B4E58"
+    },
+    {
+      "relative_path": "documentation/RELEASE_ACCEPTANCE_v6.0.2.md",
+      "size_bytes": 879,
+      "sha256": "7094F44945D7FD0BAE338F7A577222BE5461C2F8C287C968956B5B4A849C531A"
+    },
+    {
+      "relative_path": "documentation/RELEASE_ACCEPTANCE_v6.1.0.md",
+      "size_bytes": 1225,
+      "sha256": "2E5E74634CC2C33FBDB4BC66491F182C775E017D898ACE702869B4BF9E1DED73"
+    },
+    {
+      "relative_path": "documentation/RELEASE_ACCEPTANCE_v6.2.0.md",
+      "size_bytes": 1275,
+      "sha256": "61AB8B8FAB9FE954F553F59F1D77CB79584B131E6C9588FD35F6247EA00B13BF"
+    },
+    {
+      "relative_path": "documentation/RELEASE_ACCEPTANCE_v6.3.0.md",
+      "size_bytes": 1597,
+      "sha256": "4B8D9E1D5BC66DB00F48E4D697E080E76BAA3491CB92B6D16E6ED8990B1DCB96"
+    },
+    {
+      "relative_path": "documentation/RELEASE_EVIDENCE_v6.0.2.md",
+      "size_bytes": 1930,
+      "sha256": "011AF0D7A88B3D332890F05800E187C7FD5C1FC1B874AD5746B852FFC5D7B6EF"
+    },
+    {
+      "relative_path": "documentation/RELEASE_EVIDENCE_v6.1.0.md",
+      "size_bytes": 2752,
+      "sha256": "65509EAD1DD9596A243460967512F4199C54D341CF84DC3DE594910D38740403"
+    },
+    {
+      "relative_path": "documentation/RELEASE_EVIDENCE_v6.2.0.md",
+      "size_bytes": 2046,
+      "sha256": "559E639888D222CAF6123D4B95D7FF4E75ED9B2F826678370C9AF3495C9B6DBE"
+    },
+    {
+      "relative_path": "documentation/RELEASE_EVIDENCE_v6.3.0.md",
+      "size_bytes": 2142,
+      "sha256": "E9437B32E8AB1E1E62ACA5318C2C7052B621C65D7DB3870FE019CF4E5ADF759B"
+    },
+    {
+      "relative_path": "documentation/STRICT_RELEASE_POLICY.md",
+      "size_bytes": 1601,
+      "sha256": "7B8A5B6A3A28FDA4AFAB4DE3A0FE29BB9E22B7EE02898363CDC1BAC297F70ADA"
+    },
+    {
+      "relative_path": "documentation/VISION.md",
+      "size_bytes": 692,
+      "sha256": "AC7D3B71D11F6EEB7B777668EECE3A449B6DF22F751C42961D6434801894DF86"
+    },
+    {
+      "relative_path": "documentation/WORKSPACE_SPECIFICATION.md",
+      "size_bytes": 5859,
+      "sha256": "F19136E244CFB08C7045F4B92CD2CCD80623CB347403EC7E18AE90CA0C3EA138"
+    },
+    {
+      "relative_path": "engines/__init__.py",
+      "size_bytes": 48,
+      "sha256": "7779B3525F975EDCC936D2D6D0645E45E45AE0EFB9D95E1558E009F6FC1F4E94"
+    },
+    {
+      "relative_path": "engines/build_engine.py",
+      "size_bytes": 19204,
+      "sha256": "DF6A4599A984DB94EF1760713DA0F680CDCBE8794DB84945265AB7ABF6EA49DB"
+    },
+    {
+      "relative_path": "engines/change_engine.py",
+      "size_bytes": 8073,
+      "sha256": "0DB5AFA259DE6BF943C902C1DCAD0683A8D82D27F2AC97AEC09AFFEF310829E5"
+    },
+    {
+      "relative_path": "engines/contract_review_engine.py",
+      "size_bytes": 20032,
+      "sha256": "7CDE9F26E90E362E3E44E3DF0C40D0CF994EC8446C74D259AB2547F974A6F2FF"
+    },
+    {
+      "relative_path": "engines/device_engine.py",
+      "size_bytes": 29031,
+      "sha256": "796DF497FCC84EAD3FCC9D5D190C101518515F96F60ECC73DFCF13A842D5B20D"
+    },
+    {
+      "relative_path": "engines/verification_engine.py",
+      "size_bytes": 26750,
+      "sha256": "308B1CDE8620CE8FCC1FD212EC1F90126AA22EB1E50759A0A2FD82C11AF9A5CD"
+    },
+    {
+      "relative_path": "examples/IMMUTABLE_CONTRACT_EXAMPLE.json",
+      "size_bytes": 1234,
+      "sha256": "68701102242CB1A7BB9467F75DB7D2908F7FD2D3CECD0C48D5F206095CCE959C"
+    },
+    {
+      "relative_path": "examples/PHASE8_READ_ONLY_ANALYSIS_REQUEST.txt",
+      "size_bytes": 1568,
+      "sha256": "9B8B57886DDA279E3656056B8CD7879192FF803A2DC400A6327CA37183C8607A"
+    },
+    {
+      "relative_path": "examples/PHASE8_V602_FAILED_INVENTORY_REGRESSION.json",
+      "size_bytes": 313298,
+      "sha256": "B787C82A5783B3AC9CC37E77CDF609F9290785B03A83A9B1A382071D2D5C11CD"
+    },
+    {
+      "relative_path": "examples/PHASE8_V610_FAILED_CANDIDATE_INDEX.json",
+      "size_bytes": 232723,
+      "sha256": "0A1D4AAD7587BC3A83AE9BF5B4F3AD088E4EEAD6359AD25D7118747B9407B9E6"
+    },
+    {
+      "relative_path": "examples/PHASE8_V610_FAILED_INVENTORY.json",
+      "size_bytes": 448011,
+      "sha256": "44B658223F8EECEC8BBBD225D6225C9F3005E42A5326E75742582114A85BA2C4"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/01-candidate-index.json",
+      "size_bytes": 114946,
+      "sha256": "121386D34C12F6A9352614988358B4301AE0F4DE66BC218806BD5C6535B6998A"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/02-selection.json",
+      "size_bytes": 3267,
+      "sha256": "46E4E21E693ABC356D75BB996F74E9F80513D0A190A0BC88A0EFE6685BD856CD"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/LocalSongScanner-chunk-001-attempt-2.json",
+      "size_bytes": 3817,
+      "sha256": "A06737C767B326E191E12C6B57E517D49972393C9B7C19D7F32120B3F5ACE9D1"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/REQUEST.txt",
+      "size_bytes": 1582,
+      "sha256": "FB8A9B4CC60756C157493FCF0366DC13E8722A64128B604ECCC0F15C426B6FF3"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/CHANGELOG.md",
+      "size_bytes": 13483,
+      "sha256": "4347409705C9666965C78F8FCAC1B90EA0E3274D6BC9A9AF5B236247C3044B57"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/INVESTIGATION_LOG.md",
+      "size_bytes": 7795,
+      "sha256": "D7EEA0A21B0A0A68148C3CBEC761B8EB011BDBB45CED8CF5C635117EF8138856"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/KNOWLEDGE_BASE.md",
+      "size_bytes": 7264,
+      "sha256": "32E131BB91B288557A3274CD8D57513996C9CF59F2375118A51A4A6B9CBC4956"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/PROJECT_STATE.md",
+      "size_bytes": 11997,
+      "sha256": "6046BC72DF54F433504F3583FA5C127F5D63BE9B3F19FAD5F17BE82DE23E3E39"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/VISION.md",
+      "size_bytes": 1014,
+      "sha256": "F67E329053433E1932DCBA2829768335285A7EC62FAAD7F96ACF29189939C0A3"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/WORKSPACE_SPECIFICATION.md",
+      "size_bytes": 1725,
+      "sha256": "9E57D44C3CD80E20F7732968AB6E4CDE91023E8897F1F05EF4575D4CDFF3267E"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/app/build.gradle.kts",
+      "size_bytes": 11588,
+      "sha256": "49CFCE47F21283B163EA85A0AFBC266F342FBDC5B6FD7263D96B7CE69E460E6E"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/app/src/main/kotlin/com/music/echo/db/entities/FormatEntity.kt",
+      "size_bytes": 529,
+      "sha256": "564E9A122F5791E8E648833BA29F07F0E120FC61657DB3797504ED54D81A2C57"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/app/src/main/kotlin/com/music/echo/db/entities/SongEntity.kt",
+      "size_bytes": 2752,
+      "sha256": "C0AC398AB3F58E94439448649A3FDFC81B63474C4FC6E8CC930ED534565EEC98"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/app/src/main/kotlin/com/music/echo/localmedia/LocalSongScanner.kt",
+      "size_bytes": 23732,
+      "sha256": "BA5599FB1A4D0244170C998FC15B47A7C35337296BD5E1A1527B93FEEF785636"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/app/src/main/kotlin/com/music/echo/ui/menu/SongMenu.kt",
+      "size_bytes": 40600,
+      "sha256": "2AA78A9B3F708349EE93C947A3F75E6E398DDEADB3E393ED9FAC9A10EE5D3275"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/app/src/main/kotlin/com/music/echo/ui/screens/library/LocalSongScreen.kt",
+      "size_bytes": 52820,
+      "sha256": "EEFF69DD266DF0F454F8F9370AC708BA2D1483D4CE2999C1AF75B4A840D468E2"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/app/src/main/kotlin/com/music/echo/ui/utils/ShowMediaInfo.kt",
+      "size_bytes": 15995,
+      "sha256": "16751FF8C466DBF6B213BE7FA9EB3D7C717C009B7281D647EC05120003A941AC"
+    },
+    {
+      "relative_path": "examples/PHASE8_V620_FAILURE_FIXTURE/project/app/src/main/res/values/strings.xml",
+      "size_bytes": 26851,
+      "sha256": "EBB19EBC0E7FBC419FE358E3707857B25555DBE541F24B91A6F313D9CF2086C9"
+    },
+    {
+      "relative_path": "integrations/__init__.py",
+      "size_bytes": 53,
+      "sha256": "738F64DBBBD0E6CF2D3059FDE96D563345C24D3965470C186294798D1D85B621"
+    },
+    {
+      "relative_path": "integrations/model_router.py",
+      "size_bytes": 4686,
+      "sha256": "DC2881DCACA12D2E52EAEE179E2927C506155734DFF3172A20DB9EFF73368FB0"
+    },
+    {
+      "relative_path": "integrations/ollama_client.py",
+      "size_bytes": 13012,
+      "sha256": "FCDD7CAF35C721CC67440B62F55CA861A10AC8053F699FF13757B95435D9344E"
+    },
+    {
+      "relative_path": "main.py",
+      "size_bytes": 9665,
+      "sha256": "B40515F13713C92E71A50FF84A6382D355F487E445CC6332D3DEB12AFF5CE02C"
+    },
+    {
+      "relative_path": "models.json",
+      "size_bytes": 784,
+      "sha256": "004FD60B1006C0B91756E1B1001801FAF79E20393FA241F5E20CF910C1B9A580"
+    },
+    {
+      "relative_path": "requirements.txt",
+      "size_bytes": 18,
+      "sha256": "DFB599A9B86D5DE859901751A5562B7103217F4DE74F4313C95998EA422C345A"
+    },
+    {
+      "relative_path": "support/__init__.py",
+      "size_bytes": 48,
+      "sha256": "5B1ACAED59B2654A3D604C547F7A3ADB1F8E27F5B10194D54A5C498DD6BE1096"
+    },
+    {
+      "relative_path": "support/console.py",
+      "size_bytes": 799,
+      "sha256": "72AB1FF6B3FA75F7F53D0C108ED942439412528CFEF0141250D48E64254A959D"
+    },
+    {
+      "relative_path": "support/execution_contract.py",
+      "size_bytes": 26275,
+      "sha256": "9D39734562E2FFCFF9C4AF228F4FF186E9A067ED165D89ADB79AA8F4D541014C"
+    },
+    {
+      "relative_path": "support/git_engine.py",
+      "size_bytes": 16816,
+      "sha256": "7AFF53017A4977788853E35CB738CBE094B384D6A8D61FAE8A3D5A6F1E687E6D"
+    },
+    {
+      "relative_path": "support/install_entrypoint.py",
+      "size_bytes": 2536,
+      "sha256": "752ED29DF6C7C14A38009A135141EFA9FE5ADA3F068AF21AB68008DFB90B3588"
+    },
+    {
+      "relative_path": "support/project_boundary.py",
+      "size_bytes": 9112,
+      "sha256": "FC63CB32D3655BEAEFAFF76B26CC78EBBF999CDDF92F5352CC90A85FB27363FA"
+    },
+    {
+      "relative_path": "support/transactional_installer.py",
+      "size_bytes": 7695,
+      "sha256": "6E00880AC99F445FF890D9FE03E866D04B9770FF707DA247D529282E2E572885"
+    },
+    {
+      "relative_path": "support/workspace_paths.py",
+      "size_bytes": 630,
+      "sha256": "A26A858A0F2F278E24B434A3390FD2DBA17DBA26CBEAF4E6A3A7D7C295D9CC0B"
+    },
+    {
+      "relative_path": "verify_release.py",
+      "size_bytes": 6450,
+      "sha256": "0D0E4160C2EF9AA7829CBB7619C6C28B20902154FA60D1580BFF5F6BBBFD288F"
+    },
+    {
+      "relative_path": "workspace_v6_acceptance_test.py",
+      "size_bytes": 99809,
+      "sha256": "C420E62B5FD164B3D0182814C06C98E8964187D0AA1C63548CAE29C1A56590A6"
+    }
+  ]
+}

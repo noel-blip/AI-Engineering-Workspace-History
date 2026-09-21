@@ -1,0 +1,37 @@
+# Echo Music History Conflicts and Gaps
+
+## C-001 — PROJECT_STATE header versus managed Phase-7 closure
+
+The header is dated 2026-07-13 and says Dolby is next; a later managed section records the 2026-07-20 Collector navigation closure. Preserve both as history. The managed closure and current runtime evidence supersede the earlier “current” label.
+
+## C-002 — Phase-2 exact history
+
+Collector Mode source surfaces are present and project memory associates them with customization, but the exact original closure commit/date/file set is incomplete. Status remains partially documented.
+
+## C-003 — Phase-7 label expansion
+
+The old roadmap used “Dolby Atmos Validation.” The final verified baseline also includes artwork preservation and Collector navigation. The consolidated Phase-7 baseline is authoritative; original labels remain chronological evidence.
+
+## C-004 — Phase-8 architecture choice
+
+The broad request allows scanner/persistence/mapping/UI investigation. The refined design favors lazy extraction through existing details. Current source evidence decides; neither is assumed.
+
+## C-005 — Closed milestone versus dirty baseline
+
+Commit 3ff05fc closed the documented lifecycle, while verified implementation bytes remain dirty/untracked. Do not reset them. Gate 5 exists to reconcile them safely.
+
+## C-006 — Rejected Gate-4 contract
+
+READY_FOR_OWNER_APPROVAL was not proof of semantic correctness. Independent review found a destructive 462–463 deletion. Gate 4 is reopened only at DECIDE; UNDERSTAND evidence remains valid.
+
+## C-007 — Documentation targets
+
+Empty documentation targets are correct for the current baseline source reconciliation. The comprehensive Echo documentation corpus is a separate post-baseline documentation-only task; mixing it now would invalidate the guarded Git status.
+
+## C-008 — Future UI/feature scope
+
+Phase 9 and 10 names exist, but exact files/features/priorities are unapproved. File-map tags are not permission to modify.
+
+## C-009 — Echo Brain documentation
+
+`ECHO_BRAIN_DOCS.md` describes an on-device recommendation design. Every claimed implemented behavior must be cross-checked against current source/runtime before it is included in a closed phase.

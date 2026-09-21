@@ -1,0 +1,30 @@
+{
+  "broader_construction": {
+    "base_reproduction": "The same four failures reproduce in the unmodified G4_LEGACY_ATTEMPT_FIX tree under this Linux Python 3.13 environment.",
+    "failed": 4,
+    "modules_executed": 19,
+    "passed": 248,
+    "platform_sensitive_failures": [
+      "test_process_repository.ProcessRunnerTests.test_idle_timeout_terminates_after_output_stops",
+      "test_provider_process_faults.ProcessFaultTests.test_timeout_log_and_json_receipt_capture_termination",
+      "test_provider_process_faults.ProcessFaultTests.test_timeout_terminates_child_and_grandchild_process_tree",
+      "test_self_test_runner.IsolatedSelfTestRunnerTests.test_modules_are_isolated_from_interpreter_global_state"
+    ],
+    "tests": 252
+  },
+  "candidate": "GATE4_CURRENT_DURABLE_RETRY_SIGNATURE_RECOVERY",
+  "compileall": "PASS",
+  "real_local_model_acceptance": "PENDING_FOR_THIS_EXACT_RELEASE",
+  "release_test_count": 324,
+  "schema": "workspace-v7-offline-acceptance-report-2",
+  "targeted": {
+    "failed": 0,
+    "modules": [
+      "test_gate4_controller_owned_goal.py",
+      "test_construction_site.py"
+    ],
+    "passed": 17,
+    "tests": 17
+  },
+  "windows_owner_acceptance": "PENDING"
+}

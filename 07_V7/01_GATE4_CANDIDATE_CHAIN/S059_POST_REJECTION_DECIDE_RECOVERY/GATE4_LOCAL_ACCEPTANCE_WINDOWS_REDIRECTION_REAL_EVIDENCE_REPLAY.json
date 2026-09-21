@@ -1,0 +1,27 @@
+{
+  "schema": "workspace-v7-gate4-local-acceptance-windows-redirection-replay-1",
+  "owner_output_name": "Pasted text(78).txt",
+  "owner_output_sha256": "ef6b7e51f606fb029142e96feb4a8a290ee9b2080c014012981b95832370bbb4",
+  "candidate_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-LOCAL-ACCEPTANCE-MODEL-SWITCH-ORDER-CORRECTION-CANDIDATE-20260802",
+  "offline_acceptance": {
+    "status": "PASS",
+    "tests": 249
+  },
+  "failure": {
+    "stage": "RUN_LOCAL_MODEL_ACCEPTANCE.cmd",
+    "shell": "Windows PowerShell launched from CMD",
+    "parser_error": "The ampersand (&) character is not allowed.",
+    "failing_fragment": "2^>^&1 | Tee-Object",
+    "correct_fragment": "2>&1 | Tee-Object",
+    "local_model_process_started": false,
+    "installation_started": false,
+    "baseline_reconciliation_started": false
+  },
+  "preserved_state": {
+    "installed_workspace_unchanged": true,
+    "echo_music_unchanged": true,
+    "existing_49_checkpoints_and_207_facts_preserved": true
+  },
+  "classification": "CMD_CARET_ESCAPES_LEAKED_INTO_POWERSHELL_COMMAND_TEXT",
+  "smallest_correction": "Remove CMD caret escapes from the already double-quoted PowerShell command and lock the exact syntax with a release test."
+}

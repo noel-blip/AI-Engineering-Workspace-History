@@ -1,0 +1,30 @@
+AI ENGINEERING WORKSPACE v1.5.6 — PATCH INSTALLATION
+
+1. Close the running Workspace.
+
+2. Create a rollback archive:
+
+   cd /d "C:\Users\91939\Documents\Evidence Collection on Agent"
+
+   tar -a -c -f "Agent-before-v1.5.6.zip" ^
+     --exclude="Agent/workspace_logs" ^
+     --exclude="*/__pycache__" ^
+     "Agent"
+
+3. Apply the patch:
+
+   tar -xf "%USERPROFILE%\Downloads\Agent-v1.5.6-patch.zip" -C "Agent"
+
+4. Compile and test:
+
+   cd /d "C:\Users\91939\Documents\Evidence Collection on Agent\Agent"
+
+   python -m compileall -q main.py core engines integrations support workspace_acceptance_test.py
+
+   python workspace_acceptance_test.py
+
+5. Required final line:
+
+AI ENGINEERING WORKSPACE v1.5.6 ACCEPTANCE: PASS
+
+Keep the phone disconnected. Do not approve Echo Music execution until the real Phase 7 DECIDE package has been independently reviewed.

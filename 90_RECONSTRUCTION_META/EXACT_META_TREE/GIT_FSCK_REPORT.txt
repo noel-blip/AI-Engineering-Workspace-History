@@ -1,0 +1,1 @@
+git fsck --full: PASS, exit 0, including historical trees, annotated tags and the initial metadata commit. Final post-amend receipt is LOCAL_GIT_RECONSTRUCTION/FINAL_GIT_FSCK.txt.

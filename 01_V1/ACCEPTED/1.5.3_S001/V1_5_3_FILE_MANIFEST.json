@@ -1,0 +1,80 @@
+{
+  "version": "1.5.3",
+  "date": "2026-07-17",
+  "purpose": "Evidence selection, adequacy gating, original-line citation validation, and bounded citation repair.",
+  "offline_acceptance": "PASS (14 tests, isolated non-device environment)",
+  "echo_music_touched": false,
+  "phone_touched": false,
+  "files": [
+    {
+      "path": "main.py",
+      "bytes": 15526,
+      "sha256": "A6484CD0A3706A4FD2C96FE781B5A0472E40F873A3C894CD01EB9111E123E88D"
+    },
+    {
+      "path": "core/orchestrator.py",
+      "bytes": 16264,
+      "sha256": "C92630CB8425CDB86242EF376C6CE4015FFECE62CDD2E30B4DEFE6E11F8873AA"
+    },
+    {
+      "path": "engines/investigation_engine.py",
+      "bytes": 14839,
+      "sha256": "2EE556EA6C72E26B3AC3B66A3F29297DD01D864BCB30437AE25FF071C63AA8E9"
+    },
+    {
+      "path": "integrations/ai_collaboration.py",
+      "bytes": 61615,
+      "sha256": "D4F006F37846E2BF3B9E0BE2B1FDC9602F5FD5457E8D033786CD279AFF5DF40C"
+    },
+    {
+      "path": "support/source_finder.py",
+      "bytes": 3128,
+      "sha256": "EAABFF221B592F8DBEB7A8E465EEE912809873D852F24ADCE8D920534942EDCB"
+    },
+    {
+      "path": "workspace_acceptance_test.py",
+      "bytes": 37787,
+      "sha256": "9391E37F68BF1EAE160E359722A6D4BF05B644B0310DA62163705D255B4194E4"
+    },
+    {
+      "path": "documentation/PROJECT_STATE.md",
+      "bytes": 9451,
+      "sha256": "445E8F139810E9B51EFF483807076C34F34DB5A623979BD114C486948028F9F9"
+    },
+    {
+      "path": "documentation/CHANGELOG.md",
+      "bytes": 7006,
+      "sha256": "AD64ECAFA6D8F62060600A4A5C694D6E1FEDCD957929DC726E5A4FC8F4E235FC"
+    },
+    {
+      "path": "documentation/KNOWLEDGE_BASE.md",
+      "bytes": 7421,
+      "sha256": "CCFDE854486ACFB2E5CB5FF563CBE96001C159B4BA52E9D6BF53097AACE02B23"
+    },
+    {
+      "path": "documentation/INVESTIGATION_LOG.md",
+      "bytes": 17765,
+      "sha256": "AF52BB6AE0D1803B1A9168E7E8C5FFA6FAD648170557390538F6143ED30DA084"
+    },
+    {
+      "path": "documentation/WORKSPACE_SPECIFICATION.md",
+      "bytes": 14060,
+      "sha256": "B8DFCA5CB72EB25A7A9D9009D73BF2B6D74266BAA817527CCEF74F4401EB21BB"
+    },
+    {
+      "path": "documentation/OFFLINE_ACCEPTANCE_REPORT_20260717.md",
+      "bytes": 1187,
+      "sha256": "2E12633A552710F1D74DB1C67C1E9C710CB5A131698D888912799BF423FCD206"
+    },
+    {
+      "path": "documentation/OFFLINE_ACCEPTANCE_OUTPUT_20260717.txt",
+      "bytes": 10056,
+      "sha256": "7037CCB48D235EB93D9FBEEE7649C7B4DA27C354378F3C6CD6A37FEC2308F1A3"
+    },
+    {
+      "path": "V1_5_3_APPLY_AND_TEST.txt",
+      "bytes": 1924,
+      "sha256": "121F185DA3DF3FE5CB764606A636A6226B24373BFAC5EEF16DEA20269086AC21"
+    }
+  ]
+}

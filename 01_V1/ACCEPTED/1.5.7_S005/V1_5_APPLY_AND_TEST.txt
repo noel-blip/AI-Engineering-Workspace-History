@@ -1,0 +1,30 @@
+AI Engineering Workspace v1.5 — Desktop Lifecycle Hardening
+
+SCOPE
+- Fixes execution queue classification and duplicate BUILD tasks.
+- Runs only explicit, verified Gradle task names.
+- Adds semantic post-implementation code review.
+- Allows one bounded semantic repair before build.
+- Rolls back workspace-applied source changes after failure.
+- Verifies Git change scope and permits only recorded generated artifacts.
+- Hardens Implementation/Evaluation/Learning structured-model context handling.
+- Adds deterministic Evaluation and normal-session Learning paths.
+- Adds an offline acceptance suite.
+- Does not claim phone, ADB, emulator, UI, audio, or runtime automation.
+
+APPLY
+1. Close any running Agent process.
+2. Extract this ZIP into:
+   C:\Users\91939\Documents\Evidence Collection on Agent\Agent
+3. Allow Windows to merge folders and replace matching files.
+
+VERIFY BEFORE USING THE WORKSPACE
+cd /d "C:\Users\91939\Documents\Evidence Collection on Agent\Agent"
+python -m compileall -q main.py core engines integrations support workspace_acceptance_test.py
+python workspace_acceptance_test.py
+
+Required final line:
+AI ENGINEERING WORKSPACE v1.5 ACCEPTANCE: PASS
+
+Only after that line appears, start the workspace:
+python main.py
