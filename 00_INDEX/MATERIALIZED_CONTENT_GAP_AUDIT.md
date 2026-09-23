@@ -56,3 +56,14 @@ Accepted installed-state snapshots for R5, R7 and R8 are already present. The **
 7. Factory Round 1, only after the R-series boundary is complete.
 
 No source tree should be synthesized by applying an overlay to a guessed parent.
+
+
+## Exact R1-R4 + R6 import completion — 2026-09-23
+
+Exact package trees **S069/R1, S070/R2, S071/R3, S072/R4 and S074/R6** are now imported.
+Each contains the byte-exact original ZIP, byte-exact browsable extraction, per-member hash inventory,
+status boundary and provenance record. They remain separate from accepted R5/R7/R8 snapshots.
+
+Materialized/deferred rows not represented as their own browsable tree decrease from 35 to **30**.
+R5/R7/R8 update-package archives, rollback preimages, V4/V5 partial packages, foundation material,
+unresolved V7 backup candidates and the deliberately deferred runtime/cache tree remain later work.

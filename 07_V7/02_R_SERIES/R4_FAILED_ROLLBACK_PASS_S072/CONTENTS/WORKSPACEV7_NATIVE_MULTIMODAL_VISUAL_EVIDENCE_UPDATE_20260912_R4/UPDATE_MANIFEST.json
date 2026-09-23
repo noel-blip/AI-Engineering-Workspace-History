@@ -1,0 +1,141 @@
+{
+  "automatic_task_resume": false,
+  "automatic_task_resume_reason": "No exact currently blocked Workspace task identity is sealed by this capability update.",
+  "control_files": [
+    {
+      "path": "README-FIRST.md",
+      "sha256": "605d093e39d932c4aa71cf3572f2ded755696ebcf34a70dcd96f0c6fb8318c90",
+      "size_bytes": 1960
+    },
+    {
+      "path": "RUN_UPDATE.cmd",
+      "sha256": "d415d84b39fdcf7ee97cf724ee6e251a6c6cf50760f10421c60db0510833066d",
+      "size_bytes": 300
+    },
+    {
+      "path": "UPDATE_PLAN.md",
+      "sha256": "d2bb13802c461218be64bbde16cc9dad6c87adb9b1f7b2101b9464ee960f331c",
+      "size_bytes": 3141
+    },
+    {
+      "path": "UPDATE_WORKSPACE_NATIVE_VISION.ps1",
+      "sha256": "2623201ae6d0212e7c6b35c2d6d84e57bb005e5ef185b847262548e708772740",
+      "size_bytes": 25175
+    },
+    {
+      "path": "VERIFY_UPDATE_PACKAGE.py",
+      "sha256": "a916a1105261b5e4e7a7b4d75a5c243c70a78b63eb02169b3678dbbc0b4f02ef",
+      "size_bytes": 4525
+    },
+    {
+      "path": "RUN_PYTHON_GATE.py",
+      "sha256": "8e7c5950e6fa28c09ba403229105c5e3609588fbc8791fcf79f8e09cdb32ce99",
+      "size_bytes": 1866
+    }
+  ],
+  "echo_music_mutation_allowed": false,
+  "expected_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXECUTION-SNAPSHOT-BUILD-SUPPORT-SMALL-UPDATE-20260805",
+  "expected_release_manifest_file_sha256": "8d6013d9d14f56f640c61c78cb8b6214cacfc59fb6ee6d361a3908e05b5418ee",
+  "expected_release_manifest_seal": "e77846b8eb3552e04c0f4d5a3aef9ec507a4f58afa7d5e1329b2ebaf99b6c3c3",
+  "expected_test_count": 366,
+  "expected_workspace_folder": "WorkspaceV7",
+  "files": [
+    {
+      "action": "replace",
+      "path": "workspace/providers.py",
+      "post_sha256": "2c2578d7e968b2d6aff4b50287d07a117c4904f05f558d26f5c897fd5fcd8de2",
+      "post_size_bytes": 63123,
+      "pre_sha256": "93de20339cd7b192e69938d371dd4fc3aa171ea03477ba0aafe5ee6579765567",
+      "pre_size_bytes": 61354
+    },
+    {
+      "action": "replace",
+      "path": "workspace/configuration.py",
+      "post_sha256": "cb475d1a2a46037a8ce870d04cd849523d90070b0f62d9caebd84bcb17d166d4",
+      "post_size_bytes": 12412,
+      "pre_sha256": "9b7e01378184a1291e6f769575f6cf73cb569aa622adde212278673c33b2a18a",
+      "pre_size_bytes": 12359
+    },
+    {
+      "action": "replace",
+      "path": "workspace/cli.py",
+      "post_sha256": "05fcdad29055e778f760aeb28ea8dd4698f69b9c6e5053144f6331fb043ea6d6",
+      "post_size_bytes": 9828,
+      "pre_sha256": "859264d9c2f243de505e50ae762a98fef2923c6924daa5612820b5382caf8ea9",
+      "pre_size_bytes": 8632
+    },
+    {
+      "action": "replace",
+      "path": "examples/config/workspace.local-ollama.json",
+      "post_sha256": "68e5090232f640fac7c8bdef4ccdb042ef35a841a5247ae456224508a47d8f4d",
+      "post_size_bytes": 1297,
+      "pre_sha256": "28c35e45ae4e62ec2006c33b8a1220f4aad7e3f2af199572802d2fc2fedddb21",
+      "pre_size_bytes": 1205
+    },
+    {
+      "action": "create",
+      "path": "workspace/visual_evidence.py",
+      "post_sha256": "b3f049f5046650bd1a1b514cc736118fbce333331de73922df46bc4d46719b03",
+      "post_size_bytes": 16700,
+      "precondition": "absent"
+    },
+    {
+      "action": "create",
+      "path": "tests/test_native_vision.py",
+      "post_sha256": "6e712ce7c72de67fa7527bf8e4ae07dbab1cc0260b29cb762840a68d7f37f632",
+      "post_size_bytes": 14595,
+      "precondition": "absent"
+    },
+    {
+      "action": "create",
+      "path": "RUN_NATIVE_VISION_ACCEPTANCE.cmd",
+      "post_sha256": "84dc21163c4919466cbb7985867e2a035cab80f557f0563d934fd609db655f3c",
+      "post_size_bytes": 524,
+      "precondition": "absent"
+    },
+    {
+      "action": "create",
+      "path": "RUN_NATIVE_VISION_DEVICE_PROBE.cmd",
+      "post_sha256": "7b81258a3781686c0324be7eb84df25780be45c599f5ecabf9ab9fa944a3577d",
+      "post_size_bytes": 528,
+      "precondition": "absent"
+    },
+    {
+      "action": "create",
+      "path": "docs/NATIVE_MULTIMODAL_VISUAL_EVIDENCE.md",
+      "post_sha256": "0178d60139ae7e1d530ad75b75c951916b174545aa6113b760f9da93772f31ec",
+      "post_size_bytes": 3163,
+      "precondition": "absent"
+    },
+    {
+      "action": "replace",
+      "path": "workspace/device_verify.py",
+      "post_sha256": "2b409ca6e2455c8a2a9b77d14ff90b734dc52adeeb1007ad1605ee77e221c10c",
+      "post_size_bytes": 37577,
+      "pre_sha256": "3c59c111a9e21b425fbf3f2106624c6c5301bd63ad20b6befde50ad0ba3b04ac",
+      "pre_size_bytes": 37314
+    },
+    {
+      "action": "replace",
+      "path": "tests/test_device_faults.py",
+      "post_sha256": "2f7638181781af3a37747bf804e7b5a3743661b8d7978ef57852e419b4315927",
+      "post_size_bytes": 26453,
+      "pre_sha256": "b8fd09fa5880de9b47d80ebf1ffd35d076e5a9252f022190c6d449e8a8559f66",
+      "pre_size_bytes": 25898
+    },
+    {
+      "action": "replace",
+      "path": "RELEASE_MANIFEST.json",
+      "post_sha256": "2a5a817cc2737e5ea61dce4e454dd3c0cc67f6d877796a6fe9fd5785bad48a0d",
+      "post_size_bytes": 34243,
+      "pre_sha256": "8d6013d9d14f56f640c61c78cb8b6214cacfc59fb6ee6d361a3908e05b5418ee",
+      "pre_size_bytes": 33364
+    }
+  ],
+  "manifest_sha256": "cad064567a737bdc8b59be289d876871b1dc5fa0280bcdf55217079f11a65956",
+  "schema": "workspace-v7-small-transactional-update-1",
+  "target_release_id": "AI-ENGINEERING-WORKSPACE-V7-NATIVE-MULTIMODAL-VISUAL-EVIDENCE-SPATIAL-ACCEPTANCE-SMALL-UPDATE-20260912-R3",
+  "target_release_manifest_file_sha256": "2a5a817cc2737e5ea61dce4e454dd3c0cc67f6d877796a6fe9fd5785bad48a0d",
+  "target_release_manifest_seal": "49f0be5e7c802d959a3333ae367521bf40b2f05a7c049ffe116eaa1596918456",
+  "update_id": "WORKSPACEV7-NATIVE-MULTIMODAL-VISUAL-EVIDENCE-20260912-R4"
+}

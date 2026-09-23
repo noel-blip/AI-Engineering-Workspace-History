@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-rseries-exact-package-import-1",
+  "revision": "R6",
+  "reconstruction_state": "S074",
+  "historical_status": "FAILED_POSTINSTALL_ROLLBACK_TO_R5_PASS",
+  "source_zip_name": "WORKSPACEV7_GATE5_NATIVE_VISION_INTEGRATION_UPDATE_20260912_R6.zip",
+  "source_zip_sha256": "b0371816108395f3f7de80a3d5136a52b92bdf75c08c3dd27a0cf2a6e1719e3e",
+  "materialization_audit_tree_sha256": "9ee87ea791666ecea62d04845499140da388cc0b7c36ed813adf38077776ebec",
+  "verified_file_count": 26,
+  "verified_uncompressed_file_bytes": 734148,
+  "update_package_manifest_sha256": "5406f6a99442830b3375926fc9b7cd7bf39d6bf27b40fb740edeb815aaac9acc",
+  "package_expected_test_count": 434,
+  "archive_integrity": "PASS",
+  "tree_fingerprint": "PASS",
+  "exact_archive_preserved": true,
+  "browsable_extraction_preserves_member_bytes": true,
+  "accepted_release": false
+}

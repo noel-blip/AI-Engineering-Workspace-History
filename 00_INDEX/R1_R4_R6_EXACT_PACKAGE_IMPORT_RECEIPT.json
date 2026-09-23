@@ -1,0 +1,60 @@
+{
+  "schema": "workspace-history-rseries-import-receipt-1",
+  "date": "2026-09-23",
+  "branch": "organized-history-v1",
+  "base_commit": "af64e2a2d290a301ecac149988a8f9e252c104d3",
+  "imports": {
+    "R1": {
+      "state": "S069",
+      "folder": "R1_ATTEMPT_S069",
+      "zip_sha": "d37a14a0fef8cdf47f182e04d6e142acf5251fb2e4305acf4c0a5962b04b7427",
+      "tree_sha": "d7040b9975c7f2d2af5854868de9316776fe480a0889cc46e9b9b37171a1256b",
+      "files": 16,
+      "bytes": 179934,
+      "cls": "ATTEMPT_NOT_ACCEPTED"
+    },
+    "R2": {
+      "state": "S070",
+      "folder": "R2_FAILED_PREINSTALL_S070",
+      "zip_sha": "968d65818d6ed313148faf2561b73f7f14df47f1f768166e1fea828ecf981009",
+      "tree_sha": "00410bfdaccb4c273372c421436bc60c2ad71a9e19c1a2fc627681da08d2d8a3",
+      "files": 18,
+      "bytes": 244984,
+      "cls": "FAILED_PREINSTALL_LIVE_UNMODIFIED"
+    },
+    "R3": {
+      "state": "S071",
+      "folder": "R3_FAILED_ROLLBACK_UNCERTAIN_S071",
+      "zip_sha": "caedc4c85c3b1b4944447146c11feee03340ce8dbc054121d594e1c8f590e8b6",
+      "tree_sha": "5dc49514241493703cb1bf6d3b55268a35575b6012d33663aa4ad7ed0fc3f3e7",
+      "files": 19,
+      "bytes": 254864,
+      "cls": "FAILED_TRANSACTION_ROLLBACK_VERIFICATION_FAILED"
+    },
+    "R4": {
+      "state": "S072",
+      "folder": "R4_FAILED_ROLLBACK_PASS_S072",
+      "zip_sha": "73229f6b22591e61eaf3c4366ed629970dbacde6e019d61714481e268777eaf6",
+      "tree_sha": "b184f23a1f860ea434897840ee17b27f94b7db932c3b7d119f62ab7152ba8ec9",
+      "files": 19,
+      "bytes": 263044,
+      "cls": "FAILED_POSTINSTALL_ROLLBACK_PASS"
+    },
+    "R6": {
+      "state": "S074",
+      "folder": "R6_FAILED_ROLLED_BACK_TO_R5_S074",
+      "zip_sha": "b0371816108395f3f7de80a3d5136a52b92bdf75c08c3dd27a0cf2a6e1719e3e",
+      "tree_sha": "9ee87ea791666ecea62d04845499140da388cc0b7c36ed813adf38077776ebec",
+      "files": 26,
+      "bytes": 734148,
+      "cls": "FAILED_POSTINSTALL_ROLLBACK_TO_R5_PASS"
+    }
+  },
+  "protected_scope": {
+    "WorkspaceV7": "UNTOUCHED",
+    "EchoMusic": "UNTOUCHED",
+    "AgentV6": "UNTOUCHED",
+    "accepted_R5_R7_R8": "UNCHANGED",
+    "historical_refs": "UNCHANGED"
+  }
+}

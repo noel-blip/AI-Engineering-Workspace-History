@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-rseries-exact-package-import-1",
+  "revision": "R3",
+  "reconstruction_state": "S071",
+  "historical_status": "FAILED_TRANSACTION_ROLLBACK_VERIFICATION_FAILED",
+  "source_zip_name": "WORKSPACEV7_NATIVE_MULTIMODAL_VISUAL_EVIDENCE_UPDATE_20260912_R3.zip",
+  "source_zip_sha256": "caedc4c85c3b1b4944447146c11feee03340ce8dbc054121d594e1c8f590e8b6",
+  "materialization_audit_tree_sha256": "5dc49514241493703cb1bf6d3b55268a35575b6012d33663aa4ad7ed0fc3f3e7",
+  "verified_file_count": 19,
+  "verified_uncompressed_file_bytes": 254864,
+  "update_package_manifest_sha256": "6fb31f621f16e62c72f162e666b274560587e2fc708840d5c4de12d37dd3a100",
+  "package_expected_test_count": 366,
+  "archive_integrity": "PASS",
+  "tree_fingerprint": "PASS",
+  "exact_archive_preserved": true,
+  "browsable_extraction_preserves_member_bytes": true,
+  "accepted_release": false
+}
