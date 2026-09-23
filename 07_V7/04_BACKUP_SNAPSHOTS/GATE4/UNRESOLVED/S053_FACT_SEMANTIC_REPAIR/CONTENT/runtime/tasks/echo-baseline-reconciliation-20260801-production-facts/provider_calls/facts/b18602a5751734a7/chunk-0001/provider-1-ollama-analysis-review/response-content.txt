@@ -1,0 +1,29 @@
+{
+  "facts": [
+    {
+      "claim": "Preserve the highest practical playback quality, including local FLAC and Dolby EAC3/EAC3-JOC behavior supported by the device.",
+      "end_record": 7,
+      "start_record": 7
+    },
+    {
+      "claim": "Keep Collector Mode genuinely local-first without breaking normal online Home access when Collector Mode is disabled.",
+      "end_record": 8,
+      "start_record": 8
+    },
+    {
+      "claim": "Preserve reliable embedded artwork, playback, lyrics, library navigation, and restart behavior.",
+      "end_record": 9,
+      "start_record": 9
+    },
+    {
+      "claim": "Prefer minimal, evidence-backed engineering changes over broad rewrites.",
+      "end_record": 10,
+      "start_record": 10
+    },
+    {
+      "claim": "Never trade verified audio behavior or application stability for cosmetic work.",
+      "end_record": 11,
+      "start_record": 11
+    }
+  ]
+}

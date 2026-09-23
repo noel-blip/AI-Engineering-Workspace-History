@@ -1,0 +1,50 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T23:05:53.908414+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "`EmbeddedArtworkFetcher.kt` extracts `MediaMetadataRetriever.embeddedPicture` only for numeric MediaStore audio-item URIs.",
+        "end_record": 16,
+        "start_record": 15
+      },
+      {
+        "claim": "`App.kt` registers the fetcher before default Coil content fetchers.",
+        "end_record": 17,
+        "start_record": 17
+      },
+      {
+        "claim": "The custom equalizer rejected channel counts above two, but removing this rejection restored playback without adding a downmix, reorder, or offload bypass.",
+        "end_record": 26,
+        "start_record": 24
+      },
+      {
+        "claim": "`Screens.MainScreens` must remain a computed `List<Screens>` getter returning `Home`, `Search`, `ListenTogether`, and `Library` in that exact order.",
+        "end_record": 41,
+        "start_record": 40
+      },
+      {
+        "claim": "The current source state passed semantic review, the explicit build succeeded, deterministic source/artifact/scope verification passed, and the approved device behavior and regression checks passed.",
+        "end_record": 43,
+        "start_record": 42
+      },
+      {
+        "claim": "A verified Git checkpoint was created before source changes with commit b893ef0212829a03320b38a7a6dd9f67939c6531.",
+        "end_record": 48,
+        "start_record": 48
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "88c92bba4dafef5bc8b7c9932ff0f2fc0b938387771f270d77b5521a59667c4a",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 360,
+    "eval_duration": 181091444000,
+    "load_duration": 545970400,
+    "prompt_eval_count": 2420,
+    "prompt_eval_duration": 344015691000,
+    "total_duration": 525860126200
+  }
+}

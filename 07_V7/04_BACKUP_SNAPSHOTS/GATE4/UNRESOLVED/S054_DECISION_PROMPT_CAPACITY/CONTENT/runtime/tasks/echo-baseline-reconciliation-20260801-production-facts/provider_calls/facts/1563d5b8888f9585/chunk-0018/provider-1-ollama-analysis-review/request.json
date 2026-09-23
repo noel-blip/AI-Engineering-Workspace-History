@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 1337,
+              "minimum": 1258,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 1337,
+              "minimum": 1258,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":1337,\"minimum\":1258,\"type\":\"integer\"},\"start_record\":{\"maximum\":1337,\"minimum\":1258,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"1563d5b8888f9585\", \"relative_path\": \"app/src/main/kotlin/com/music/echo/MainActivity.kt\", \"chunk_index\": 18, \"first_record\": 1258, \"last_record\": 1337, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 1258, \"line\": 1258, \"text\": \"                            onDismissRequest = { showSettingDialoge = false },\\n\"}, {\"record\": 1259, \"line\": 1259, \"text\": \"                            onNavigate = { route ->\\n\"}, {\"record\": 1260, \"line\": 1260, \"text\": \"                                showSettingDialoge = false\\n\"}, {\"record\": 1261, \"line\": 1261, \"text\": \"                                navController.navigate(route)\\n\"}, {\"record\": 1262, \"line\": 1262, \"text\": \"                            },\\n\"}, {\"record\": 1263, \"line\": 1263, \"text\": \"                            homeViewModel = homeViewModel\\n\"}, {\"record\": 1264, \"line\": 1264, \"text\": \"                        )\\n\"}, {\"record\": 1265, \"line\": 1265, \"text\": \"                    }\\n\"}, {\"record\": 1266, \"line\": 1266, \"text\": \"\\n\"}, {\"record\": 1267, \"line\": 1267, \"text\": \"                    if (showWelcomeDialog) {\\n\"}, {\"record\": 1268, \"line\": 1268, \"text\": \"                        WelcomeDialog(\\n\"}, {\"record\": 1269, \"line\": 1269, \"text\": \"                            onDismissRequest = {\\n\"}, {\"record\": 1270, \"line\": 1270, \"text\": \"                                showWelcomeDialog = false\\n\"}, {\"record\": 1271, \"line\": 1271, \"text\": \"                                setLastOpenedVersionCode(BuildConfig.VERSION_CODE)\\n\"}, {\"record\": 1272, \"line\": 1272, \"text\": \"                            }\\n\"}, {\"record\": 1273, \"line\": 1273, \"text\": \"                        )\\n\"}, {\"record\": 1274, \"line\": 1274, \"text\": \"                    }\\n\"}, {\"record\": 1275, \"line\": 1275, \"text\": \"                }\\n\"}, {\"record\": 1276, \"line\": 1276, \"text\": \"            }\\n\"}, {\"record\": 1277, \"line\": 1277, \"text\": \"        }\\n\"}, {\"record\": 1278, \"line\": 1278, \"text\": \"    }\\n\"}, {\"record\": 1279, \"line\": 1279, \"text\": \"\\n\"}, {\"record\": 1280, \"line\": 1280, \"text\": \"    private fun handleDeepLinkIntent(intent: Intent, navController: NavHostController) {\\n\"}, {\"record\": 1281, \"line\": 1281, \"text\": \"        val uri = intent.data ?: intent.extras?.getString(Intent.EXTRA_TEXT)?.toUri() ?: return\\n\"}, {\"record\": 1282, \"line\": 1282, \"text\": \"        intent.data = null\\n\"}, {\"record\": 1283, \"line\": 1283, \"text\": \"        intent.removeExtra(Intent.EXTRA_TEXT)\\n\"}, {\"record\": 1284, \"line\": 1284, \"text\": \"        val coroutineScope = lifecycle.coroutineScope\\n\"}, {\"record\": 1285, \"line\": 1285, \"text\": \"\\n\"}, {\"record\": 1286, \"line\": 1286, \"text\": \"        val listenCode = uri.getQueryParameter(\\\"code\\\")\\n\"}, {\"record\": 1287, \"line\": 1287, \"text\": \"            ?: uri.getQueryParameter(\\\"room\\\")\\n\"}, {\"record\": 1288, \"line\": 1288, \"text\": \"            ?: uri.pathSegments.getOrNull(1)\\n\"}, {\"record\": 1289, \"line\": 1289, \"text\": \"        val isListenLink = uri.pathSegments.firstOrNull() == \\\"listen\\\" || uri.host?.equals(\\\"listen\\\", ignoreCase = true) == true\\n\"}, {\"record\": 1290, \"line\": 1290, \"text\": \"        if (!listenCode.isNullOrBlank() && isListenLink) {\\n\"}, {\"record\": 1291, \"line\": 1291, \"text\": \"            val username = dataStore.get(ListenTogetherUsernameKey, \\\"\\\").ifBlank { \\\"Guest\\\" }\\n\"}, {\"record\": 1292, \"line\": 1292, \"text\": \"            listenTogetherManager.joinRoom(listenCode, username)\\n\"}, {\"record\": 1293, \"line\": 1293, \"text\": \"            return\\n\"}, {\"record\": 1294, \"line\": 1294, \"text\": \"        }\\n\"}, {\"record\": 1295, \"line\": 1295, \"text\": \"\\n\"}, {\"record\": 1296, \"line\": 1296, \"text\": \"        when (val path = uri.pathSegments.firstOrNull()) {\\n\"}, {\"record\": 1297, \"line\": 1297, \"text\": \"            \\\"playlist\\\" -> uri.getQueryParameter(\\\"list\\\")?.let { playlistId ->\\n\"}, {\"record\": 1298, \"line\": 1298, \"text\": \"                if (playlistId.startsWith(\\\"OLAK5uy_\\\")) {\\n\"}, {\"record\": 1299, \"line\": 1299, \"text\": \"                    coroutineScope.launch(Dispatchers.IO) {\\n\"}, {\"record\": 1300, \"line\": 1300, \"text\": \"                        YouTube.albumSongs(playlistId).onSuccess { songs ->\\n\"}, {\"record\": 1301, \"line\": 1301, \"text\": \"                            songs.firstOrNull()?.album?.id?.let { browseId ->\\n\"}, {\"record\": 1302, \"line\": 1302, \"text\": \"                                withContext(Dispatchers.Main) {\\n\"}, {\"record\": 1303, \"line\": 1303, \"text\": \"                                    navController.navigate(\\\"album/$browseId\\\")\\n\"}, {\"record\": 1304, \"line\": 1304, \"text\": \"                                }\\n\"}, {\"record\": 1305, \"line\": 1305, \"text\": \"                            }\\n\"}, {\"record\": 1306, \"line\": 1306, \"text\": \"                        }.onFailure { reportException(it) }\\n\"}, {\"record\": 1307, \"line\": 1307, \"text\": \"                    }\\n\"}, {\"record\": 1308, \"line\": 1308, \"text\": \"                } else {\\n\"}, {\"record\": 1309, \"line\": 1309, \"text\": \"                    navController.navigate(\\\"online_playlist/$playlistId\\\")\\n\"}, {\"record\": 1310, \"line\": 1310, \"text\": \"                }\\n\"}, {\"record\": 1311, \"line\": 1311, \"text\": \"            }\\n\"}, {\"record\": 1312, \"line\": 1312, \"text\": \"\\n\"}, {\"record\": 1313, \"line\": 1313, \"text\": \"            \\\"browse\\\" -> uri.lastPathSegment?.let { browseId ->\\n\"}, {\"record\": 1314, \"line\": 1314, \"text\": \"                navController.navigate(\\\"album/$browseId\\\")\\n\"}, {\"record\": 1315, \"line\": 1315, \"text\": \"            }\\n\"}, {\"record\": 1316, \"line\": 1316, \"text\": \"\\n\"}, {\"record\": 1317, \"line\": 1317, \"text\": \"            \\\"channel\\\", \\\"c\\\" -> uri.lastPathSegment?.let { artistId ->\\n\"}, {\"record\": 1318, \"line\": 1318, \"text\": \"                navController.navigate(\\\"artist/$artistId\\\")\\n\"}, {\"record\": 1319, \"line\": 1319, \"text\": \"            }\\n\"}, {\"record\": 1320, \"line\": 1320, \"text\": \"\\n\"}, {\"record\": 1321, \"line\": 1321, \"text\": \"            \\\"search\\\" -> {\\n\"}, {\"record\": 1322, \"line\": 1322, \"text\": \"                uri.getQueryParameter(\\\"q\\\")?.let {\\n\"}, {\"record\": 1323, \"line\": 1323, \"text\": \"                    navController.navigate(\\\"search/${URLEncoder.encode(it, \\\"UTF-8\\\")}\\\")\\n\"}, {\"record\": 1324, \"line\": 1324, \"text\": \"                }\\n\"}, {\"record\": 1325, \"line\": 1325, \"text\": \"            }\\n\"}, {\"record\": 1326, \"line\": 1326, \"text\": \"\\n\"}, {\"record\": 1327, \"line\": 1327, \"text\": \"            else -> {\\n\"}, {\"record\": 1328, \"line\": 1328, \"text\": \"                val videoId = when {\\n\"}, {\"record\": 1329, \"line\": 1329, \"text\": \"                    path == \\\"watch\\\" -> uri.getQueryParameter(\\\"v\\\")\\n\"}, {\"record\": 1330, \"line\": 1330, \"text\": \"                    uri.host == \\\"youtu.be\\\" -> uri.pathSegments.firstOrNull()\\n\"}, {\"record\": 1331, \"line\": 1331, \"text\": \"                    else -> null\\n\"}, {\"record\": 1332, \"line\": 1332, \"text\": \"                }\\n\"}, {\"record\": 1333, \"line\": 1333, \"text\": \"\\n\"}, {\"record\": 1334, \"line\": 1334, \"text\": \"                val playlistId = uri.getQueryParameter(\\\"list\\\")\\n\"}, {\"record\": 1335, \"line\": 1335, \"text\": \"\\n\"}, {\"record\": 1336, \"line\": 1336, \"text\": \"                if (videoId != null) {\\n\"}, {\"record\": 1337, \"line\": 1337, \"text\": \"                    coroutineScope.launch(Dispatchers.IO) {\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

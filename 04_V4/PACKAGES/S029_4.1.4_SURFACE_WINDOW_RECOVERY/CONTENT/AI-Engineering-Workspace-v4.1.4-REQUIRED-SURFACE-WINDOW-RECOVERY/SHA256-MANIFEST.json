@@ -1,0 +1,62 @@
+{
+  "APPLY_V4_1_4_REQUIRED_SURFACE_WINDOW_RECOVERY.cmd": {
+    "size_bytes": 526,
+    "sha256": "2EE35A0D55736F2D075071F243B3DC31894E8872C0688420C195BFBD7F73A571"
+  },
+  "EVIDENCE-MANIFEST.json": {
+    "size_bytes": 2026,
+    "sha256": "2B87F54C18BDA243806BA676AC957AC1848D82AE8B080ED8CDA38501C7CA2C2C"
+  },
+  "README.md": {
+    "size_bytes": 1222,
+    "sha256": "053DEFCABE6BC0B6556199A18E4D3A5AEC5A953779F196D122FD3C3F116EF810"
+  },
+  "install_v4_1_4_required_surface_window_recovery.py": {
+    "size_bytes": 13427,
+    "sha256": "3E992683E52C8A48DF6AC8C415027860FCAF7F6D26A80FC5DF106B9EB2866079"
+  },
+  "package_acceptance_test.py": {
+    "size_bytes": 10366,
+    "sha256": "5BD2F1626C9E273DA3679ADB0E3012F9A08368633E515A3B16950E20B9737F36"
+  },
+  "payload/Agent/integrations/ai_collaboration.py": {
+    "size_bytes": 283838,
+    "sha256": "27272A8379241A0F1E5F5A3836324D4819C2093418850D18E09083D5CD2DDE75"
+  },
+  "payload/Agent/workspace_acceptance_test.py": {
+    "size_bytes": 306008,
+    "sha256": "9F590CA40F5A34296D9DCA7429A321D858F5841B663A139BAF96436E8481B14E"
+  },
+  "phase7_required_surface_window_acceptance.py": {
+    "size_bytes": 1022,
+    "sha256": "C2D971DED7FC035970883B7D5B1FB9CA1633D73E17962CFAB550E9EFCF397435"
+  },
+  "validation_sources/Echo-Music/ContentSettings.kt": {
+    "size_bytes": 59755,
+    "sha256": "F5EA091888B36B2F2D6CB4BAB10088F323FBC03A0478C79D1BA3E27AB9F8CE8F"
+  },
+  "validation_sources/Echo-Music/FloatingNavigationToolbar.kt": {
+    "size_bytes": 23048,
+    "sha256": "3531999FBC6987EE7ED1813208F2746104E9DC37647FBF72306860AFC7747B98"
+  },
+  "validation_sources/Echo-Music/MainActivity.kt": {
+    "size_bytes": 71004,
+    "sha256": "CAF88F43A9F3F3AF407C8239094D803D21CE2853B7AFD13CDA92E169B21C8542"
+  },
+  "validation_sources/Echo-Music/PreferenceKeys.kt": {
+    "size_bytes": 30152,
+    "sha256": "E83ADD9EEB20D0D63AC03C583EE35F3E1284003010939E259F5B9B5F58319A3F"
+  },
+  "validation_sources/Echo-Music/Screens.kt": {
+    "size_bytes": 1312,
+    "sha256": "E4DCF8C25F21E77987EC66F29FFDBC6888D2B15056F3DFAC046494D066F8E561"
+  },
+  "validation_sources/investigation_engine.py": {
+    "size_bytes": 41914,
+    "sha256": "9F69BE76263513DAE0E1E0D51D6AB698C496B53FD1E84D2A71E69FCBE4673FEB"
+  },
+  "validation_sources/runtime_evidence.py": {
+    "size_bytes": 13999,
+    "sha256": "4105705A2A8ACDD70EE66D6BC9DA84BFCF74A3B3D8A6C8BFD2BEA6E3BF9AB774"
+  }
+}

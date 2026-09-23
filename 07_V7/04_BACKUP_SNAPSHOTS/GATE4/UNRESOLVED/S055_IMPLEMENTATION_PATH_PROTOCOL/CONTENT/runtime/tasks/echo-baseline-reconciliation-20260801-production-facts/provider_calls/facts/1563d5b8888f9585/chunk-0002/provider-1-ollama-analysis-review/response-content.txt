@@ -1,0 +1,19 @@
+{
+  "facts": [
+    {
+      "claim": "Imports necessary for Compose UI and navigation are present.",
+      "end_record": 134,
+      "start_record": 81
+    },
+    {
+      "claim": "Imports related to media playback and YouTube integration are included.",
+      "end_record": 145,
+      "start_record": 129
+    },
+    {
+      "claim": "Constants for various app features and settings are imported.",
+      "end_record": 160,
+      "start_record": 146
+    }
+  ]
+}

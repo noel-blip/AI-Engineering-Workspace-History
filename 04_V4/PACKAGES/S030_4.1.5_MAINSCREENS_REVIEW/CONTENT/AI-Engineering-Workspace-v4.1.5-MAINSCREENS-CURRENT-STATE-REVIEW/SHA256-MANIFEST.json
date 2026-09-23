@@ -1,0 +1,34 @@
+{
+  "APPLY_V4_1_5_MAINSCREENS_CURRENT_STATE_REVIEW.cmd": {
+    "size_bytes": 526,
+    "sha256": "CD0DAA4ED501BC87C4328A47BAC005466D477DD217DA593DBAF2966D513268BF"
+  },
+  "EVIDENCE-MANIFEST.json": {
+    "size_bytes": 1919,
+    "sha256": "27F6747969456EA7F537C09BD11C7DD2D769A460A5A318B68C4B021FFCB1A7E6"
+  },
+  "README.md": {
+    "size_bytes": 1359,
+    "sha256": "4354AB2D2D84471C530D86CD6F4765D25250F897499F5B36D39E970E91B3B9E8"
+  },
+  "install_v4_1_5_mainscreens_current_state_review.py": {
+    "size_bytes": 13599,
+    "sha256": "B09035C67AE35C7CAF5FC4FFA667AF0033CDB5FD319EDD660224C4EF215A99CA"
+  },
+  "package_acceptance_test.py": {
+    "size_bytes": 5707,
+    "sha256": "1FBE23253963322D0C7B037CD8681FE145CC28DB808BF432CEC5531E922A7E75"
+  },
+  "payload/Agent/engines/code_review_engine.py": {
+    "size_bytes": 54448,
+    "sha256": "0207DD18D90E18465BB5854E9204546A07E62095B6B3C9C1D10AF4501C4FB41D"
+  },
+  "payload/Agent/workspace_acceptance_test.py": {
+    "size_bytes": 309068,
+    "sha256": "0DEAF1A4AAD9849506B92A880A517B5C312F3BA8A7B86135A496BEF3A25903B6"
+  },
+  "phase7_mainscreens_current_state_acceptance.py": {
+    "size_bytes": 1010,
+    "sha256": "6DD62F1DA95D182499C32CB90F7A6EA7AB45892DBD8BB8F588BD4DE0CC969B2A"
+  }
+}

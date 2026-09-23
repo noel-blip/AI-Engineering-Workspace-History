@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 93,
+              "minimum": 81,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 93,
+              "minimum": 81,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":93,\"minimum\":81,\"type\":\"integer\"},\"start_record\":{\"maximum\":93,\"minimum\":81,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"33fbd7a182c49672\", \"relative_path\": \"gradlew.bat\", \"chunk_index\": 2, \"first_record\": 81, \"last_record\": 93, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 81, \"line\": 81, \"text\": \"\\n\"}, {\"record\": 82, \"line\": 82, \"text\": \":fail\\n\"}, {\"record\": 83, \"line\": 83, \"text\": \"rem Set variable GRADLE_EXIT_CONSOLE if you need the _script_ return code instead of\\n\"}, {\"record\": 84, \"line\": 84, \"text\": \"rem the _cmd.exe /c_ return code!\\n\"}, {\"record\": 85, \"line\": 85, \"text\": \"set EXIT_CODE=%ERRORLEVEL%\\n\"}, {\"record\": 86, \"line\": 86, \"text\": \"if %EXIT_CODE% equ 0 set EXIT_CODE=1\\n\"}, {\"record\": 87, \"line\": 87, \"text\": \"if not \\\"\\\"==\\\"%GRADLE_EXIT_CONSOLE%\\\" exit %EXIT_CODE%\\n\"}, {\"record\": 88, \"line\": 88, \"text\": \"exit /b %EXIT_CODE%\\n\"}, {\"record\": 89, \"line\": 89, \"text\": \"\\n\"}, {\"record\": 90, \"line\": 90, \"text\": \":mainEnd\\n\"}, {\"record\": 91, \"line\": 91, \"text\": \"if \\\"%OS%\\\"==\\\"Windows_NT\\\" endlocal\\n\"}, {\"record\": 92, \"line\": 92, \"text\": \"\\n\"}, {\"record\": 93, \"line\": 93, \"text\": \":omega\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

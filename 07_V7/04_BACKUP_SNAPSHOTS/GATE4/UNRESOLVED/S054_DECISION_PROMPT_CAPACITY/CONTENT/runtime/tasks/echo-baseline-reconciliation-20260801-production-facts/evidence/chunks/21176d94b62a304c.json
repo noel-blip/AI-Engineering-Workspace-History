@@ -1,0 +1,1588 @@
+{
+  "chunks": [
+    {
+      "byte_count": 2544,
+      "chunk_index": 1,
+      "file_key": "21176d94b62a304c",
+      "first_record": 1,
+      "last_record": 80,
+      "records": [
+        {
+          "exact_sha256": "779c8477994b2d81b15d5bb3e05e659aa8e0d5bb673dd51167f10a0599816208",
+          "line_number": 1,
+          "record_number": 1,
+          "text": "# Echo Music - Project State\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 2,
+          "record_number": 2,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "f19cb38c1a73b40af64157e51f6f9b12ba291dbb52783efefdfccb035191fa45",
+          "line_number": 3,
+          "record_number": 3,
+          "text": "**Last Updated:** 2026-07-13\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 4,
+          "record_number": 4,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "ac303881c748767eb21a7e815000e56a8e34320ed70f8c1214b643a50d1e26a8",
+          "line_number": 5,
+          "record_number": 5,
+          "text": "**Current Blocker:** None for local artwork. Embedded local artwork is fixed and runtime-verified; Dolby Atmos / EAC3 / EAC3-JOC validation is next.\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 6,
+          "record_number": 6,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "c9c78478c97187befdf0f3adb7badc50183cd029bcea359be766ddca0d5080fe",
+          "line_number": 7,
+          "record_number": 7,
+          "text": "---\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 8,
+          "record_number": 8,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "9f02c43fee87bcb761aa511e82bdb319fa6033ef97b894cb564c33ee280d7b06",
+          "line_number": 9,
+          "record_number": 9,
+          "text": "# Mission\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 10,
+          "record_number": 10,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "7c227bb133e40f10cb050907cf2c6f4f46b2c53688a89d4d85622c7a43c4ec13",
+          "line_number": 11,
+          "record_number": 11,
+          "text": "Build the best-sounding offline Android music player with Spotify-level polish while remaining completely offline, private, fast, stable, and optimized for audiophile listening.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 12,
+          "record_number": 12,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "c9c78478c97187befdf0f3adb7badc50183cd029bcea359be766ddca0d5080fe",
+          "line_number": 13,
+          "record_number": 13,
+          "text": "---\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 14,
+          "record_number": 14,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "27928dc7284b3c547dec853b5cd7c5555b90ce852a3ce5570cd3fcb6b9ea832b",
+          "line_number": 15,
+          "record_number": 15,
+          "text": "# Overall Progress\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 16,
+          "record_number": 16,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "715dbe99b26f0ec357807fc32f655bf523769aefa749d49427888166e694a698",
+          "line_number": 17,
+          "record_number": 17,
+          "text": "## Current Development Phase\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 18,
+          "record_number": 18,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "a03feaf8cf75586e630dd375918a16bedab71da5b22214e0299f65c7fbd5bed8",
+          "line_number": 19,
+          "record_number": 19,
+          "text": "**Phase 7 – Dolby Atmos Validation**\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 20,
+          "record_number": 20,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "858c9dfe2c306deef4485f150c6086cc9a5d574ece2feb018ad4895559fae607",
+          "line_number": 21,
+          "record_number": 21,
+          "text": "### Roadmap\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 22,
+          "record_number": 22,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "c40db7008dcc731fdcee15ad8a49e6a3e35efd4f19b153fbdf225df8551d3310",
+          "line_number": 23,
+          "record_number": 23,
+          "text": "* ✅ Phase 1 – Project Setup\r\n"
+        },
+        {
+          "exact_sha256": "48fd31c8707f588ae5741d4bb55886d5350ee917f7ea5fdac8d3d0fdbb74eefe",
+          "line_number": 24,
+          "record_number": 24,
+          "text": "* ✅ Phase 2 – Echo Music Customization\r\n"
+        },
+        {
+          "exact_sha256": "2f9d308c6a60165f1b305110018dfc51415969d93422e91cfa7e31a3b882aef0",
+          "line_number": 25,
+          "record_number": 25,
+          "text": "* ✅ Phase 3 – Runtime Instrumentation\r\n"
+        },
+        {
+          "exact_sha256": "e60113bb6ab48f5b6a67dc5e0fbdf6d57cade0dfd4a9afea681e031c1864c5e5",
+          "line_number": 26,
+          "record_number": 26,
+          "text": "* ✅ Phase 4 – Build & Deployment Stabilization\r\n"
+        },
+        {
+          "exact_sha256": "c793f85090d881453ac6db70c438422c59151c76e9c98ee59151e0eb1d9bb4dd",
+          "line_number": 27,
+          "record_number": 27,
+          "text": "* ✅ Phase 5 – Album Artwork Investigation\n"
+        },
+        {
+          "exact_sha256": "e86e942a9aeca18752dcad14d1f9699e99fbb5fa0b5268e7d4d583feca3f7b41",
+          "line_number": 28,
+          "record_number": 28,
+          "text": "* ✅ Phase 6 – Album Artwork Fix\n"
+        },
+        {
+          "exact_sha256": "d1bfba1793bf89fdae14b5bd52ad7542cf74c520312ad4dd14c5902104607ccb",
+          "line_number": 29,
+          "record_number": 29,
+          "text": "* 🔄 Phase 7 – Dolby Atmos Validation (Current)\n"
+        },
+        {
+          "exact_sha256": "6d963764da2f1bd383600114c9d3809a0be0674f4fdd11fe40e3f19df330c6bb",
+          "line_number": 30,
+          "record_number": 30,
+          "text": "* ⏳ Phase 8 – Audio Quality Improvements\r\n"
+        },
+        {
+          "exact_sha256": "4cf45b7d94b492db3ead0d45c4e3fcad28391ad86a82ebeaeb688c2e40d042d6",
+          "line_number": 31,
+          "record_number": 31,
+          "text": "* ⏳ Phase 9 – UI Polish\r\n"
+        },
+        {
+          "exact_sha256": "c2227c1094a5e5fa95e40311d570e03deb1b8a95f73ec979915ebf52f7cf73cb",
+          "line_number": 32,
+          "record_number": 32,
+          "text": "* ⏳ Phase 10 – Feature Completion\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 33,
+          "record_number": 33,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "c9c78478c97187befdf0f3adb7badc50183cd029bcea359be766ddca0d5080fe",
+          "line_number": 34,
+          "record_number": 34,
+          "text": "---\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 35,
+          "record_number": 35,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "b4967a7d112afbb38ca595ecd022909d4875e3c1d7d9309084be075c287d0ba2",
+          "line_number": 36,
+          "record_number": 36,
+          "text": "# Current Project Status\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 37,
+          "record_number": 37,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "64b2cf831f7bcada749dc014a6c75cb37caf9e9fdd4de2eb6878972f3dedb284",
+          "line_number": 38,
+          "record_number": 38,
+          "text": "## Build\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 39,
+          "record_number": 39,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "e463c77f36e643d7948691ee5edbb823b79ef611e09ed3cc658b8165f6444752",
+          "line_number": 40,
+          "record_number": 40,
+          "text": "✅ `assembleArm64FossDebug` BUILD SUCCESSFUL\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 41,
+          "record_number": 41,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "d8f1afa43b3c180dcfd95660570738b23ebf680d2b9db389eb98c1f17c31165b",
+          "line_number": 42,
+          "record_number": 42,
+          "text": "## APK\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 43,
+          "record_number": 43,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "eca33f1e8f16431c776685d22f31ab67118cc1a59d51e34a454375a8d505e55f",
+          "line_number": 44,
+          "record_number": 44,
+          "text": "✅ Diagnostics-free APK installed on Poco X6 Pro\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 45,
+          "record_number": 45,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "ccb22221fb59d44a9e82c45c7328276d9c89423f0c40c22fe0ef7fa26c985cf4",
+          "line_number": 46,
+          "record_number": 46,
+          "text": "SHA-256: `4A75D24154382052D6876A333B301663534DBC2612A7911170FE4DE331D47276`\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 47,
+          "record_number": 47,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "443649c69eadd66db87451e987aea242209735c3bf12bcd838109d7779c2a85a",
+          "line_number": 48,
+          "record_number": 48,
+          "text": "## Playback\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 49,
+          "record_number": 49,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "7302c0fea73e02bc7420467f9242309df580e68d241e588a9e0155b60da0b7fd",
+          "line_number": 50,
+          "record_number": 50,
+          "text": "✅ Local FLAC playback reached MediaSession `PLAYING` with `error=null`\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 51,
+          "record_number": 51,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "7f13a9b7dfd97ddc22ce67883a03ebbf84fa4d9cf6bb0f59ebc2b15a0f599d88",
+          "line_number": 52,
+          "record_number": 52,
+          "text": "## Artwork\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 53,
+          "record_number": 53,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "b2cf7732b1424d661bf92c9b4817515e518650989b3a0b6ff5aebdfafd320649",
+          "line_number": 54,
+          "record_number": 54,
+          "text": "✅ Embedded local artwork verified in local-song rows, album pages, mini player, full player, and the lyrics view\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 55,
+          "record_number": 55,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "34aa603e2f862553e4b903cbc78232b113913029775c576d3a984be1637fd49c",
+          "line_number": 56,
+          "record_number": 56,
+          "text": "✅ Artwork remained visible after a cold app restart\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 57,
+          "record_number": 57,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "89c273f07f755048ff1338a0b1d61508db478356a564070be00db0ee37d767b9",
+          "line_number": 58,
+          "record_number": 58,
+          "text": "## Application Stability\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 59,
+          "record_number": 59,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "494f9cf1d5c15046acab2f5ec1064266c7a416584f1e612c9f9d826033f72912",
+          "line_number": 60,
+          "record_number": 60,
+          "text": "✅ No artwork-related crash, ANR, or Coil error in the final verification run\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 61,
+          "record_number": 61,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "c66c062ed54687c94c23c93084fe7ce17c08e0923e8b68a9d98df2231f461dfe",
+          "line_number": 62,
+          "record_number": 62,
+          "text": "## Known Unrelated Issue\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 63,
+          "record_number": 63,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "79bcb6d05934d65c7b76a14090f19da76a61649bc0c2ecf13709ad890dac7b09",
+          "line_number": 64,
+          "record_number": 64,
+          "text": "⚠ Disabling Collector Mode live while the Content settings route is open can trigger a pre-existing `MainActivity.kt:619` null-route crash. The preference persists, the app recovers after relaunch, and the original enabled state was restored. The artwork change does not touch this navigation code.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 65,
+          "record_number": 65,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+          "line_number": 66,
+          "record_number": 66,
+          "text": "---\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 67,
+          "record_number": 67,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "e4e4894f05fd77ddb8a20b4f4cd2f50b965f597cc8d8eb96925257540fa08f82",
+          "line_number": 68,
+          "record_number": 68,
+          "text": "# Artwork Resolution\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 69,
+          "record_number": 69,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9f531594768a9e96ae103afe5b8a4a7db9b98e0107880422d8101a423f6c93b4",
+          "line_number": 70,
+          "record_number": 70,
+          "text": "## Root Cause\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 71,
+          "record_number": 71,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9537d05e62b5251a605a3e21f8fdb334cf3f60abf6fe9d4065c7acaa43f68912",
+          "line_number": 72,
+          "record_number": 72,
+          "text": "The scanner, database entity, MediaItem, and composable preserved the same `content://media/.../audio/media/{id}` URI. Coil 3 mapped that URI to `coil3.Uri`; its normal content fetcher opened the entire FLAC/MP3 stream, and `StaticImageDecoder` attempted to decode the audio bytes as an image. Android failed with `ImageDecoder$DecodeException: unimplemented`.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 73,
+          "record_number": 73,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "73aa0db9e6ed57f3af5105593a69f2261514ef71c91af2d3708ccc656afbb8ef",
+          "line_number": 74,
+          "record_number": 74,
+          "text": "`MediaDataSourceFetcher.Factory` did not fix this because it accepts `android.media.MediaDataSource`, not a String/URI request, and the video decoder only handles `video/*` MIME types.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 75,
+          "record_number": 75,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "20882f6d90286d908e5808d9db846cc41aa616825fb62ed9b10a8e31b4736a6a",
+          "line_number": 76,
+          "record_number": 76,
+          "text": "## Permanent Files Modified\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 77,
+          "record_number": 77,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "a3c1a2ffd4d263c69409e38214d0aea17c457e9241e61b30273dbded64911acd",
+          "line_number": 78,
+          "record_number": 78,
+          "text": "* `App.kt`\n"
+        },
+        {
+          "exact_sha256": "e6c06aa8134b7be018581e252b38fba0c2b9c3a671cdb17c0932d95ab00ce7e2",
+          "line_number": 79,
+          "record_number": 79,
+          "text": "* `EmbeddedArtworkFetcher.kt`\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 80,
+          "record_number": 80,
+          "text": "\n"
+        }
+      ],
+      "relative_path": "PROJECT_STATE.md"
+    },
+    {
+      "byte_count": 2619,
+      "chunk_index": 2,
+      "file_key": "21176d94b62a304c",
+      "first_record": 81,
+      "last_record": 160,
+      "records": [
+        {
+          "exact_sha256": "d4aaf982559b0432b8c2a2da35460bfc0a00253533edeab30aaa24acdebd8a8b",
+          "line_number": 81,
+          "record_number": 81,
+          "text": "## Fix\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 82,
+          "record_number": 82,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "03ad6817ed95a59a30519d65c567eb77a1dde49fae162cbccfdea3aacfd99acb",
+          "line_number": 83,
+          "record_number": 83,
+          "text": "Registered a narrowly scoped Coil fetcher for MediaStore audio-item URIs. It uses `MediaMetadataRetriever.embeddedPicture` to supply the embedded image bytes, returns `null` when no artwork is available so Coil can retain its normal fallback behavior, propagates cancellation, and always releases the retriever.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 84,
+          "record_number": 84,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "745b5e21c212d35ae349bc41d0e78242bceb2dc2c019d9b992553be3f8b5d274",
+          "line_number": 85,
+          "record_number": 85,
+          "text": "## Runtime Evidence\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 86,
+          "record_number": 86,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "67143e59bdb997fe6d63a7d20fad99c6aa4ecae6b0de8c92ecaa0821dbcfc1ce",
+          "line_number": 87,
+          "record_number": 87,
+          "text": "✅ MediaStore returned valid artwork for the affected files.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 88,
+          "record_number": 88,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "476ccac73ff5ea58e66e92c99ada4a34b0212a4216269f14bf24a4e1c742be27",
+          "line_number": 89,
+          "record_number": 89,
+          "text": "✅ Diagnostics proved the URI was unchanged through scanner → SongEntity → MediaItem → ThumbnailImage → Coil request.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 90,
+          "record_number": 90,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "d76278a927af696dafc44b6ebed19e936ad5a4335900e14bb5c65f93fd5c669c",
+          "line_number": 91,
+          "record_number": 91,
+          "text": "✅ Baseline Coil failure was captured with its full exception chain.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 92,
+          "record_number": 92,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "cb2e7a4ce5b442283b56914f3ae7e2c8584299dd1c5cc67912d5e6e7bfb4e22b",
+          "line_number": 93,
+          "record_number": 93,
+          "text": "✅ The fixed request completed successfully for affected local FLAC files.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 94,
+          "record_number": 94,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "4b7aa1c81f23cb5974b9cb64a5eaee3b2dc9a7a1ed8ea448ba23d971bb2636aa",
+          "line_number": 95,
+          "record_number": 95,
+          "text": "✅ Local-song list, album page, mini player, full player, restart, FLAC playback, synchronized lyrics, Collector Mode, online Home, and anonymous online search were exercised on-device.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 96,
+          "record_number": 96,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "5669e6025fe2171aaa00831a91195bdab8ff981b9c4b493fc1379140a59d7681",
+          "line_number": 97,
+          "record_number": 97,
+          "text": "## Temporary Diagnostics\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 98,
+          "record_number": 98,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "24d9c923472d01e270187444e53c448d08e18c7db8f03b71d777c0332c380706",
+          "line_number": 99,
+          "record_number": 99,
+          "text": "Focused `EchoArtworkDiag` logging was added during investigation and removed after verification. The scanner, MediaItem mapping, and Thumbnail diagnostic files now match their pre-investigation Git versions exactly.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 100,
+          "record_number": 100,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+          "line_number": 101,
+          "record_number": 101,
+          "text": "---\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 102,
+          "record_number": 102,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "fbc545d97bde75009be7f2256fb2ac68aa0d4cbc8939b205ba857210ba5ef4b3",
+          "line_number": 103,
+          "record_number": 103,
+          "text": "# Remaining Risks\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 104,
+          "record_number": 104,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "5e8d15bd9608773a1020a970932ee982db5766cea7794b35f4369b41874fa571",
+          "line_number": 105,
+          "record_number": 105,
+          "text": "* `MediaMetadataRetriever` embedded-art support can vary across Android vendors and uncommon codecs; the fix was runtime-tested on the connected Android 16 Poco device with the affected local library.\n"
+        },
+        {
+          "exact_sha256": "552cc4bb3723bebd9f66f765ef1fac8115b3d180f80fa443a87bf96087ad1a6c",
+          "line_number": 106,
+          "record_number": 106,
+          "text": "* Dolby Atmos / EAC3 / EAC3-JOC behavior was not changed or validated by this artwork task.\n"
+        },
+        {
+          "exact_sha256": "c31de1e88ef696e3130468db508c636779576a0938037ac7078838f34b4fcc92",
+          "line_number": 107,
+          "record_number": 107,
+          "text": "* The separate live Collector Mode disable crash should be handled as a focused navigation task.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 108,
+          "record_number": 108,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090",
+          "line_number": 109,
+          "record_number": 109,
+          "text": "---\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 110,
+          "record_number": 110,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "85a12b5c22f6658a4fdffeb7cd296fe119a2c33336cd478e5a6b6a5cba0b6851",
+          "line_number": 111,
+          "record_number": 111,
+          "text": "# Current Objective\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 112,
+          "record_number": 112,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "b0330dbdd427329d3be7901833f89b3cdbb344f497fed9b05d511163df8e6987",
+          "line_number": 113,
+          "record_number": 113,
+          "text": "1. Begin Dolby Atmos / EAC3 / EAC3-JOC runtime validation without disturbing the verified artwork pipeline.\n"
+        },
+        {
+          "exact_sha256": "629b199e4b863a1be4a02b7454552c4e3f2f69eba0b960004501b349c91e5fb4",
+          "line_number": 114,
+          "record_number": 114,
+          "text": "2. Investigate the separate live Collector Mode disable crash as an isolated navigation issue.\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 115,
+          "record_number": 115,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "c9c78478c97187befdf0f3adb7badc50183cd029bcea359be766ddca0d5080fe",
+          "line_number": 116,
+          "record_number": 116,
+          "text": "---\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 117,
+          "record_number": 117,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "3ed591eb92e4f3320b3984471b41d9cf69be0d145b2c615418d4d33e83f76796",
+          "line_number": 118,
+          "record_number": 118,
+          "text": "# Standard Investigation Workflow\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 119,
+          "record_number": 119,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "27a614d752b1e67f161d9ed03f0a310d9c8a6f95f8a80d26b6b79bb22471ccc4",
+          "line_number": 120,
+          "record_number": 120,
+          "text": "1. Investigate one file.\r\n"
+        },
+        {
+          "exact_sha256": "f59bdc82ec7b4eb8c27e9878e9ce657b554021daaa893804dc185b8faaea252a",
+          "line_number": 121,
+          "record_number": 121,
+          "text": "2. Reach a conclusion.\r\n"
+        },
+        {
+          "exact_sha256": "551f9dd2df594131f79fff24ac1039c76fbf76640a32eed25dcc6d993ab419e1",
+          "line_number": 122,
+          "record_number": 122,
+          "text": "3. Modify only if necessary.\r\n"
+        },
+        {
+          "exact_sha256": "9bc8016a567f083225c884ede11a2a8e0c4da53215a3fdb9954941c7c9bf737b",
+          "line_number": 123,
+          "record_number": 123,
+          "text": "4. Build the project.\r\n"
+        },
+        {
+          "exact_sha256": "426f175c3dd5422715811057fde36ac9d3a020cdc5fa6bb44208f4bd16186b04",
+          "line_number": 124,
+          "record_number": 124,
+          "text": "5. Install APK.\r\n"
+        },
+        {
+          "exact_sha256": "25c4eed761c4af2811d1ed757fe11e9efdacbc1a31cb23c18007f06605428f1f",
+          "line_number": 125,
+          "record_number": 125,
+          "text": "6. Test on device.\r\n"
+        },
+        {
+          "exact_sha256": "1933852a4d711c8cfb1e8743b32c4abe282156222114e2997de7ee3f647c50a0",
+          "line_number": 126,
+          "record_number": 126,
+          "text": "7. Capture logs.\r\n"
+        },
+        {
+          "exact_sha256": "fd9b62f802e6582cd2a134a6247702f40578782e81c8c609a9de8e8fc740822b",
+          "line_number": 127,
+          "record_number": 127,
+          "text": "8. Continue to the next file.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 128,
+          "record_number": 128,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "52692bf6d985e31d5ceac4661931ea9d4daf229d87447878520b5cf8a1526f97",
+          "line_number": 129,
+          "record_number": 129,
+          "text": "Never perform random code modifications.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 130,
+          "record_number": 130,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "75750b80604c473e3df3a0fe657191ba91d6e31062d3dd224674ca13f527d30d",
+          "line_number": 131,
+          "record_number": 131,
+          "text": "Never refactor unrelated code.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 132,
+          "record_number": 132,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "b6991f24f6dd28bf5b981c460457e75ed464eca54ce93a33b77c967728dbf7fd",
+          "line_number": 133,
+          "record_number": 133,
+          "text": "Never restart investigation without evidence.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 134,
+          "record_number": 134,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "c9c78478c97187befdf0f3adb7badc50183cd029bcea359be766ddca0d5080fe",
+          "line_number": 135,
+          "record_number": 135,
+          "text": "---\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 136,
+          "record_number": 136,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "7535adf7a347a6dc2af36b21f4872d9b863b1c90b1774b3556f5997c373f4e27",
+          "line_number": 137,
+          "record_number": 137,
+          "text": "# Build Commands\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 138,
+          "record_number": 138,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "abd08967a5221464c1560ccf1dc79d2229ea2c9c409a23c0e48996f8b512acf1",
+          "line_number": 139,
+          "record_number": 139,
+          "text": "## Build\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 140,
+          "record_number": 140,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "650e6bdb96082693aff79261c16c4fdbd89720f971420d2df412f187daae15e5",
+          "line_number": 141,
+          "record_number": 141,
+          "text": "gradlew.bat assembleArm64FossDebug\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 142,
+          "record_number": 142,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "d8ff6716b7ea59894da1524b6d34995fc037ff7723d2155051b090842b718e98",
+          "line_number": 143,
+          "record_number": 143,
+          "text": "## Install\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 144,
+          "record_number": 144,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "5cf817958fc0a57ae33932c8eda6053b09c69e41b43686cfb1001880d1e92278",
+          "line_number": 145,
+          "record_number": 145,
+          "text": "adb install -r app\\build\\outputs\\apk\\arm64Foss\\debug\\app-arm64-foss-debug.apk\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 146,
+          "record_number": 146,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "c9c78478c97187befdf0f3adb7badc50183cd029bcea359be766ddca0d5080fe",
+          "line_number": 147,
+          "record_number": 147,
+          "text": "---\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 148,
+          "record_number": 148,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "6d6c05f7c89dd62909df0722140d3d5e179e599620dba8efd2e0b413e44c5916",
+          "line_number": 149,
+          "record_number": 149,
+          "text": "# Artwork Success Criteria\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 150,
+          "record_number": 150,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "a34473e1e6aba9c4c6d5e432ae40bb95b97c50e10357c5b070a51c3c9e70ca39",
+          "line_number": 151,
+          "record_number": 151,
+          "text": "Completed on 2026-07-13:\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 152,
+          "record_number": 152,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "1fd739a905e520870079e1ff6f30701c80dd74c2f1d71a2ec6b8a33f004a7131",
+          "line_number": 153,
+          "record_number": 153,
+          "text": "* ✅ Album artwork loads correctly.\n"
+        },
+        {
+          "exact_sha256": "d9a07ea7a4fba3ed962f943e1917dca1bdc00e23d517e05557911095f0cc7d9e",
+          "line_number": 154,
+          "record_number": 154,
+          "text": "* ✅ No artwork Coil runtime exception remains on the tested device/library.\n"
+        },
+        {
+          "exact_sha256": "c82f012a388a9d3e88996af480eae64450cf70a67132628ccaa7210b2054dfee",
+          "line_number": 155,
+          "record_number": 155,
+          "text": "* ✅ Runtime evidence confirms successful artwork loading.\n"
+        },
+        {
+          "exact_sha256": "af07e0e3933815ec0ee6d9d4892941602644d1ec2677471e93c5eda0a7113018",
+          "line_number": 156,
+          "record_number": 156,
+          "text": "* ✅ Temporary debugging has been removed.\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 157,
+          "record_number": 157,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "c9c78478c97187befdf0f3adb7badc50183cd029bcea359be766ddca0d5080fe",
+          "line_number": 158,
+          "record_number": 158,
+          "text": "---\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 159,
+          "record_number": 159,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "4265f482739ab572ac0dc90d08abc710cf1a40fc58b03dd44c10182b39560d53",
+          "line_number": 160,
+          "record_number": 160,
+          "text": "# Long-Term Priority (DO NOT CHANGE)\r\n"
+        }
+      ],
+      "relative_path": "PROJECT_STATE.md"
+    },
+    {
+      "byte_count": 1632,
+      "chunk_index": 3,
+      "file_key": "21176d94b62a304c",
+      "first_record": 161,
+      "last_record": 240,
+      "records": [
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 161,
+          "record_number": 161,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "ac91b5e1966e820af33a09acff78673cfbeadaeb703f0b0565e8d38f68fa8549",
+          "line_number": 162,
+          "record_number": 162,
+          "text": "## Priority 1 — Audio Quality\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 163,
+          "record_number": 163,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "7a5aeb0bce77fa2092ea866c8a5ff48fe790a091a6e1702fa11feb1659add888",
+          "line_number": 164,
+          "record_number": 164,
+          "text": "Primary Goal:\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 165,
+          "record_number": 165,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "dc8fd864788e3205b582c8c76ad1fe2fc97f4ba001237a6e2baa004e5d2f60ea",
+          "line_number": 166,
+          "record_number": 166,
+          "text": "Preserve Dolby Atmos compatibility without bypassing or degrading Poco Dolby processing.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 167,
+          "record_number": 167,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "be2421c26ea67447cc07422e67ca0492e9fe9619d64333f57a9d12ea350eb77f",
+          "line_number": 168,
+          "record_number": 168,
+          "text": "Future Audio Goals:\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 169,
+          "record_number": 169,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "cc17868d3d93bbbb1754a2ebae9f1ed4c5acf0362af90d2157502ff08dae1995",
+          "line_number": 170,
+          "record_number": 170,
+          "text": "* Dolby Atmos preservation\r\n"
+        },
+        {
+          "exact_sha256": "a938d99ec6dc9e8a1408427465df5e1c1fffaed90f65573d0d8ed1b950b19404",
+          "line_number": 171,
+          "record_number": 171,
+          "text": "* Hi-Res playback\r\n"
+        },
+        {
+          "exact_sha256": "ab52dca69931ba194c3a0403f79e557f7dc1be79fcb07fcf174dbab83dad165e",
+          "line_number": 172,
+          "record_number": 172,
+          "text": "* Gapless playback\r\n"
+        },
+        {
+          "exact_sha256": "172f9f5c083d6d2d9b093cc06b5bdab9019d45d4036956f9b3778aae9db633bf",
+          "line_number": 173,
+          "record_number": 173,
+          "text": "* ReplayGain\r\n"
+        },
+        {
+          "exact_sha256": "60fe61a5077ccb8943e81490b5e43ad1219e80cc032a7bf4b14ddbca63ba1d3d",
+          "line_number": 174,
+          "record_number": 174,
+          "text": "* Crossfade\r\n"
+        },
+        {
+          "exact_sha256": "923677a96f38aa1b90966aa641402bdf4983bc6abdc1bfb58e203586f949d4e3",
+          "line_number": 175,
+          "record_number": 175,
+          "text": "* Fade In / Out\r\n"
+        },
+        {
+          "exact_sha256": "0099377acae717eb286f7ef4491a5f5d5016bdc58f3c4c0cf539ea2b3fab656c",
+          "line_number": 176,
+          "record_number": 176,
+          "text": "* Playback Speed\r\n"
+        },
+        {
+          "exact_sha256": "ea79dc5907f8ea73f1b6c26ee17f07c7bc81f089d46f2686de201fb7988f7f05",
+          "line_number": 177,
+          "record_number": 177,
+          "text": "* Sample Rate Display\r\n"
+        },
+        {
+          "exact_sha256": "78f9f72820559f0e034b5750053613cc4541e0dfb25d9ad51fae6475c473cc2c",
+          "line_number": 178,
+          "record_number": 178,
+          "text": "* Bit Depth Display\r\n"
+        },
+        {
+          "exact_sha256": "36fdcbe36740477bd3b0f88fe0ec0780084e1f0f3fcbf508da2de2ee09f4984f",
+          "line_number": 179,
+          "record_number": 179,
+          "text": "* Codec Information\r\n"
+        },
+        {
+          "exact_sha256": "3c576d69e8b4ef36e9984300d479132e399204dc79ccc4c329b4306f4ae72559",
+          "line_number": 180,
+          "record_number": 180,
+          "text": "* Audio Statistics\r\n"
+        },
+        {
+          "exact_sha256": "f9a2e69ae3e88be5708e6589d2aff74a0b3912ac6e0787351d9f9c97ba88e849",
+          "line_number": 181,
+          "record_number": 181,
+          "text": "* Equalizer\r\n"
+        },
+        {
+          "exact_sha256": "8f26b67ad6bc06c3333784ac6ae04e6ae24ba98490656aa96376ff34fdf98579",
+          "line_number": 182,
+          "record_number": 182,
+          "text": "* Preamp\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 183,
+          "record_number": 183,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "c9c78478c97187befdf0f3adb7badc50183cd029bcea359be766ddca0d5080fe",
+          "line_number": 184,
+          "record_number": 184,
+          "text": "---\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 185,
+          "record_number": 185,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "87098ad303540b9af46755d671e4ecc3cf8b0b05afe1eb9ff51e0e7305a4a25e",
+          "line_number": 186,
+          "record_number": 186,
+          "text": "## Priority 2 — Stability\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 187,
+          "record_number": 187,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "89f8839b45c5ce3a9ab17d429c2906e5f92352d942fc040761a74da732697c77",
+          "line_number": 188,
+          "record_number": 188,
+          "text": "No crashes.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 189,
+          "record_number": 189,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "03722ff6bb4b16d61d7f3fd79e6da39d501f865234a9890a9b644bcec0890409",
+          "line_number": 190,
+          "record_number": 190,
+          "text": "No ANRs.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 191,
+          "record_number": 191,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "cb00306961b47d8a1d9f326013e2f9139a6b6a3fd547f0fa329cd482635e05c9",
+          "line_number": 192,
+          "record_number": 192,
+          "text": "Reliable scanning.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 193,
+          "record_number": 193,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "99086e0ecb69094200ba8b8e839e37b027dd94af93866eef6aaeeb96842382c3",
+          "line_number": 194,
+          "record_number": 194,
+          "text": "Reliable playback.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 195,
+          "record_number": 195,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "1f7884d03885a64abc27a528a5ccb0636a39ccbddb40a2529a68c1a44039bb5e",
+          "line_number": 196,
+          "record_number": 196,
+          "text": "Reliable artwork.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 197,
+          "record_number": 197,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "c9c78478c97187befdf0f3adb7badc50183cd029bcea359be766ddca0d5080fe",
+          "line_number": 198,
+          "record_number": 198,
+          "text": "---\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 199,
+          "record_number": 199,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "26e9274689b463628571d50c6382af13bb4ec06fa0aa60e668910b52a80b6b77",
+          "line_number": 200,
+          "record_number": 200,
+          "text": "## Priority 3 — Performance\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 201,
+          "record_number": 201,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "b1b111caac34dd8214e4592f746faeddb23d18a4a7d8dd7704ed637637fe8599",
+          "line_number": 202,
+          "record_number": 202,
+          "text": "Fast startup.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 203,
+          "record_number": 203,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "152b4a9d97169c1fb5fe36ff6cfaa828ccc34736dda8df2e09b0a22b5ef173bb",
+          "line_number": 204,
+          "record_number": 204,
+          "text": "Smooth scrolling.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 205,
+          "record_number": 205,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "dce75c17ec044501f3063262c2e50fa59a142f7277be72a5a770a1718c5183e1",
+          "line_number": 206,
+          "record_number": 206,
+          "text": "Low RAM usage.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 207,
+          "record_number": 207,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "7ad847a2c0c31a28718f67b335b7a53397ba1ecfcee4a0a4baa3f2d8591cfff4",
+          "line_number": 208,
+          "record_number": 208,
+          "text": "Efficient artwork caching.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 209,
+          "record_number": 209,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "c9c78478c97187befdf0f3adb7badc50183cd029bcea359be766ddca0d5080fe",
+          "line_number": 210,
+          "record_number": 210,
+          "text": "---\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 211,
+          "record_number": 211,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "a2500bdfbe246dd54c66b23cf04c63ce6e55f3944765770263511b17d9ffb1e3",
+          "line_number": 212,
+          "record_number": 212,
+          "text": "## Priority 4 — Beautiful UI\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 213,
+          "record_number": 213,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "29cc7c95277ba0f34967422e42de7b7bf7a18b0f9485dd5c9d7786441c3493d2",
+          "line_number": 214,
+          "record_number": 214,
+          "text": "Material You.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 215,
+          "record_number": 215,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "f4d3b85e872a18477b5589f68235db22a79b87a4d0be42d8a5049642eb027297",
+          "line_number": 216,
+          "record_number": 216,
+          "text": "Modern animations.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 217,
+          "record_number": 217,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "bcff704183b023c0baf0393e30bcfb595e99a3cb9f3f288e7a70b24b4c6e74a0",
+          "line_number": 218,
+          "record_number": 218,
+          "text": "Responsive layouts.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 219,
+          "record_number": 219,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "913f37dbc3b74c156db08d2831c2d96fabb0dd32b23da53ca5f49c5101608400",
+          "line_number": 220,
+          "record_number": 220,
+          "text": "Large artwork.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 221,
+          "record_number": 221,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "9ce69f727861a7a696b691de2586789b1d12b18a48b7dcc8a29df25c7901c13a",
+          "line_number": 222,
+          "record_number": 222,
+          "text": "Blur effects.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 223,
+          "record_number": 223,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "c9c78478c97187befdf0f3adb7badc50183cd029bcea359be766ddca0d5080fe",
+          "line_number": 224,
+          "record_number": 224,
+          "text": "---\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 225,
+          "record_number": 225,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "398bedf59ea5465a72337fb55796811343a8f27ca4b9386fd3392a637c2f1fd6",
+          "line_number": 226,
+          "record_number": 226,
+          "text": "# Important Reminder\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 227,
+          "record_number": 227,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "8356712a193ba31b518a65121159eb0867276fa5d560eb21d035b2495adf0ada",
+          "line_number": 228,
+          "record_number": 228,
+          "text": "The primary identity of Echo Music is **Audio Quality**.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 229,
+          "record_number": 229,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "393a5336a11bd05ef08bc165913605f54e7a8567f34e8ae7a5c98b0d6994e5aa",
+          "line_number": 230,
+          "record_number": 230,
+          "text": "Album artwork is no longer the current blocker.\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 231,
+          "record_number": 231,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "ba20dc0f7f87bb94aeaba310ab71c87efb8348e56c4151303905a805bb497eb4",
+          "line_number": 232,
+          "record_number": 232,
+          "text": "Dolby Atmos development begins immediately after the artwork pipeline becomes fully stable.\r\n"
+        },
+        {
+          "exact_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+          "line_number": 233,
+          "record_number": 233,
+          "text": "\r\n"
+        },
+        {
+          "exact_sha256": "a9893ea49f0f8d0295285a92b1e1c8bc192bd04827f1d1a8a5e09da9c79165b5",
+          "line_number": 234,
+          "record_number": 234,
+          "text": "Never sacrifice audio quality for visual features.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 235,
+          "record_number": 235,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "97e484e7d367bcc5abdab50f996094c05b830d5d49166a256ac6e59bea6f308c",
+          "line_number": 236,
+          "record_number": 236,
+          "text": "<!-- AI_WORKSPACE_MANAGED_START:CURRENT_PROJECT_STATE -->\n"
+        },
+        {
+          "exact_sha256": "30c6615ca0eecbb5a34160f85b7d45187ce45974aa40f3cbbe711698a7377366",
+          "line_number": 237,
+          "record_number": 237,
+          "text": "# Phase 7 Closed — Collector Mode Live Disable Crash\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 238,
+          "record_number": 238,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "e7cf7aacaa58acf409403fddf61d1a71d297e0febf6a9d04b3e0dad6b284626b",
+          "line_number": 239,
+          "record_number": 239,
+          "text": "As of 2026-07-20 UTC, Phase 7 is verified and closed for the second Collector Mode live-disable crash. The captured `FloatingNavigationToolbar.kt:251` null `screen` was traced to the eager `Screens.MainScreens` companion snapshot reading nested `Screens` singletons during JVM class initialization. `Screens.MainScreens` now uses the exact typed computed getter, preserving Home, Search, Listen Together, and Library ordering.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 240,
+          "record_number": 240,
+          "text": "\n"
+        }
+      ],
+      "relative_path": "PROJECT_STATE.md"
+    },
+    {
+      "byte_count": 3770,
+      "chunk_index": 4,
+      "file_key": "21176d94b62a304c",
+      "first_record": 241,
+      "last_record": 250,
+      "records": [
+        {
+          "exact_sha256": "6dd7f918c6021b4fc34f017e52fb899483a47408169f34d171b4e3496ea95016",
+          "line_number": 241,
+          "record_number": 241,
+          "text": "The bounded source state passed semantic review, the approved `assembleArm64FossDebug` build and APK integrity checks passed, Collector Mode disabled and re-enabled live without the crash, anonymous Online Home remained reachable, local-first behavior returned, and embedded artwork, ordinary local playback, and Dolby EAC3-JOC regression checks passed.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 242,
+          "record_number": 242,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "3170062a6a7f7ffe5d1e9286b8b8b5df2c49d6db8b7112ec340db7f6831ab516",
+          "line_number": 243,
+          "record_number": 243,
+          "text": "Evaluation verdict: `GOAL_ACHIEVED`. All approved desktop and grouped runtime engineering tasks completed. The final source state passed semantic review, the explicit build succeeded, deterministic source/artifact/scope verification passed, and the approved device behavior and regression checks passed.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 244,
+          "record_number": 244,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9af69b115227ab22a069ef110c9ea841906090f5b97ae2e878bb06e6e197cb9a",
+          "line_number": 245,
+          "record_number": 245,
+          "text": "Verified lifecycle evidence:\n"
+        },
+        {
+          "exact_sha256": "918d48b9175a5ba29083977338df9424a75bdfacd6b3e2fd3e003db82cc260a6",
+          "line_number": 246,
+          "record_number": 246,
+          "text": "- T001 / READ_SOURCE: Read and confirm the current source state of app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt. Evidence: app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt | SHA-256 E4DCF8C25F21E77987EC66F29FFDBC6888D2B15056F3DFAC046494D066F8E561 | 49 line(s)\n"
+        },
+        {
+          "exact_sha256": "fcf7e9829720892ab78f014f37f37b4784dc99c1c1dc186f70690d2a0e180ca6",
+          "line_number": 247,
+          "record_number": 247,
+          "text": "- T002 / GIT_CHECKPOINT: Create a verified Git checkpoint before source changes. Evidence: Checkpoint ai-workspace/checkpoint/20260720-191155-before-execution; Commit b893ef0212829a03320b38a7a6dd9f67939c6531; Repository C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main\n"
+        },
+        {
+          "exact_sha256": "8456cc371f5542aecfe5568a136482568386343bec9ef17754f1fc530eb236fe",
+          "line_number": 248,
+          "record_number": 248,
+          "text": "- T003 / CODE_REVIEW: Review the current source state against every approved behavior, API, privacy, and scope constraint. Evidence: Semantic code review: APPROVED; Review model: deterministic-main-screens-init-current-state-review; Review summary: The current Screens.kt source contains exactly one typed computed MainScreens getter, no eager snapshot, and preserves the approved Home, Search, ListenTogether, Library order.\n"
+        },
+        {
+          "exact_sha256": "e4fdd21580627d8af414ac85de760619c19b0c19a44b4eae25cccdc690659304",
+          "line_number": 249,
+          "record_number": 249,
+          "text": "- T004 / BUILD: Run approved Gradle task(s): assembleArm64FossDebug Evidence: Gradle tasks: assembleArm64FossDebug; Exit code: 0; Build log: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\builds\\20260720-191156-assembleArm64FossDebug.log; Transient retry used: False; Artifact: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk | SHA-256 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09 | expected=True | updated=False\n"
+        },
+        {
+          "exact_sha256": "dded8ce15910ca7c4978b1a10cb7ca11cf679221caa9a7812838a98f9d34d9c6",
+          "line_number": 250,
+          "record_number": 250,
+          "text": "- T005 / VERIFY: Verify all approved desktop success criteria in one evidence pass. Evidence: Source exists: app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt: 1312 bytes; Source hash: app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt: E4DCF8C25F21E77987EC66F29FFDBC6888D2B15056F3DFAC046494D066F8E561; Semantic post-implementation code review: The current Screens.kt source contains exactly one typed computed MainScreens getter, no eager snapshot, and preserves the approved Home, Search, ListenTogether, Library order.; Build log exists: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\builds\\20260720-191156-assembleArm64FossDebug.log; Gradle build result: BUILD SUCCESSFUL; Artifact exists: C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main\\app\\build\\outputs\\apk\\arm64Foss\\debug\\app-arm64-foss-debug.apk | 77486709 bytes; Artifact SHA-256: 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09; Artifact archive integrity: 1565 entries; APK structure: manifest=True, dex=True; Recorded generated artifacts allowed: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk; Approved target files changed: No source change was required by the approved verification-only lifecycle.; No unintended repository files changed: Only approved source changes and recorded generated artifacts differ from the checkpoint.; Approved verification requirements recorded: 1 requirement(s): Desktop: review the one-property Screens.kt diff, run gradlew.bat assembleArm64FossDebug, verify the expected APK, SHA-256, archive integrity, manifest/dex, and repository scope.\n"
+        }
+      ],
+      "relative_path": "PROJECT_STATE.md"
+    },
+    {
+      "byte_count": 1432,
+      "chunk_index": 5,
+      "file_key": "21176d94b62a304c",
+      "first_record": 251,
+      "last_record": 254,
+      "records": [
+        {
+          "exact_sha256": "77f0ca47cf5bb6348440fc49bd0aa4362f62d1702d0de99c39ccc4d3bfa662e7",
+          "line_number": 251,
+          "record_number": 251,
+          "text": "- T006 / DEVICE_VERIFY: Run all approved device/runtime checks in one grouped phone block. Evidence: Revalidated device report: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260720-134241-254439-UTC-revalidated-device-report.json; Preserved Logcat: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260719-114316-212174-UTC-logcat.txt; Source device report: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260719-114316-212174-UTC-device-report.json; Current verified APK SHA-256: 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09; Preserved Logcat fatal scan: PASS (C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260719-114316-212174-UTC-logcat.txt); Preserved package evidence: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260719-114316-212174-UTC-package.txt; Preserved window evidence: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260719-114316-212174-UTC-window.txt; Temporary phone settings restoration: VERIFIED; ADB and phone state were not touched during evidence reuse.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 252,
+          "record_number": 252,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "fa444e0583cf46cee539e37488654303c893facfd95bb0a864fdb0fdebb29010",
+          "line_number": 253,
+          "record_number": 253,
+          "text": "Next phase: continue with Phase 8 audio-quality work without disturbing the verified artwork, multichannel playback, or Collector Mode navigation contracts.\n"
+        },
+        {
+          "exact_sha256": "ac78271afab851821cdf691c4cc1929656c58c7c0886c93e488b230d7c872ada",
+          "line_number": 254,
+          "record_number": 254,
+          "text": "<!-- AI_WORKSPACE_MANAGED_END:CURRENT_PROJECT_STATE -->\n"
+        }
+      ],
+      "relative_path": "PROJECT_STATE.md"
+    }
+  ],
+  "file": {
+    "encoding": "utf-8",
+    "key": "21176d94b62a304c",
+    "newline": "MIXED",
+    "reason": "controller-required-path",
+    "relative_path": "PROJECT_STATE.md",
+    "role": "documentation",
+    "sha256": "6046bc72df54f433504f3583fa5c127f5d63be9b3f19fad5f17be82de23e3e39",
+    "size_bytes": 11997
+  }
+}

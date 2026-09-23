@@ -1,0 +1,22 @@
+{
+  "before_sha256": "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f",
+  "decision_sha256": "ed9aa2576048e151902d1bbf7d8849c65a7e6c5e1decee7b449e3783d3cb45ac",
+  "path": "app/src/main/kotlin/com/music/echo/App.kt",
+  "payload": {
+    "changes": [
+      {
+        "action": "ADOPT",
+        "before_sha256": "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f",
+        "path": "app/src/main/kotlin/com/music/echo/App.kt",
+        "rationale_fact_ids": [
+          "8a840ef528d0cef0024b"
+        ]
+      }
+    ]
+  },
+  "provider": {
+    "mode": "controller-sealed-exact-owner-bytes",
+    "model": "deterministic-owner-adopt",
+    "provider_id": "workspace-controller"
+  }
+}

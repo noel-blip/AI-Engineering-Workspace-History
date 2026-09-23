@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 49,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 49,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":49,\"minimum\":1,\"type\":\"integer\"},\"start_record\":{\"maximum\":49,\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"12e993bd6611d99f\", \"relative_path\": \"KNOWLEDGE_BASE.md\", \"chunk_index\": 1, \"first_record\": 1, \"last_record\": 49, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 1, \"line\": 1, \"text\": \"# Echo Music Knowledge Base\\n\"}, {\"record\": 2, \"line\": 2, \"text\": \"\\n\"}, {\"record\": 3, \"line\": 3, \"text\": \"## Verified Build Contract\\n\"}, {\"record\": 4, \"line\": 4, \"text\": \"\\n\"}, {\"record\": 5, \"line\": 5, \"text\": \"- Variant: `arm64FossDebug`\\n\"}, {\"record\": 6, \"line\": 6, \"text\": \"- Command: `gradlew.bat assembleArm64FossDebug`\\n\"}, {\"record\": 7, \"line\": 7, \"text\": \"- APK: `app\\\\build\\\\outputs\\\\apk\\\\arm64Foss\\\\debug\\\\app-arm64-foss-debug.apk`\\n\"}, {\"record\": 8, \"line\": 8, \"text\": \"- Package: `iad1tya.echo.music.debug`\\n\"}, {\"record\": 9, \"line\": 9, \"text\": \"- Version: `5.2.22` (`516`)\\n\"}, {\"record\": 10, \"line\": 10, \"text\": \"\\n\"}, {\"record\": 11, \"line\": 11, \"text\": \"## Embedded Local Artwork\\n\"}, {\"record\": 12, \"line\": 12, \"text\": \"\\n\"}, {\"record\": 13, \"line\": 13, \"text\": \"Verified on 2026-07-13:\\n\"}, {\"record\": 14, \"line\": 14, \"text\": \"\\n\"}, {\"record\": 15, \"line\": 15, \"text\": \"- Coil received complete MediaStore audio-item URIs and attempted to decode the audio stream as an image.\\n\"}, {\"record\": 16, \"line\": 16, \"text\": \"- `EmbeddedArtworkFetcher.kt` now extracts `MediaMetadataRetriever.embeddedPicture` only for numeric MediaStore audio-item URIs.\\n\"}, {\"record\": 17, \"line\": 17, \"text\": \"- `App.kt` registers the fetcher before default Coil content fetchers.\\n\"}, {\"record\": 18, \"line\": 18, \"text\": \"- Embedded artwork, restart persistence, local FLAC playback, synchronized lyrics, Collector Mode, and online behavior passed device verification.\\n\"}, {\"record\": 19, \"line\": 19, \"text\": \"\\n\"}, {\"record\": 20, \"line\": 20, \"text\": \"## Dolby EAC3/EAC3-JOC Playback\\n\"}, {\"record\": 21, \"line\": 21, \"text\": \"\\n\"}, {\"record\": 22, \"line\": 22, \"text\": \"Verified on 2026-07-13:\\n\"}, {\"record\": 23, \"line\": 23, \"text\": \"\\n\"}, {\"record\": 24, \"line\": 24, \"text\": \"- The device decoder produced multichannel PCM16 for EAC3-JOC.\\n\"}, {\"record\": 25, \"line\": 25, \"text\": \"- The custom equalizer rejected channel counts above two even though the processor passes multichannel PCM through unchanged.\\n\"}, {\"record\": 26, \"line\": 26, \"text\": \"- Removing only the `channelCount > 2` rejection restored playback without adding a downmix, reorder, or offload bypass.\\n\"}, {\"record\": 27, \"line\": 27, \"text\": \"\\n\"}, {\"record\": 28, \"line\": 28, \"text\": \"## Collector Mode Navigation\\n\"}, {\"record\": 29, \"line\": 29, \"text\": \"\\n\"}, {\"record\": 30, \"line\": 30, \"text\": \"Evidence collected on 2026-07-19:\\n\"}, {\"record\": 31, \"line\": 31, \"text\": \"\\n\"}, {\"record\": 32, \"line\": 32, \"text\": \"- A live disable crash passed a null `screen` to `ToolbarItemsContainer` at `FloatingNavigationToolbar.kt:251`.\\n\"}, {\"record\": 33, \"line\": 33, \"text\": \"- The persistent null originated from an eager `Screens.MainScreens` companion list reading nested singleton instances during JVM class initialization.\\n\"}, {\"record\": 34, \"line\": 34, \"text\": \"- The current source uses a typed computed `MainScreens` getter with the exact Home, Search, Listen Together, and Library order.\\n\"}, {\"record\": 35, \"line\": 35, \"text\": \"- Desktop build/integrity verification and grouped device behavior/regression checks passed; final lifecycle documentation and Git closure are handled by the Phase 7 recovery cycle.\\n\"}, {\"record\": 36, \"line\": 36, \"text\": \"\\n\"}, {\"record\": 37, \"line\": 37, \"text\": \"<!-- AI_WORKSPACE_MANAGED_START:CYCLE_20260720_134241_UTC_KNOWLEDGE_BASE -->\\n\"}, {\"record\": 38, \"line\": 38, \"text\": \"# Verified MainScreens Initialization Contract\\n\"}, {\"record\": 39, \"line\": 39, \"text\": \"\\n\"}, {\"record\": 40, \"line\": 40, \"text\": \"Do not eagerly construct a companion/static list from nested singleton objects whose superclass initialization can re-enter that companion. On the JVM, the in-progress nested object may not have assigned its `INSTANCE` field, allowing an eager snapshot to permanently capture `null` despite Kotlin non-null types.\\n\"}, {\"record\": 41, \"line\": 41, \"text\": \"\\n\"}, {\"record\": 42, \"line\": 42, \"text\": \"For Echo Music, `Screens.MainScreens` must remain a computed `List<Screens>` getter returning `Home`, `Search`, `ListenTogether`, and `Library` in that exact order. A route-only `mapNotNull` guard does not sanitize the list consumed by the toolbar and therefore is not a substitute for removing the eager initialization cycle.\\n\"}, {\"record\": 43, \"line\": 43, \"text\": \"\\n\"}, {\"record\": 44, \"line\": 44, \"text\": \"Evaluation verdict: `GOAL_ACHIEVED`. All approved desktop and grouped runtime engineering tasks completed. The final source state passed semantic review, the explicit build succeeded, deterministic source/artifact/scope verification passed, and the approved device behavior and regression checks passed.\\n\"}, {\"record\": 45, \"line\": 45, \"text\": \"\\n\"}, {\"record\": 46, \"line\": 46, \"text\": \"Verified lifecycle evidence:\\n\"}, {\"record\": 47, \"line\": 47, \"text\": \"- T001 / READ_SOURCE: Read and confirm the current source state of app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt. Evidence: app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt | SHA-256 E4DCF8C25F21E77987EC66F29FFDBC6888D2B15056F3DFAC046494D066F8E561 | 49 line(s)\\n\"}, {\"record\": 48, \"line\": 48, \"text\": \"- T002 / GIT_CHECKPOINT: Create a verified Git checkpoint before source changes. Evidence: Checkpoint ai-workspace/checkpoint/20260720-191155-before-execution; Commit b893ef0212829a03320b38a7a6dd9f67939c6531; Repository C:\\\\Users\\\\91939\\\\Downloads\\\\Echo-Music-main\\\\Echo-Music-main\\n\"}, {\"record\": 49, \"line\": 49, \"text\": \"- T003 / CODE_REVIEW: Review the current source state against every approved behavior, API, privacy, and scope constraint. Evidence: Semantic code review: APPROVED; Review model: deterministic-main-screens-init-current-state-review; Review summary: The current Screens.kt source contains exactly one typed computed MainScreens getter, no eager snapshot, and preserves the approved Home, Search, ListenTogether, Library order.\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

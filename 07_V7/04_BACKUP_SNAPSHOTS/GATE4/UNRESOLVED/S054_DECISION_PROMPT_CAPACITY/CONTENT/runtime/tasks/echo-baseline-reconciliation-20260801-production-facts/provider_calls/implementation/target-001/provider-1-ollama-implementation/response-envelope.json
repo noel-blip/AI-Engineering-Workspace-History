@@ -1,0 +1,11 @@
+{
+  "actual_model": "qwen3.5:9b-q4_K_M",
+  "attempt": 1,
+  "bytes": 25373,
+  "duration_seconds": 238.90700000000652,
+  "event_count": 187,
+  "purpose": "implementation",
+  "raw_sha256": "fcb9c1724cd426b87a6fe1c7a06232ae1c458552a3788db1eb8ff0d6e3328bb7",
+  "requested_model": "qwen3.5:9b-q4_K_M",
+  "stream": true
+}

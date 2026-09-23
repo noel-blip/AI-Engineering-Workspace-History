@@ -1,0 +1,31 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-4",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-IMPLEMENTATION-PATH-PROTOCOL-CORRECTION-CANDIDATE-20260802",
+  "status": "OWNER_WINDOWS_PREINSTALL_ACCEPTANCE_REQUIRED",
+  "expected_test_count": 266,
+  "expected_module_count": 16,
+  "previous_owner_windows_baseline": {
+    "tests": 251,
+    "passed": 251,
+    "failed": 0
+  },
+  "final_affected_delta": {
+    "tests": 71,
+    "passed": 71,
+    "failed": 0
+  },
+  "focused_gate4_regressions": {
+    "tests": 15,
+    "passed": 15,
+    "failed": 0
+  },
+  "compileall": "PASS",
+  "fresh_extraction": "PASS_RELEASE_VERIFY_COMPILEALL_GATE4_15_RELEASE_SAFETY_35",
+  "sandbox_baseline_equivalence": {
+    "status": "CONFIRMED",
+    "note": "Linux-only process timing/buffering failures reproduced identically on untouched original and patched trees and did not alter Gate 4 scope."
+  },
+  "echo_music_accessed": false,
+  "device_accessed": false,
+  "owner_workspace_modified": false
+}

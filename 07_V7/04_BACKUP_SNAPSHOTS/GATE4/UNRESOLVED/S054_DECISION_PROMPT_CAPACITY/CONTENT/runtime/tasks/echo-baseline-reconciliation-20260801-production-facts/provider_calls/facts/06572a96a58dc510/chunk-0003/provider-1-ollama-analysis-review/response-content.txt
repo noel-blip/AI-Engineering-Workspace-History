@@ -1,0 +1,34 @@
+{
+  "facts": [
+    {
+      "claim": "No files were modified in the latest commit.",
+      "end_record": 165,
+      "start_record": 163
+    },
+    {
+      "claim": "The build was successful and the APK was installed on Poco X6 Pro.",
+      "end_record": 190,
+      "start_record": 175
+    },
+    {
+      "claim": "LocalSongScanner, Thumbnail, and SongEntity files were modified.",
+      "end_record": 198,
+      "start_record": 193
+    },
+    {
+      "claim": "Runtime artwork debugging, EchoArt logging, and ArtworkPipeline logging were added. Compilation issues in LocalSongScanner and unresolved reference errors in Thumbnail.kt were fixed.",
+      "end_record": 208,
+      "start_record": 201
+    },
+    {
+      "claim": "LocalSongScanner executes, Thumbnail composable executes, runtime logging works, EchoArt logs generated, ArtworkPipeline logs generated, Coil image loading pipeline executes, and Coil reaches a runtime exception during artwork loading.",
+      "end_record": 223,
+      "start_record": 213
+    },
+    {
+      "claim": "The bug is not caused by the build system or APK installation.",
+      "end_record": 240,
+      "start_record": 235
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T03:11:36.100188+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Preserve the highest practical playback quality, including local FLAC and Dolby EAC3/EAC3-JOC behavior supported by the device.",
+        "end_record": 7,
+        "start_record": 7
+      },
+      {
+        "claim": "Keep Collector Mode genuinely local-first without breaking normal online Home access when Collector Mode is disabled.",
+        "end_record": 8,
+        "start_record": 8
+      },
+      {
+        "claim": "Preserve reliable embedded artwork, playback, lyrics, library navigation, and restart behavior.",
+        "end_record": 9,
+        "start_record": 9
+      },
+      {
+        "claim": "Prefer minimal, evidence-backed engineering changes over broad rewrites.",
+        "end_record": 10,
+        "start_record": 10
+      },
+      {
+        "claim": "Never trade verified audio behavior or application stability for cosmetic work.",
+        "end_record": 11,
+        "start_record": 11
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "b5ccf4c286b3d20624760bd92e7a4d5823aa5d43f3ee273e3a2d049fdba98004",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 227,
+    "eval_duration": 91141044000,
+    "load_duration": 497232400,
+    "prompt_eval_count": 1057,
+    "prompt_eval_duration": 136803968000,
+    "total_duration": 228771574500
+  }
+}

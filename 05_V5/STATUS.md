@@ -1,5 +1,5 @@
 # V5 archival status
 
-The reconstruction records v5.0.0-v5.0.1 Owner Contract Execution as installed overlays, but not as a clean independently materialized full accepted tree in the current Git branch set.
+Exact historically installed update packages are now preserved for **v5.0.0 (S033)** and **v5.0.1 (S034)** under `PACKAGES/`.
 
-Do not fabricate a complete V5 snapshot by applying overlays to an assumed parent. Exact package/overlay material belongs in a future `PARTIAL_AND_OVERLAY_ARTIFACTS/` import with provenance.
+A clean independently materialized full accepted V5 installed tree is still **not established** in reconstruction evidence. The repository therefore preserves the exact incremental packages without synthesizing a fake complete snapshot.

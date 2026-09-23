@@ -1,0 +1,50 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T00:18:44.465232+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The code sets the default open tab based on collector mode and dataStore preferences.",
+        "end_record": 566,
+        "start_record": 562
+      },
+      {
+        "claim": "The code handles navigation based on intent actions for search and library.",
+        "end_record": 573,
+        "start_record": 568
+      },
+      {
+        "claim": "The code defines a list of top-level screens for navigation.",
+        "end_record": 582,
+        "start_record": 575
+      },
+      {
+        "claim": "The code manages search query state and navigation on search execution.",
+        "end_record": 602,
+        "start_record": 584
+      },
+      {
+        "claim": "The code updates navigation based on collector mode changes.",
+        "end_record": 621,
+        "start_record": 609
+      },
+      {
+        "claim": "The code determines whether to show the navigation bar based on current route and screen configuration.",
+        "end_record": 635,
+        "start_record": 623
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "5c99fdff3719a7b27494b8cac543db150582d7a1020f11a6c6baa38802a96c0c",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 264,
+    "eval_duration": 141604854000,
+    "load_duration": 476995400,
+    "prompt_eval_count": 2865,
+    "prompt_eval_duration": 409593029000,
+    "total_duration": 552081640900
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T23:26:19.478712+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Imports necessary for Compose UI and navigation are present.",
+        "end_record": 134,
+        "start_record": 81
+      },
+      {
+        "claim": "Imports related to media playback and YouTube integration are included.",
+        "end_record": 145,
+        "start_record": 129
+      },
+      {
+        "claim": "Constants for various app features and settings are imported.",
+        "end_record": 160,
+        "start_record": 146
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "4e35e1eae7dbbc310628b8e734daf0d588df537aac0eb08f1991fe3e39ee7338",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 128,
+    "eval_duration": 67358835000,
+    "load_duration": 535627700,
+    "prompt_eval_count": 2927,
+    "prompt_eval_duration": 428699457000,
+    "total_duration": 496837534200
+  }
+}

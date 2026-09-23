@@ -1,0 +1,271 @@
+"""Strict provider prompts and response materializers."""
+
+from __future__ import annotations
+
+from dataclasses import asdict
+from typing import Any, Dict, Iterable, List, Mapping, Sequence
+
+from .errors import ProviderProtocolError
+from .models import Fact, LineEdit, ProposedChange, ProjectProfile, TaskRequest
+
+
+SELECT_CONTRACT = {
+    "required": ["selected_keys", "missing_evidence", "reasoning_summary"],
+    "allowed": ["selected_keys", "missing_evidence", "reasoning_summary"],
+    "types": {"selected_keys": "array", "missing_evidence": "array", "reasoning_summary": "string"},
+}
+FACT_CONTRACT = {
+    "required": ["facts"],
+    "allowed": ["facts"],
+    "types": {"facts": "array"},
+}
+DECISION_CONTRACT = {
+    "required": [
+        "status",
+        "target_paths",
+        "approved_paths",
+        "risks",
+        "desktop_checks",
+        "device_steps",
+        "documentation_targets",
+        "goal_achieved_condition",
+        "fact_ids",
+    ],
+    "allowed": [
+        "status",
+        "target_paths",
+        "approved_paths",
+        "risks",
+        "desktop_checks",
+        "device_steps",
+        "documentation_targets",
+        "goal_achieved_condition",
+        "fact_ids",
+        "blockers",
+    ],
+    "types": {
+        "status": "string",
+        "target_paths": "array",
+        "approved_paths": "array",
+        "risks": "array",
+        "desktop_checks": "array",
+        "device_steps": "array",
+        "documentation_targets": "array",
+        "goal_achieved_condition": "array",
+        "fact_ids": "array",
+    },
+}
+IMPLEMENTATION_CONTRACT = {
+    "required": ["changes"],
+    "allowed": ["changes"],
+    "types": {"changes": "array"},
+}
+REVIEW_CONTRACT = {
+    "required": ["approved", "findings", "fact_ids"],
+    "allowed": ["approved", "findings", "fact_ids"],
+    "types": {"approved": "boolean", "findings": "array", "fact_ids": "array"},
+}
+
+
+def selection_prompt_payload(request: TaskRequest, candidates: Sequence[Any]) -> Dict[str, Any]:
+    return {
+        "owner_goal": request.goal,
+        "requested_roles": request.requested_roles,
+        "forbidden_scope": request.forbidden_scope,
+        "success_criteria": request.success_criteria,
+        "rules": [
+            "Select exact candidate keys only.",
+            "Select every integration surface needed to answer the owner goal.",
+            "Do not select forbidden-scope files.",
+            "Report unknown required evidence instead of guessing.",
+        ],
+        "candidates": [
+            {
+                "key": item.key,
+                "path": item.relative_path,
+                "size_bytes": item.size_bytes,
+                "role": item.role,
+                "score": item.score,
+                "score_reasons": item.score_reasons,
+                "symbols": item.symbol_names[:30],
+                "references": item.referenced_symbols[:50],
+            }
+            for item in candidates
+        ],
+    }
+
+
+def selection_system_prompt() -> str:
+    return (
+        "You are the evidence-selection component of a software engineering controller. "
+        "Return one strict JSON object matching the supplied contract. Do not propose code, root causes, "
+        "or targets. Select complete evidence files only. Unknown facts must be listed as missing evidence."
+    )
+
+
+def fact_prompt_payload(request: TaskRequest, chunk: Any) -> Dict[str, Any]:
+    return {
+        "owner_goal": request.goal,
+        "file_key": chunk.file_key,
+        "relative_path": chunk.relative_path,
+        "chunk_index": chunk.chunk_index,
+        "first_record": chunk.first_record,
+        "last_record": chunk.last_record,
+        "rules": [
+            "Return claims plus contiguous record-number ranges only.",
+            "Do not copy or paraphrase source as an excerpt field.",
+            "Every claim must be directly supported by its exact record range.",
+            "Return an empty facts array when this chunk has no relevant fact.",
+        ],
+        "records": [
+            {"record": record.record_number, "line": record.line_number, "text": record.text}
+            for record in chunk.records
+        ],
+    }
+
+
+def fact_system_prompt() -> str:
+    return (
+        "You extract evidence facts from numbered source records. Return strict JSON only. "
+        "Never invent a field, source line, target, behavior, or runtime result."
+    )
+
+
+def decision_prompt_payload(
+    request: TaskRequest,
+    profile: ProjectProfile,
+    manifest: Mapping[str, Any],
+    facts: Sequence[Fact],
+) -> Dict[str, Any]:
+    return {
+        "owner_goal": request.goal,
+        "requested_roles": request.requested_roles,
+        "forbidden_scope": request.forbidden_scope,
+        "owner_success_criteria": request.success_criteria,
+        "project_contract": {
+            "project_type": profile.project_type,
+            "build_wrapper": profile.build_wrapper,
+            "build_tasks": profile.build_tasks,
+            "artifact_paths": profile.artifact_paths,
+            "package_name": profile.package_name,
+            "launcher_activity": profile.launcher_activity,
+        },
+        "evidence_manifest": manifest,
+        "facts": [asdict(fact) for fact in facts],
+        "rules": [
+            "Use only supplied fact IDs.",
+            "Return BLOCKED_MISSING_EVIDENCE when any target, integration surface, build contract, runtime check, or success criterion is unproved.",
+            "READY_FOR_IMPLEMENTATION requires the smallest safe bounded target set.",
+            "Do not widen scope beyond the owner goal.",
+            "Device steps must be explicit machine-observable actions; subjective checks must be marked manual_observation.",
+        ],
+    }
+
+
+def decision_system_prompt() -> str:
+    return (
+        "You make a bounded engineering decision from validated fact IDs. Return strict JSON only. "
+        "Do not copy source, write code, or claim runtime verification."
+    )
+
+
+def implementation_prompt_payload(
+    request: TaskRequest,
+    decision: Mapping[str, Any],
+    facts: Sequence[Fact],
+    target_files: Sequence[Mapping[str, Any]],
+) -> Dict[str, Any]:
+    return {
+        "owner_goal": request.goal,
+        "decision": decision,
+        "facts": [asdict(fact) for fact in facts],
+        "targets": list(target_files),
+        "rules": [
+            "Return only the smallest changes required by the decision.",
+            "For MODIFY, return complete UTF-8 replacement_text for the one requested target. The controller derives exact hashes and rejects unchanged bytes.",
+            "For CREATE, return complete UTF-8 create_text.",
+            "For DELETE, return no content.",
+            "Do not modify files not listed by the decision.",
+            "Every change must cite supporting fact IDs.",
+            "Do not claim build or device success.",
+        ],
+    }
+
+
+def implementation_system_prompt() -> str:
+    return (
+        "You produce an exact candidate implementation without touching the repository. Return strict JSON only. "
+        "Use the provided complete current source and return complete candidate bytes. No ellipses, placeholders, TODOs, or unrelated refactors."
+    )
+
+
+def review_prompt_payload(
+    request: TaskRequest,
+    decision: Mapping[str, Any],
+    facts: Sequence[Fact],
+    final_targets: Sequence[Mapping[str, Any]],
+) -> Dict[str, Any]:
+    return {
+        "owner_goal": request.goal,
+        "decision": decision,
+        "facts": [asdict(fact) for fact in facts],
+        "final_targets": list(final_targets),
+        "review_rules": [
+            "Block unsupported behavior, missing integration surfaces, unrelated changes, placeholder code, compile risks, unsafe state changes, and success criteria not represented by verification.",
+            "Approve only when the candidate is the smallest evidence-supported implementation.",
+            "Cite fact IDs for every substantive finding.",
+            "Do not repair or rewrite source in the review response.",
+        ],
+    }
+
+
+def review_system_prompt() -> str:
+    return (
+        "You are an independent blocking code reviewer. Return strict JSON only. "
+        "You may approve or block; you may not generate a repair."
+    )
+
+
+def parse_proposed_changes(payload: Mapping[str, Any], allowed_targets: Iterable[str], valid_fact_ids: set[str]) -> List[ProposedChange]:
+    allowed = {str(path).replace("\\", "/") for path in allowed_targets}
+    raw_changes = payload.get("changes")
+    if not isinstance(raw_changes, list) or not raw_changes:
+        raise ProviderProtocolError("Implementation response contains no changes.")
+    changes: List[ProposedChange] = []
+    seen = set()
+    for raw in raw_changes:
+        if not isinstance(raw, dict):
+            raise ProviderProtocolError("Each implementation change must be an object.")
+        path = str(raw.get("path", "")).replace("\\", "/")
+        action = str(raw.get("action", "")).upper()
+        if path not in allowed:
+            raise ProviderProtocolError(f"Implementation widened target scope: {path}")
+        if path in seen:
+            raise ProviderProtocolError(f"Implementation duplicated target: {path}")
+        seen.add(path)
+        fact_ids = [str(item) for item in raw.get("rationale_fact_ids", [])]
+        if not fact_ids or any(item not in valid_fact_ids for item in fact_ids):
+            raise ProviderProtocolError(f"Implementation cites unknown or empty fact IDs: {path}")
+        line_edits = []
+        for edit in raw.get("line_edits", []):
+            if not isinstance(edit, dict):
+                raise ProviderProtocolError(f"Line edit must be an object: {path}")
+            line_edits.append(LineEdit(
+                start_line=int(edit["start_line"]),
+                end_line=int(edit["end_line"]),
+                expected_region_sha256=str(edit["expected_region_sha256"]),
+                replacement_text=str(edit.get("replacement_text", "")),
+            ))
+        changes.append(ProposedChange(
+            path=path,
+            action=action,
+            rationale_fact_ids=fact_ids,
+            before_sha256=raw.get("before_sha256"),
+            line_edits=line_edits,
+            create_text=raw.get("create_text"),
+            replacement_text=raw.get("replacement_text"),
+        ))
+    missing = sorted(allowed.difference(seen))
+    if missing:
+        raise ProviderProtocolError(f"Implementation omitted decision targets: {missing}")
+    return changes

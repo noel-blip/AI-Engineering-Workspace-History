@@ -1,0 +1,9 @@
+{
+  "facts": [
+    {
+      "claim": "The function handleDeepLinkIntent processes deep link intents and navigates based on the URI path segments.",
+      "end_record": 1337,
+      "start_record": 1280
+    }
+  ]
+}

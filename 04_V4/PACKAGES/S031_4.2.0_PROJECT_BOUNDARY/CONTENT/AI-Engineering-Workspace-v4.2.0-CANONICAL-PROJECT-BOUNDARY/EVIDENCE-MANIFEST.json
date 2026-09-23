@@ -1,0 +1,45 @@
+{
+  "release": "v4.2.0-canonical-project-boundary",
+  "confirmed_evidence": {
+    "selected_parent": "C:\\Users\\91939\\Downloads\\Echo-Music-main",
+    "canonical_repository": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
+    "canonical_git_head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
+    "workspace_scanner_behavior": "support/source_finder.py recursively walked the selected parent and excluded only a fixed exact directory-name list.",
+    "observed_backup_paths": [
+      "artwork_debug_backup\\Thumbnail.kt",
+      "artwork_debug_backup\\LocalSongScanner.kt"
+    ],
+    "observed_active_paths": [
+      "Echo-Music-main\\app\\src\\main\\kotlin\\com\\music\\echo\\ui\\player\\Thumbnail.kt",
+      "Echo-Music-main\\app\\src\\main\\kotlin\\com\\music\\echo\\localmedia\\LocalSongScanner.kt"
+    ],
+    "active_files_git_tracked": true,
+    "backup_files_inside_canonical_git_root": false
+  },
+  "root_cause": "Project selection returned the user-selected parent unchanged. Source discovery then treated every matching source file below that parent as active implementation evidence. No canonical Git/Gradle root resolution or source-role metadata existed.",
+  "correction": "Resolve one authoritative nested project root before documentation, investigation, Git, build, verification, evaluation, and learning. Source scanning is confined to that root and marks files as active_tracked, active_untracked, or active_source. Backup/archive/generated/tooling directories are excluded deterministically.",
+  "scope": {
+    "workspace_files_changed": [
+      "main.py",
+      "support/project_boundary.py",
+      "support/source_finder.py",
+      "workspace_acceptance_test.py"
+    ],
+    "echo_music_files_changed": [],
+    "apk_changed": false,
+    "git_write": false,
+    "models_used": false,
+    "adb_or_phone_used": false
+  },
+  "old_hashes": {
+    "main.py": "5D1AC1A8CA117DB3B8F0239789FCF28FB1E0C2D2168771D4DC423A784B11C2D6",
+    "support/source_finder.py": "13D8FC9B7BFFFE387D54A53B98385C8C1C0440DC78938BA78043D84E2E074A1B",
+    "workspace_acceptance_test.py": "0DEAF1A4AAD9849506B92A880A517B5C312F3BA8A7B86135A496BEF3A25903B6"
+  },
+  "new_hashes": {
+    "main.py": "7DCC9477322EF01BA4F2D64421B1FCE1D611D1E9C88ADA9BA89EC316635C46D8",
+    "support/source_finder.py": "12256277E0F28F8DF885A82E3EC2BCBB41C4CF68C887174F0A7489E4345DED35",
+    "support/project_boundary.py": "FC63CB32D3655BEAEFAFF76B26CC78EBBF999CDDF92F5352CC90A85FB27363FA",
+    "workspace_acceptance_test.py": "8C5380AC6D96141547E668BAA8E4146795F92CD8437D97C91438A8B139BB335C"
+  }
+}

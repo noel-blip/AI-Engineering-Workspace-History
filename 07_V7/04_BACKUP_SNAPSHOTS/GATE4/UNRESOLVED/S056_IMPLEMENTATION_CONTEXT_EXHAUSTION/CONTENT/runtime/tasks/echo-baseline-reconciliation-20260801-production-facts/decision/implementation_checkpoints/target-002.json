@@ -1,0 +1,31 @@
+{
+  "before_sha256": "caf88f43a9f3f3af407c8239094d803d21ce2853b7afd13cda92e169b21c8542",
+  "decision_sha256": "ed9aa2576048e151902d1bbf7d8849c65a7e6c5e1decee7b449e3783d3cb45ac",
+  "path": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+  "payload": {
+    "changes": [
+      {
+        "action": "MODIFY",
+        "before_sha256": "caf88f43a9f3f3af407c8239094d803d21ce2853b7afd13cda92e169b21c8542",
+        "line_edits": [
+          {
+            "end_line": 463,
+            "expected_region_sha256": "2e222c059196c515f2c6c90fed9932ae4040ca825ac8751fd5e976993f56fc27",
+            "replacement_text": "",
+            "start_line": 462
+          }
+        ],
+        "path": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+        "rationale_fact_ids": [
+          "8c443888afb660d38d4c"
+        ]
+      }
+    ]
+  },
+  "provider": {
+    "controller_sealed_line_edit_hashes": true,
+    "model": "qwen3.5:9b-q4_K_M",
+    "provider_id": "ollama-implementation",
+    "raw_payload_sha256": "e296083e801641bfee9b3e3442f38d1e001962a4385948b24875ddc7e3448ec1"
+  }
+}

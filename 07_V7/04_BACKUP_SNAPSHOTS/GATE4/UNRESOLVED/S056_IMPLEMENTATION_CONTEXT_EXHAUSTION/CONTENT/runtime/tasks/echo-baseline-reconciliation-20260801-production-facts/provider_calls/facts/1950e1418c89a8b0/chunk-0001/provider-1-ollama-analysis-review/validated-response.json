@@ -1,0 +1,40 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T02:00:04.622827+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The approved build command is `gradlew.bat assembleArm64FossDebug`.",
+        "end_record": 12,
+        "start_record": 9
+      },
+      {
+        "claim": "The expected APK path is `app\\build\\outputs\\apk\\arm64Foss\\debug\\app-arm64-foss-debug.apk`.",
+        "end_record": 15,
+        "start_record": 13
+      },
+      {
+        "claim": "The required lifecycle includes UNDERSTAND, DECIDE, EXECUTE, BUILD & VERIFY, EVALUATE, and LEARN steps.",
+        "end_record": 24,
+        "start_record": 17
+      },
+      {
+        "claim": "Safety contracts require evidence before implementation, no assumed root causes, no modification of unrelated source, a Git checkpoint before changes, no touching the phone until desktop verification succeeds, captured fatal runtime evidence overriding PASS, and mandatory evaluation, learning, documentation, and final Git closure.",
+        "end_record": 36,
+        "start_record": 25
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "d2c9cbf6ba85b7db319051eb46ca0c1f785df4fc3a7ace06c8853f260676e809",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 248,
+    "eval_duration": 108761842000,
+    "load_duration": 546154200,
+    "prompt_eval_count": 1552,
+    "prompt_eval_duration": 208281532000,
+    "total_duration": 317754503900
+  }
+}

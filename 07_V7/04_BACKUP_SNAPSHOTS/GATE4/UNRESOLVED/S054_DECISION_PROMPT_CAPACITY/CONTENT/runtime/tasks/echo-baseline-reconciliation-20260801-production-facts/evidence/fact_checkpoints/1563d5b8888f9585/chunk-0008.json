@@ -1,0 +1,41 @@
+{
+  "chunk_index": 8,
+  "chunk_sha256": "a79163e1f96dc7ac563708aa72ef434d9625a9f3ce8378dfcfb62fc0affd1d4c",
+  "file_key": "1563d5b8888f9585",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "The code sets the default open tab based on collector mode and dataStore preferences.",
+      "end_record": 566,
+      "start_record": 562
+    },
+    {
+      "claim": "The code handles navigation based on intent actions for search and library.",
+      "end_record": 573,
+      "start_record": 568
+    },
+    {
+      "claim": "The code defines a list of top-level screens for navigation.",
+      "end_record": 582,
+      "start_record": 575
+    },
+    {
+      "claim": "The code manages search query state and navigation on search execution.",
+      "end_record": 602,
+      "start_record": 584
+    },
+    {
+      "claim": "The code updates navigation based on collector mode changes.",
+      "end_record": 621,
+      "start_record": 609
+    },
+    {
+      "claim": "The code determines whether to show the navigation bar based on current route and screen configuration.",
+      "end_record": 635,
+      "start_record": 623
+    }
+  ]
+}

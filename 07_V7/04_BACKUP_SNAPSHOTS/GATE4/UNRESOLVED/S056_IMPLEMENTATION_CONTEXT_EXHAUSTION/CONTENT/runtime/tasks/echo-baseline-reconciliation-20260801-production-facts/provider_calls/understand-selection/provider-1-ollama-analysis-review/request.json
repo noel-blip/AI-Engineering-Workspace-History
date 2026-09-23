@@ -1,0 +1,67 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "reasoning_summary": {
+        "type": "string"
+      },
+      "selected_keys": {
+        "items": {
+          "enum": [
+            "06572a96a58dc510",
+            "21176d94b62a304c",
+            "fe8af2201350f117",
+            "b53168a3368d0f1c",
+            "12e993bd6611d99f",
+            "20316c14a5429f07",
+            "abe4e5cced854dee",
+            "1563d5b8888f9585",
+            "0af7e182d154ce21",
+            "d7c0f0a908878dfe",
+            "4f7d004c5aba8b33",
+            "340ceecf264fbcd8",
+            "37b579e7b1076ced",
+            "46f787db2cc2e2fa",
+            "8a1c6ae1667f8bd4",
+            "22136b45aa69a73c",
+            "1950e1418c89a8b0",
+            "29dd2cbf32bacf1a",
+            "cb9997483a292699",
+            "0cdb5c4bb2665b3f",
+            "b18602a5751734a7",
+            "7fa6aef292187a04",
+            "5625e3601fa0ad3a",
+            "33fbd7a182c49672"
+          ],
+          "type": "string"
+        },
+        "maxItems": 2,
+        "minItems": 0,
+        "type": "array",
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "selected_keys",
+      "reasoning_summary"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You are the evidence-selection component of a software engineering controller. Return one strict JSON object matching the supplied contract. Do not propose code, root causes, or targets. Select complete evidence files only. Missing-evidence decisions are controller-owned, not model-authored.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"reasoning_summary\":{\"type\":\"string\"},\"selected_keys\":{\"items\":{\"enum\":[\"06572a96a58dc510\",\"21176d94b62a304c\",\"fe8af2201350f117\",\"b53168a3368d0f1c\",\"12e993bd6611d99f\",\"20316c14a5429f07\",\"abe4e5cced854dee\",\"1563d5b8888f9585\",\"0af7e182d154ce21\",\"d7c0f0a908878dfe\",\"4f7d004c5aba8b33\",\"340ceecf264fbcd8\",\"37b579e7b1076ced\",\"46f787db2cc2e2fa\",\"8a1c6ae1667f8bd4\",\"22136b45aa69a73c\",\"1950e1418c89a8b0\",\"29dd2cbf32bacf1a\",\"cb9997483a292699\",\"0cdb5c4bb2665b3f\",\"b18602a5751734a7\",\"7fa6aef292187a04\",\"5625e3601fa0ad3a\",\"33fbd7a182c49672\"],\"type\":\"string\"},\"maxItems\":2,\"minItems\":0,\"type\":\"array\",\"uniqueItems\":true}},\"required\":[\"selected_keys\",\"reasoning_summary\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"requested_roles\": [\"scanner\", \"source\", \"ui\", \"build\", \"documentation\"], \"forbidden_scope\": [\"LocalSongScanner.kt\", \"Lyrics.kt\", \"Player.kt\", \"AlbumScreen.kt\", \"LibraryScreen.kt\"], \"controller_required_paths\": [\"app/src/main/kotlin/com/music/echo/App.kt\", \"app/src/main/kotlin/com/music/echo/MainActivity.kt\", \"app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt\", \"app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt\"], \"rules\": [\"Copy complete exact candidate keys from this payload; never shorten, hash, transform, or invent a key.\", \"Select only the smallest additional integration surfaces needed to understand the owner goal; selected_keys may be empty when controller-required paths are sufficient.\", \"Do not select forbidden-scope files.\", \"The controller deterministically adds owner-required paths, project documents, the build wrapper, and missing role coverage.\", \"Do not decide whether evidence is missing.\"], \"candidates\": [{\"key\": \"06572a96a58dc510\", \"path\": \"CHANGELOG.md\", \"role\": \"documentation\"}, {\"key\": \"21176d94b62a304c\", \"path\": \"PROJECT_STATE.md\", \"role\": \"documentation\"}, {\"key\": \"fe8af2201350f117\", \"path\": \"app/src/main/kotlin/com/music/echo/playback/MusicService.kt\", \"role\": \"source\"}, {\"key\": \"b53168a3368d0f1c\", \"path\": \"INVESTIGATION_LOG.md\", \"role\": \"documentation\"}, {\"key\": \"12e993bd6611d99f\", \"path\": \"KNOWLEDGE_BASE.md\", \"role\": \"documentation\"}, {\"key\": \"20316c14a5429f07\", \"path\": \"app/src/main/kotlin/com/music/echo/engine/brain/NeuroTokenizer.kt\", \"role\": \"source\"}, {\"key\": \"abe4e5cced854dee\", \"path\": \"app/src/main/res/values/echo_strings.xml\", \"role\": \"resource\"}, {\"key\": \"1563d5b8888f9585\", \"path\": \"app/src/main/kotlin/com/music/echo/MainActivity.kt\", \"role\": \"ui\"}, {\"key\": \"0af7e182d154ce21\", \"path\": \"app/src/main/kotlin/com/music/echo/spotify/Spotify.kt\", \"role\": \"source\"}, {\"key\": \"d7c0f0a908878dfe\", \"path\": \"app/src/main/kotlin/com/music/echo/engine/brain/FlowNeuroEngine.kt\", \"role\": \"source\"}, {\"key\": \"4f7d004c5aba8b33\", \"path\": \"app/src/main/kotlin/com/music/echo/playback/MediaLibrarySessionCallback.kt\", \"role\": \"scanner\"}, {\"key\": \"340ceecf264fbcd8\", \"path\": \"app/src/gms/kotlin/com/music/echo/playback/CastConnectionHandler.kt\", \"role\": \"source\"}, {\"key\": \"37b579e7b1076ced\", \"path\": \"app/src/main/kotlin/com/music/echo/ui/screens/playlist/LocalPlaylistScreen.kt\", \"role\": \"ui\"}, {\"key\": \"46f787db2cc2e2fa\", \"path\": \"app/src/main/kotlin/com/music/echo/ui/menu/PlayerMenu.kt\", \"role\": \"ui\"}, {\"key\": \"8a1c6ae1667f8bd4\", \"path\": \"app/src/main/kotlin/com/music/echo/ui/screens/library/LocalSongScreen.kt\", \"role\": \"ui\"}, {\"key\": \"22136b45aa69a73c\", \"path\": \"app/src/main/kotlin/com/music/echo/listentogether/ListenTogetherManager.kt\", \"role\": \"source\"}, {\"key\": \"1950e1418c89a8b0\", \"path\": \"WORKSPACE_SPECIFICATION.md\", \"role\": \"documentation\"}, {\"key\": \"29dd2cbf32bacf1a\", \"path\": \"app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt\", \"role\": \"scanner\"}, {\"key\": \"cb9997483a292699\", \"path\": \"app/src/main/kotlin/com/music/echo/App.kt\", \"role\": \"source\"}, {\"key\": \"0cdb5c4bb2665b3f\", \"path\": \"app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt\", \"role\": \"source\"}, {\"key\": \"b18602a5751734a7\", \"path\": \"VISION.md\", \"role\": \"documentation\"}, {\"key\": \"7fa6aef292187a04\", \"path\": \"app/src/main/AndroidManifest.xml\", \"role\": \"build\"}, {\"key\": \"5625e3601fa0ad3a\", \"path\": \"settings.gradle.kts\", \"role\": \"build\"}, {\"key\": \"33fbd7a182c49672\", \"path\": \"gradlew.bat\", \"role\": \"build\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

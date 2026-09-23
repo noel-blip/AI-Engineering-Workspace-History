@@ -1,0 +1,35 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T22:05:52.470963+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Screens.kt source contains exactly one typed computed MainScreens getter, no eager snapshot, and preserves the approved Home, Search, ListenTogether, Library order.",
+        "end_record": 414,
+        "start_record": 414
+      },
+      {
+        "claim": "Gradle build result was successful for app-arm64-foss-debug.apk with a size of 77486709 bytes and SHA-256: 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09.",
+        "end_record": 414,
+        "start_record": 414
+      },
+      {
+        "claim": "Device report revalidated with no fatal logcat issues, and temporary phone settings were restored.",
+        "end_record": 415,
+        "start_record": 415
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "2b3b7bb5124dfc29dbf9b2be1201ac8d4921565a8be6749e3df6a6a26703c1a3",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 244,
+    "eval_duration": 105952172000,
+    "load_duration": 511276400,
+    "prompt_eval_count": 1567,
+    "prompt_eval_duration": 208590008000,
+    "total_duration": 315209791900
+  }
+}

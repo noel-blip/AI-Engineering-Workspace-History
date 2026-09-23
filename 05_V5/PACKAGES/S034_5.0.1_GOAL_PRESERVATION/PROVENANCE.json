@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S034",
+  "family": "V5",
+  "version": "5.0.1",
+  "artifact_short_name": "GOAL_PRESERVATION",
+  "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+  "historical_evidence": "Historical audit: installed 2026-07-24T17:13:36Z; exit 0.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S034",
+  "original_source": "C:\\Users\\91939\\Downloads\\AI-Engineering-Workspace-v5.0.1-OWNER-CONTRACT-GOAL-PRESERVATION.zip",
+  "tree_sha256": "9ba18089c3cf4e9152d23f4e17da5ba832d7746d9268d3ac0b51018e0cb9f425",
+  "file_count": 7,
+  "byte_count": 90867,
+  "original_source_verification": "EXACT_ZIP_VERIFIED",
+  "original_zip_sha256": "644557f86e7a03f804a29a7940bd28c7b7301a6fda8e5e2d27cf93ebeed6c269",
+  "content_copy_verified": true,
+  "is_complete_installed_state": false
+}

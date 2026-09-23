@@ -1,0 +1,139 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T03:37:25.926910+00:00",
+  "payload": {
+    "approved_paths": [],
+    "desktop_checks": [
+      {
+        "description": "Verify that the enter transition for navigation is defined to slide in horizontally and fade in, depending on the route index comparison.",
+        "fact_ids": [
+          "f123456789abcdef"
+        ],
+        "manual_observation": true
+      },
+      {
+        "description": "Check that Service connection handles binding and unbinding of MusicService.",
+        "fact_ids": [
+          "f1f4c4d5c6de7820c7ab"
+        ],
+        "manual_observation": true
+      },
+      {
+        "description": "Ensure that Coil failed to decode audio bytes as an image, while MediaStore probes returned valid JPEG artwork.",
+        "fact_ids": [
+          "f5a82bfb2a97afe74309"
+        ],
+        "manual_observation": true
+      },
+      {
+        "description": "Verify that Preferences for listenTogetherInTopBar and collectorMode are retrieved and used to determine navigation items.",
+        "fact_ids": [
+          "f5e69311ce3983e8ed08"
+        ],
+        "manual_observation": true
+      },
+      {
+        "description": "Check that the function `processAudioBuffer16Bit` processes audio buffers for 16-bit encoding by iterating over samples and applying filters.",
+        "fact_ids": [
+          "f83e59d6719c1b4a5267"
+        ],
+        "manual_observation": true
+      },
+      {
+        "description": "Ensure that the script constructs the command to execute Gradle using the found java executable.",
+        "fact_ids": [
+          "f850ce1cea64d3d04a68"
+        ],
+        "manual_observation": true
+      },
+      {
+        "description": "Verify that the code determines whether to show the navigation bar based on current route and screen configuration.",
+        "fact_ids": [
+          "f90dd6943acdfa5e60df"
+        ],
+        "manual_observation": true
+      },
+      {
+        "description": "Check that the current source state was reviewed against approved constraints and passed the semantic code review.",
+        "fact_ids": [
+          "f918adbfda91ca793165"
+        ],
+        "manual_observation": true
+      },
+      {
+        "description": "Ensure that navigationBarHeight is animated based on shouldShowNavigationBar and showRail states.",
+        "fact_ids": [
+          "f931e20b766b6b928ebf"
+        ],
+        "manual_observation": true
+      },
+      {
+        "description": "Verify that the class 'App' extends Application and implements SingletonImageLoader.Factory.",
+        "fact_ids": [
+          "f9a65cd352c03a695027"
+        ],
+        "manual_observation": true
+      },
+      {
+        "description": "Check that Phase 7 is verified and closed for the second Collector Mode live-disable crash.",
+        "fact_ids": [
+          "fb30adf4a21dfd13f293"
+        ],
+        "manual_observation": true
+      },
+      {
+        "description": "Ensure that the code provides various local values for the composition, including ringtone view model, database, content color, player connection, and more.",
+        "fact_ids": [
+          "fd2f74e611cb5970e668"
+        ],
+        "manual_observation": true
+      },
+      {
+        "description": "Verify that the echomusicTheme composable is called with darkTheme, pureBlack, and themeColor parameters.",
+        "fact_ids": [
+          "fdc3702e977a74ae859c"
+        ],
+        "manual_observation": true
+      }
+    ],
+    "device_steps": [],
+    "documentation_targets": [],
+    "fact_ids": [
+      "f123456789abcdef",
+      "f1f4c4d5c6de7820c7ab",
+      "f5a82bfb2a97afe74309",
+      "f5e69311ce3983e8ed08",
+      "f83e59d6719c1b4a5267",
+      "f850ce1cea64d3d04a68",
+      "f90dd6943acdfa5e60df",
+      "f918adbfda91ca793165",
+      "f931e20b766b6b928ebf",
+      "f9a65cd352c03a695027",
+      "fb30adf4a21dfd13f293",
+      "fd2f74e611cb5970e668",
+      "fdc3702e977a74ae859c"
+    ],
+    "goal_achieved_condition": [
+      {
+        "description": "All desktop checks are completed and verified.",
+        "fact_ids": [],
+        "manual_observation": true
+      }
+    ],
+    "risks": [],
+    "status": "BLOCKED_MISSING_EVIDENCE",
+    "target_paths": []
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "decision",
+  "raw_sha256": "40bb00a9ccfbc0cfae7c17bf99945fe0b9e2cbc0a698e5d55e0c0cde64a9b274",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 1172,
+    "eval_duration": 602517805000,
+    "load_duration": 17208145800,
+    "prompt_eval_count": 2050,
+    "prompt_eval_duration": 299239344000,
+    "total_duration": 919123958000
+  }
+}

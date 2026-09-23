@@ -1,0 +1,11 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "attempt": 1,
+  "bytes": 19601,
+  "duration_seconds": 305.8440000000119,
+  "event_count": 144,
+  "purpose": "facts",
+  "raw_sha256": "f71d7d8155df5a417f0d6c9e51a913ae722f43cac594c2335c257df29d37723b",
+  "requested_model": "qwen2.5-coder:14b",
+  "stream": true
+}

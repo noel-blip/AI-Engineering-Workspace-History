@@ -1,0 +1,224 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from workspace.errors import ProviderProtocolError
+from workspace.local_acceptance import validate_local_models
+
+
+class _EchoModelHandler(BaseHTTPRequestHandler):
+    requested_models = []
+    requests = []
+    bad_model = None
+
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        request = json.loads(self.rfile.read(length).decode("utf-8"))
+        requested = request["model"]
+        type(self).requests.append(request)
+        if request.get("think") is not False or "think" in request.get("options", {}):
+            self.send_response(422)
+            self.end_headers()
+            return
+        type(self).requested_models.append(requested)
+        actual = "unexpected" if requested == type(self).bad_model else requested
+        user_payload = json.loads(request["messages"][1]["content"])
+        content = json.dumps(user_payload["expected_payload"], separators=(",", ":"))
+        body = json.dumps({
+            "model": actual,
+            "done": True,
+            "message": {"role": "assistant", "content": content},
+        }).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format, *args):
+        return
+
+
+class LocalModelAcceptanceTests(unittest.TestCase):
+    def _config(self, root: Path, port: int) -> Path:
+        path = root / "config.json"
+        path.write_text(json.dumps({
+            "runtime_root": "runtime",
+            "providers": [
+                {
+                    "id": "analysis-review",
+                    "type": "ollama",
+                    "base_url": f"http://127.0.0.1:{port}",
+                    "models": {
+                        "selection": "analysis-model",
+                        "facts": "analysis-model",
+                        "decision": "analysis-model",
+                        "review": "analysis-model",
+                    },
+                    "high_risk_allowed": True,
+                    "allow_sensitive_payload": True,
+                },
+                {
+                    "id": "implementation",
+                    "type": "ollama",
+                    "base_url": f"http://127.0.0.1:{port}",
+                    "models": {"implementation": "implementation-model"},
+                    "high_risk_allowed": True,
+                    "allow_sensitive_payload": True,
+                },
+            ],
+            "routes": {
+                "selection": ["analysis-review"],
+                "facts": ["analysis-review"],
+                "decision": ["analysis-review"],
+                "implementation": ["implementation"],
+                "review": ["analysis-review"],
+            },
+        }))
+        return path
+
+    def test_every_unique_model_and_production_fact_route_are_checked(self):
+        _EchoModelHandler.requested_models = []
+        _EchoModelHandler.requests = []
+        _EchoModelHandler.bad_model = None
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _EchoModelHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                result = validate_local_models(self._config(root, server.server_port), root / "out")
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(result["model_count"], 2)
+            self.assertEqual(result["schema"], "workspace-v7-local-model-acceptance-10")
+            self.assertEqual(result["fact_record_cap"], 80)
+            self.assertEqual(result["fact_output_max_items"], 6)
+            self.assertEqual(result["fact_claim_max_chars"], 360)
+            self.assertEqual(result["fact_num_predict"], 1024)
+            self.assertEqual(result["decision_fact_max_items"], 24)
+            self.assertEqual(result["decision_num_ctx"], 8192)
+            self.assertEqual(result["decision_num_predict"], 1024)
+            self.assertEqual(result["decision_request_max_bytes"], 14 * 1024)
+            self.assertEqual(result["decision_prompt_projection"], ["fact_id", "path", "claim"])
+            self.assertEqual(
+                result["deterministic_decision_semantics"],
+                [
+                    "closed_status_enum",
+                    "closed_fact_id_enum",
+                    "closed_target_path_enum",
+                    "nonempty_blockers_when_blocked",
+                    "empty_blockers_when_ready",
+                    "single_exact_error_protocol_repair",
+                    "capacity_safe_compact_fact_projection",
+                    "format_schema_not_duplicated_in_prompt",
+                ],
+            )
+            self.assertEqual(result["structured_thinking"], "disabled")
+            self.assertEqual(
+                result["deterministic_fact_semantics"],
+                [
+                    "ascending_record_range",
+                    "non_blank_claim",
+                    "unique_fact_identity",
+                    "single_exact_error_protocol_repair",
+                ],
+            )
+            self.assertTrue(all(item["think"] is False for item in result["models"]))
+            self.assertEqual(result["probe_count"], 4)
+            self.assertEqual(result["probe_execution_policy"], "grouped_by_model_without_return_switch")
+            self.assertEqual(
+                [item["probe_schema"] for item in result["models"]],
+                [
+                    "owner-authorized-adopt-decision",
+                    "production-sized-bounded-decision",
+                    "production-sized-fact-extraction",
+                    "owner-authorized-adopt-implementation",
+                ],
+            )
+            self.assertEqual(
+                _EchoModelHandler.requested_models,
+                ["analysis-model", "analysis-model", "analysis-model", "implementation-model"],
+            )
+            implementation_request = _EchoModelHandler.requests[-1]
+            self.assertEqual(implementation_request["options"]["num_ctx"], 8192)
+            implementation_item = implementation_request["format"]["properties"]["changes"]["items"]
+            self.assertEqual(
+                implementation_item["properties"]["path"]["enum"],
+                ["adopted.txt"],
+            )
+            self.assertEqual(
+                implementation_item["properties"]["rationale_fact_ids"]["items"]["enum"],
+                ["fact-1"],
+            )
+            self.assertFalse(implementation_item["additionalProperties"])
+            decision_requests = [
+                request for request in _EchoModelHandler.requests
+                if json.loads(request["messages"][1]["content"]).get("facts")
+                and request["options"].get("num_predict") == 1024
+            ]
+            self.assertEqual(len(decision_requests), 1)
+            self.assertEqual(decision_requests[0]["options"]["num_ctx"], 8192)
+            self.assertEqual(decision_requests[0]["options"]["num_predict"], 1024)
+            self.assertLessEqual(
+                len(json.dumps(decision_requests[0], separators=(",", ":")).encode("utf-8")),
+                14 * 1024,
+            )
+            production_decision = next(
+                item for item in result["models"]
+                if item["probe_schema"] == "production-sized-bounded-decision"
+            )
+            self.assertLessEqual(production_decision["request_bytes"], 14 * 1024)
+            self.assertEqual(production_decision["request_max_bytes"], 14 * 1024)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+    def test_production_probes_complete_before_switching_to_implementation_model(self):
+        _EchoModelHandler.requested_models = []
+        _EchoModelHandler.requests = []
+        _EchoModelHandler.bad_model = None
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _EchoModelHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                result = validate_local_models(self._config(root, server.server_port), root / "out")
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(result["probe_execution_policy"], "grouped_by_model_without_return_switch")
+            self.assertEqual(
+                _EchoModelHandler.requested_models,
+                ["analysis-model", "analysis-model", "analysis-model", "implementation-model"],
+            )
+            self.assertNotIn(
+                ["analysis-model", "implementation-model", "analysis-model"],
+                [_EchoModelHandler.requested_models[index:index + 3] for index in range(2)],
+            )
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_model_identity_mismatch_blocks_acceptance(self):
+        _EchoModelHandler.requested_models = []
+        _EchoModelHandler.requests = []
+        _EchoModelHandler.bad_model = "implementation-model"
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _EchoModelHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with tempfile.TemporaryDirectory() as temp, self.assertRaises(ProviderProtocolError):
+                root = Path(temp)
+                validate_local_models(self._config(root, server.server_port), root / "out")
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+if __name__ == "__main__":
+    unittest.main()

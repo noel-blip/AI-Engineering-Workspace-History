@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S028",
+  "family": "V4",
+  "version": "4.1.3",
+  "artifact_short_name": "SEMANTIC_COVERAGE",
+  "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+  "historical_evidence": "Historical audit: installed; deterministic lifecycle PASS.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S028",
+  "original_source": "C:\\Users\\91939\\Downloads\\AI-Engineering-Workspace-v4.1.3-SEMANTIC-COVERAGE-ALIGNMENT.zip",
+  "tree_sha256": "724ff06687e757421d0bcf061c2f805f72ccd05b00f0962f1471b0fcc328f294",
+  "file_count": 11,
+  "byte_count": 658360,
+  "original_source_verification": "EXACT_ZIP_VERIFIED",
+  "original_zip_sha256": "95ff415b1690a3d1adec192741bda435ffef71c3c3ecd7951c9db21ffbb27901",
+  "content_copy_verified": true,
+  "is_complete_installed_state": false
+}

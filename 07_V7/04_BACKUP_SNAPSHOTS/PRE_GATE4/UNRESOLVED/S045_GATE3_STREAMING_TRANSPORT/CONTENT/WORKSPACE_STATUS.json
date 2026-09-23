@@ -1,0 +1,39 @@
+{
+  "schema": "workspace-v7-status-2",
+  "workspace_protocol": "7",
+  "release_status": "GATE3_STREAMING_TRANSPORT_OWNER_ACCEPTANCE_CANDIDATE",
+  "goal_achieved_for_release": false,
+  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_209_TESTS",
+  "offline_test_count": 209,
+  "owner_windows_acceptance": "WINDOWS_208_TESTS_PASS_LOCAL_MODEL_QWEN35_NONSTREAM_TIMEOUT_CORRECTED_PENDING_RERUN",
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "gate2_work_packages": {
+    "wp1_file_evidence": "OFFLINE_CERTIFIED",
+    "wp2_provider_process": "OFFLINE_CERTIFIED",
+    "wp3_git_rollback_resume": "OFFLINE_CERTIFIED",
+    "wp4_build_apk": "OFFLINE_CERTIFIED",
+    "wp5_adb_device": "OFFLINE_CERTIFIED"
+  },
+  "gate2_unique_tests": 204,
+  "phase8_gate": "BLOCKED_UNTIL_GATE2_OWNER_ACCEPTANCE_AND_VERIFIED_ECHO_BASELINE_CLOSURE",
+  "next_gate": "Fresh-extract this streaming-transport correction candidate, keep Ollama running, and run RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd. Do not run baseline reconciliation even if OWNER_ACCEPTANCE: PASS is produced until Gate 3 is formally reviewed.",
+  "reason": "Owner Windows offline acceptance passed 208/208. The qwen3.5 implementation-role request then exceeded the 400-second non-streaming no-progress threshold. An exact streamed replay completed successfully in 690.643 seconds with 1,894 events, proving the bounded streaming transport correction.",
+  "release_hardening_tests": 5,
+  "release_hardening": "WINDOWS_CORRECTIONS_PLUS_SCHEMA_CONSTRAINED_OLLAMA_STREAMING_WITH_PROGRESS_AWARE_IDLE_TIMEOUT",
+  "construction_compileall": "PASS",
+  "construction_test_duration_seconds": 47.704,
+  "construction_test_output_sha256": "6ee6fe93650c25ec2d7dce50a0957f86f769d0b45f83cd9079b8c754e04879d1",
+  "gate3_root_cause": "PROVEN_NONSTREAMING_HEADER_WAIT_FALSE_IDLE_TIMEOUT",
+  "gate3_targeted_replay": {
+    "http_code": 200,
+    "time_starttransfer_seconds": 22.098117,
+    "time_total_seconds": 690.642777,
+    "ndjson_events": 1894,
+    "final_done": true,
+    "model": "qwen3.5:9b-q4_K_M"
+  }
+}

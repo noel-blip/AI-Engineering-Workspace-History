@@ -1,0 +1,167 @@
+{
+  "additions": [
+    {
+      "key": "12e993bd6611d99f",
+      "path": "KNOWLEDGE_BASE.md",
+      "reason": "controller-required-path"
+    },
+    {
+      "key": "21176d94b62a304c",
+      "path": "PROJECT_STATE.md",
+      "reason": "controller-required-path"
+    },
+    {
+      "key": "b18602a5751734a7",
+      "path": "VISION.md",
+      "reason": "controller-required-path"
+    },
+    {
+      "key": "1950e1418c89a8b0",
+      "path": "WORKSPACE_SPECIFICATION.md",
+      "reason": "controller-required-path"
+    },
+    {
+      "key": "cb9997483a292699",
+      "path": "app/src/main/kotlin/com/music/echo/App.kt",
+      "reason": "controller-required-path"
+    },
+    {
+      "key": "1563d5b8888f9585",
+      "path": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "reason": "controller-required-path"
+    },
+    {
+      "key": "0cdb5c4bb2665b3f",
+      "path": "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "reason": "controller-required-path"
+    },
+    {
+      "key": "29dd2cbf32bacf1a",
+      "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+      "reason": "controller-required-path"
+    },
+    {
+      "key": "33fbd7a182c49672",
+      "path": "gradlew.bat",
+      "reason": "controller-required-path"
+    }
+  ],
+  "inventory_bytes": 11852474,
+  "inventory_count": 1125,
+  "manifest_sha256": "38b80ea1bcc2243026f29f58f3bec17c8d635d34dcdd17d5645722a5bcee62ad",
+  "missing_roles": [],
+  "project_root": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
+  "selected": [
+    {
+      "encoding": "utf-8",
+      "key": "06572a96a58dc510",
+      "newline": "MIXED",
+      "reason": "model-selected",
+      "relative_path": "CHANGELOG.md",
+      "role": "documentation",
+      "sha256": "4347409705c9666965c78f8fcac1b90ea0e3274d6bc9a9af5b236247c3044b57",
+      "size_bytes": 13483
+    },
+    {
+      "encoding": "utf-8",
+      "key": "21176d94b62a304c",
+      "newline": "MIXED",
+      "reason": "controller-required-path",
+      "relative_path": "PROJECT_STATE.md",
+      "role": "documentation",
+      "sha256": "6046bc72df54f433504f3583fa5c127f5d63be9b3f19fad5f17be82de23e3e39",
+      "size_bytes": 11997
+    },
+    {
+      "encoding": "utf-8",
+      "key": "b53168a3368d0f1c",
+      "newline": "LF",
+      "reason": "model-selected",
+      "relative_path": "INVESTIGATION_LOG.md",
+      "role": "documentation",
+      "sha256": "d7eea0a21b0a0a68148c3cbec761b8eb011bdbb45ced8cf5c635117ef8138856",
+      "size_bytes": 7795
+    },
+    {
+      "encoding": "utf-8",
+      "key": "12e993bd6611d99f",
+      "newline": "LF",
+      "reason": "controller-required-path",
+      "relative_path": "KNOWLEDGE_BASE.md",
+      "role": "documentation",
+      "sha256": "32e131bb91b288557a3274cd8d57513996c9cf59f2375118a51a4a6b9cbc4956",
+      "size_bytes": 7264
+    },
+    {
+      "encoding": "utf-8",
+      "key": "1563d5b8888f9585",
+      "newline": "LF",
+      "reason": "controller-required-path",
+      "relative_path": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "role": "ui",
+      "sha256": "caf88f43a9f3f3af407c8239094d803d21ce2853b7afd13cda92e169b21c8542",
+      "size_bytes": 71004
+    },
+    {
+      "encoding": "utf-8",
+      "key": "1950e1418c89a8b0",
+      "newline": "LF",
+      "reason": "controller-required-path",
+      "relative_path": "WORKSPACE_SPECIFICATION.md",
+      "role": "documentation",
+      "sha256": "9e57d44c3cd80e20f7732968ab6e4cde91023e8897f1f05ef4575d4cdff3267e",
+      "size_bytes": 1725
+    },
+    {
+      "encoding": "utf-8",
+      "key": "29dd2cbf32bacf1a",
+      "newline": "LF",
+      "reason": "controller-required-path",
+      "relative_path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+      "role": "scanner",
+      "sha256": "60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec",
+      "size_bytes": 2540
+    },
+    {
+      "encoding": "utf-8",
+      "key": "cb9997483a292699",
+      "newline": "LF",
+      "reason": "controller-required-path",
+      "relative_path": "app/src/main/kotlin/com/music/echo/App.kt",
+      "role": "source",
+      "sha256": "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f",
+      "size_bytes": 11152
+    },
+    {
+      "encoding": "utf-8",
+      "key": "0cdb5c4bb2665b3f",
+      "newline": "LF",
+      "reason": "controller-required-path",
+      "relative_path": "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "role": "source",
+      "sha256": "929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6",
+      "size_bytes": 8189
+    },
+    {
+      "encoding": "utf-8",
+      "key": "b18602a5751734a7",
+      "newline": "LF",
+      "reason": "controller-required-path",
+      "relative_path": "VISION.md",
+      "role": "documentation",
+      "sha256": "f67e329053433e1932dcba2829768335285a7ec62faad7f96acf29189939c0a3",
+      "size_bytes": 1014
+    },
+    {
+      "encoding": "utf-8",
+      "key": "33fbd7a182c49672",
+      "newline": "LF",
+      "reason": "controller-required-path",
+      "relative_path": "gradlew.bat",
+      "role": "build",
+      "sha256": "9ca26d733ada3a45f27b2151288f54e75c9f95b287d1f82ef942ec5cc2d4f006",
+      "size_bytes": 2803
+    }
+  ],
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts"
+}

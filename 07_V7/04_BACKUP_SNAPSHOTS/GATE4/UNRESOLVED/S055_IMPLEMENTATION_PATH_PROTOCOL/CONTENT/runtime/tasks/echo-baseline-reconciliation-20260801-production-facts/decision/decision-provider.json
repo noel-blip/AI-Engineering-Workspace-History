@@ -1,0 +1,7 @@
+{
+  "decision_fact_count": 24,
+  "decision_facts_path": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\runtime\\tasks\\echo-baseline-reconciliation-20260801-production-facts\\evidence\\decision_facts.json",
+  "decision_facts_sha256": "3d79e2f8da2dd101ba6d1569a526686f91089c3a8b4d9569734d28f04c6c3984",
+  "model": "qwen2.5-coder:14b",
+  "provider_id": "ollama-analysis-review"
+}

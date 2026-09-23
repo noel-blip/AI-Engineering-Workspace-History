@@ -1,0 +1,17 @@
+{
+  "schema": "workspace-v7-status-1",
+  "workspace_protocol": "7",
+  "release_status": "LOCAL_ONLY_CONSOLIDATED_CANDIDATE_AWAITING_OWNER_ACCEPTANCE",
+  "goal_achieved_for_release": false,
+  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_84_TESTS",
+  "offline_test_count": 84,
+  "owner_windows_acceptance": "NOT_RUN_FOR_THIS_LOCAL_ONLY_CANDIDATE",
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "phase8_gate": "BLOCKED_UNTIL_ECHO_DIRTY_BASELINE_RECONCILIATION",
+  "next_gate": "Extract fresh, start Ollama, then run RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd. The launcher must pass offline tests, both real model protocol checks, transactional installation, and installed Echo read-only preflight.",
+  "reason": "The prior installed candidate used an unapproved mixed-routing architecture. This replacement removes every non-Ollama production provider path, enforces exact local role routing and different implementation/review model IDs, and adds a real local-model gate before installation. Owner-machine acceptance remains unclaimed until returned evidence passes."
+}

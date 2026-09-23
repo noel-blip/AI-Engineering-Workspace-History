@@ -1,0 +1,50 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T21:27:57.163020+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "LocalSongScanner.kt and MediaItemExt.kt were modified.",
+        "end_record": 87,
+        "start_record": 86
+      },
+      {
+        "claim": "Runtime diagnostic logging for artwork generation was added.",
+        "end_record": 93,
+        "start_record": 93
+      },
+      {
+        "claim": "LocalSongScanner generates valid artwork URIs, SongEntity stores artwork correctly, and MediaItemExt executes correctly.",
+        "end_record": 103,
+        "start_record": 99
+      },
+      {
+        "claim": "Thumbnail.kt investigation is the next immediate task.",
+        "end_record": 123,
+        "start_record": 123
+      },
+      {
+        "claim": "Repository tool failures were resolved by removing Continue and installing Roo Code.",
+        "end_record": 132,
+        "start_record": 131
+      },
+      {
+        "claim": "Previous AI workspace failures were determined to be from Continue, not Ollama or the language model.",
+        "end_record": 151,
+        "start_record": 151
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "63372977b0145e3941c39a6d6e6c6812730f736b28690fbc863f8f3a8526bc14",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 267,
+    "eval_duration": 136598430000,
+    "load_duration": 524735700,
+    "prompt_eval_count": 2512,
+    "prompt_eval_duration": 356508642000,
+    "total_duration": 493770253800
+  }
+}

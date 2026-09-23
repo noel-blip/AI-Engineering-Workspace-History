@@ -1,0 +1,14 @@
+{
+  "facts": [
+    {
+      "claim": "EmbeddedArtworkFetcher class is responsible for extracting embedded cover art from MediaStore audio-item URI.",
+      "end_record": 24,
+      "start_record": 20
+    },
+    {
+      "claim": "Timber logs the size of the artwork in bytes.",
+      "end_record": 32,
+      "start_record": 32
+    }
+  ]
+}

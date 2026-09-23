@@ -1,0 +1,1716 @@
+{
+  "chunks": [
+    {
+      "byte_count": 2297,
+      "chunk_index": 1,
+      "file_key": "0cdb5c4bb2665b3f",
+      "first_record": 1,
+      "last_record": 80,
+      "records": [
+        {
+          "exact_sha256": "bd911edbce5b2241c1fabc5f3e5d65f1bc6bfb3e0331f7e8f101414b25aba48c",
+          "line_number": 1,
+          "record_number": 1,
+          "text": "package iad1tya.echo.music.eq.audio\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 2,
+          "record_number": 2,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "a69f75c71d5e960ddba0b711b9ada91de1093538278e0006d115e0a4001d8f72",
+          "line_number": 3,
+          "record_number": 3,
+          "text": "import androidx.media3.common.C\n"
+        },
+        {
+          "exact_sha256": "781cd2bb885fc0060b90e455cbd2cb1d4d2cee1c2253e4e1bcea20f047b264fc",
+          "line_number": 4,
+          "record_number": 4,
+          "text": "import androidx.media3.common.audio.AudioProcessor\n"
+        },
+        {
+          "exact_sha256": "1c1a589e7e516fa4bbcd87688d1ea3a962ba9753e92cb79c6c2b0f54e6179a1a",
+          "line_number": 5,
+          "record_number": 5,
+          "text": "import androidx.media3.common.util.UnstableApi\n"
+        },
+        {
+          "exact_sha256": "c90146c5ff9b587e02faa4deeaee93fd0f9e70f0336c574938f6f913b743ee05",
+          "line_number": 6,
+          "record_number": 6,
+          "text": "import iad1tya.echo.music.eq.data.ParametricEQ\n"
+        },
+        {
+          "exact_sha256": "ee994adf07a00d987c872cbbe8745efe459d4e5edbad105abb8070ad19a97e22",
+          "line_number": 7,
+          "record_number": 7,
+          "text": "import iad1tya.echo.music.eq.data.ParametricEQBand\n"
+        },
+        {
+          "exact_sha256": "0885235bf0faf70d266e023d4b5a7e73f16a41cb2a30853d64b9bf466d971229",
+          "line_number": 8,
+          "record_number": 8,
+          "text": "import timber.log.Timber\n"
+        },
+        {
+          "exact_sha256": "5c406a6f12a378d297bbbd4d03a1917c7a2db8b043f5d1a915a44606859261e1",
+          "line_number": 9,
+          "record_number": 9,
+          "text": "import java.nio.ByteBuffer\n"
+        },
+        {
+          "exact_sha256": "19879a3a531fb1cef9868fe00ec1870ca158329ff7fbe41120f04f85967c9453",
+          "line_number": 10,
+          "record_number": 10,
+          "text": "import java.nio.ByteOrder\n"
+        },
+        {
+          "exact_sha256": "51a7279526531ea07a5467f684d919a9c9e7e50e19b8719dfbbc5526360b11fc",
+          "line_number": 11,
+          "record_number": 11,
+          "text": "import kotlin.math.pow\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 12,
+          "record_number": 12,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 13,
+          "record_number": 13,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "de4290247003de66a6f21960ba72f641353ee0f591533d6a73d38aa5dd4c5e08",
+          "line_number": 14,
+          "record_number": 14,
+          "text": "@UnstableApi\n"
+        },
+        {
+          "exact_sha256": "0f4aaef04216f910110772207dfcef61560bef7db0b6c40e11866e0e6a6fd8b1",
+          "line_number": 15,
+          "record_number": 15,
+          "text": "@SuppressWarnings(\"Deprecated\")\n"
+        },
+        {
+          "exact_sha256": "417d67f406cdf93224f76f2e3ea12761c84bfd967cf934fd9aa46211e051aa51",
+          "line_number": 16,
+          "record_number": 16,
+          "text": "class CustomEqualizerAudioProcessor : AudioProcessor {\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 17,
+          "record_number": 17,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "6da93d650141ee55434e6e78ba4fe938cbd1a1982ab71043d7b73f89fd02dbe5",
+          "line_number": 18,
+          "record_number": 18,
+          "text": "    private var sampleRate = 0\n"
+        },
+        {
+          "exact_sha256": "3cbefc80595d8a5dca1f943547ce5cb25e6719a5e0ab4919d0f3d0d840a26c1b",
+          "line_number": 19,
+          "record_number": 19,
+          "text": "    private var channelCount = 0\n"
+        },
+        {
+          "exact_sha256": "f0611bc13154d93b9c613a6ae0cf824499e312ee3df19fac2aac7841c33f4356",
+          "line_number": 20,
+          "record_number": 20,
+          "text": "    private var encoding = C.ENCODING_INVALID\n"
+        },
+        {
+          "exact_sha256": "cef3683f38d18b4664c2d310483e083856109c455f09b534decaf0aa3440e6b6",
+          "line_number": 21,
+          "record_number": 21,
+          "text": "    private var isActive = false\n"
+        },
+        {
+          "exact_sha256": "90e68babe125128c9a16614a145b353c76a96b4e0bf8bff0726f024f256f7500",
+          "line_number": 22,
+          "record_number": 22,
+          "text": "    private var equalizerEnabled = false\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 23,
+          "record_number": 23,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "66ea41196ad7aa60207f10e341e11702c15d689a6c6a51fab76c7e7160f4df3c",
+          "line_number": 24,
+          "record_number": 24,
+          "text": "    private var inputBuffer: ByteBuffer = EMPTY_BUFFER\n"
+        },
+        {
+          "exact_sha256": "8e03160aeabb4d9481e9a24b0b4095566e69394b78419d7115c4c62301568627",
+          "line_number": 25,
+          "record_number": 25,
+          "text": "    private var outputBuffer: ByteBuffer = EMPTY_BUFFER\n"
+        },
+        {
+          "exact_sha256": "3a1e216253332cd82dda10851071c4490bac0c85068778154a89e814b1b50b99",
+          "line_number": 26,
+          "record_number": 26,
+          "text": "    private var inputEnded = false\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 27,
+          "record_number": 27,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "2c0dc3c9be1ca9434d7ead09e0e33814695b7bb587f8a9ed0ae3d94131229593",
+          "line_number": 28,
+          "record_number": 28,
+          "text": "    private var filters: List<BiquadFilter> = emptyList()\n"
+        },
+        {
+          "exact_sha256": "3d907d8e30201778bc5c7725f43db66b289d642ede8aee98653ad12b9bbfc87e",
+          "line_number": 29,
+          "record_number": 29,
+          "text": "    private var preampGain: Double = 1.0  \n"
+        },
+        {
+          "exact_sha256": "bb23b6e730dbd8eac66869fe702fbc548a72a8f7736c2b133b608f5464ec4c00",
+          "line_number": 30,
+          "record_number": 30,
+          "text": "    private var pendingProfile: ParametricEQ? = null\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 31,
+          "record_number": 31,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "bf33027bc20b5bcc4b1390b636b2aca8b0853bf50204b0209a17b8f48407c78b",
+          "line_number": 32,
+          "record_number": 32,
+          "text": "    companion object {\n"
+        },
+        {
+          "exact_sha256": "6434a0db2922c3badfc35dd08665c56a5f6a9a8dab0a2acd30bf60cd832e5c05",
+          "line_number": 33,
+          "record_number": 33,
+          "text": "        private const val TAG = \"CustomEqualizerAudioProcessor\"\n"
+        },
+        {
+          "exact_sha256": "5c62b0de6ba5817c7f8226e574d727826cff97f6ee87a237fe91d46f01479458",
+          "line_number": 34,
+          "record_number": 34,
+          "text": "        private val EMPTY_BUFFER: ByteBuffer = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 35,
+          "record_number": 35,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 36,
+          "record_number": 36,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "63ad8e85349fe11819885976ef96cbe3f6f65c288b290713acadbdf9a9280388",
+          "line_number": 37,
+          "record_number": 37,
+          "text": "    \n"
+        },
+        {
+          "exact_sha256": "61186cbd0f2e1e72ac0cb7b00f82bc8c19487bb4bf81fad32a241d4717670e1b",
+          "line_number": 38,
+          "record_number": 38,
+          "text": "    @Synchronized\n"
+        },
+        {
+          "exact_sha256": "0cebc8b08b3a4a7efc76801a7195fc1b58199ecfc2fbbb2c8247fceffcd67ace",
+          "line_number": 39,
+          "record_number": 39,
+          "text": "    fun applyProfile(parametricEQ: ParametricEQ) {\n"
+        },
+        {
+          "exact_sha256": "58f540a91fd0635a71c967a21fff79fd91ac5d9645483227cb70bd8402430431",
+          "line_number": 40,
+          "record_number": 40,
+          "text": "        if (sampleRate == 0) {\n"
+        },
+        {
+          "exact_sha256": "3762f56309b5683e55b676a19a343690cca4c8b9131972715232488a461e5b3d",
+          "line_number": 41,
+          "record_number": 41,
+          "text": "            \n"
+        },
+        {
+          "exact_sha256": "0d191c9a47c24914a338f89764de5a98a82fd089063a6d235c4c926bcbe9e232",
+          "line_number": 42,
+          "record_number": 42,
+          "text": "            Timber.tag(TAG)\n"
+        },
+        {
+          "exact_sha256": "b0caa7341c12f49ed487382801bf75e1cce490c2e94fb1474807fc5c195c9329",
+          "line_number": 43,
+          "record_number": 43,
+          "text": "                .d(\"Audio processor not configured yet. Storing profile as pending with ${parametricEQ.bands.size} bands\")\n"
+        },
+        {
+          "exact_sha256": "1064e492a506b8d31c27b4c926fb79268dc5219372f334de25518aba70bf2d1a",
+          "line_number": 44,
+          "record_number": 44,
+          "text": "            pendingProfile = parametricEQ\n"
+        },
+        {
+          "exact_sha256": "5e7bcd36ef53b44523e65e98d1944993e0ff1746f5536c1a511746f3e01e756f",
+          "line_number": 45,
+          "record_number": 45,
+          "text": "            return\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 46,
+          "record_number": 46,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 47,
+          "record_number": 47,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 48,
+          "record_number": 48,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "5d706252fd7e75364728e938c72628f2dacb4e6a2767e775542b8f10dbbc722c",
+          "line_number": 49,
+          "record_number": 49,
+          "text": "        preampGain = 10.0.pow(parametricEQ.preamp / 20.0)\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 50,
+          "record_number": 50,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "c8f54d389de4a45be6c2651b9e9d1de60fb6c21e04fab0e16f1d70f33607817c",
+          "line_number": 51,
+          "record_number": 51,
+          "text": "        createFilters(parametricEQ.bands)\n"
+        },
+        {
+          "exact_sha256": "868b506d034324c29498ca8cfe70955cc568e36b889033dc0ef3ca03d9e35a76",
+          "line_number": 52,
+          "record_number": 52,
+          "text": "        equalizerEnabled = true\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 53,
+          "record_number": 53,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 54,
+          "record_number": 54,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "e3b9f950902ab8def6baf72d572b8868182acff2bb97185ad4cd4bfe5b976c30",
+          "line_number": 55,
+          "record_number": 55,
+          "text": "        filters.forEach { it.reset() }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 56,
+          "record_number": 56,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "7f39949a0bf1fbff7c1b14ec028f95aa62cad50e22f49f8339923a049cc08778",
+          "line_number": 57,
+          "record_number": 57,
+          "text": "        Timber.tag(TAG)\n"
+        },
+        {
+          "exact_sha256": "0339f43aa7554343a1f22972310aa9139511c5f498d6c89e85698ce164f99124",
+          "line_number": 58,
+          "record_number": 58,
+          "text": "            .d(\"Applied EQ profile with ${filters.size} bands and ${parametricEQ.preamp} dB preamp\")\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 59,
+          "record_number": 59,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 60,
+          "record_number": 60,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "63ad8e85349fe11819885976ef96cbe3f6f65c288b290713acadbdf9a9280388",
+          "line_number": 61,
+          "record_number": 61,
+          "text": "    \n"
+        },
+        {
+          "exact_sha256": "61186cbd0f2e1e72ac0cb7b00f82bc8c19487bb4bf81fad32a241d4717670e1b",
+          "line_number": 62,
+          "record_number": 62,
+          "text": "    @Synchronized\n"
+        },
+        {
+          "exact_sha256": "b61c04256f50b8e26bd70ec9d7aa95ba663f54a339b25b69db55085248249ea9",
+          "line_number": 63,
+          "record_number": 63,
+          "text": "    fun disable() {\n"
+        },
+        {
+          "exact_sha256": "823a636ce7dcf2feefb406c36f449da26500cd31cde4fdffcd318d19dace4968",
+          "line_number": 64,
+          "record_number": 64,
+          "text": "        equalizerEnabled = false\n"
+        },
+        {
+          "exact_sha256": "e77ebe7c51e0ddc5e2896ab8c937d86dfabf76e24fdb74a5a8d02bfb74dc952a",
+          "line_number": 65,
+          "record_number": 65,
+          "text": "        filters = emptyList()\n"
+        },
+        {
+          "exact_sha256": "b4784210f2abaa0b2b54913dec226383cacdc638639e8a6b06a4ee5327a46f8f",
+          "line_number": 66,
+          "record_number": 66,
+          "text": "        preampGain = 1.0\n"
+        },
+        {
+          "exact_sha256": "59503af9e9ec5383a5ad81acdd47d21c466bdd4b38b450124d3672bb09a70951",
+          "line_number": 67,
+          "record_number": 67,
+          "text": "        pendingProfile = null\n"
+        },
+        {
+          "exact_sha256": "e2a42ebe9425d503488d522d5b55bbb74fd602e57948a1c9e2a2a1884bae20f9",
+          "line_number": 68,
+          "record_number": 68,
+          "text": "        Timber.tag(TAG).d(\"Equalizer disabled\")\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 69,
+          "record_number": 69,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 70,
+          "record_number": 70,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "63ad8e85349fe11819885976ef96cbe3f6f65c288b290713acadbdf9a9280388",
+          "line_number": 71,
+          "record_number": 71,
+          "text": "    \n"
+        },
+        {
+          "exact_sha256": "40a17cbd0aa1f26ac251e76464b4579640b91b7af77d2781fb69ad72fa45bf36",
+          "line_number": 72,
+          "record_number": 72,
+          "text": "    fun isEnabled(): Boolean = equalizerEnabled\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 73,
+          "record_number": 73,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "63ad8e85349fe11819885976ef96cbe3f6f65c288b290713acadbdf9a9280388",
+          "line_number": 74,
+          "record_number": 74,
+          "text": "    \n"
+        },
+        {
+          "exact_sha256": "187fc22a68d4e48ed2b5f9b227aaa021e73b7181a35f44eeb4fe411625a73d4b",
+          "line_number": 75,
+          "record_number": 75,
+          "text": "    private fun createFilters(bands: List<ParametricEQBand>) {\n"
+        },
+        {
+          "exact_sha256": "58f540a91fd0635a71c967a21fff79fd91ac5d9645483227cb70bd8402430431",
+          "line_number": 76,
+          "record_number": 76,
+          "text": "        if (sampleRate == 0) {\n"
+        },
+        {
+          "exact_sha256": "efbf723fc4f13fd74539c2f2e39fba168944bfc389df28e135b47112bedf52cc",
+          "line_number": 77,
+          "record_number": 77,
+          "text": "            Timber.tag(TAG).w(\"Cannot create filters: sample rate not set\")\n"
+        },
+        {
+          "exact_sha256": "5e7bcd36ef53b44523e65e98d1944993e0ff1746f5536c1a511746f3e01e756f",
+          "line_number": 78,
+          "record_number": 78,
+          "text": "            return\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 79,
+          "record_number": 79,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 80,
+          "record_number": 80,
+          "text": "\n"
+        }
+      ],
+      "relative_path": "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt"
+    },
+    {
+      "byte_count": 2663,
+      "chunk_index": 2,
+      "file_key": "0cdb5c4bb2665b3f",
+      "first_record": 81,
+      "last_record": 160,
+      "records": [
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 81,
+          "record_number": 81,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "07b0c2912e0bdeebf71d15e7ef0acbeef7960592217955c4f44d5da15017ceb8",
+          "line_number": 82,
+          "record_number": 82,
+          "text": "        filters = bands\n"
+        },
+        {
+          "exact_sha256": "3cec63989aed617c363306b6dd777b31d3cd60a2c917c317108af5be49b25185",
+          "line_number": 83,
+          "record_number": 83,
+          "text": "            .filter { it.enabled && it.frequency < sampleRate / 2.0 }\n"
+        },
+        {
+          "exact_sha256": "77a1b7e9ea24912b90171b839d18df2ab702c485b0be16aafa56b942a4efde47",
+          "line_number": 84,
+          "record_number": 84,
+          "text": "            .map { band ->\n"
+        },
+        {
+          "exact_sha256": "9df5aab2644301462d25ef71a0cc99820323cd3b1097dc43c4eed15ddc407983",
+          "line_number": 85,
+          "record_number": 85,
+          "text": "                BiquadFilter(\n"
+        },
+        {
+          "exact_sha256": "d9f42e1c02268824738a8c4e026a68d328b5c67f2c6b289635d9138a23180b22",
+          "line_number": 86,
+          "record_number": 86,
+          "text": "                    sampleRate = sampleRate,\n"
+        },
+        {
+          "exact_sha256": "aa275b8ccf0f4397776ce9153e1cd4760f31633594f81721befb8eee49617907",
+          "line_number": 87,
+          "record_number": 87,
+          "text": "                    frequency = band.frequency,\n"
+        },
+        {
+          "exact_sha256": "5f765c82a22d38a40f3030a01e5df8bf437d242ba905356d1b8f31f41acd1019",
+          "line_number": 88,
+          "record_number": 88,
+          "text": "                    gain = band.gain,\n"
+        },
+        {
+          "exact_sha256": "bdd9ed31cbd72d497d24783e7d84661ee2a5873a94bb80c7547b805840af9654",
+          "line_number": 89,
+          "record_number": 89,
+          "text": "                    q = band.q,\n"
+        },
+        {
+          "exact_sha256": "b0afaac71fa338a83de190ff9534c28ddf986f3a4844deeb5bbde4ae1d48a593",
+          "line_number": 90,
+          "record_number": 90,
+          "text": "                    filterType = band.filterType\n"
+        },
+        {
+          "exact_sha256": "5103481c57d0f0dc0f76cd2cc8b3604c4e8296da4122add19e81745dc7e331a6",
+          "line_number": 91,
+          "record_number": 91,
+          "text": "                )\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 92,
+          "record_number": 92,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 93,
+          "record_number": 93,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "7f39949a0bf1fbff7c1b14ec028f95aa62cad50e22f49f8339923a049cc08778",
+          "line_number": 94,
+          "record_number": 94,
+          "text": "        Timber.tag(TAG)\n"
+        },
+        {
+          "exact_sha256": "bfdc85eab986823a62bc667d12326c55df0530372c7fe5daca06f450b0abf8de",
+          "line_number": 95,
+          "record_number": 95,
+          "text": "            .d(\"Created ${filters.size} biquad filters from ${bands.size} bands (PK/LSC/HSC)\")\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 96,
+          "record_number": 96,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 97,
+          "record_number": 97,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "3be9fdab480bcbad71eee3e0aaa79f13ba1526e62a5ddea27d00d30d9bc68d0b",
+          "line_number": 98,
+          "record_number": 98,
+          "text": "    override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {\n"
+        },
+        {
+          "exact_sha256": "7575fc606ea985329bb0978eb57c2cc5efe1668b3ca3f4ea624cd509830fe814",
+          "line_number": 99,
+          "record_number": 99,
+          "text": "        sampleRate = inputAudioFormat.sampleRate\n"
+        },
+        {
+          "exact_sha256": "8f9b791d3c9bfe5890ee904c9fd838397be9bb7d642451034fb113a143a4dc61",
+          "line_number": 100,
+          "record_number": 100,
+          "text": "        channelCount = inputAudioFormat.channelCount\n"
+        },
+        {
+          "exact_sha256": "422dcb8b8c5c8aa86b1546a9f13ca03a99a78e4eb0dcce974417be2141c892a1",
+          "line_number": 101,
+          "record_number": 101,
+          "text": "        encoding = inputAudioFormat.encoding\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 102,
+          "record_number": 102,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "7f39949a0bf1fbff7c1b14ec028f95aa62cad50e22f49f8339923a049cc08778",
+          "line_number": 103,
+          "record_number": 103,
+          "text": "        Timber.tag(TAG)\n"
+        },
+        {
+          "exact_sha256": "4a0112cadb33d919ca7d4a3120f8b72d906115a8bace656f091526959ae70431",
+          "line_number": 104,
+          "record_number": 104,
+          "text": "            .d(\"Configured: sampleRate=$sampleRate, channels=$channelCount, encoding=$encoding\")\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 105,
+          "record_number": 105,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 106,
+          "record_number": 106,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "bc4bff8ffdd4d5c265c3d3a431970b89f31bfe2701b49bbf4e105a70ced18acf",
+          "line_number": 107,
+          "record_number": 107,
+          "text": "        pendingProfile?.let { profile ->\n"
+        },
+        {
+          "exact_sha256": "e518b6e4524193fa2713d4cd04ea5f8e9e383f93ed039a2fa4f10519a482642e",
+          "line_number": 108,
+          "record_number": 108,
+          "text": "            preampGain = 10.0.pow(profile.preamp / 20.0)\n"
+        },
+        {
+          "exact_sha256": "6193a2f05c16beb5f17bc6d4972ec49e5d3920ad4574a407e6f8cc8b150a0c69",
+          "line_number": 109,
+          "record_number": 109,
+          "text": "            createFilters(profile.bands)\n"
+        },
+        {
+          "exact_sha256": "b96d5dcfb28d8f3c763d08743f8cc5896597251458efdf50db8e36921e193ebf",
+          "line_number": 110,
+          "record_number": 110,
+          "text": "            equalizerEnabled = true\n"
+        },
+        {
+          "exact_sha256": "e21e4a87f17031d4058422524430151e163622e69e3a7ddeb6f742e8747f9cf4",
+          "line_number": 111,
+          "record_number": 111,
+          "text": "            pendingProfile = null\n"
+        },
+        {
+          "exact_sha256": "0d191c9a47c24914a338f89764de5a98a82fd089063a6d235c4c926bcbe9e232",
+          "line_number": 112,
+          "record_number": 112,
+          "text": "            Timber.tag(TAG)\n"
+        },
+        {
+          "exact_sha256": "a4b50e2453e493f62b42813a011d11ffebe568ddf885bb9810854a37e8472c5a",
+          "line_number": 113,
+          "record_number": 113,
+          "text": "                .d(\"Applied pending profile with ${filters.size} bands and ${profile.preamp} dB preamp\")\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 114,
+          "record_number": 114,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 115,
+          "record_number": 115,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 116,
+          "record_number": 116,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "e074bbe800eaeeb8d9957233d1f6aac8fb0af97bb0ba7d0f9f146d71654eb869",
+          "line_number": 117,
+          "record_number": 117,
+          "text": "        if (encoding != C.ENCODING_PCM_16BIT) {\n"
+        },
+        {
+          "exact_sha256": "eaa427e1844cde2e309caae93574e5dffcb943b3e5dc6dda5a1684eba721dbf4",
+          "line_number": 118,
+          "record_number": 118,
+          "text": "            val exception = AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)\n"
+        },
+        {
+          "exact_sha256": "16a449ff85cf677ed6f339ba55f6deae070cac5d8d1f14f3d94b6cdbecb7b9d1",
+          "line_number": 119,
+          "record_number": 119,
+          "text": "            throw exception \n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 120,
+          "record_number": 120,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 121,
+          "record_number": 121,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "339bcb6ad6d28689117931744a80c1c0bf6fc071fb25f9f2df0422db0726be57",
+          "line_number": 122,
+          "record_number": 122,
+          "text": "        isActive = true\n"
+        },
+        {
+          "exact_sha256": "a3053b69b57d01523fbaf8ade63ed7a742bc951507c8e275876b08f31f61bc66",
+          "line_number": 123,
+          "record_number": 123,
+          "text": "        return inputAudioFormat\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 124,
+          "record_number": 124,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 125,
+          "record_number": 125,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "dda23f4e980325cbd4c64866e09b342754cbb87897cdb5963b9b4c0f688b2b69",
+          "line_number": 126,
+          "record_number": 126,
+          "text": "    override fun isActive(): Boolean = isActive\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 127,
+          "record_number": 127,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "d3903558d4dc2ea584911c44d919cd563450ff3aa0ded48b483c4aa1126a87a8",
+          "line_number": 128,
+          "record_number": 128,
+          "text": "    override fun queueInput(inputBuffer: ByteBuffer) {\n"
+        },
+        {
+          "exact_sha256": "be3025c8e0c87d797c347433062607898f6d152953d013dca3a283dabb8cd69e",
+          "line_number": 129,
+          "record_number": 129,
+          "text": "        if (!equalizerEnabled || filters.isEmpty()) {\n"
+        },
+        {
+          "exact_sha256": "3762f56309b5683e55b676a19a343690cca4c8b9131972715232488a461e5b3d",
+          "line_number": 130,
+          "record_number": 130,
+          "text": "            \n"
+        },
+        {
+          "exact_sha256": "fd69c16ccf8fc7df537c5dfd718e8726e82cc82d5a57bd5c94f4e785cb8abfcd",
+          "line_number": 131,
+          "record_number": 131,
+          "text": "            val remaining = inputBuffer.remaining()\n"
+        },
+        {
+          "exact_sha256": "1372a1386c477ec172a6601a3424588b0b8a9674b86d1a92b404d2e58e76745a",
+          "line_number": 132,
+          "record_number": 132,
+          "text": "            if (remaining == 0) return\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 133,
+          "record_number": 133,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "3762f56309b5683e55b676a19a343690cca4c8b9131972715232488a461e5b3d",
+          "line_number": 134,
+          "record_number": 134,
+          "text": "            \n"
+        },
+        {
+          "exact_sha256": "d39d49bd4e3a04f6d2b24f62c6c05ae84361439be485564b22ba91b157c82089",
+          "line_number": 135,
+          "record_number": 135,
+          "text": "            if (outputBuffer.capacity() < remaining) {\n"
+        },
+        {
+          "exact_sha256": "96ddd482d20efd474faf83e50bdd0b97134de632af2a0e00fbee328557bc833d",
+          "line_number": 136,
+          "record_number": 136,
+          "text": "                outputBuffer = ByteBuffer.allocateDirect(remaining).order(ByteOrder.nativeOrder())\n"
+        },
+        {
+          "exact_sha256": "4d4fd98fd8b88c329502f14cc835f54c506d8ee34ae726c840c246eccd1ac9f1",
+          "line_number": 137,
+          "record_number": 137,
+          "text": "            } else {\n"
+        },
+        {
+          "exact_sha256": "44399905da57493786948352b5ab4077ee26f319fe01bdccb48497a26c2dfcb1",
+          "line_number": 138,
+          "record_number": 138,
+          "text": "                outputBuffer.clear()\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 139,
+          "record_number": 139,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "c9a41d2508f4dc84868f164bd2862f640d52d1c5dc6d708db5163900f89729e4",
+          "line_number": 140,
+          "record_number": 140,
+          "text": "            outputBuffer.put(inputBuffer)\n"
+        },
+        {
+          "exact_sha256": "a9b6faa5f4010263e91cadc9375d890d57828c1d4a6117fada1e2ba4e4b3f0eb",
+          "line_number": 141,
+          "record_number": 141,
+          "text": "            outputBuffer.flip()\n"
+        },
+        {
+          "exact_sha256": "5e7bcd36ef53b44523e65e98d1944993e0ff1746f5536c1a511746f3e01e756f",
+          "line_number": 142,
+          "record_number": 142,
+          "text": "            return\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 143,
+          "record_number": 143,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 144,
+          "record_number": 144,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "b738c24f5597ed09b0db1617afb60aa73630c38a589ef2be63dec71728b806b0",
+          "line_number": 145,
+          "record_number": 145,
+          "text": "        val inputSize = inputBuffer.remaining()\n"
+        },
+        {
+          "exact_sha256": "33019c95f963939c233c0ca264573e5ed743af208cda41636c60cbd87e468cd2",
+          "line_number": 146,
+          "record_number": 146,
+          "text": "        if (inputSize == 0) {\n"
+        },
+        {
+          "exact_sha256": "5e7bcd36ef53b44523e65e98d1944993e0ff1746f5536c1a511746f3e01e756f",
+          "line_number": 147,
+          "record_number": 147,
+          "text": "            return\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 148,
+          "record_number": 148,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 149,
+          "record_number": 149,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 150,
+          "record_number": 150,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 151,
+          "record_number": 151,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "16faeea8258d1211496fab0ec6d9694fd58a9eefad891935b161868c0a275b1a",
+          "line_number": 152,
+          "record_number": 152,
+          "text": "        if (outputBuffer === EMPTY_BUFFER || outputBuffer === inputBuffer) {\n"
+        },
+        {
+          "exact_sha256": "3762f56309b5683e55b676a19a343690cca4c8b9131972715232488a461e5b3d",
+          "line_number": 153,
+          "record_number": 153,
+          "text": "            \n"
+        },
+        {
+          "exact_sha256": "afb91faa3d7afb16234b19dc55d7bae1b4e3880fd01210b80529f61eec104384",
+          "line_number": 154,
+          "record_number": 154,
+          "text": "            outputBuffer = ByteBuffer.allocateDirect(inputSize).order(ByteOrder.nativeOrder())\n"
+        },
+        {
+          "exact_sha256": "60f5c6228d3d93479448598ab35cc98a5dbc5525aa401817d01a223c397af6ae",
+          "line_number": 155,
+          "record_number": 155,
+          "text": "        } else if (outputBuffer.capacity() < inputSize) {\n"
+        },
+        {
+          "exact_sha256": "3762f56309b5683e55b676a19a343690cca4c8b9131972715232488a461e5b3d",
+          "line_number": 156,
+          "record_number": 156,
+          "text": "            \n"
+        },
+        {
+          "exact_sha256": "afb91faa3d7afb16234b19dc55d7bae1b4e3880fd01210b80529f61eec104384",
+          "line_number": 157,
+          "record_number": 157,
+          "text": "            outputBuffer = ByteBuffer.allocateDirect(inputSize).order(ByteOrder.nativeOrder())\n"
+        },
+        {
+          "exact_sha256": "86982517924fe8d3e15667115b1f5a2018e0d55ce5a001b1e2d5e31b8b24122b",
+          "line_number": 158,
+          "record_number": 158,
+          "text": "        } else {\n"
+        },
+        {
+          "exact_sha256": "3762f56309b5683e55b676a19a343690cca4c8b9131972715232488a461e5b3d",
+          "line_number": 159,
+          "record_number": 159,
+          "text": "            \n"
+        },
+        {
+          "exact_sha256": "2cb111f513f35485508fd53efe8a850b8722be9f63bff06c14aa6a6727e7fe87",
+          "line_number": 160,
+          "record_number": 160,
+          "text": "            outputBuffer.clear()\n"
+        }
+      ],
+      "relative_path": "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt"
+    },
+    {
+      "byte_count": 2443,
+      "chunk_index": 3,
+      "file_key": "0cdb5c4bb2665b3f",
+      "first_record": 161,
+      "last_record": 240,
+      "records": [
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 161,
+          "record_number": 161,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 162,
+          "record_number": 162,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 163,
+          "record_number": 163,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "097297cd90279922113dc528ab2e7e1ff9746f0c1fb9e2e2caace298ca766e68",
+          "line_number": 164,
+          "record_number": 164,
+          "text": "        when (encoding) {\n"
+        },
+        {
+          "exact_sha256": "dc4612943391c2cf99f718513d0317b0f9398cc9dd534303446d5ec84724627d",
+          "line_number": 165,
+          "record_number": 165,
+          "text": "            C.ENCODING_PCM_16BIT -> {\n"
+        },
+        {
+          "exact_sha256": "873714cd25eb27d9b6142af3df002de04da09d65339ebf7f20f8dfc70ae5900d",
+          "line_number": 166,
+          "record_number": 166,
+          "text": "                \n"
+        },
+        {
+          "exact_sha256": "873714cd25eb27d9b6142af3df002de04da09d65339ebf7f20f8dfc70ae5900d",
+          "line_number": 167,
+          "record_number": 167,
+          "text": "                \n"
+        },
+        {
+          "exact_sha256": "49db2ef501b33f672bef2bfe8c31ec4bdeb583e0934233fc76e7b41b425a2c90",
+          "line_number": 168,
+          "record_number": 168,
+          "text": "                processAudioBuffer16Bit(inputBuffer, outputBuffer)\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 169,
+          "record_number": 169,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "672f56c7b3d3b51e6f822d054938f83e90f3cfde86c021923e8a8558736bd563",
+          "line_number": 170,
+          "record_number": 170,
+          "text": "            else -> {\n"
+        },
+        {
+          "exact_sha256": "873714cd25eb27d9b6142af3df002de04da09d65339ebf7f20f8dfc70ae5900d",
+          "line_number": 171,
+          "record_number": 171,
+          "text": "                \n"
+        },
+        {
+          "exact_sha256": "83576711645f1e899053c79dc32606dd6144c52be974234211bbb23cfe3add5e",
+          "line_number": 172,
+          "record_number": 172,
+          "text": "                outputBuffer.put(inputBuffer)\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 173,
+          "record_number": 173,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 174,
+          "record_number": 174,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 175,
+          "record_number": 175,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "1a007f87905c27b1e5e78dc8db7ba970211e8f01cddb17ede7446f198c9f8667",
+          "line_number": 176,
+          "record_number": 176,
+          "text": "        outputBuffer.flip()\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 177,
+          "record_number": 177,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 178,
+          "record_number": 178,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 179,
+          "record_number": 179,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "63ad8e85349fe11819885976ef96cbe3f6f65c288b290713acadbdf9a9280388",
+          "line_number": 180,
+          "record_number": 180,
+          "text": "    \n"
+        },
+        {
+          "exact_sha256": "03cef938922bd702a035ffe086ea9c6f598df058c3d63aa8a009442877d15540",
+          "line_number": 181,
+          "record_number": 181,
+          "text": "    private fun processAudioBuffer16Bit(input: ByteBuffer, output: ByteBuffer) {\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 182,
+          "record_number": 182,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 183,
+          "record_number": 183,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 184,
+          "record_number": 184,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 185,
+          "record_number": 185,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "b5aecebb4d2d0cbf9bb98e388fa3ca46663f1da7b6e81c88ea733f441a9b5a1a",
+          "line_number": 186,
+          "record_number": 186,
+          "text": "        val sampleCount = input.remaining() / 2 \n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 187,
+          "record_number": 187,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "79d360d42069170485f388cf0b972a5d0048b3e088259a04ba0b5db3ffc72857",
+          "line_number": 188,
+          "record_number": 188,
+          "text": "        repeat(sampleCount / channelCount) {\n"
+        },
+        {
+          "exact_sha256": "49c02ff0f1ab50bfefa9bd00ba84ddd339a0c17bd9f75bdaa5c6efc4efdfeecf",
+          "line_number": 189,
+          "record_number": 189,
+          "text": "            when (channelCount) {\n"
+        },
+        {
+          "exact_sha256": "5da2bba49a6c560808f3f10b3b7cbde678f26cdd4cde018157738ed4d04cfb2d",
+          "line_number": 190,
+          "record_number": 190,
+          "text": "                1 -> {\n"
+        },
+        {
+          "exact_sha256": "f6b44453f0fe3235e7ea12a3de7bab2a6bf9033395b55793ff432db9a86182cb",
+          "line_number": 191,
+          "record_number": 191,
+          "text": "                    \n"
+        },
+        {
+          "exact_sha256": "29d4b24954590a10bfd359b5ea9e8bd120dc0aba85e22fb9749cc30716457d0f",
+          "line_number": 192,
+          "record_number": 192,
+          "text": "                    val sample = input.getShort().toDouble() / 32768.0 \n"
+        },
+        {
+          "exact_sha256": "c2036b0d47138b4971ed1ee406bcf34df080f907323ec5a77cde09c47a336dc0",
+          "line_number": 193,
+          "record_number": 193,
+          "text": "                    var processed = sample\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 194,
+          "record_number": 194,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f6b44453f0fe3235e7ea12a3de7bab2a6bf9033395b55793ff432db9a86182cb",
+          "line_number": 195,
+          "record_number": 195,
+          "text": "                    \n"
+        },
+        {
+          "exact_sha256": "a5e5c7307132c81ee647aa322094d5099b3a25dabbbc79593734da6173ba61af",
+          "line_number": 196,
+          "record_number": 196,
+          "text": "                    for (filter in filters) {\n"
+        },
+        {
+          "exact_sha256": "77e058beffe29fcb1bb9104ae09444058efe09d019cf290331816efe03b8ad52",
+          "line_number": 197,
+          "record_number": 197,
+          "text": "                        processed = filter.processSample(processed)\n"
+        },
+        {
+          "exact_sha256": "8db339c17d4cc54e70c4fcfecb611bb9e7d363f25b18e0923a1d306cc95924e5",
+          "line_number": 198,
+          "record_number": 198,
+          "text": "                    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 199,
+          "record_number": 199,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f6b44453f0fe3235e7ea12a3de7bab2a6bf9033395b55793ff432db9a86182cb",
+          "line_number": 200,
+          "record_number": 200,
+          "text": "                    \n"
+        },
+        {
+          "exact_sha256": "05492c58b17a5bb8ab0b1647b7f420992c22d4043f064e1ce808b2cc8a724ff4",
+          "line_number": 201,
+          "record_number": 201,
+          "text": "                    processed *= preampGain\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 202,
+          "record_number": 202,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f6b44453f0fe3235e7ea12a3de7bab2a6bf9033395b55793ff432db9a86182cb",
+          "line_number": 203,
+          "record_number": 203,
+          "text": "                    \n"
+        },
+        {
+          "exact_sha256": "4381761aae3c662d5425819e4ca6b0e0d3b8ea61046e9021bd156ddc899bec0b",
+          "line_number": 204,
+          "record_number": 204,
+          "text": "                    val outputSample = (processed * 32768.0).coerceIn(-32768.0, 32767.0).toInt().toShort()\n"
+        },
+        {
+          "exact_sha256": "2784135d25acdbc8844ff0a8225a8b55b34b1303c4cb50ed55968b4993b192f1",
+          "line_number": 205,
+          "record_number": 205,
+          "text": "                    output.putShort(outputSample)\n"
+        },
+        {
+          "exact_sha256": "0c6479cc230440fd41e8224218679698559d2893bd67b4380afab811b38a55aa",
+          "line_number": 206,
+          "record_number": 206,
+          "text": "                }\n"
+        },
+        {
+          "exact_sha256": "dd6714c45f126b332a4b1425107508a4553ed52cba1bf8053b888d7a11530e2c",
+          "line_number": 207,
+          "record_number": 207,
+          "text": "                2 -> {\n"
+        },
+        {
+          "exact_sha256": "f6b44453f0fe3235e7ea12a3de7bab2a6bf9033395b55793ff432db9a86182cb",
+          "line_number": 208,
+          "record_number": 208,
+          "text": "                    \n"
+        },
+        {
+          "exact_sha256": "227ae0c26f55611299ab816d1728f2189e27b22bef1d860b2d5f8510a2fc448e",
+          "line_number": 209,
+          "record_number": 209,
+          "text": "                    val leftSample = input.getShort().toDouble() / 32768.0\n"
+        },
+        {
+          "exact_sha256": "a6c841d6e5423388c591cb471ef40401aaeb656908b5e7e12168de103ebb975b",
+          "line_number": 210,
+          "record_number": 210,
+          "text": "                    val rightSample = input.getShort().toDouble() / 32768.0\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 211,
+          "record_number": 211,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "76112cbfacfe442d86f121c73a9ed7f4667090bd52f687f47496b0f107275a62",
+          "line_number": 212,
+          "record_number": 212,
+          "text": "                    var processedLeft = leftSample\n"
+        },
+        {
+          "exact_sha256": "7cd979b3b14428fabd4e7e5f39f57804f19efac8f2b95f2b68005cc685d3fb32",
+          "line_number": 213,
+          "record_number": 213,
+          "text": "                    var processedRight = rightSample\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 214,
+          "record_number": 214,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f6b44453f0fe3235e7ea12a3de7bab2a6bf9033395b55793ff432db9a86182cb",
+          "line_number": 215,
+          "record_number": 215,
+          "text": "                    \n"
+        },
+        {
+          "exact_sha256": "a5e5c7307132c81ee647aa322094d5099b3a25dabbbc79593734da6173ba61af",
+          "line_number": 216,
+          "record_number": 216,
+          "text": "                    for (filter in filters) {\n"
+        },
+        {
+          "exact_sha256": "9add35aae94ed1037a08cdc3eb5f9393b902644fbb08a7b3345a99d330bea48d",
+          "line_number": 217,
+          "record_number": 217,
+          "text": "                        val (left, right) = filter.processStereo(processedLeft, processedRight)\n"
+        },
+        {
+          "exact_sha256": "067d9467699cc3a29035cd1b7564312e385e66a235fb65cc4c8a9ffc5157bb90",
+          "line_number": 218,
+          "record_number": 218,
+          "text": "                        processedLeft = left\n"
+        },
+        {
+          "exact_sha256": "ce05442da88b7f60daa81fc7277bae8ac3b33c31a1940a38f243993eaa7985dd",
+          "line_number": 219,
+          "record_number": 219,
+          "text": "                        processedRight = right\n"
+        },
+        {
+          "exact_sha256": "8db339c17d4cc54e70c4fcfecb611bb9e7d363f25b18e0923a1d306cc95924e5",
+          "line_number": 220,
+          "record_number": 220,
+          "text": "                    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 221,
+          "record_number": 221,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f6b44453f0fe3235e7ea12a3de7bab2a6bf9033395b55793ff432db9a86182cb",
+          "line_number": 222,
+          "record_number": 222,
+          "text": "                    \n"
+        },
+        {
+          "exact_sha256": "33fcec479e9d1e26954ae919e4b060b1c16e90379d5a681b28ece7c8a0b4d757",
+          "line_number": 223,
+          "record_number": 223,
+          "text": "                    processedLeft *= preampGain\n"
+        },
+        {
+          "exact_sha256": "b70d760152e526c206a19d6b4d799d59ea3119d5831293ea75fe4902bbb61b17",
+          "line_number": 224,
+          "record_number": 224,
+          "text": "                    processedRight *= preampGain\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 225,
+          "record_number": 225,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f6b44453f0fe3235e7ea12a3de7bab2a6bf9033395b55793ff432db9a86182cb",
+          "line_number": 226,
+          "record_number": 226,
+          "text": "                    \n"
+        },
+        {
+          "exact_sha256": "1a0562d7bcb5186f7d386d54e04fe50f18f9d807899e5947b50f8cdefa5c0d53",
+          "line_number": 227,
+          "record_number": 227,
+          "text": "                    val outputLeft = (processedLeft * 32768.0).coerceIn(-32768.0, 32767.0).toInt().toShort()\n"
+        },
+        {
+          "exact_sha256": "2abb772e32912fbd7e43bb7113a8dd8559ca27b09f31047ae3f97071deac9a71",
+          "line_number": 228,
+          "record_number": 228,
+          "text": "                    val outputRight = (processedRight * 32768.0).coerceIn(-32768.0, 32767.0).toInt().toShort()\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 229,
+          "record_number": 229,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "56d40157f5207ef40b2b008e8a1b48945e80892bb3ffe908609244828b4e773c",
+          "line_number": 230,
+          "record_number": 230,
+          "text": "                    output.putShort(outputLeft)\n"
+        },
+        {
+          "exact_sha256": "c9d4641a52717ddf27805f7a68a7d875b4aa8d39b9024a514c328a84a183ca86",
+          "line_number": 231,
+          "record_number": 231,
+          "text": "                    output.putShort(outputRight)\n"
+        },
+        {
+          "exact_sha256": "0c6479cc230440fd41e8224218679698559d2893bd67b4380afab811b38a55aa",
+          "line_number": 232,
+          "record_number": 232,
+          "text": "                }\n"
+        },
+        {
+          "exact_sha256": "48a70953efc77cbeebbc7a73d04b75988321541c41b791a7dbf75c00092aab0a",
+          "line_number": 233,
+          "record_number": 233,
+          "text": "                else -> {\n"
+        },
+        {
+          "exact_sha256": "f6b44453f0fe3235e7ea12a3de7bab2a6bf9033395b55793ff432db9a86182cb",
+          "line_number": 234,
+          "record_number": 234,
+          "text": "                    \n"
+        },
+        {
+          "exact_sha256": "b98343872932a98b620a12ac408569a099be169de34f671cb45099ad4087ff0c",
+          "line_number": 235,
+          "record_number": 235,
+          "text": "                    repeat(channelCount) {\n"
+        },
+        {
+          "exact_sha256": "ab6d3970a3b39735ac00fab24fba37f50fa9aed0679ed0a9e04a77a5ff1bddb2",
+          "line_number": 236,
+          "record_number": 236,
+          "text": "                        output.putShort(input.getShort())\n"
+        },
+        {
+          "exact_sha256": "8db339c17d4cc54e70c4fcfecb611bb9e7d363f25b18e0923a1d306cc95924e5",
+          "line_number": 237,
+          "record_number": 237,
+          "text": "                    }\n"
+        },
+        {
+          "exact_sha256": "0c6479cc230440fd41e8224218679698559d2893bd67b4380afab811b38a55aa",
+          "line_number": 238,
+          "record_number": 238,
+          "text": "                }\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 239,
+          "record_number": 239,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 240,
+          "record_number": 240,
+          "text": "        }\n"
+        }
+      ],
+      "relative_path": "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt"
+    },
+    {
+      "byte_count": 786,
+      "chunk_index": 4,
+      "file_key": "0cdb5c4bb2665b3f",
+      "first_record": 241,
+      "last_record": 277,
+      "records": [
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 241,
+          "record_number": 241,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 242,
+          "record_number": 242,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "65d8b27c87dae106aee28cc105180c61f03d74bec919f20f0ff342ada48f173b",
+          "line_number": 243,
+          "record_number": 243,
+          "text": "    override fun getOutput(): ByteBuffer {\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 244,
+          "record_number": 244,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "69e5093e9a4cb6fb6230de9fec701333b6dd735e3e191069d34c7a365150f807",
+          "line_number": 245,
+          "record_number": 245,
+          "text": "        val buffer = outputBuffer\n"
+        },
+        {
+          "exact_sha256": "a416d8543fdb48378edfdbf8a42f91d89972b95f14d933363dce0f76a96642bd",
+          "line_number": 246,
+          "record_number": 246,
+          "text": "        outputBuffer = EMPTY_BUFFER\n"
+        },
+        {
+          "exact_sha256": "007f12841400125fd05b0fb1367b1e1a205789723601cc633ced81cd7a1cd00b",
+          "line_number": 247,
+          "record_number": 247,
+          "text": "        return buffer\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 248,
+          "record_number": 248,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 249,
+          "record_number": 249,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "89604c24da8404f4f3151519b2d4edc04dcd93bd45808fd22addbdf42f3f2513",
+          "line_number": 250,
+          "record_number": 250,
+          "text": "    override fun isEnded(): Boolean {\n"
+        },
+        {
+          "exact_sha256": "99366908ab19ac587ec5d8baf09940a2aded3b4019e44b2865d2d9c7d1ebd84d",
+          "line_number": 251,
+          "record_number": 251,
+          "text": "        return inputEnded && outputBuffer.remaining() == 0\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 252,
+          "record_number": 252,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 253,
+          "record_number": 253,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "7920e9b028b74cf2ffb47b03ae15521a89141cd2eaf1ddcdff7f1a87d405e8e2",
+          "line_number": 254,
+          "record_number": 254,
+          "text": "    @Deprecated(\"Deprecated in Java\")\n"
+        },
+        {
+          "exact_sha256": "45f2700fdec377c6c84ed3af093141649efad0bebc097c7b2f9f46fbe55a2b1b",
+          "line_number": 255,
+          "record_number": 255,
+          "text": "    override fun flush() {\n"
+        },
+        {
+          "exact_sha256": "a416d8543fdb48378edfdbf8a42f91d89972b95f14d933363dce0f76a96642bd",
+          "line_number": 256,
+          "record_number": 256,
+          "text": "        outputBuffer = EMPTY_BUFFER\n"
+        },
+        {
+          "exact_sha256": "90257f550192049e8253979386bfbdd62f3d0643d9d009ffb0ddeffae013cdc4",
+          "line_number": 257,
+          "record_number": 257,
+          "text": "        inputEnded = false\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 258,
+          "record_number": 258,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 259,
+          "record_number": 259,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "e3b9f950902ab8def6baf72d572b8868182acff2bb97185ad4cd4bfe5b976c30",
+          "line_number": 260,
+          "record_number": 260,
+          "text": "        filters.forEach { it.reset() }\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 261,
+          "record_number": 261,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 262,
+          "record_number": 262,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f96af192822bb50a9b24fa5ec842fba1c93fd325c4b9a0c8b7c127b9cb1fea60",
+          "line_number": 263,
+          "record_number": 263,
+          "text": "    override fun reset() {\n"
+        },
+        {
+          "exact_sha256": "8d374d3c6c7146941990029517a31ab16f5836b2b03fea1df27d4fac1b74b656",
+          "line_number": 264,
+          "record_number": 264,
+          "text": "        @Suppress(\"DEPRECATION\")\n"
+        },
+        {
+          "exact_sha256": "5ca203ac279980a254360994f527b5867450e976298d0e826281eef9c80cbbaa",
+          "line_number": 265,
+          "record_number": 265,
+          "text": "        flush()\n"
+        },
+        {
+          "exact_sha256": "8d007ecf3dc99a811bd2b1a6f1dd4a2f59535d5b5828d9cdfc96c3d8c5b86ee7",
+          "line_number": 266,
+          "record_number": 266,
+          "text": "        inputBuffer = EMPTY_BUFFER\n"
+        },
+        {
+          "exact_sha256": "90bb7849df728db6d8001a2c2e37cfd096333992db2714d0cfacdc11fe7900a8",
+          "line_number": 267,
+          "record_number": 267,
+          "text": "        sampleRate = 0\n"
+        },
+        {
+          "exact_sha256": "ebf1dabfa4d7f5bb6e0ad033abc180ad59f5cff53674f2fc7288a6e6c54146c3",
+          "line_number": 268,
+          "record_number": 268,
+          "text": "        channelCount = 0\n"
+        },
+        {
+          "exact_sha256": "9b4514d282934b509c11315388a9441edc8b28eb1d4fa287c45f8d76230dd5da",
+          "line_number": 269,
+          "record_number": 269,
+          "text": "        encoding = C.ENCODING_INVALID\n"
+        },
+        {
+          "exact_sha256": "16825df5d5c2a7d20dfccfea04ea7155af4fa0601d6673d09ac7bb9006b12ffa",
+          "line_number": 270,
+          "record_number": 270,
+          "text": "        isActive = false\n"
+        },
+        {
+          "exact_sha256": "e3b9f950902ab8def6baf72d572b8868182acff2bb97185ad4cd4bfe5b976c30",
+          "line_number": 271,
+          "record_number": 271,
+          "text": "        filters.forEach { it.reset() }\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 272,
+          "record_number": 272,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 273,
+          "record_number": 273,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "b30fdd978d6a75136c4d9f13b18322f5b52f67034852f2c55aad669460faaf95",
+          "line_number": 274,
+          "record_number": 274,
+          "text": "    override fun queueEndOfStream() {\n"
+        },
+        {
+          "exact_sha256": "fee768a715df344d27219ce6d0e15157cf14ba7eaf514b1b00123539afadcbab",
+          "line_number": 275,
+          "record_number": 275,
+          "text": "        inputEnded = true\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 276,
+          "record_number": 276,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "412ca345ccf75bf9c0806bce695be8de808b79984251a7a54d202cf6101dd451",
+          "line_number": 277,
+          "record_number": 277,
+          "text": "}\n"
+        }
+      ],
+      "relative_path": "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt"
+    }
+  ],
+  "file": {
+    "encoding": "utf-8",
+    "key": "0cdb5c4bb2665b3f",
+    "newline": "LF",
+    "reason": "controller-required-path",
+    "relative_path": "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+    "role": "source",
+    "sha256": "929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6",
+    "size_bytes": 8189
+  }
+}

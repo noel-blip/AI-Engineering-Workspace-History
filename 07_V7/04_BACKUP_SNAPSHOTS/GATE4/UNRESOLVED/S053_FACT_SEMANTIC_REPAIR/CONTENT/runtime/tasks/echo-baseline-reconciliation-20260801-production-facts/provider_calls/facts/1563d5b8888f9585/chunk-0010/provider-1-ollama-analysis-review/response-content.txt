@@ -1,0 +1,29 @@
+{
+  "facts": [
+    {
+      "claim": "The code resets the topAppBarScrollBehavior state height offset under certain navigation conditions.",
+      "end_record": 740,
+      "start_record": 736
+    },
+    {
+      "claim": "The code updates the previousTab when the current back stack entry changes.",
+      "end_record": 745,
+      "start_record": 743
+    },
+    {
+      "claim": "The code manages the playerBottomSheetState based on the player's current media item and its transition reasons.",
+      "end_record": 780,
+      "start_record": 748
+    },
+    {
+      "claim": "The code determines whether to show the top bar based on navigation conditions and settings.",
+      "end_record": 791,
+      "start_record": 782
+    },
+    {
+      "claim": "The code initializes various UI-related states and preferences, including sharedSong, snackbarHostState, and lastOpenedVersionCode.",
+      "end_record": 800,
+      "start_record": 793
+    }
+  ]
+}

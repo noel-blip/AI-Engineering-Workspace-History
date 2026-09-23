@@ -1,0 +1,50 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T21:55:21.334467+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Coil failed to decode audio bytes as an image, while MediaStore probes returned valid JPEG artwork.",
+        "end_record": 326,
+        "start_record": 324
+      },
+      {
+        "claim": "`EmbeddedArtworkFetcher.kt` was added to fetch embedded artwork using `MediaMetadataRetriever.embeddedPicture` and registered in `App.kt`.",
+        "end_record": 338,
+        "start_record": 334
+      },
+      {
+        "claim": "Temporary diagnostics were removed after verification, preserving the original Git versions of scanner, MediaItem mapping, and Thumbnail diagnostic files.",
+        "end_record": 384,
+        "start_record": 382
+      },
+      {
+        "claim": "Collector Mode remained functional and was restored to its original enabled state during runtime verification.",
+        "end_record": 375,
+        "start_record": 374
+      },
+      {
+        "claim": "A null-route crash in `MainActivity.kt:619` was observed when temporarily disabling Collector Mode, but the app recovered on relaunch and restored Collector Mode to its original state.",
+        "end_record": 390,
+        "start_record": 389
+      },
+      {
+        "claim": "The embedded local artwork regression is fixed on the tested device and library.",
+        "end_record": 399,
+        "start_record": 398
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "eb0d3cf39695a56cf361752fd92575b80bf7f7b3aca22586d05c262c8530e5f2",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 329,
+    "eval_duration": 178596910000,
+    "load_duration": 507333500,
+    "prompt_eval_count": 2977,
+    "prompt_eval_duration": 434086151000,
+    "total_duration": 613596609000
+  }
+}

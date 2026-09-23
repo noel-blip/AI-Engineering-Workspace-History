@@ -1,0 +1,60 @@
+{
+  "approved_paths": [
+    "app/src/main/kotlin/com/music/echo/App.kt",
+    "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+    "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+    "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+  ],
+  "blockers": [],
+  "desktop_checks": [
+    "Gradle task assembleArm64FossDebug ran successfully with exit code 0.",
+    "The approved Gradle task `assembleArm64FossDebug` was run successfully, and the build log and artifact were verified."
+  ],
+  "device_steps": [
+    {
+      "action": "launch_activity",
+      "args": {
+         },
+      "required": true
+    }
+  ],
+  "documentation_targets": [],
+  "fact_ids": [
+    "1a713ba51e3319270d0c",
+    "262b2cb603c82469e21a",
+    "270edbfa49f4dcedbf13",
+    "28a434f13614eba669c9",
+    "3afb0ae708a4d2f3023c",
+    "4a1351f6840b3488ca28",
+    "540b8c3e4375237e6cb4",
+    "5a4a3eff7dd9750d8604",
+    "82fac14678daeedc6ef5",
+    "89bd67513db21ca1adc5",
+    "8a840ef528d0cef0024b",
+    "8c443888afb660d38d4c",
+    "9dcca9e42e9aa03759fd",
+    "a58ac5ddcd70ad0ecdff",
+    "a9f726a130b9d89642fd",
+    "b8f675ada69e7f5621dc",
+    "bc969a9260e6fad686a1",
+    "be01cb67f36d77202d71",
+    "c27bb736783cba5c5d1b",
+    "c699636749a680acc641",
+    "dc120be219d48c9faaff",
+    "e83e44ca00a7ea4afba9",
+    "fb30adf4a21dfd13f293",
+    "fd2f74e611cb5970e668"
+  ],
+  "goal_achieved_condition": [
+    "The exact arm64FossDebug build succeeds and the expected APK package, version, variant, and artifact metadata pass deterministic verification.",
+    "Grouped device verification proves embedded local artwork across list/album/player and restart persistence, multichannel EAC3/EAC3-JOC playback without the prior equalizer format rejection, Collector Mode and Online Home switching without crash, and no fatal exception or ANR. Missing exact test media, navigation, or expected observations blocks rather than g"
+  ],
+  "risks": [],
+  "status": "READY_FOR_IMPLEMENTATION",
+  "target_paths": [
+    "app/src/main/kotlin/com/music/echo/App.kt",
+    "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+    "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+    "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+  ]
+}

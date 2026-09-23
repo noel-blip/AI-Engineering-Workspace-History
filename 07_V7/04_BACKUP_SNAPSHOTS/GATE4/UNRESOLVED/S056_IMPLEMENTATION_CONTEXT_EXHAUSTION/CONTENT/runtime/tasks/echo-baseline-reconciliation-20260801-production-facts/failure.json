@@ -1,0 +1,115 @@
+{
+  "code": "PROVIDER_PROTOCOL",
+  "created_utc": "2026-08-02T10:06:41.480552+00:00",
+  "details": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "duration_seconds": 797.3120000000054,
+        "message": "Provider response was not one strict JSON object.",
+        "provider_id": "ollama-implementation",
+        "purpose": "implementation",
+        "raw_response_path": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\runtime\\tasks\\echo-baseline-reconciliation-20260801-production-facts\\provider_calls\\implementation\\target-001\\provider-1-ollama-implementation\\response-envelope.raw.ndjson",
+        "raw_sha256": "571db0702068b4ca3bdd17964b0246623dcc1be2ef00d283350146bd795e2bd9",
+        "requested_model": "qwen3.5:9b-q4_K_M",
+        "response_content_path": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\runtime\\tasks\\echo-baseline-reconciliation-20260801-production-facts\\provider_calls\\implementation\\target-001\\provider-1-ollama-implementation\\response-content.txt",
+        "status": "BLOCKED_PROVIDER_PROTOCOL"
+      },
+      {
+        "attempt": 2,
+        "duration_seconds": 768.7970000000205,
+        "message": "Provider response was not one strict JSON object.",
+        "provider_id": "ollama-implementation",
+        "purpose": "implementation",
+        "raw_response_path": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\runtime\\tasks\\echo-baseline-reconciliation-20260801-production-facts\\provider_calls\\implementation\\target-001\\provider-1-ollama-implementation\\retry-2\\response-envelope.raw.ndjson",
+        "raw_sha256": "b68610e34ea0fb70eb6e10bdae0a7561d9f6f7b3d82fbff9b19c4bb49e0ca702",
+        "requested_model": "qwen3.5:9b-q4_K_M",
+        "response_content_path": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\runtime\\tasks\\echo-baseline-reconciliation-20260801-production-facts\\provider_calls\\implementation\\target-001\\provider-1-ollama-implementation\\retry-2\\response-content.txt",
+        "status": "BLOCKED_PROVIDER_PROTOCOL"
+      }
+    ],
+    "call_dir": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\runtime\\tasks\\echo-baseline-reconciliation-20260801-production-facts\\provider_calls\\implementation\\target-001\\provider-1-ollama-implementation",
+    "json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "changes": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "enum": [
+                  "ADOPT"
+                ],
+                "type": "string"
+              },
+              "before_sha256": {
+                "enum": [
+                  "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f"
+                ],
+                "type": "string"
+              },
+              "path": {
+                "enum": [
+                  "app/src/main/kotlin/com/music/echo/App.kt"
+                ],
+                "type": "string"
+              },
+              "rationale_fact_ids": {
+                "items": {
+                  "enum": [
+                    "1a713ba51e3319270d0c",
+                    "262b2cb603c82469e21a",
+                    "270edbfa49f4dcedbf13",
+                    "28a434f13614eba669c9",
+                    "3afb0ae708a4d2f3023c",
+                    "4a1351f6840b3488ca28",
+                    "540b8c3e4375237e6cb4",
+                    "5a4a3eff7dd9750d8604",
+                    "82fac14678daeedc6ef5",
+                    "89bd67513db21ca1adc5",
+                    "8a840ef528d0cef0024b",
+                    "8c443888afb660d38d4c",
+                    "9dcca9e42e9aa03759fd",
+                    "a58ac5ddcd70ad0ecdff",
+                    "a9f726a130b9d89642fd",
+                    "b8f675ada69e7f5621dc",
+                    "bc969a9260e6fad686a1",
+                    "be01cb67f36d77202d71",
+                    "c27bb736783cba5c5d1b",
+                    "c699636749a680acc641",
+                    "dc120be219d48c9faaff",
+                    "e83e44ca00a7ea4afba9",
+                    "fb30adf4a21dfd13f293",
+                    "fd2f74e611cb5970e668"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "path",
+              "action",
+              "rationale_fact_ids",
+              "before_sha256"
+            ],
+            "type": "object"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "changes"
+      ],
+      "type": "object"
+    }
+  },
+  "message": "Provider response was not one strict JSON object.",
+  "phase": "DECIDE",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\orchestrator.py\", line 366, in _advance\n    self._decide(state, store, profile, request)\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\orchestrator.py\", line 921, in _decide\n    implementation_response = self.router.call_json(\n                              ^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\providers.py\", line 1050, in call_json\n    return provider.call_json(purpose=purpose, call_dir=call_dir, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\providers.py\", line 976, in call_json\n    raise ProviderProtocolError(\nworkspace.errors.ProviderProtocolError: Provider response was not one strict JSON object.\n",
+  "verdict": "BLOCKED_PROVIDER_PROTOCOL"
+}

@@ -1,0 +1,18 @@
+{
+  "archive_name": "V7_CLEANROOM_CURRENT.zip",
+  "archive_sha256": "418C5015655484E8ABD1D45AB98FB783606326A519FBF8F42DA5316A86BCF4C0",
+  "construction_environment_accessed_live_owner_paths": false,
+  "duplicate_member_names": [],
+  "member_count": 429,
+  "production_source_copied": false,
+  "schema": "workspace-v7-input-evidence-digest-1",
+  "treatment": "evidence-not-trusted-implementation",
+  "uncompressed_bytes": 714995830,
+  "unverified_local_gates": [
+    "Windows installer and rollback",
+    "real provider protocol and routing",
+    "current Echo Music Gradle build and APK metadata",
+    "real ADB and Android device verification"
+  ],
+  "uploaded_cleanroom_head": "748169834870f31749dd35e7efd23c3f2dbd5d9a"
+}

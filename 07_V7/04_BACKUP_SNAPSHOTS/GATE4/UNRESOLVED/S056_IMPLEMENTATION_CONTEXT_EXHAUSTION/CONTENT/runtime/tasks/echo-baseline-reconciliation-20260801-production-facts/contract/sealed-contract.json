@@ -1,0 +1,106 @@
+{
+  "approved_paths": [
+    "app/src/main/kotlin/com/music/echo/App.kt",
+    "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+    "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+    "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+  ],
+  "artifacts": [
+    {
+      "package_name": "iad1tya.echo.music.debug",
+      "relative_path": "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk",
+      "require_apk_metadata": true,
+      "version_code": "516",
+      "version_name": "5.2.22"
+    }
+  ],
+  "baseline_branch": "master",
+  "baseline_head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
+  "baseline_index_sha256": "66d044dbb0b4dc8db59fad6709bff55c6cd8df836e21c7c90f2a3c1d1db4ed3c",
+  "baseline_status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9",
+  "build_tasks": [
+    "assembleArm64FossDebug"
+  ],
+  "build_wrapper": "gradlew.bat",
+  "contract_id": "echo-baseline-reconciliation-20260801-production-facts-ed9aa2576048",
+  "contract_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+  "decision_sha256": "ed9aa2576048e151902d1bbf7d8849c65a7e6c5e1decee7b449e3783d3cb45ac",
+  "desktop_checks": [
+    "Gradle task assembleArm64FossDebug ran successfully with exit code 0.",
+    "The approved Gradle task `assembleArm64FossDebug` was run successfully, and the build log and artifact were verified."
+  ],
+  "device_steps": [
+    {
+      "action": "launch_activity",
+      "args": {},
+      "required": true
+    }
+  ],
+  "documentation_targets": [],
+  "evidence_manifest_sha256": "38b80ea1bcc2243026f29f58f3bec17c8d635d34dcdd17d5645722a5bcee62ad",
+  "facts_sha256": "764d9ed17fdc66358de4cc9564d1f24098dab4b6a055349f8ee9c97c2dc68687",
+  "goal_achieved_condition": [
+    "Before any model call or modification, the required Git HEAD, full working-tree status SHA-256, and all four guarded file SHA-256 values match exactly; otherwise the task blocks without touching Echo Music.",
+    "The only permitted Echo Music source targets are App.kt, MainActivity.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt; project Markdown documents may be targeted only when current evidence proves an exact stale baseline statement.",
+    "App.kt remains byte-for-byte SHA-256 7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f.",
+    "CustomEqualizerAudioProcessor.kt remains byte-for-byte SHA-256 929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6.",
+    "EmbeddedArtworkFetcher.kt remains byte-for-byte SHA-256 60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec.",
+    "MainActivity.kt changes only by removing the temporary Log.d diagnostic for the high-refresh-rate setting; the existing Collector Mode and Online Home navigation logic and every unrelated byte are preserved.",
+    "The exact arm64FossDebug build succeeds and the expected APK package, version, variant, and artifact metadata pass deterministic verification.",
+    "Grouped device verification proves embedded local artwork across list/album/player and restart persistence, multichannel EAC3/EAC3-JOC playback without the prior equalizer format rejection, Collector Mode and Online Home switching without crash, and no fatal exception or ANR. Missing exact test media, navigation, or expected observations blocks rather than guesses.",
+    "The verified target-only commit contains the three adopted current files plus the exact MainActivity diagnostic removal and any explicitly approved stale project-document corrections; no unrelated owner state is committed or lost.",
+    "After closure, the four source target paths are clean relative to the new HEAD and the evidence bundle verifies successfully.",
+    "GOAL_ACHIEVED is emitted only after every desktop, device, scope, rollback, commit, and evidence gate passes.",
+    "Grouped device verification proves embedded local artwork across list/album/player and restart persistence, multichannel EAC3/EAC3-JOC playback without the prior equalizer format rejection, Collector Mode and Online Home switching without crash, and no fatal exception or ANR. Missing exact test media, navigation, or expected observations blocks rather than g"
+  ],
+  "project_id": "echo-music",
+  "project_root": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
+  "protocol_version": "7",
+  "require_device": true,
+  "rollback_policy": "Owner repository remains untouched until all sandbox desktop/device gates pass; closure restores original target bytes on any exception.",
+  "targets": [
+    {
+      "action": "ADOPT",
+      "after_sha256": "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f",
+      "before_sha256": "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f",
+      "candidate_relpath": null,
+      "path": "app/src/main/kotlin/com/music/echo/App.kt",
+      "rationale_fact_ids": [
+        "8a840ef528d0cef0024b"
+      ]
+    },
+    {
+      "action": "MODIFY",
+      "after_sha256": "1670e70ae717ccba5a9dc7abf6fe4fd7d16e45df8b3e09c1848f155e531adc17",
+      "before_sha256": "caf88f43a9f3f3af407c8239094d803d21ce2853b7afd13cda92e169b21c8542",
+      "candidate_relpath": "files/app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "path": "app/src/main/kotlin/com/music/echo/MainActivity.kt",
+      "rationale_fact_ids": [
+        "8c443888afb660d38d4c"
+      ]
+    },
+    {
+      "action": "ADOPT",
+      "after_sha256": "929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6",
+      "before_sha256": "929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6",
+      "candidate_relpath": null,
+      "path": "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "rationale_fact_ids": [
+        "a9f726a130b9d89642fd",
+        "c27bb736783cba5c5d1b"
+      ]
+    },
+    {
+      "action": "ADOPT",
+      "after_sha256": "60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec",
+      "before_sha256": "60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec",
+      "candidate_relpath": null,
+      "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+      "rationale_fact_ids": [
+        "270edbfa49f4dcedbf13",
+        "82fac14678daeedc6ef5"
+      ]
+    }
+  ],
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts"
+}

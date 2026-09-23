@@ -1,0 +1,36 @@
+{
+  "task_id": "echo-phase8-technical-metadata",
+  "project_id": "echo-music",
+  "goal": "Investigate current Echo Music source and implement the smallest safe complete local technical-audio-metadata flow for bitrate, sample rate, bit depth, channel count, codec/format and unknown-value handling from scanner through persistence/mapping to player and media-info UI, without revisiting closed artwork, Dolby/EAC3-JOC, or Collector navigation work.",
+  "requested_roles": [
+    "scanner",
+    "data",
+    "ui",
+    "resource",
+    "build",
+    "documentation"
+  ],
+  "forbidden_scope": [
+    "app/src/main/kotlin/com/music/echo/App.kt",
+    "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+    "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+    "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+  ],
+  "success_criteria": [
+    "Current local metadata gaps and every affected integration surface are evidenced before modification.",
+    "Stored and displayed technical values come from real local media metadata or explicit unknown values; zero/blank placeholders are not presented as real measurements.",
+    "Any database change has a safe migration and preserves existing user library data.",
+    "Online/downloaded media behavior is not regressed.",
+    "arm64FossDebug builds and the exact APK package/version/variant contract passes.",
+    "Grouped device verification proves local list/player/media-info behavior, playback continuity, crash/ANR absence, and no regression to closed artwork/Dolby/Collector milestones.",
+    "Only sealed target paths are committed and exact evidence is packaged."
+  ],
+  "require_device": true,
+  "allow_project_documentation": true,
+  "max_selected_files": 80,
+  "max_selected_bytes": 16777216,
+  "apply_verified_state": true,
+  "commit_verified_state": true,
+  "commit_message": "Phase 8: verified local technical audio metadata flow",
+  "require_independent_review": true
+}

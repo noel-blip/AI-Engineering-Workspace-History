@@ -1,0 +1,14 @@
+{
+  "facts": [
+    {
+      "claim": "Run all approved device/runtime checks in one grouped phone block.",
+      "end_record": 251,
+      "start_record": 251
+    },
+    {
+      "claim": "Next phase: continue with Phase 8 audio-quality work without disturbing the verified artwork, multichannel playback, or Collector Mode navigation contracts.",
+      "end_record": 253,
+      "start_record": 253
+    }
+  ]
+}

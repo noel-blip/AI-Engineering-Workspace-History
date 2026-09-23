@@ -1,0 +1,16 @@
+path,size_bytes,sha256
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/APPLY_V5_0_0_OWNER_CONTRACT_EXECUTION.cmd,491,3df28ba0619bd13337cc1f729727ee0102195a34fda94c759c1d8833db308e79
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/focused_acceptance.py,9045,25c0e4f76fb067473788ed292966737b3f49ece0d06e1601d587f444be86cf0f
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/install_v5_0_0_owner_contract_execution.py,7377,fe057ff064b2bb236011153defc6c831fb54c3593d7128f18986f913fa0fa8d5
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/package_acceptance_test.py,9045,25c0e4f76fb067473788ed292966737b3f49ece0d06e1601d587f444be86cf0f
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/payload/Agent/core/execution_engine.py,71177,fb88aee3d37ae97eafcfec694f31f5f554359a940318b10712196be5dc38e793
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/payload/Agent/core/orchestrator.py,20539,03e1c28d0aa27ea502f5b14b675cf0540c6c59c6d84914b5c72fdb9ee913e434
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/payload/Agent/engines/change_engine.py,8075,ec1bbcef93967ab87a47ab41eff39e8c6db95427465d687607de74b95c365905
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/payload/Agent/engines/code_review_engine.py,59147,e3d685054cd6d5c47f2c354f112f843e04c9a3b8eb5cb51c31af9d0f616e8b71
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/payload/Agent/engines/implementation_engine.py,46465,ce96970cd6382ee88325fda3ce469983a82b4ec8073dab073210c1fda4a4aebe
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/payload/Agent/engines/planning_engine.py,6360,4f8a081e63b321417001e1ecead320d20f43054a6517b754c300e8b90090f831
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/payload/Agent/main.py,26076,8c6c565338fa1f105f00db81fa55a984b51fc4cf4a133d9d489b62845a072747
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/payload/Agent/support/owner_contract.py,16860,80392376d145157808e1efe131c1f3ae72ffc826348496b6f34fba42379f3343
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/README.md,725,7e7940aac2326269b1a60aa9bea16785b5fadfaf40b9fc76639eefd0d9b69fb3
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/RELEASE-ACCEPTANCE.txt,1811,811caaee55364d7152007d77f62fc21b891cd5173b6805616c14f3ade77de78f
+AI-Engineering-Workspace-v5.0.0-OWNER-CONTRACT-EXECUTION/SHA256-MANIFEST.json,2118,76f89b6629d33735533636bed9b71b8d54767780931bddcba4cea5030cc911b8

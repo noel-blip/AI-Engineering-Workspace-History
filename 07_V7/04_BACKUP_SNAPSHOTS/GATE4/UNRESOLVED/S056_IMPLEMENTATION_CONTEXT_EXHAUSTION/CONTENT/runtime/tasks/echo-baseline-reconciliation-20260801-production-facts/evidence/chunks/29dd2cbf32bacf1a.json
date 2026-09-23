@@ -1,0 +1,450 @@
+{
+  "chunks": [
+    {
+      "byte_count": 2540,
+      "chunk_index": 1,
+      "file_key": "29dd2cbf32bacf1a",
+      "first_record": 1,
+      "last_record": 71,
+      "records": [
+        {
+          "exact_sha256": "417183149ea765bc2d4b078496f8ac57b548ad416ef750a828fd2587d3c4c3a8",
+          "line_number": 1,
+          "record_number": 1,
+          "text": "package iad1tya.echo.music.utils\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 2,
+          "record_number": 2,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "96b6bd4ace82248abc16db3de5e48038155aada05fb0b9a5632fd4b1d3e494e9",
+          "line_number": 3,
+          "record_number": 3,
+          "text": "import android.content.ContentResolver\n"
+        },
+        {
+          "exact_sha256": "271badd83d4f16b4362edc1032bf00ca522fc16fba853b788294f1421d01698a",
+          "line_number": 4,
+          "record_number": 4,
+          "text": "import android.media.MediaMetadataRetriever\n"
+        },
+        {
+          "exact_sha256": "65f5f48c9a6fe8dc9c683d4433f0f7b4ef110218c8214c3fe866120b214f9547",
+          "line_number": 5,
+          "record_number": 5,
+          "text": "import android.net.Uri as AndroidUri\n"
+        },
+        {
+          "exact_sha256": "3ea879cf80375d9e0ac2173a088e43f8329ec86e64d2607a41875295d249d4d8",
+          "line_number": 6,
+          "record_number": 6,
+          "text": "import android.provider.MediaStore\n"
+        },
+        {
+          "exact_sha256": "a862ee20514083ae22cd17866c9117b4c64181094ca6807e32429e93cf611222",
+          "line_number": 7,
+          "record_number": 7,
+          "text": "import coil3.ImageLoader\n"
+        },
+        {
+          "exact_sha256": "adb26d303bed839902338d904e664398aac1e285991d8b015e40c1d6b603197c",
+          "line_number": 8,
+          "record_number": 8,
+          "text": "import coil3.Uri\n"
+        },
+        {
+          "exact_sha256": "281f9186a966dfaabc365b15f4aaae9918abee4d29b2030158bb3966bae5bcd6",
+          "line_number": 9,
+          "record_number": 9,
+          "text": "import coil3.decode.DataSource\n"
+        },
+        {
+          "exact_sha256": "3e3e559d644ae96f38f57c97a8301ceee41aa1ed0f2f950795faefe34b7cc521",
+          "line_number": 10,
+          "record_number": 10,
+          "text": "import coil3.decode.ImageSource\n"
+        },
+        {
+          "exact_sha256": "fb7d1ed9c195f080006ff40fad434badb6d9aff71e507c9d4278918f25c61730",
+          "line_number": 11,
+          "record_number": 11,
+          "text": "import coil3.fetch.FetchResult\n"
+        },
+        {
+          "exact_sha256": "344e71bfc44e25055257bc556d6e01b7a5f954b3b5b4a868733b7e9b1e397fc9",
+          "line_number": 12,
+          "record_number": 12,
+          "text": "import coil3.fetch.Fetcher\n"
+        },
+        {
+          "exact_sha256": "6c58c8088a75f17968771556e006a27e9bbc4a0cd1133ce6682ffdefa0c01931",
+          "line_number": 13,
+          "record_number": 13,
+          "text": "import coil3.fetch.SourceFetchResult\n"
+        },
+        {
+          "exact_sha256": "02bc19f9c28bc346edc6b88a40061923c8c3705ecc02df0a857fb61e70e5a268",
+          "line_number": 14,
+          "record_number": 14,
+          "text": "import coil3.request.Options\n"
+        },
+        {
+          "exact_sha256": "fd439b0cd2323db58afe59df04c6c62dca549cb54d7e404092d8c80f18dc5a09",
+          "line_number": 15,
+          "record_number": 15,
+          "text": "import coil3.toAndroidUri\n"
+        },
+        {
+          "exact_sha256": "21c553bb253eb7cdc35490846c6cf92b9bb485e303d41be1a2de9dd2cd1d31a3",
+          "line_number": 16,
+          "record_number": 16,
+          "text": "import kotlinx.coroutines.CancellationException\n"
+        },
+        {
+          "exact_sha256": "8d81f102d926b670628a1b3d7d0b68e21adeeddd190635febfb2c3699a2964ec",
+          "line_number": 17,
+          "record_number": 17,
+          "text": "import okio.Buffer\n"
+        },
+        {
+          "exact_sha256": "0885235bf0faf70d266e023d4b5a7e73f16a41cb2a30853d64b9bf466d971229",
+          "line_number": 18,
+          "record_number": 18,
+          "text": "import timber.log.Timber\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 19,
+          "record_number": 19,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "fbea4bd47cc163d27c3e8f53026c1a8ef42247cd835d46fd0601fb445c4724f1",
+          "line_number": 20,
+          "record_number": 20,
+          "text": "/** Extracts embedded cover art when Coil is given a MediaStore audio-item URI. */\n"
+        },
+        {
+          "exact_sha256": "7f4d10ff2c03ff72e0f0a28b0be6a98d07a3e5f248afe8c3a69a9df3cc1422db",
+          "line_number": 21,
+          "record_number": 21,
+          "text": "internal class EmbeddedArtworkFetcher(\n"
+        },
+        {
+          "exact_sha256": "c61f628823ecaf063fbba573fe67a2801b05f098c0ccee11c549e2e9dcf96051",
+          "line_number": 22,
+          "record_number": 22,
+          "text": "    private val data: AndroidUri,\n"
+        },
+        {
+          "exact_sha256": "95e595bd064c5587c5dfe54b7688593e7b39fdcb115406afdb15a2afde6d9f11",
+          "line_number": 23,
+          "record_number": 23,
+          "text": "    private val options: Options,\n"
+        },
+        {
+          "exact_sha256": "1ff5cd1e9c4c09eecdc7ed1cd9b9f15d6df50ee4a7818f56d606668d6189d39e",
+          "line_number": 24,
+          "record_number": 24,
+          "text": ") : Fetcher {\n"
+        },
+        {
+          "exact_sha256": "e8f0c17c6d7bca4e6a242fb900ff95ae538e6d9ec255e6e6d203357290e58615",
+          "line_number": 25,
+          "record_number": 25,
+          "text": "    override suspend fun fetch(): FetchResult? {\n"
+        },
+        {
+          "exact_sha256": "2d5eff3da37cf1cbd1f0cca2a2009bd83a26fc14601b3cfe8334e3dee64c58e3",
+          "line_number": 26,
+          "record_number": 26,
+          "text": "        val retriever = MediaMetadataRetriever()\n"
+        },
+        {
+          "exact_sha256": "8b8e38d74e0c6f77892130e856143d010458dd4c1291b7c32ef1a9d7a1f3c5bb",
+          "line_number": 27,
+          "record_number": 27,
+          "text": "        return try {\n"
+        },
+        {
+          "exact_sha256": "8414afdcd33b4401af2127dd4c6a1c5fc418128df4075da22fc9dfb56654b135",
+          "line_number": 28,
+          "record_number": 28,
+          "text": "            retriever.setDataSource(options.context, data)\n"
+        },
+        {
+          "exact_sha256": "06f5319c709548b12e4f65062a6d89e35603ffd335f3f5248ef1ebeb37f25b28",
+          "line_number": 29,
+          "record_number": 29,
+          "text": "            val artwork = retriever.embeddedPicture\n"
+        },
+        {
+          "exact_sha256": "56b5bb5408c653bf554d31abc2cde23e8d7fdc151a60d08a2afcee504972a7d4",
+          "line_number": 30,
+          "record_number": 30,
+          "text": "                ?.takeIf { it.isNotEmpty() }\n"
+        },
+        {
+          "exact_sha256": "3bf86e78900e4523986420d59b827b9705b3e5e8f38e27a88d65e22a2a074455",
+          "line_number": 31,
+          "record_number": 31,
+          "text": "                ?: return null\n"
+        },
+        {
+          "exact_sha256": "8aa7a0249e47a8945f7c9b72ebdeb30e95e26813b3bf9f582641c7cd60a2cdf7",
+          "line_number": 32,
+          "record_number": 32,
+          "text": "            Timber.tag(\"EchoMusic\").d(\"%d\", artwork.size)\n"
+        },
+        {
+          "exact_sha256": "4235ee15e053fa0e972cf596bd2e450e3cdc94ce0acb8825e0942d02be77f486",
+          "line_number": 33,
+          "record_number": 33,
+          "text": "            SourceFetchResult(\n"
+        },
+        {
+          "exact_sha256": "252db0bb5ff0162189070e7d93092c9e11b5543f5a57954e2dfe6aacd43c3ca5",
+          "line_number": 34,
+          "record_number": 34,
+          "text": "                source = ImageSource(\n"
+        },
+        {
+          "exact_sha256": "a891c34c247b34805d9f749c6d2543d1c97150af419dd2315cce96a570e8e2b3",
+          "line_number": 35,
+          "record_number": 35,
+          "text": "                    source = Buffer().write(artwork),\n"
+        },
+        {
+          "exact_sha256": "89621cc8e8e5da745f28638c2382cf4be87112224c875a910698e3c81de30095",
+          "line_number": 36,
+          "record_number": 36,
+          "text": "                    fileSystem = options.fileSystem,\n"
+        },
+        {
+          "exact_sha256": "f0d9f734be5aa03935c499b71411355cefac2a2bf57989e1246d35a7352c7e9a",
+          "line_number": 37,
+          "record_number": 37,
+          "text": "                ),\n"
+        },
+        {
+          "exact_sha256": "b0a0ffd3782726f4e15ae9a23e04352fb85d7a123505d82240c9fce29aaa94fa",
+          "line_number": 38,
+          "record_number": 38,
+          "text": "                mimeType = null,\n"
+        },
+        {
+          "exact_sha256": "7ef29f1fea5e4c1697f63ff2fc99576d03ed812a0e47b69f487c36c79da33eba",
+          "line_number": 39,
+          "record_number": 39,
+          "text": "                dataSource = DataSource.DISK,\n"
+        },
+        {
+          "exact_sha256": "55032e964d0932351e5d185269281b171a3a09b08b286e661ea470323c82eb4d",
+          "line_number": 40,
+          "record_number": 40,
+          "text": "            )\n"
+        },
+        {
+          "exact_sha256": "c9b0122d4f975e042f3cedfd80ddb4b2390593168810f8b277fc33b6cf7145ec",
+          "line_number": 41,
+          "record_number": 41,
+          "text": "        } catch (error: Exception) {\n"
+        },
+        {
+          "exact_sha256": "45afa50aedec8841e3b2269f6fb34309fedd07e883602f572fffe979c4a9d2e0",
+          "line_number": 42,
+          "record_number": 42,
+          "text": "            if (error is CancellationException) throw error\n"
+        },
+        {
+          "exact_sha256": "d492daf982051df8ca8385b320f98e833b9e92d8d85cbd1e44dd951be867a353",
+          "line_number": 43,
+          "record_number": 43,
+          "text": "            Timber.w(error, \"Unable to extract embedded artwork from $data\")\n"
+        },
+        {
+          "exact_sha256": "ac6e38360c89d601870c903b21a2d145c3a623299278924b2247f867b62f610e",
+          "line_number": 44,
+          "record_number": 44,
+          "text": "            null\n"
+        },
+        {
+          "exact_sha256": "a1fcbbde54923d9e1f9596fdcb591f891e4f7388c6e843f21f17ce1b10a05009",
+          "line_number": 45,
+          "record_number": 45,
+          "text": "        } finally {\n"
+        },
+        {
+          "exact_sha256": "312537bd392d017931de9d524ab4d1d5b78a75ae68c0d9e94d586406f8c58600",
+          "line_number": 46,
+          "record_number": 46,
+          "text": "            try {\n"
+        },
+        {
+          "exact_sha256": "a4cb8edeccf3ec2c60dfcca40bc278dd8f58b7ef392baadd38dcd322d6ed38ba",
+          "line_number": 47,
+          "record_number": 47,
+          "text": "                retriever.release()\n"
+        },
+        {
+          "exact_sha256": "be626f01fc09f65e2946dfe5f2a7b0c269887b281fc4e91cc5f076d5a0b020ab",
+          "line_number": 48,
+          "record_number": 48,
+          "text": "            } catch (error: RuntimeException) {\n"
+        },
+        {
+          "exact_sha256": "90c9395cf347c6e3eecf13c1070bf96bd8d2fccb8125fb6f8147b11a3209bc7d",
+          "line_number": 49,
+          "record_number": 49,
+          "text": "                Timber.w(error, \"Unable to release artwork retriever for $data\")\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 50,
+          "record_number": 50,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 51,
+          "record_number": 51,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 52,
+          "record_number": 52,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 53,
+          "record_number": 53,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "a59f823ba6dacd20dde82fd51edd302d3ec3057ef502b453f24017aaea722fa3",
+          "line_number": 54,
+          "record_number": 54,
+          "text": "    class Factory : Fetcher.Factory<Uri> {\n"
+        },
+        {
+          "exact_sha256": "4b552852abe4f5d4e4751e599669e04874846df9647ac1e3661e01c6990d6a9f",
+          "line_number": 55,
+          "record_number": 55,
+          "text": "        override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? {\n"
+        },
+        {
+          "exact_sha256": "8514ecc99268da783b51854a79c4db16f19942c4548d89ba7b29903e6d5e8e4f",
+          "line_number": 56,
+          "record_number": 56,
+          "text": "            val androidUri = data.toAndroidUri()\n"
+        },
+        {
+          "exact_sha256": "8a8d1008d925291e245b7b76b93ea6a82a93280e50c973bde965e01ffcbc6fda",
+          "line_number": 57,
+          "record_number": 57,
+          "text": "            val pathSegments = androidUri.pathSegments\n"
+        },
+        {
+          "exact_sha256": "8ebdcf17744660fe8980f884f115d8a0134c4379193770f12980230aefb8b382",
+          "line_number": 58,
+          "record_number": 58,
+          "text": "            if (\n"
+        },
+        {
+          "exact_sha256": "d048df033951d56b55ed8ccf6ff29c27426caa94a65c36313fc685669740a7cd",
+          "line_number": 59,
+          "record_number": 59,
+          "text": "                androidUri.scheme != ContentResolver.SCHEME_CONTENT ||\n"
+        },
+        {
+          "exact_sha256": "f28b3404db4461d511a013c15fb4e31dbd4e495dc1866b6287a0d30643b51d0c",
+          "line_number": 60,
+          "record_number": 60,
+          "text": "                androidUri.authority != MediaStore.AUTHORITY ||\n"
+        },
+        {
+          "exact_sha256": "251e34860ef0c32463c6a14626f7074bcedc885d89a8cbbeddbe77e2e1aa2e12",
+          "line_number": 61,
+          "record_number": 61,
+          "text": "                pathSegments.size != 4 ||\n"
+        },
+        {
+          "exact_sha256": "054907b600d3319067f2971f9544498320bb82d7da15a2ce7b28ff8c8c9c6a25",
+          "line_number": 62,
+          "record_number": 62,
+          "text": "                pathSegments[1] != \"audio\" ||\n"
+        },
+        {
+          "exact_sha256": "92e9234936b3e0ffbcc288af6b7bdf9ec3afac9c3c81e63d800221da43084bd9",
+          "line_number": 63,
+          "record_number": 63,
+          "text": "                pathSegments[2] != \"media\" ||\n"
+        },
+        {
+          "exact_sha256": "96fb97f48e419103b99d5fe9c76778cab538ebcaf7da4f3114eec4ab7516ad8b",
+          "line_number": 64,
+          "record_number": 64,
+          "text": "                pathSegments[3].toLongOrNull() == null\n"
+        },
+        {
+          "exact_sha256": "9977f1dee7bb5012240522cd77d8521dd6c8bb02b47c0bb6b0bf44692d13dec8",
+          "line_number": 65,
+          "record_number": 65,
+          "text": "            ) {\n"
+        },
+        {
+          "exact_sha256": "69a98d17ba465f2cf75ce52386f3285af030ef13a483aa332b8b6e9b661b99b1",
+          "line_number": 66,
+          "record_number": 66,
+          "text": "                return null\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 67,
+          "record_number": 67,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "244dd12b6110bcd17539375e44579fa412db962defbba20946f4fb965ba0d8b9",
+          "line_number": 68,
+          "record_number": 68,
+          "text": "            return EmbeddedArtworkFetcher(androidUri, options)\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 69,
+          "record_number": 69,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 70,
+          "record_number": 70,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "412ca345ccf75bf9c0806bce695be8de808b79984251a7a54d202cf6101dd451",
+          "line_number": 71,
+          "record_number": 71,
+          "text": "}\n"
+        }
+      ],
+      "relative_path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    }
+  ],
+  "file": {
+    "encoding": "utf-8",
+    "key": "29dd2cbf32bacf1a",
+    "newline": "LF",
+    "reason": "controller-required-path",
+    "relative_path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+    "role": "scanner",
+    "sha256": "60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec",
+    "size_bytes": 2540
+  }
+}

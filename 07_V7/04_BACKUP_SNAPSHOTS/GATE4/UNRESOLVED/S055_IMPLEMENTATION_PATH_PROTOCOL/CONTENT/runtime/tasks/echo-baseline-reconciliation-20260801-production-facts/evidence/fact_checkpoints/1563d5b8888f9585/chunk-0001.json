@@ -1,0 +1,21 @@
+{
+  "chunk_index": 1,
+  "chunk_sha256": "e6b74f49d2b8990268d6e8f00d115508c7a323165f2273acbdd2f0f1eb2f1616",
+  "file_key": "1563d5b8888f9585",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "The package declaration is for 'iad1tya.echo.music'.",
+      "end_record": 3,
+      "start_record": 3
+    },
+    {
+      "claim": "Imports include various Android and Jetpack Compose libraries.",
+      "end_record": 79,
+      "start_record": 4
+    }
+  ]
+}

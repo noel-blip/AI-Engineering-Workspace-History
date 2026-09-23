@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S030",
+  "family": "V4",
+  "version": "4.1.5",
+  "artifact_short_name": "MAINSCREENS_REVIEW",
+  "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+  "historical_evidence": "Historical audit: installed; deterministic lifecycle PASS.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S030",
+  "original_source": "C:\\Users\\91939\\Downloads\\AI-Engineering-Workspace-v4.1.5-MAINSCREENS-CURRENT-STATE-REVIEW.zip",
+  "tree_sha256": "1349ec801a2cb61e3fb6e4a4404d8cb1872935ac5d55f88423ee6dd0169c27d4",
+  "file_count": 9,
+  "byte_count": 388872,
+  "original_source_verification": "EXACT_ZIP_VERIFIED",
+  "original_zip_sha256": "d7d38e2b42db56a8fa4f6abd22627d8dd78357dbcddec158326372a209998ea0",
+  "content_copy_verified": true,
+  "is_complete_installed_state": false
+}

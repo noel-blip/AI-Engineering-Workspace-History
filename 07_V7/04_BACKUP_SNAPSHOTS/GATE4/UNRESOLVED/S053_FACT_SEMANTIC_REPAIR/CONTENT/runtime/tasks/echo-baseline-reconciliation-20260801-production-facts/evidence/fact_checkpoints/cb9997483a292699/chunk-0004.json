@@ -1,0 +1,16 @@
+{
+  "chunk_index": 4,
+  "chunk_sha256": "edcd434239c0c8ea1e3b1e14047549c7735a50ef0d1d3830ef683423f27ec319",
+  "file_key": "cb9997483a292699",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "The function `forgetAccount` logs multiple debug messages during the logout process.",
+      "end_record": 288,
+      "start_record": 256
+    }
+  ]
+}

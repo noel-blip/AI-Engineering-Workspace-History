@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 1257,
+              "minimum": 1180,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 1257,
+              "minimum": 1180,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":1257,\"minimum\":1180,\"type\":\"integer\"},\"start_record\":{\"maximum\":1257,\"minimum\":1180,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"1563d5b8888f9585\", \"relative_path\": \"app/src/main/kotlin/com/music/echo/MainActivity.kt\", \"chunk_index\": 17, \"first_record\": 1180, \"last_record\": 1257, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 1180, \"line\": 1180, \"text\": \"                                            slideOutHorizontally { it / 8 } + fadeOut(tween(200))\\n\"}, {\"record\": 1181, \"line\": 1181, \"text\": \"                                    },\\n\"}, {\"record\": 1182, \"line\": 1182, \"text\": \"                                    modifier = Modifier.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)\\n\"}, {\"record\": 1183, \"line\": 1183, \"text\": \"                                ) {\\n\"}, {\"record\": 1184, \"line\": 1184, \"text\": \"                                    navigationBuilder(\\n\"}, {\"record\": 1185, \"line\": 1185, \"text\": \"                                        navController = navController,\\n\"}, {\"record\": 1186, \"line\": 1186, \"text\": \"                                        scrollBehavior = topAppBarScrollBehavior,\\n\"}, {\"record\": 1187, \"line\": 1187, \"text\": \"                                        activity = this@MainActivity,\\n\"}, {\"record\": 1188, \"line\": 1188, \"text\": \"                                        snackbarHostState = snackbarHostState\\n\"}, {\"record\": 1189, \"line\": 1189, \"text\": \"                                    )\\n\"}, {\"record\": 1190, \"line\": 1190, \"text\": \"                                }\\n\"}, {\"record\": 1191, \"line\": 1191, \"text\": \"                            }\\n\"}, {\"record\": 1192, \"line\": 1192, \"text\": \"                        }\\n\"}, {\"record\": 1193, \"line\": 1193, \"text\": \"                    }\\n\"}, {\"record\": 1194, \"line\": 1194, \"text\": \"\\n\"}, {\"record\": 1195, \"line\": 1195, \"text\": \"                    BottomSheetMenu(\\n\"}, {\"record\": 1196, \"line\": 1196, \"text\": \"                        state = LocalMenuState.current,\\n\"}, {\"record\": 1197, \"line\": 1197, \"text\": \"                        modifier = Modifier.align(Alignment.BottomCenter)\\n\"}, {\"record\": 1198, \"line\": 1198, \"text\": \"                    )\\n\"}, {\"record\": 1199, \"line\": 1199, \"text\": \"\\n\"}, {\"record\": 1200, \"line\": 1200, \"text\": \"                    BottomSheetPage(\\n\"}, {\"record\": 1201, \"line\": 1201, \"text\": \"                        state = LocalBottomSheetPageState.current,\\n\"}, {\"record\": 1202, \"line\": 1202, \"text\": \"                        modifier = Modifier.align(Alignment.BottomCenter)\\n\"}, {\"record\": 1203, \"line\": 1203, \"text\": \"                    )\\n\"}, {\"record\": 1204, \"line\": 1204, \"text\": \"\\n\"}, {\"record\": 1205, \"line\": 1205, \"text\": \"\\n\"}, {\"record\": 1206, \"line\": 1206, \"text\": \"\\n\"}, {\"record\": 1207, \"line\": 1207, \"text\": \"                    sharedSong?.let { song ->\\n\"}, {\"record\": 1208, \"line\": 1208, \"text\": \"                        playerConnection?.let {\\n\"}, {\"record\": 1209, \"line\": 1209, \"text\": \"                            Dialog(\\n\"}, {\"record\": 1210, \"line\": 1210, \"text\": \"                                onDismissRequest = { sharedSong = null },\\n\"}, {\"record\": 1211, \"line\": 1211, \"text\": \"                                properties = DialogProperties(usePlatformDefaultWidth = false),\\n\"}, {\"record\": 1212, \"line\": 1212, \"text\": \"                            ) {\\n\"}, {\"record\": 1213, \"line\": 1213, \"text\": \"                                Surface(\\n\"}, {\"record\": 1214, \"line\": 1214, \"text\": \"                                    modifier = Modifier.padding(24.dp),\\n\"}, {\"record\": 1215, \"line\": 1215, \"text\": \"                                    shape = RoundedCornerShape(16.dp),\\n\"}, {\"record\": 1216, \"line\": 1216, \"text\": \"                                    color = AlertDialogDefaults.containerColor,\\n\"}, {\"record\": 1217, \"line\": 1217, \"text\": \"                                    tonalElevation = AlertDialogDefaults.TonalElevation,\\n\"}, {\"record\": 1218, \"line\": 1218, \"text\": \"                                ) {\\n\"}, {\"record\": 1219, \"line\": 1219, \"text\": \"                                    Column(\\n\"}, {\"record\": 1220, \"line\": 1220, \"text\": \"                                        horizontalAlignment = Alignment.CenterHorizontally,\\n\"}, {\"record\": 1221, \"line\": 1221, \"text\": \"                                    ) {\\n\"}, {\"record\": 1222, \"line\": 1222, \"text\": \"                                        YouTubeSongMenu(\\n\"}, {\"record\": 1223, \"line\": 1223, \"text\": \"                                            song = song,\\n\"}, {\"record\": 1224, \"line\": 1224, \"text\": \"                                            navController = navController,\\n\"}, {\"record\": 1225, \"line\": 1225, \"text\": \"                                            onDismiss = { sharedSong = null },\\n\"}, {\"record\": 1226, \"line\": 1226, \"text\": \"                                        )\\n\"}, {\"record\": 1227, \"line\": 1227, \"text\": \"                                    }\\n\"}, {\"record\": 1228, \"line\": 1228, \"text\": \"                                }\\n\"}, {\"record\": 1229, \"line\": 1229, \"text\": \"                            }\\n\"}, {\"record\": 1230, \"line\": 1230, \"text\": \"                        }\\n\"}, {\"record\": 1231, \"line\": 1231, \"text\": \"                    }\\n\"}, {\"record\": 1232, \"line\": 1232, \"text\": \"\\n\"}, {\"record\": 1233, \"line\": 1233, \"text\": \"                    val ringtoneUiState by ringtoneViewModel.uiState.collectAsState()\\n\"}, {\"record\": 1234, \"line\": 1234, \"text\": \"                    RingtoneTrimmerDialog(\\n\"}, {\"record\": 1235, \"line\": 1235, \"text\": \"                        isVisible = ringtoneUiState.showTrimmer,\\n\"}, {\"record\": 1236, \"line\": 1236, \"text\": \"                        songId = ringtoneUiState.targetSongId,\\n\"}, {\"record\": 1237, \"line\": 1237, \"text\": \"                        songTitle = ringtoneUiState.targetSongTitle,\\n\"}, {\"record\": 1238, \"line\": 1238, \"text\": \"                        duration = ringtoneUiState.targetSongDuration,\\n\"}, {\"record\": 1239, \"line\": 1239, \"text\": \"                        onDismiss = { ringtoneViewModel.hideTrimmer() },\\n\"}, {\"record\": 1240, \"line\": 1240, \"text\": \"                        onResolveStreamUrl = { ringtoneViewModel.getStreamUrl(this@MainActivity, it) },\\n\"}, {\"record\": 1241, \"line\": 1241, \"text\": \"                        onConfirm = { start, end -> ringtoneViewModel.setAsRingtone(this@MainActivity, start, end) }\\n\"}, {\"record\": 1242, \"line\": 1242, \"text\": \"                    )\\n\"}, {\"record\": 1243, \"line\": 1243, \"text\": \"\\n\"}, {\"record\": 1244, \"line\": 1244, \"text\": \"                    if (ringtoneUiState.showProgress) {\\n\"}, {\"record\": 1245, \"line\": 1245, \"text\": \"                        RingtoneProgressDialog(\\n\"}, {\"record\": 1246, \"line\": 1246, \"text\": \"                            isVisible = ringtoneUiState.showProgress,\\n\"}, {\"record\": 1247, \"line\": 1247, \"text\": \"                            progress = ringtoneUiState.progress,\\n\"}, {\"record\": 1248, \"line\": 1248, \"text\": \"                            statusMessage = ringtoneUiState.statusMessage,\\n\"}, {\"record\": 1249, \"line\": 1249, \"text\": \"                            isComplete = ringtoneUiState.isComplete,\\n\"}, {\"record\": 1250, \"line\": 1250, \"text\": \"                            isSuccess = ringtoneUiState.isSuccess,\\n\"}, {\"record\": 1251, \"line\": 1251, \"text\": \"                            onDismiss = { ringtoneViewModel.dismissProgress() },\\n\"}, {\"record\": 1252, \"line\": 1252, \"text\": \"                            onOpenSettings = { ringtoneViewModel.openRingtoneSettings(this@MainActivity) }\\n\"}, {\"record\": 1253, \"line\": 1253, \"text\": \"                        )\\n\"}, {\"record\": 1254, \"line\": 1254, \"text\": \"                    }\\n\"}, {\"record\": 1255, \"line\": 1255, \"text\": \"\\n\"}, {\"record\": 1256, \"line\": 1256, \"text\": \"                    if (showSettingDialoge) {\\n\"}, {\"record\": 1257, \"line\": 1257, \"text\": \"                        SettingDialoge(\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

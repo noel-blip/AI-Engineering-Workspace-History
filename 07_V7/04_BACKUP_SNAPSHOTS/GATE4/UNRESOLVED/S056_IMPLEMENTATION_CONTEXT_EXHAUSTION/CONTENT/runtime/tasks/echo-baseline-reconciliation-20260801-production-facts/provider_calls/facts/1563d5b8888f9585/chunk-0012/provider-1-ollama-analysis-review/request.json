@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 932,
+              "minimum": 877,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 932,
+              "minimum": 877,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":932,\"minimum\":877,\"type\":\"integer\"},\"start_record\":{\"maximum\":932,\"minimum\":877,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"1563d5b8888f9585\", \"relative_path\": \"app/src/main/kotlin/com/music/echo/MainActivity.kt\", \"chunk_index\": 12, \"first_record\": 877, \"last_record\": 932, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 877, \"line\": 877, \"text\": \"                                enter = fadeIn(animationSpec = tween(durationMillis = 300)),\\n\"}, {\"record\": 878, \"line\": 878, \"text\": \"                                exit = fadeOut(animationSpec = tween(durationMillis = 200))\\n\"}, {\"record\": 879, \"line\": 879, \"text\": \"                            ) {\\n\"}, {\"record\": 880, \"line\": 880, \"text\": \"                                Row {\\n\"}, {\"record\": 881, \"line\": 881, \"text\": \"                                    TopAppBar(\\n\"}, {\"record\": 882, \"line\": 882, \"text\": \"                                        title = {\\n\"}, {\"record\": 883, \"line\": 883, \"text\": \"                                            Text(\\n\"}, {\"record\": 884, \"line\": 884, \"text\": \"                                                text = currentTitle,\\n\"}, {\"record\": 885, \"line\": 885, \"text\": \"                                                style = MaterialTheme.typography.titleLarge.copy(\\n\"}, {\"record\": 886, \"line\": 886, \"text\": \"                                                    fontWeight = FontWeight.Bold,\\n\"}, {\"record\": 887, \"line\": 887, \"text\": \"                                                    fontSize = 24.sp\\n\"}, {\"record\": 888, \"line\": 888, \"text\": \"                                                ),\\n\"}, {\"record\": 889, \"line\": 889, \"text\": \"                                            )\\n\"}, {\"record\": 890, \"line\": 890, \"text\": \"                                        },\\n\"}, {\"record\": 891, \"line\": 891, \"text\": \"                                        actions = {\\n\"}, {\"record\": 892, \"line\": 892, \"text\": \"                                            if (showHistoryButton) {\\n\"}, {\"record\": 893, \"line\": 893, \"text\": \"                                                IconButton(onClick = { navController.navigate(\\\"history\\\") }) {\\n\"}, {\"record\": 894, \"line\": 894, \"text\": \"                                                    Icon(\\n\"}, {\"record\": 895, \"line\": 895, \"text\": \"                                                        painter = painterResource(R.drawable.music_history),\\n\"}, {\"record\": 896, \"line\": 896, \"text\": \"                                                        contentDescription = stringResource(R.string.history)\\n\"}, {\"record\": 897, \"line\": 897, \"text\": \"                                                    )\\n\"}, {\"record\": 898, \"line\": 898, \"text\": \"                                                }\\n\"}, {\"record\": 899, \"line\": 899, \"text\": \"                                            }\\n\"}, {\"record\": 900, \"line\": 900, \"text\": \"                                            IconButton(onClick = { navController.navigate(\\\"stats\\\") }) {\\n\"}, {\"record\": 901, \"line\": 901, \"text\": \"                                                Icon(\\n\"}, {\"record\": 902, \"line\": 902, \"text\": \"                                                    painter = painterResource(R.drawable.stats),\\n\"}, {\"record\": 903, \"line\": 903, \"text\": \"                                                    contentDescription = stringResource(R.string.stats)\\n\"}, {\"record\": 904, \"line\": 904, \"text\": \"                                                )\\n\"}, {\"record\": 905, \"line\": 905, \"text\": \"                                            }\\n\"}, {\"record\": 906, \"line\": 906, \"text\": \"                                            if (listenTogetherInTopBar) {\\n\"}, {\"record\": 907, \"line\": 907, \"text\": \"                                                IconButton(onClick = { navController.navigate(\\\"listen_together_from_topbar\\\") }) {\\n\"}, {\"record\": 908, \"line\": 908, \"text\": \"                                                    Icon(\\n\"}, {\"record\": 909, \"line\": 909, \"text\": \"                                                        painter = painterResource(R.drawable.group_outlined),\\n\"}, {\"record\": 910, \"line\": 910, \"text\": \"                                                        contentDescription = stringResource(R.string.together)\\n\"}, {\"record\": 911, \"line\": 911, \"text\": \"                                                    )\\n\"}, {\"record\": 912, \"line\": 912, \"text\": \"                                                }\\n\"}, {\"record\": 913, \"line\": 913, \"text\": \"                                            }\\n\"}, {\"record\": 914, \"line\": 914, \"text\": \"                                             IconButton(onClick = { showSettingDialoge = true }) {\\n\"}, {\"record\": 915, \"line\": 915, \"text\": \"                                                BadgedBox(badge = {}) {\\n\"}, {\"record\": 916, \"line\": 916, \"text\": \"                                                    if (accountImageUrl != null) {\\n\"}, {\"record\": 917, \"line\": 917, \"text\": \"                                                        AsyncImage(\\n\"}, {\"record\": 918, \"line\": 918, \"text\": \"                                                            model = accountImageUrl,\\n\"}, {\"record\": 919, \"line\": 919, \"text\": \"                                                            contentDescription = stringResource(R.string.account),\\n\"}, {\"record\": 920, \"line\": 920, \"text\": \"                                                            modifier = Modifier\\n\"}, {\"record\": 921, \"line\": 921, \"text\": \"                                                                .size(24.dp)\\n\"}, {\"record\": 922, \"line\": 922, \"text\": \"                                                                .clip(CircleShape)\\n\"}, {\"record\": 923, \"line\": 923, \"text\": \"                                                        )\\n\"}, {\"record\": 924, \"line\": 924, \"text\": \"                                                     } else {\\n\"}, {\"record\": 925, \"line\": 925, \"text\": \"                                                         Icon(\\n\"}, {\"record\": 926, \"line\": 926, \"text\": \"                                                             painter = painterResource(R.drawable.settings),\\n\"}, {\"record\": 927, \"line\": 927, \"text\": \"                                                             contentDescription = stringResource(R.string.account),\\n\"}, {\"record\": 928, \"line\": 928, \"text\": \"                                                             modifier = Modifier.size(24.dp)\\n\"}, {\"record\": 929, \"line\": 929, \"text\": \"                                                         )\\n\"}, {\"record\": 930, \"line\": 930, \"text\": \"                                                     }\\n\"}, {\"record\": 931, \"line\": 931, \"text\": \"                                                }\\n\"}, {\"record\": 932, \"line\": 932, \"text\": \"                                            }\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

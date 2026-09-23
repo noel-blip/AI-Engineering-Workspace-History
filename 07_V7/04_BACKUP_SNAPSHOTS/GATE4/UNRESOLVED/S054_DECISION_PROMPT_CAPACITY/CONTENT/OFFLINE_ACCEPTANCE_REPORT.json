@@ -1,0 +1,31 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-3",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PROMPT-CAPACITY-CORRECTION-CANDIDATE-20260802",
+  "compileall": "PASS",
+  "test_count": 251,
+  "passed": 251,
+  "failed": 0,
+  "errors": 0,
+  "module_count": 15,
+  "module_isolation": "fresh interpreter per module",
+  "modules": {
+    "test_adopt_existing.py": 8,
+    "test_build_apk_faults.py": 21,
+    "test_build_device.py": 14,
+    "test_configuration_release_init.py": 35,
+    "test_device_faults.py": 38,
+    "test_evaluator_bundle.py": 6,
+    "test_file_evidence_boundaries.py": 19,
+    "test_git_contract_resume_faults.py": 13,
+    "test_io_contracts.py": 11,
+    "test_local_acceptance.py": 3,
+    "test_orchestrator_integration.py": 8,
+    "test_process_repository.py": 11,
+    "test_provider_process_faults.py": 16,
+    "test_providers_evidence.py": 45,
+    "test_self_test_runner.py": 3
+  },
+  "echo_music_accessed": false,
+  "owner_workspace_accessed": false,
+  "device_accessed": false
+}

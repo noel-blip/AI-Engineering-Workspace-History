@@ -1,0 +1,45 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T22:14:26.276557+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Current development phase is Phase 7 – Dolby Atmos Validation.",
+        "end_record": 19,
+        "start_record": 19
+      },
+      {
+        "claim": "Embedded local artwork is fixed and runtime-verified.",
+        "end_record": 54,
+        "start_record": 53
+      },
+      {
+        "claim": "No artwork-related crash, ANR, or Coil error in the final verification run.",
+        "end_record": 60,
+        "start_record": 60
+      },
+      {
+        "claim": "Disabling Collector Mode live while the Content settings route is open can trigger a pre-existing `MainActivity.kt:619` null-route crash.",
+        "end_record": 64,
+        "start_record": 63
+      },
+      {
+        "claim": "`App.kt` and `EmbeddedArtworkFetcher.kt` are explicitly authorized ADOPT targets.",
+        "end_record": 78,
+        "start_record": 77
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "377bc202d5dd05f8590a173783595b33a1092e315356651bf066319fb2cf7009",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 236,
+    "eval_duration": 124075316000,
+    "load_duration": 591882500,
+    "prompt_eval_count": 2719,
+    "prompt_eval_duration": 388856858000,
+    "total_duration": 513690532900
+  }
+}

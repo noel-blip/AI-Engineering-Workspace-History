@@ -1,0 +1,45 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T22:38:33.098749+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The current source state passed semantic review, build checks, and runtime behavior tests.",
+        "end_record": 241,
+        "start_record": 241
+      },
+      {
+        "claim": "A verified Git checkpoint was created before making any changes.",
+        "end_record": 247,
+        "start_record": 247
+      },
+      {
+        "claim": "The current source state was reviewed against approved constraints and passed the semantic code review.",
+        "end_record": 248,
+        "start_record": 248
+      },
+      {
+        "claim": "The approved Gradle task `assembleArm64FossDebug` was run successfully, and the build log and artifact were verified.",
+        "end_record": 249,
+        "start_record": 249
+      },
+      {
+        "claim": "All approved desktop success criteria were verified in one evidence pass.",
+        "end_record": 250,
+        "start_record": 250
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "8209a214d0191c4f3edea7011e9f3ad433c75f7500ee231b2277418f17d61c9f",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 237,
+    "eval_duration": 108023604000,
+    "load_duration": 513664200,
+    "prompt_eval_count": 1865,
+    "prompt_eval_duration": 255624578000,
+    "total_duration": 364380526800
+  }
+}

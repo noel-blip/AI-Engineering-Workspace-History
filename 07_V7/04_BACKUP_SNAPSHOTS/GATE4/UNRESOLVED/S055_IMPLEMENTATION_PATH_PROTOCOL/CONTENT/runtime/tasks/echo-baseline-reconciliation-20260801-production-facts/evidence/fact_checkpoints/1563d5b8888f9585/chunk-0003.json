@@ -1,0 +1,21 @@
+{
+  "chunk_index": 3,
+  "chunk_sha256": "566421fc39f7b256261cdf90ac7a35870e286e7a3061f1fab9d19ada09111702",
+  "file_key": "1563d5b8888f9585",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "MainActivity.kt imports Log from android.util for diagnostic logging.",
+      "end_record": 167,
+      "start_record": 167
+    },
+    {
+      "claim": "MainActivity.kt includes a temporary high-refresh-rate Log.d diagnostic that needs to be removed.",
+      "end_record": 240,
+      "start_record": 239
+    }
+  ]
+}

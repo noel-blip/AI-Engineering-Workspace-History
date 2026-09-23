@@ -1,0 +1,25 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T03:02:33.121204+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The function `processAudioBuffer16Bit` processes audio buffers for 16-bit encoding by iterating over samples and applying filters.",
+        "end_record": 239,
+        "start_record": 181
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "36eb76cedec724b808524c3daa9964c8216b0b8604a13a020ba2f652506548a3",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 66,
+    "eval_duration": 33586850000,
+    "load_duration": 542748600,
+    "prompt_eval_count": 2784,
+    "prompt_eval_duration": 401192114000,
+    "total_duration": 435605813300
+  }
+}

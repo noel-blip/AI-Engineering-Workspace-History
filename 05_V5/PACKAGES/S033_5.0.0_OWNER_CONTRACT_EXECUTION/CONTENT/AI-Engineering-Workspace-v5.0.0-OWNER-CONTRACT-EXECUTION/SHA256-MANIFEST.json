@@ -1,0 +1,58 @@
+{
+  "APPLY_V5_0_0_OWNER_CONTRACT_EXECUTION.cmd": {
+    "size_bytes": 491,
+    "sha256": "3DF28BA0619BD13337CC1F729727EE0102195A34FDA94C759C1D8833DB308E79"
+  },
+  "README.md": {
+    "size_bytes": 725,
+    "sha256": "7E7940AAC2326269B1A60AA9BEA16785B5FADFAF40B9FC76639EEFD0D9B69FB3"
+  },
+  "RELEASE-ACCEPTANCE.txt": {
+    "size_bytes": 1811,
+    "sha256": "811CAAEE55364D7152007D77F62FC21B891CD5173B6805616C14F3ADE77DE78F"
+  },
+  "focused_acceptance.py": {
+    "size_bytes": 9045,
+    "sha256": "25C0E4F76FB067473788ED292966737B3F49ECE0D06E1601D587F444BE86CF0F"
+  },
+  "install_v5_0_0_owner_contract_execution.py": {
+    "size_bytes": 7377,
+    "sha256": "FE057FF064B2BB236011153DEFC6C831FB54C3593D7128F18986F913FA0FA8D5"
+  },
+  "package_acceptance_test.py": {
+    "size_bytes": 9045,
+    "sha256": "25C0E4F76FB067473788ED292966737B3F49ECE0D06E1601D587F444BE86CF0F"
+  },
+  "payload/Agent/core/execution_engine.py": {
+    "size_bytes": 71177,
+    "sha256": "FB88AEE3D37AE97EAFCFEC694F31F5F554359A940318B10712196BE5DC38E793"
+  },
+  "payload/Agent/core/orchestrator.py": {
+    "size_bytes": 20539,
+    "sha256": "03E1C28D0AA27EA502F5B14B675CF0540C6C59C6D84914B5C72FDB9EE913E434"
+  },
+  "payload/Agent/engines/change_engine.py": {
+    "size_bytes": 8075,
+    "sha256": "EC1BBCEF93967AB87A47AB41EFF39E8C6DB95427465D687607DE74B95C365905"
+  },
+  "payload/Agent/engines/code_review_engine.py": {
+    "size_bytes": 59147,
+    "sha256": "E3D685054CD6D5C47F2C354F112F843E04C9A3B8EB5CB51C31AF9D0F616E8B71"
+  },
+  "payload/Agent/engines/implementation_engine.py": {
+    "size_bytes": 46465,
+    "sha256": "CE96970CD6382EE88325FDA3CE469983A82B4EC8073DAB073210C1FDA4A4AEBE"
+  },
+  "payload/Agent/engines/planning_engine.py": {
+    "size_bytes": 6360,
+    "sha256": "4F8A081E63B321417001E1ECEAD320D20F43054A6517B754C300E8B90090F831"
+  },
+  "payload/Agent/main.py": {
+    "size_bytes": 26076,
+    "sha256": "8C6C565338FA1F105F00DB81FA55A984B51FC4CF4A133D9D489B62845A072747"
+  },
+  "payload/Agent/support/owner_contract.py": {
+    "size_bytes": 16860,
+    "sha256": "80392376D145157808E1EFE131C1F3AE72FFC826348496B6F34FBA42379F3343"
+  }
+}

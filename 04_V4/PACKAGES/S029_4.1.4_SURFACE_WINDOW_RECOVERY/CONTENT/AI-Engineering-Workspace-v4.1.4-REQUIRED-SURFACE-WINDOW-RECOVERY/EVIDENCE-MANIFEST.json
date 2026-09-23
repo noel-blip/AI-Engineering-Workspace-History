@@ -1,0 +1,48 @@
+{
+  "release": "v4.1.4-required-surface-window-recovery",
+  "principle": "Evidence > execution. Recover only an exactly proven missing required surface.",
+  "v414_uploaded_evidence": {
+    "archive_sha256": "B7B6FD508DBF66AF3FD2D80E9F23FA66ADFE04DD1F03971263EAF300D7BEE71C",
+    "diagnostic_status": "PASS",
+    "investigation_adequate": true,
+    "selected_content_settings_windows": [
+      {
+        "lines": "103-212",
+        "coverage": [
+          "preference_observation_path"
+        ]
+      },
+      {
+        "lines": "1188-1259",
+        "coverage": [
+          "live_destination_transition"
+        ]
+      }
+    ],
+    "actual_collector_write_lines": [
+      "658: onCheckedChange = onCollectorModeChange",
+      "670: onClick = { onCollectorModeChange(!collectorMode) }"
+    ],
+    "missing_surface": "preference_write_path"
+  },
+  "confirmed_root_cause": "Broad file-level write focus included many unrelated settings callbacks. Density-ranked bounded windows exhausted the per-file window budget before the exact Collector Mode write region.",
+  "correction": "After normal bounded window construction, recover only required surfaces still absent, using the existing exact semantic validator against current source. Never widen all windows or trust file-level coverage alone.",
+  "scope": {
+    "workspace_files_changed": [
+      "integrations/ai_collaboration.py",
+      "workspace_acceptance_test.py"
+    ],
+    "echo_music_files_changed": [],
+    "apk_changed": false,
+    "phone_or_adb_used": false,
+    "git_commit_created": false
+  },
+  "old_hashes": {
+    "integrations/ai_collaboration.py": "E80E4C19B31878EBBD31030E1BC9F0CCC0AA92690D8A1B175ABFFDAEEBE9646A",
+    "workspace_acceptance_test.py": "EEA56FB4BC78DC5B60B71CC50AB52C82EC18ED67259CE6A3D681B3C5B9E5F840"
+  },
+  "new_hashes": {
+    "integrations/ai_collaboration.py": "27272A8379241A0F1E5F5A3836324D4819C2093418850D18E09083D5CD2DDE75",
+    "workspace_acceptance_test.py": "9F590CA40F5A34296D9DCA7429A321D858F5841B663A139BAF96436E8481B14E"
+  }
+}

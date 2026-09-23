@@ -1,0 +1,8 @@
+{
+  "changes": [
+    {
+      "action": "ADOPT",
+      "before_sha256": "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f",
+      "path": "app/src/main/kotlin/com/music/echo/App.kt",
+      "rationale_fact_ids": [
+        "1a713ba51e33

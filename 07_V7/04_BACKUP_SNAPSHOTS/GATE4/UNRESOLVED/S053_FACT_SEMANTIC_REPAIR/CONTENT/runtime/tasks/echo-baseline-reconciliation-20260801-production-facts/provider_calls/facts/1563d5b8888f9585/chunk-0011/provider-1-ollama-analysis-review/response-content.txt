@@ -1,0 +1,34 @@
+{
+  "facts": [
+    {
+      "claim": "The code checks if the last opened version code is less than the current build version code and shows a welcome dialog if true.",
+      "end_record": 806,
+      "start_record": 801
+    },
+    {
+      "claim": "The code handles deep link, recognition, and assistant search intents when the activity is launched.",
+      "end_record": 821,
+      "start_record": 809
+    },
+    {
+      "claim": "The code adds a listener to handle new intents for deep link, recognition, and assistant search actions.",
+      "end_record": 836,
+      "start_record": 824
+    },
+    {
+      "claim": "The code sets the current title based on the navigation back stack entry route.",
+      "end_record": 845,
+      "start_record": 839
+    },
+    {
+      "claim": "The code determines whether to show a history button based on pause listen history and event count.",
+      "end_record": 853,
+      "start_record": 849
+    },
+    {
+      "claim": "The code provides various local values for the composition, including ringtone view model, database, content color, player connection, and more.",
+      "end_record": 869,
+      "start_record": 857
+    }
+  ]
+}

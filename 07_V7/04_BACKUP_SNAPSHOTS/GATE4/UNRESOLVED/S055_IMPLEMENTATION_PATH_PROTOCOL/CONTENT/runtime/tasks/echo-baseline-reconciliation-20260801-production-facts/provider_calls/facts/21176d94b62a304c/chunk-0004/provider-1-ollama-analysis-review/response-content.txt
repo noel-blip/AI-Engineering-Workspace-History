@@ -1,0 +1,29 @@
+{
+  "facts": [
+    {
+      "claim": "The current source state passed semantic review, build checks, and runtime behavior tests.",
+      "end_record": 241,
+      "start_record": 241
+    },
+    {
+      "claim": "A verified Git checkpoint was created before making any changes.",
+      "end_record": 247,
+      "start_record": 247
+    },
+    {
+      "claim": "The current source state was reviewed against approved constraints and passed the semantic code review.",
+      "end_record": 248,
+      "start_record": 248
+    },
+    {
+      "claim": "The approved Gradle task `assembleArm64FossDebug` was run successfully, and the build log and artifact were verified.",
+      "end_record": 249,
+      "start_record": 249
+    },
+    {
+      "claim": "All approved desktop success criteria were verified in one evidence pass.",
+      "end_record": 250,
+      "start_record": 250
+    }
+  ]
+}

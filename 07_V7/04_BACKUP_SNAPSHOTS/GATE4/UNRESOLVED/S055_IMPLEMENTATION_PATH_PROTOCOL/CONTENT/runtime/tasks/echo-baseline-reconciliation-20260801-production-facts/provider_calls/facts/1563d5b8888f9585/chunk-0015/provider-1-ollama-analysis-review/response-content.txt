@@ -1,0 +1,19 @@
+{
+  "facts": [
+    {
+      "claim": "The code checks if the current route is not one of several specified routes and then displays a BottomSheetPlayer.",
+      "end_record": 1056,
+      "start_record": 1050
+    },
+    {
+      "claim": "A Box is created with specific modifiers, including fillMaxWidth, align, height, and background.",
+      "end_record": 1070,
+      "start_record": 1058
+    },
+    {
+      "claim": "The code defines a Row that fills the maximum size and contains navigation rail items and a NavHost.",
+      "end_record": 1119,
+      "start_record": 1076
+    }
+  ]
+}

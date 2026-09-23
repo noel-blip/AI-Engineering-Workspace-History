@@ -1,0 +1,80 @@
+{
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "checkpoint_preservation": "49 COMPLETED CHUNKS AND 207 FACTS MUST SURVIVE INSTALLATION BYTE-FOR-BYTE",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "construction_compileall": "PASS",
+  "construction_output_sha256": "fe6c00ad7f05d2aa657f91dc6ce76051e2435b06f0bc65e9b96139a6bd5be517",
+  "construction_test_duration_seconds": null,
+  "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "decision_limits": {
+    "max_selected_facts": 24,
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "max_request_bytes": 14336,
+    "model_visible_fact_fields": [
+      "fact_id",
+      "path",
+      "claim"
+    ],
+    "format_schema_duplicated_in_prompt": false,
+    "think": false
+  },
+  "decision_protocol": {
+    "blocked_requires_nonempty_blockers": true,
+    "exact_fact_id_enum": true,
+    "exact_status_enum": true,
+    "exact_target_path_enum": true,
+    "ready_requires_empty_blockers": true,
+    "single_exact_error_protocol_repair": true,
+    "typed_nested_arrays": true
+  },
+  "fact_chunk_limits": {
+    "records": 80,
+    "source_bytes": 4096
+  },
+  "fact_output_limits": {
+    "max_claim_chars": 360,
+    "max_items_per_chunk": 6,
+    "num_predict": 1024
+  },
+  "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+  "gate4": "DECISION_PROMPT_CAPACITY_CORRECTION_CANDIDATE",
+  "gate4_echo_mutation": false,
+  "gate4_root_cause": "CPU_PROMPT_EVALUATION_EXCEEDED_FIRST_RESPONSE_DEADLINE_FOR_7143_TOKEN_DECISION_REQUEST",
+  "goal_achieved_for_release": false,
+  "next_gate": "Run the single-session owner launcher; installation must preserve runtime and the real task must resume directly at DECIDE.",
+  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_251_TESTS",
+  "offline_test_count": 251,
+  "owner_windows_acceptance": "PENDING; DIRECT OLLAMA REPLAY PROVED CPU PROMPT CAPACITY ROOT CAUSE",
+  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+  "progress_reporting": "VISIBLE_FLUSHED_FACT_PROGRESS; ONE_SESSION ACCEPT_INSTALL_RESUME LAUNCHER",
+  "provider_deadlines": {
+    "connect_seconds": 30,
+    "first_byte_seconds": 900,
+    "idle_seconds": 400,
+    "wall_seconds": 1200
+  },
+  "real_evidence_replay": "GATE4_DIRECT_OLLAMA_DECISION_CAPACITY_REAL_EVIDENCE_REPLAY.json",
+  "reason": "Direct curl replay outside Workspace processed the 7,143-token qwen2.5-coder:14b prompt on CPU for 1,200 seconds and reached sampler initialization only at timeout.",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-PROMPT-CAPACITY-CORRECTION-CANDIDATE-20260802",
+  "release_status": "GATE4_DECISION_PROMPT_CAPACITY_CORRECTION_CANDIDATE",
+  "runtime_preservation": {
+    "mismatch_restores_previous_installation": true,
+    "relative_path_size_sha256_fingerprint": true,
+    "transactional_backup_copy": true
+  },
+  "schema": "workspace-v7-status-2",
+  "structured_thinking": "DISABLED_TOP_LEVEL_OLLAMA_API_FIELD",
+  "workspace_protocol": "7",
+  "local_acceptance_probe_order": [
+    "qwen2.5 basic decision",
+    "qwen2.5 production decision",
+    "qwen2.5 production facts",
+    "qwen3.5 implementation"
+  ],
+  "local_acceptance_progress": "STREAMED_AND_LOGGED_WITH_EXACT_EXIT_CODE",
+  "local_acceptance_launcher_redirection": "POWERSHELL_COMPATIBLE_2>&1_WITHOUT_CMD_CARETS"
+}

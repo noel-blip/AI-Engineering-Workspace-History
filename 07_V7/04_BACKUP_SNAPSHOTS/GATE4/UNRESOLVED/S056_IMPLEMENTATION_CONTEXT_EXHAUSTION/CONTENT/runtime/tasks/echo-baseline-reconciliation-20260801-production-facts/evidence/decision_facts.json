@@ -1,0 +1,194 @@
+[
+  {
+    "claim": "`App.kt` and `EmbeddedArtworkFetcher.kt` are explicitly authorized ADOPT targets.",
+    "end_record": 78,
+    "excerpt_sha256": "e9d1a42d71d455cba09cada4ec6e86c7c6f95134e7adea4ce87c920510e8171b",
+    "fact_id": "1a713ba51e3319270d0c",
+    "file_key": "21176d94b62a304c",
+    "start_record": 77
+  },
+  {
+    "claim": "Gradle task assembleArm64FossDebug ran successfully with exit code 0.",
+    "end_record": 66,
+    "excerpt_sha256": "e4fdd21580627d8af414ac85de760619c19b0c19a44b4eae25cccdc690659304",
+    "fact_id": "262b2cb603c82469e21a",
+    "file_key": "b53168a3368d0f1c",
+    "start_record": 66
+  },
+  {
+    "claim": "Timber logs the size of the artwork in bytes.",
+    "end_record": 32,
+    "excerpt_sha256": "8aa7a0249e47a8945f7c9b72ebdeb30e95e26813b3bf9f582641c7cd60a2cdf7",
+    "fact_id": "270edbfa49f4dcedbf13",
+    "file_key": "29dd2cbf32bacf1a",
+    "start_record": 32
+  },
+  {
+    "claim": "Collector Mode disabled and re-enabled live without crashing, Online Home loaded anonymously, local-first navigation returned, and artwork, ordinary playback, and Dolby EAC3-JOC regressions passed.",
+    "end_record": 40,
+    "excerpt_sha256": "b002281c528f0fdf97b2b6a22c4e588a5913959e984c468e7825dc88f3461779",
+    "fact_id": "28a434f13614eba669c9",
+    "file_key": "b53168a3368d0f1c",
+    "start_record": 39
+  },
+  {
+    "claim": "Local-song list, album page, mini player, full player, restart, FLAC playback, synchronized lyrics, Collector Mode, online Home, and anonymous online search were exercised on-device.",
+    "end_record": 96,
+    "excerpt_sha256": "d42c03f343ee8f22cfd0993a184a22e68a2853994be354b8a48c8f6069adc10a",
+    "fact_id": "3afb0ae708a4d2f3023c",
+    "file_key": "21176d94b62a304c",
+    "start_record": 95
+  },
+  {
+    "claim": "The expected APK path is `app\\build\\outputs\\apk\\arm64Foss\\debug\\app-arm64-foss-debug.apk`.",
+    "end_record": 15,
+    "excerpt_sha256": "14ccc782036576d6113cff9b28b3a4002011ea64aa7d24a34e38162b166842bf",
+    "fact_id": "4a1351f6840b3488ca28",
+    "file_key": "1950e1418c89a8b0",
+    "start_record": 13
+  },
+  {
+    "claim": "Keep Collector Mode genuinely local-first without breaking normal online Home access when Collector Mode is disabled.",
+    "end_record": 8,
+    "excerpt_sha256": "df7b45255957803c7cdf6428128fb1490fa5886e00451c9f3f042bc41ce3c405",
+    "fact_id": "540b8c3e4375237e6cb4",
+    "file_key": "b18602a5751734a7",
+    "start_record": 8
+  },
+  {
+    "claim": "The approved Gradle task `assembleArm64FossDebug` was run successfully, and the build log and artifact were verified.",
+    "end_record": 249,
+    "excerpt_sha256": "e4fdd21580627d8af414ac85de760619c19b0c19a44b4eae25cccdc690659304",
+    "fact_id": "5a4a3eff7dd9750d8604",
+    "file_key": "21176d94b62a304c",
+    "start_record": 249
+  },
+  {
+    "claim": "EmbeddedArtworkFetcher class is responsible for extracting embedded cover art from MediaStore audio-item URI.",
+    "end_record": 24,
+    "excerpt_sha256": "8d412ebc88d1b6d137d15b32ce906481f1ff82dc22f69cbdb0f447b67ea09ead",
+    "fact_id": "82fac14678daeedc6ef5",
+    "file_key": "29dd2cbf32bacf1a",
+    "start_record": 20
+  },
+  {
+    "claim": "If GRADLE_EXIT_CONSOLE is not empty, exit with EXIT_CODE, otherwise exit /b with EXIT_CODE",
+    "end_record": 89,
+    "excerpt_sha256": "b31db246d74e2e60e92ad25596fadda91da4473fe6e3a0f4035534aa0f618004",
+    "fact_id": "89bd67513db21ca1adc5",
+    "file_key": "33fbd7a182c49672",
+    "start_record": 88
+  },
+  {
+    "claim": "The package declaration is for 'iad1tya.echo.music'.",
+    "end_record": 3,
+    "excerpt_sha256": "d93b362ed615a26e13f8d34c999f2447295c5bf52b17c5c85b26c829d92386af",
+    "fact_id": "8a840ef528d0cef0024b",
+    "file_key": "cb9997483a292699",
+    "start_record": 3
+  },
+  {
+    "claim": "MainActivity.kt includes a temporary high-refresh-rate Log.d diagnostic that needs to be removed.",
+    "end_record": 240,
+    "excerpt_sha256": "008d67127d22c0befc242b4710824b070026559669f0e293d30b7fc3fe1fcfa8",
+    "fact_id": "8c443888afb660d38d4c",
+    "file_key": "1563d5b8888f9585",
+    "start_record": 239
+  },
+  {
+    "claim": "Safety contracts require evidence before implementation, no assumed root causes, no modification of unrelated source, a Git checkpoint before changes, no touching the phone until desktop verification succeeds, captured fatal runtime evidence overriding PASS, and mandatory evaluation, learning, documentation, and final Git closure.",
+    "end_record": 36,
+    "excerpt_sha256": "ca76144e27f506f0073b7f67ed0b7f40915ff9d491ce8902f73feea1ab2119df",
+    "fact_id": "9dcca9e42e9aa03759fd",
+    "file_key": "1950e1418c89a8b0",
+    "start_record": 25
+  },
+  {
+    "claim": "Desktop verification passed for source scope, Gradle build, expected APK path, SHA-256, ZIP integrity, manifest/dex, and repository diff.",
+    "end_record": 405,
+    "excerpt_sha256": "0f5bc43fff7c3011e5efbe63b9e1d036a2428a041e7f345663074f74ebf0ce97",
+    "fact_id": "a58ac5ddcd70ad0ecdff",
+    "file_key": "06572a96a58dc510",
+    "start_record": 404
+  },
+  {
+    "claim": "The method disable resets the equalizer settings and logs a diagnostic message.",
+    "end_record": 69,
+    "excerpt_sha256": "01c8fe1defe67613a56725adf143e5e6ef4d2d3196eef9f99af34853297425a1",
+    "fact_id": "a9f726a130b9d89642fd",
+    "file_key": "0cdb5c4bb2665b3f",
+    "start_record": 62
+  },
+  {
+    "claim": "Gradle task assembleArm64FossDebug completed successfully with exit code 0.",
+    "end_record": 50,
+    "excerpt_sha256": "e4fdd21580627d8af414ac85de760619c19b0c19a44b4eae25cccdc690659304",
+    "fact_id": "b8f675ada69e7f5621dc",
+    "file_key": "12e993bd6611d99f",
+    "start_record": 50
+  },
+  {
+    "claim": "The approved build command is `gradlew.bat assembleArm64FossDebug`.",
+    "end_record": 12,
+    "excerpt_sha256": "e47fb68180b66d8055af29d5c4b33bfb454e450e5c96c4fc8b03fae53f7c5798",
+    "fact_id": "bc969a9260e6fad686a1",
+    "file_key": "1950e1418c89a8b0",
+    "start_record": 9
+  },
+  {
+    "claim": "The current source state passed semantic review, the explicit build succeeded, deterministic source/artifact/scope verification passed, and the approved device behavior and regression checks passed.",
+    "end_record": 43,
+    "excerpt_sha256": "2e89704c2d3284963b6904338612ca96b0ac11576c6f0742468d5e645e19e2de",
+    "fact_id": "be01cb67f36d77202d71",
+    "file_key": "12e993bd6611d99f",
+    "start_record": 42
+  },
+  {
+    "claim": "The method `configure` sets up the audio format and applies a pending profile if available.",
+    "end_record": 114,
+    "excerpt_sha256": "0e68c1117d9ae17fd9ac8ee93ff00e41a752df50a61bd5b503bf8b374ba98de7",
+    "fact_id": "c27bb736783cba5c5d1b",
+    "file_key": "0cdb5c4bb2665b3f",
+    "start_record": 97
+  },
+  {
+    "claim": "Preserve the highest practical playback quality, including local FLAC and Dolby EAC3/EAC3-JOC behavior supported by the device.",
+    "end_record": 7,
+    "excerpt_sha256": "ed66260a7263b86c9a95c5ce77b1e4552485a8c4014bea7afa4edce99db45f72",
+    "fact_id": "c699636749a680acc641",
+    "file_key": "b18602a5751734a7",
+    "start_record": 7
+  },
+  {
+    "claim": "Next phase: continue with Phase 8 audio-quality work without disturbing the verified artwork, multichannel playback, or Collector Mode navigation contracts.",
+    "end_record": 253,
+    "excerpt_sha256": "fa444e0583cf46cee539e37488654303c893facfd95bb0a864fdb0fdebb29010",
+    "fact_id": "dc120be219d48c9faaff",
+    "file_key": "21176d94b62a304c",
+    "start_record": 253
+  },
+  {
+    "claim": "Gradle build result was successful for app-arm64-foss-debug.apk with a size of 77486709 bytes and SHA-256: 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09.",
+    "end_record": 414,
+    "excerpt_sha256": "dded8ce15910ca7c4978b1a10cb7ca11cf679221caa9a7812838a98f9d34d9c6",
+    "fact_id": "e83e44ca00a7ea4afba9",
+    "file_key": "06572a96a58dc510",
+    "start_record": 414
+  },
+  {
+    "claim": "Phase 7 is verified and closed for the second Collector Mode live-disable crash.",
+    "end_record": 240,
+    "excerpt_sha256": "1a6c87618e77136d8ace148c4498c3c106ecd0d43d971697d2f7f925e2964e0c",
+    "fact_id": "fb30adf4a21dfd13f293",
+    "file_key": "21176d94b62a304c",
+    "start_record": 237
+  },
+  {
+    "claim": "The code provides various local values for the composition, including ringtone view model, database, content color, player connection, and more.",
+    "end_record": 869,
+    "excerpt_sha256": "51f21391f356b47b21cb76b5868ce10909c52dc3e69bf4ca60e3c396dfb4ad0b",
+    "fact_id": "fd2f74e611cb5970e668",
+    "file_key": "1563d5b8888f9585",
+    "start_record": 857
+  }
+]

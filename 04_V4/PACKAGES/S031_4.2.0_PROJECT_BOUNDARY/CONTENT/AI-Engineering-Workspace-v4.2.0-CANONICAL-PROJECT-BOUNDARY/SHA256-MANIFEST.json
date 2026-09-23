@@ -1,0 +1,42 @@
+{
+  "APPLY_V4_2_0_CANONICAL_PROJECT_BOUNDARY.cmd": {
+    "size_bytes": 514,
+    "sha256": "B6801BF0A93DA2F09F18B41184FF93C7BDF9570BDFA787E7A9DA9411CA1DAA72"
+  },
+  "EVIDENCE-MANIFEST.json": {
+    "size_bytes": 2578,
+    "sha256": "0C516E00E397C451572BA2BDB68F47A9907F63CDD9104FF3F0B236963F4030CA"
+  },
+  "README.md": {
+    "size_bytes": 1550,
+    "sha256": "AA7CE58CD761DF685525B575915077296177270A8C25C8002B983378BEBF1F22"
+  },
+  "canonical_project_boundary_acceptance.py": {
+    "size_bytes": 1361,
+    "sha256": "8A41AE3753F57B4991ACBF3A5396DEC033E04B6B433CF24721C6082C6C85BA70"
+  },
+  "install_v4_2_0_canonical_project_boundary.py": {
+    "size_bytes": 12456,
+    "sha256": "194DE5D28A7F792C4DB1C9143CDEE97E1E8B255966EEAAE7FBD995DA17B6EA10"
+  },
+  "package_acceptance_test.py": {
+    "size_bytes": 4555,
+    "sha256": "F24D3A267F2928A82F47B13B72330AAFD7ACE518550AB0F85426B7797FBA4AA5"
+  },
+  "payload/Agent/main.py": {
+    "size_bytes": 25713,
+    "sha256": "7DCC9477322EF01BA4F2D64421B1FCE1D611D1E9C88ADA9BA89EC316635C46D8"
+  },
+  "payload/Agent/support/project_boundary.py": {
+    "size_bytes": 9112,
+    "sha256": "FC63CB32D3655BEAEFAFF76B26CC78EBBF999CDDF92F5352CC90A85FB27363FA"
+  },
+  "payload/Agent/support/source_finder.py": {
+    "size_bytes": 4088,
+    "sha256": "12256277E0F28F8DF885A82E3EC2BCBB41C4CF68C887174F0A7489E4345DED35"
+  },
+  "payload/Agent/workspace_acceptance_test.py": {
+    "size_bytes": 315469,
+    "sha256": "8C5380AC6D96141547E668BAA8E4146795F92CD8437D97C91438A8B139BB335C"
+  }
+}

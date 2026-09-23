@@ -1,0 +1,40 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T01:01:16.510759+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The topAppBarScrollBehavior is set with specific colors and content colors.",
+        "end_record": 940,
+        "start_record": 936
+      },
+      {
+        "claim": "The modifier for the TopAppBar includes windowInsetsPadding based on showRail condition.",
+        "end_record": 951,
+        "start_record": 943
+      },
+      {
+        "claim": "The bottomBar contains a navigation item click handler that manages navigation and state.",
+        "end_record": 976,
+        "start_record": 957
+      },
+      {
+        "claim": "If showRail is false, the BottomSheetPlayer is displayed with specific conditions.",
+        "end_record": 987,
+        "start_record": 980
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "c1897ca3bfe369ac4fc9d21e814e1504e362855c98d31d63c275af784da903ac",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 187,
+    "eval_duration": 91996672000,
+    "load_duration": 562139100,
+    "prompt_eval_count": 2331,
+    "prompt_eval_duration": 327739749000,
+    "total_duration": 420509818100
+  }
+}

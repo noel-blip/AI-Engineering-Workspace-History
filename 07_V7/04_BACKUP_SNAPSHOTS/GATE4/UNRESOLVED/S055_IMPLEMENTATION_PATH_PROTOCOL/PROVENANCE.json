@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S055",
+  "family": "V7",
+  "version": "V7",
+  "artifact_short_name": "IMPLEMENTATION_PATH_PROTOCOL",
+  "classification": "EXACT_BACKUP_ACCEPTANCE_UNRESOLVED",
+  "historical_evidence": "Gate-4 implementation-path-protocol candidate backup. Manifest PASS; acceptance-to-source linkage unresolved.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S055\\WorkspaceV7-backup-20260802-110538-195-UTC",
+  "original_source": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7-backup-20260802-110538-195-UTC",
+  "tree_sha256": "734620c347c2e2592b72b54cf95c6010e7f8d4fa390add673cb2b3c7e67a7429",
+  "file_count": 598,
+  "byte_count": 7907722,
+  "original_source_verification": "ORIGINAL_BACKUP_DIR_VERIFIED",
+  "original_zip_sha256": null,
+  "content_copy_verified": true,
+  "is_complete_installed_state": null
+}

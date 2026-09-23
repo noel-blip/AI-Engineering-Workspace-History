@@ -1,0 +1,188 @@
+{
+  "schema": "workspace-history-step7-v4-v5-v7-classification-receipt-1",
+  "date": "2026-09-23",
+  "branch": "organized-history-v1",
+  "base_commit": "01d06b95077379ec66e005fed9fe5ff4743ead4b",
+  "states": {
+    "S024": {
+      "family": "V4",
+      "version": "4.0.2",
+      "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+      "tree_sha256": "c6e0773ebf009bf05b30d6b5f053cff3c4953c005f4020820d957550a0852858",
+      "file_count": 5,
+      "byte_count": 10966,
+      "destination": "04_V4/PACKAGES/S024_4.0.2_EXACT_DEVICE_SKIP"
+    },
+    "S025": {
+      "family": "V4",
+      "version": "4.0.5",
+      "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+      "tree_sha256": "f92cb281b62a681d990695d3c68ebd10b46b63b570db706a5a431069b9af9ed7",
+      "file_count": 5,
+      "byte_count": 19384,
+      "destination": "04_V4/PACKAGES/S025_4.0.5_EXACT_DECISION"
+    },
+    "S026": {
+      "family": "V4",
+      "version": "4.1.0",
+      "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+      "tree_sha256": "1b0ef69e5273a8a55c1766f903895b12740d5ca47bccb8a85d1913900a7e1ad9",
+      "file_count": 16,
+      "byte_count": 524750,
+      "destination": "04_V4/PACKAGES/S026_4.1.0_PHASE7_RECOVERY"
+    },
+    "S027": {
+      "family": "V4",
+      "version": "4.1.1",
+      "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+      "tree_sha256": "e8d0631937788fd820f2ca6dc939c944463c4e8e4c3622d818ce3f49d836ed1b",
+      "file_count": 9,
+      "byte_count": 364075,
+      "destination": "04_V4/PACKAGES/S027_4.1.1_RUNTIME_EVIDENCE_ROLE"
+    },
+    "S028": {
+      "family": "V4",
+      "version": "4.1.3",
+      "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+      "tree_sha256": "724ff06687e757421d0bcf061c2f805f72ccd05b00f0962f1471b0fcc328f294",
+      "file_count": 11,
+      "byte_count": 658360,
+      "destination": "04_V4/PACKAGES/S028_4.1.3_SEMANTIC_COVERAGE"
+    },
+    "S029": {
+      "family": "V4",
+      "version": "4.1.4",
+      "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+      "tree_sha256": "0457d4fe498a8b4dd2e2cf3bb4f877b9b6c26712de1d105367f7a7218e8b5fde",
+      "file_count": 16,
+      "byte_count": 862008,
+      "destination": "04_V4/PACKAGES/S029_4.1.4_SURFACE_WINDOW_RECOVERY"
+    },
+    "S030": {
+      "family": "V4",
+      "version": "4.1.5",
+      "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+      "tree_sha256": "1349ec801a2cb61e3fb6e4a4404d8cb1872935ac5d55f88423ee6dd0169c27d4",
+      "file_count": 9,
+      "byte_count": 388872,
+      "destination": "04_V4/PACKAGES/S030_4.1.5_MAINSCREENS_REVIEW"
+    },
+    "S031": {
+      "family": "V4",
+      "version": "4.2.0",
+      "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+      "tree_sha256": "79a40e1eb155ab397eb97cba18570c3f2c4c9c0a14359f8ef5f7bd05e3b2fbca",
+      "file_count": 11,
+      "byte_count": 378907,
+      "destination": "04_V4/PACKAGES/S031_4.2.0_PROJECT_BOUNDARY"
+    },
+    "S032": {
+      "family": "V4",
+      "version": "4.2.1-R2",
+      "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+      "tree_sha256": "e85834aad325ddefe5965cc4c8ba4748ce6bc2ba9e10620e164d9026f42858ac",
+      "file_count": 11,
+      "byte_count": 679215,
+      "destination": "04_V4/PACKAGES/S032_4.2.1R2_TASK_INTENT_ISOLATION"
+    },
+    "S033": {
+      "family": "V5",
+      "version": "5.0.0",
+      "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+      "tree_sha256": "695954021355dee99892d39155e0be1fb241bbc6b8abae2c87d8aa9f2a4c9808",
+      "file_count": 15,
+      "byte_count": 285311,
+      "destination": "05_V5/PACKAGES/S033_5.0.0_OWNER_CONTRACT_EXECUTION"
+    },
+    "S034": {
+      "family": "V5",
+      "version": "5.0.1",
+      "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+      "tree_sha256": "9ba18089c3cf4e9152d23f4e17da5ba832d7746d9268d3ac0b51018e0cb9f425",
+      "file_count": 7,
+      "byte_count": 90867,
+      "destination": "05_V5/PACKAGES/S034_5.0.1_GOAL_PRESERVATION"
+    },
+    "S042": {
+      "family": "V7",
+      "version": "V7",
+      "classification": "EXACT_BACKUP_ACCEPTANCE_UNRESOLVED",
+      "tree_sha256": "c8d91e8ee1e8c686ca701742f2ce4a10421a682ce482732a4d88592c689c5533",
+      "file_count": 88,
+      "byte_count": 771166,
+      "destination": "07_V7/04_BACKUP_SNAPSHOTS/PRE_GATE4/UNRESOLVED/S042_INSTALLER_COMPAT"
+    },
+    "S043": {
+      "family": "V7",
+      "version": "V7",
+      "classification": "EXACT_BACKUP_ACCEPTANCE_UNRESOLVED",
+      "tree_sha256": "b113df5de3f1d061727b4b7dbfb2b623aa8604153f129ea4db928ad7a77ad10d",
+      "file_count": 93,
+      "byte_count": 767805,
+      "destination": "07_V7/04_BACKUP_SNAPSHOTS/PRE_GATE4/UNRESOLVED/S043_LOCAL_ONLY_CONSOLIDATED"
+    },
+    "S044": {
+      "family": "V7",
+      "version": "V7",
+      "classification": "EXACT_BACKUP_OF_ACCEPTED_CONTROLLED_RELEASE",
+      "tree_sha256": "c0f3d6207aad2e7e827df934f521dc7126f3b96ac410c40a0d0843067718fd27",
+      "file_count": 96,
+      "byte_count": 851457,
+      "destination": "07_V7/04_BACKUP_SNAPSHOTS/PRE_GATE4/ACCEPTED_CONTROLLED/S044_SCHEMA_GUARDED_BASELINE"
+    },
+    "S045": {
+      "family": "V7",
+      "version": "V7",
+      "classification": "EXACT_BACKUP_ACCEPTANCE_UNRESOLVED",
+      "tree_sha256": "889f39e73ec46f0568cf87b8c24993ec8d29d19db565fa1ce2c99c68d9edd7c2",
+      "file_count": 128,
+      "byte_count": 5651273,
+      "destination": "07_V7/04_BACKUP_SNAPSHOTS/PRE_GATE4/UNRESOLVED/S045_GATE3_STREAMING_TRANSPORT"
+    },
+    "S053": {
+      "family": "V7",
+      "version": "V7",
+      "classification": "EXACT_BACKUP_ACCEPTANCE_UNRESOLVED",
+      "tree_sha256": "8716a00cde90f7fe3becf49649efacbe4de3e10d15ce87021b5030ec794d4bb8",
+      "file_count": 568,
+      "byte_count": 7678493,
+      "destination": "07_V7/04_BACKUP_SNAPSHOTS/GATE4/UNRESOLVED/S053_FACT_SEMANTIC_REPAIR"
+    },
+    "S054": {
+      "family": "V7",
+      "version": "V7",
+      "classification": "EXACT_BACKUP_ACCEPTANCE_UNRESOLVED",
+      "tree_sha256": "4848190a28a309d4fc22e49d5a597440f800431b38650f0b711a1d1865f308e5",
+      "file_count": 587,
+      "byte_count": 7758082,
+      "destination": "07_V7/04_BACKUP_SNAPSHOTS/GATE4/UNRESOLVED/S054_DECISION_PROMPT_CAPACITY"
+    },
+    "S055": {
+      "family": "V7",
+      "version": "V7",
+      "classification": "EXACT_BACKUP_ACCEPTANCE_UNRESOLVED",
+      "tree_sha256": "734620c347c2e2592b72b54cf95c6010e7f8d4fa390add673cb2b3c7e67a7429",
+      "file_count": 598,
+      "byte_count": 7907722,
+      "destination": "07_V7/04_BACKUP_SNAPSHOTS/GATE4/UNRESOLVED/S055_IMPLEMENTATION_PATH_PROTOCOL"
+    },
+    "S056": {
+      "family": "V7",
+      "version": "V7",
+      "classification": "EXACT_BACKUP_ACCEPTANCE_UNRESOLVED",
+      "tree_sha256": "acfe2db47e2f901399efbc0397086ee52b1c68c62a2d34503d55339c7e815444",
+      "file_count": 626,
+      "byte_count": 8301369,
+      "destination": "07_V7/04_BACKUP_SNAPSHOTS/GATE4/UNRESOLVED/S056_IMPLEMENTATION_CONTEXT_EXHAUSTION"
+    }
+  },
+  "gap_count_before": 23,
+  "gap_count_after": 4,
+  "protected_scope": {
+    "EchoMusic": "UNTOUCHED",
+    "WorkspaceV7_runtime": "UNTOUCHED",
+    "Agent_v6_3_0": "UNTOUCHED",
+    "existing_exact_history_trees": "UNCHANGED",
+    "historical_refs": "UNCHANGED"
+  }
+}

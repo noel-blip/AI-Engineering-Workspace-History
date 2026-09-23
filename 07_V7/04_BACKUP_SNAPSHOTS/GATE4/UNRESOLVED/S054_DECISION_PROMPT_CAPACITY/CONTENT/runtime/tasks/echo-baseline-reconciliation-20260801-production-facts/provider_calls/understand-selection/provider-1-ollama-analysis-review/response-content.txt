@@ -1,0 +1,7 @@
+{
+  "reasoning_summary": "Selected the necessary files to understand and modify the specified owner goal. Included required source files, documentation for context, and build configuration files as needed.",
+  "selected_keys": [
+    "06572a96a58dc510",
+    "b53168a3368d0f1c"
+  ]
+}

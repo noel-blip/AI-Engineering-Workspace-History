@@ -1,0 +1,23 @@
+{
+  "before_sha256": "60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec",
+  "decision_sha256": "ed9aa2576048e151902d1bbf7d8849c65a7e6c5e1decee7b449e3783d3cb45ac",
+  "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+  "payload": {
+    "changes": [
+      {
+        "action": "ADOPT",
+        "before_sha256": "60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec",
+        "path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+        "rationale_fact_ids": [
+          "270edbfa49f4dcedbf13",
+          "82fac14678daeedc6ef5"
+        ]
+      }
+    ]
+  },
+  "provider": {
+    "mode": "controller-sealed-exact-owner-bytes",
+    "model": "deterministic-owner-adopt",
+    "provider_id": "workspace-controller"
+  }
+}

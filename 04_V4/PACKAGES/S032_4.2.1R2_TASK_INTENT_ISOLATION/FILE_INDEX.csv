@@ -1,0 +1,12 @@
+path,size_bytes,sha256
+AI-Engineering-Workspace-v4.2.1-R2-TASK-INTENT-ISOLATION/APPLY_V4_2_1_R2_TASK_INTENT_ISOLATION.cmd,516,0e44fd5ac2cf0281dcdd9e703ab919b98959b7582836908aa11ad0371ddb8110
+AI-Engineering-Workspace-v4.2.1-R2-TASK-INTENT-ISOLATION/EVIDENCE-MANIFEST.json,2684,e733506d80d4eab22c608714eca720a8a0f8d43c56f2af979bbe489e2d277bd1
+AI-Engineering-Workspace-v4.2.1-R2-TASK-INTENT-ISOLATION/install_v4_2_1_r2_task_intent_isolation.py,11882,ccdd92a1a8e574a4dbcba1f7eac675108c42ba740f75855be7415a4bed8cd3d6
+AI-Engineering-Workspace-v4.2.1-R2-TASK-INTENT-ISOLATION/package_acceptance_test.py,3491,93c9040ffabb5e71b05af0859b00fb0db48995e35d62f45000379f80cb0fa295
+AI-Engineering-Workspace-v4.2.1-R2-TASK-INTENT-ISOLATION/payload/Agent/engines/investigation_engine.py,41402,991a7f70e3cad0896f8d53bdc1fb43754a7f9cb0f13fc0665202380832ea9edf
+AI-Engineering-Workspace-v4.2.1-R2-TASK-INTENT-ISOLATION/payload/Agent/integrations/ai_collaboration.py,282724,d0165b440d5af8b2178db6296a5216e82dcfd18a331a4628306db522637807a1
+AI-Engineering-Workspace-v4.2.1-R2-TASK-INTENT-ISOLATION/payload/Agent/support/task_intent.py,8183,880bce70fa2c8144adb1b6bab238e96d2f3c834e7111b006f76b99f438637f5f
+AI-Engineering-Workspace-v4.2.1-R2-TASK-INTENT-ISOLATION/payload/Agent/workspace_acceptance_test.py,323391,5717d843108e6cb93889a430f36855a70e5762d915ae1a973983a5a765045174
+AI-Engineering-Workspace-v4.2.1-R2-TASK-INTENT-ISOLATION/README.md,1798,78c8af31ed950d1e8b5806e3fe65eba2b17b481c4d2a1f51338694fad81f2184
+AI-Engineering-Workspace-v4.2.1-R2-TASK-INTENT-ISOLATION/SHA256-MANIFEST.json,1531,8ecc83d67ab20167c129b6f8fcfa6c4c1c52ef1e3b59f5e0d0143b4697813039
+AI-Engineering-Workspace-v4.2.1-R2-TASK-INTENT-ISOLATION/task_intent_isolation_acceptance.py,1613,1f7f864bbbe45d543e06f4859a79d541b997c433e9c2025f07d2a87a70dfefdc

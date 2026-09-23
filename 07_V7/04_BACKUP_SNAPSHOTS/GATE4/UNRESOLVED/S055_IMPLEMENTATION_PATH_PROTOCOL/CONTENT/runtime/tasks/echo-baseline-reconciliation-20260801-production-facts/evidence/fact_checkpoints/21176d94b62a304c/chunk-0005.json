@@ -1,0 +1,21 @@
+{
+  "chunk_index": 5,
+  "chunk_sha256": "f684cf57885b5f4c8d061d289c58a9589f7e9e8f77e5e80918a65cbdfa377773",
+  "file_key": "21176d94b62a304c",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "Run all approved device/runtime checks in one grouped phone block.",
+      "end_record": 251,
+      "start_record": 251
+    },
+    {
+      "claim": "Next phase: continue with Phase 8 audio-quality work without disturbing the verified artwork, multichannel playback, or Collector Mode navigation contracts.",
+      "end_record": 253,
+      "start_record": 253
+    }
+  ]
+}

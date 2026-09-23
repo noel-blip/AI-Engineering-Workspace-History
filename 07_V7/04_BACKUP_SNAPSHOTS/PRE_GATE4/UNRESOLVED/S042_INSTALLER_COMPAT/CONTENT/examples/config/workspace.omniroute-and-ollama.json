@@ -1,0 +1,87 @@
+{
+  "runtime_root": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\runtime",
+  "providers": [
+    {
+      "id": "ollama-low-risk",
+      "type": "ollama",
+      "base_url": "http://127.0.0.1:11434",
+      "models": {
+        "selection": "qwen2.5-coder:14b",
+        "facts": "qwen2.5-coder:14b"
+      },
+      "timeout_seconds": 1200,
+      "high_risk_allowed": false,
+      "allow_sensitive_payload": true
+    },
+    {
+      "id": "omniroute-reasoning",
+      "type": "openai-compatible",
+      "base_url": "http://127.0.0.1:20128/v1",
+      "api_key_env": "OMNIROUTE_API_KEY",
+      "models": {
+        "decision": "REPLACE_WITH_TESTED_REASONING_MODEL"
+      },
+      "timeout_seconds": 1200,
+      "high_risk_allowed": true,
+      "allow_sensitive_payload": false,
+      "allowed_actual_models": {
+        "decision": [
+          "REPLACE_WITH_TESTED_REASONING_MODEL"
+        ]
+      }
+    },
+    {
+      "id": "omniroute-coding",
+      "type": "openai-compatible",
+      "base_url": "http://127.0.0.1:20128/v1",
+      "api_key_env": "OMNIROUTE_API_KEY",
+      "models": {
+        "implementation": "REPLACE_WITH_TESTED_CODING_MODEL"
+      },
+      "timeout_seconds": 1200,
+      "high_risk_allowed": true,
+      "allow_sensitive_payload": false,
+      "allowed_actual_models": {
+        "implementation": [
+          "REPLACE_WITH_TESTED_CODING_MODEL"
+        ]
+      }
+    },
+    {
+      "id": "omniroute-review",
+      "type": "openai-compatible",
+      "base_url": "http://127.0.0.1:20128/v1",
+      "api_key_env": "OMNIROUTE_API_KEY",
+      "models": {
+        "review": "REPLACE_WITH_DIFFERENT_TESTED_REVIEW_MODEL"
+      },
+      "timeout_seconds": 1200,
+      "high_risk_allowed": true,
+      "allow_sensitive_payload": false,
+      "allowed_actual_models": {
+        "review": [
+          "REPLACE_WITH_DIFFERENT_TESTED_REVIEW_MODEL"
+        ]
+      }
+    }
+  ],
+  "routes": {
+    "selection": [
+      "ollama-low-risk"
+    ],
+    "facts": [
+      "ollama-low-risk"
+    ],
+    "decision": [
+      "omniroute-reasoning"
+    ],
+    "implementation": [
+      "omniroute-coding"
+    ],
+    "review": [
+      "omniroute-review"
+    ]
+  },
+  "apply_verified_state": true,
+  "commit_verified_state": true
+}

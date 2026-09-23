@@ -1,0 +1,30 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T23:42:45.122861+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "PlayerConnection creation and initialization are logged with Timber.",
+        "end_record": 278,
+        "start_record": 267
+      },
+      {
+        "claim": "Service connection handles binding and unbinding of MusicService.",
+        "end_record": 319,
+        "start_record": 295
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "62cbb71602f9db1bd0bc37c8cdabcfc8cfde3bf216aa7672cfa4650b7db8fc0e",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 89,
+    "eval_duration": 46565685000,
+    "load_duration": 572986900,
+    "prompt_eval_count": 2815,
+    "prompt_eval_duration": 408018007000,
+    "total_duration": 455525015100
+  }
+}

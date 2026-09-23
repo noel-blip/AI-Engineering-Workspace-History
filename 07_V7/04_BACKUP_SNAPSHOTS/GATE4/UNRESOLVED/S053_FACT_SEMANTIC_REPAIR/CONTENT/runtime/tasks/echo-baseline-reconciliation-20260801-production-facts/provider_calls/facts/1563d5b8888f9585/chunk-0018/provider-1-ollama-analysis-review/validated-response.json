@@ -1,0 +1,25 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T01:42:45.353469+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The function handleDeepLinkIntent processes deep link intents and navigates based on the URI path segments.",
+        "end_record": 1337,
+        "start_record": 1280
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "c9d5ce1dd5d07509b017713ae4eed97c25b347b026e8461e56c05f6103278e2f",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 61,
+    "eval_duration": 33710489999,
+    "load_duration": 560128600,
+    "prompt_eval_count": 3059,
+    "prompt_eval_duration": 445418774000,
+    "total_duration": 479987585500
+  }
+}

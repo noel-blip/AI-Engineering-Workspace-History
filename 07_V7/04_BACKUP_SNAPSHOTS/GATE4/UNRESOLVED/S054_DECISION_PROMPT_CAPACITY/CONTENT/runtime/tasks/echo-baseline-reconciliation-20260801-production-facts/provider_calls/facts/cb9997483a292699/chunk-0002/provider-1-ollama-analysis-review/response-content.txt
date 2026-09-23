@@ -1,0 +1,34 @@
+{
+  "facts": [
+    {
+      "claim": "The function initializeSettings() sets up YouTube locale based on settings and default locale.",
+      "end_record": 99,
+      "start_record": 86
+    },
+    {
+      "claim": "If the language tag is 'zh-TW', KuGou.useTraditionalChinese is set to true.",
+      "end_record": 103,
+      "start_record": 101
+    },
+    {
+      "claim": "Proxy settings are configured based on user settings, with error handling for proxy URL parsing.",
+      "end_record": 129,
+      "start_record": 105
+    },
+    {
+      "claim": "YouTube.useLoginForBrowse and YouTube.ipVersion are set from user settings.",
+      "end_record": 134,
+      "start_record": 132
+    },
+    {
+      "claim": "A notification channel for updates is created with a description.",
+      "end_record": 144,
+      "start_record": 135
+    },
+    {
+      "claim": "The function observeSettingsChanges() observes changes in visitor data and updates YouTube settings accordingly.",
+      "end_record": 159,
+      "start_record": 146
+    }
+  ]
+}

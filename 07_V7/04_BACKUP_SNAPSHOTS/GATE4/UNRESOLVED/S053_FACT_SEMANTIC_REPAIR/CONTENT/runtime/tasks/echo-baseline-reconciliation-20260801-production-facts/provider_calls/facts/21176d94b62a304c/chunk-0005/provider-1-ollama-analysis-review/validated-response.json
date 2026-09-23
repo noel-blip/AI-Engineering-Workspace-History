@@ -1,0 +1,30 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T22:41:41.831773+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Run all approved device/runtime checks in one grouped phone block.",
+        "end_record": 251,
+        "start_record": 251
+      },
+      {
+        "claim": "Next phase: continue with Phase 8 audio-quality work without disturbing the verified artwork, multichannel playback, or Collector Mode navigation contracts.",
+        "end_record": 253,
+        "start_record": 253
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "88d7b391376520073d2a6eecd80d6cee33e2890f1427d3cd52387dc0e5edcb2a",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 108,
+    "eval_duration": 43700374000,
+    "load_duration": 521157700,
+    "prompt_eval_count": 1106,
+    "prompt_eval_duration": 144096082000,
+    "total_duration": 188628700900
+  }
+}

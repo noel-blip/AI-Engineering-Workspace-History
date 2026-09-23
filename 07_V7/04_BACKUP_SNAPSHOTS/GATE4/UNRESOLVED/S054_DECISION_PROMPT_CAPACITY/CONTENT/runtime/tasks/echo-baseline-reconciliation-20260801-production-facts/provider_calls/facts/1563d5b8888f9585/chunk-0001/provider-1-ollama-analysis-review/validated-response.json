@@ -1,0 +1,30 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T23:18:02.534601+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The package declaration is for 'iad1tya.echo.music'.",
+        "end_record": 3,
+        "start_record": 3
+      },
+      {
+        "claim": "Imports include various Android and Jetpack Compose libraries.",
+        "end_record": 79,
+        "start_record": 4
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "f295e4bdd49f5bd56aca3cb3d646a7c04aeae96ebeb0c0587991888c58e83600",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 86,
+    "eval_duration": 43482604000,
+    "load_duration": 571799900,
+    "prompt_eval_count": 2646,
+    "prompt_eval_duration": 378206384000,
+    "total_duration": 422490680500
+  }
+}

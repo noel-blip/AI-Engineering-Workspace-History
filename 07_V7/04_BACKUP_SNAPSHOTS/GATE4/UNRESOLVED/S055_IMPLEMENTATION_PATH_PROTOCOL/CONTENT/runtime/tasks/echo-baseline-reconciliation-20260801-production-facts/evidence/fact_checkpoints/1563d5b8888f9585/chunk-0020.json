@@ -1,0 +1,16 @@
+{
+  "chunk_index": 20,
+  "chunk_sha256": "f623305b23ced52e3e1e1308112ab1386fddaa9e266dc2c4b6505b98b7dc03b1",
+  "file_key": "1563d5b8888f9585",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "Define a local composition variable for player expansion state.",
+      "end_record": 1418,
+      "start_record": 1418
+    }
+  ]
+}

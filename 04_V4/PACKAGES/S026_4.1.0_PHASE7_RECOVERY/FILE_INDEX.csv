@@ -1,0 +1,17 @@
+path,size_bytes,sha256
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/APPLY_V4_1_0_PHASE7_FINAL_RECOVERY.cmd,518,414d1cfe5cdae90a3d63c8b4cadd8372568f07dbde318d769e4aa32af790a948
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/EVIDENCE-MANIFEST.json,2710,6bec348e2ea199e0342e70cb7d9fceaa8f5becf80c992b5337a4240833588ae6
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/install_v4_1_0_phase7_final_recovery.py,20605,dadc6201d504ee0f3f7252a1cc1f0e06f9853854203bc3468ded78d6bdfa2399
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/payload/Agent/engines/device_engine.py,39427,8d5395508f50508fa3ed20604fa8de42046270f3d874ed6504e8cfc5f8cae1e2
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/payload/Agent/engines/evaluation_engine.py,36174,e6ca6b72638ceacee8b2995adfb93a0f2b4231457423dc31dc1369b70cd3ec88
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/payload/Agent/engines/learning_engine.py,91264,fc8bfe10496dbdd444a0570220994a55553ad111fe706c7af5adad3827f99540
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/payload/Agent/integrations/ai_collaboration.py,274066,94e821f391dd09b2dc91b7543c56b1c0075fbf21e4c5226cd8d0b0eef39306e0
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/payload/Agent/main.py,25267,5d1ac1a8ca117db3b8f0239789fcf28fb1e0c2d2168771d4dc423a784b11c2d6
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/payload/Agent/requests/PHASE7_SECOND_RUNTIME_CRASH.txt,4344,20b01877b54f4641f3a105bda74ad4a6b0b41eb379e3df1fe7b2ccc738281af7
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/payload/Echo-Music/INVESTIGATION_LOG.md,1818,8f6e2df3e0914b90730bcaab701b00c96b0c7ad24f521c59696e093a1a6e0069
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/payload/Echo-Music/KNOWLEDGE_BASE.md,1787,c66dbd04eeedf9b3b6bc094cbdded082ac1d00fc3babf99f29734e8da3daefce
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/payload/Echo-Music/VISION.md,1014,f67e329053433e1932dcba2829768335285a7ec62faad7f96acf29189939c0a3
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/payload/Echo-Music/WORKSPACE_SPECIFICATION.md,1725,9e57d44c3cd80e20f7732968ab6e4cde91023e8897f1f05ef4575d4cdff3267e
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/phase7_final_recovery_acceptance_test.py,19513,5f718ff1163423f05b667d531acc679fb1837e8bc6591ccabb880fc00f8b59cf
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/README.md,2202,7b8cdb3c4eadf3a18765445b416b20181570a9e5877281663474c83a26fee610
+AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY/SHA256-MANIFEST.json,2316,b64692748c456fb0f0cf44a84b3e918d0625e1dc39674414ca9bc6be69a0dacd

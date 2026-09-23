@@ -1,0 +1,57 @@
+{
+  "project_id": "echo-music",
+  "project_root": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
+  "project_type": "android-existing",
+  "source_roots": [
+    "app/src/main/kotlin",
+    "app/src/main/res/values",
+    "app/build.gradle.kts",
+    "settings.gradle.kts",
+    "gradle/libs.versions.toml"
+  ],
+  "document_paths": [
+    "PROJECT_STATE.md",
+    "CHANGELOG.md",
+    "KNOWLEDGE_BASE.md",
+    "INVESTIGATION_LOG.md",
+    "VISION.md",
+    "WORKSPACE_SPECIFICATION.md"
+  ],
+  "include_extensions": [
+    ".kt",
+    ".xml",
+    ".kts",
+    ".toml",
+    ".md",
+    ".json",
+    "gradlew.bat"
+  ],
+  "exclude_globs": [
+    ".git/**",
+    ".gradle/**",
+    "**/.gradle/**",
+    "app/build/**",
+    "**/build/**",
+    "00_REFERENCE/**",
+    "workspace_logs/**",
+    "**/*.apk",
+    "**/*.zip",
+    "**/*.jar"
+  ],
+  "build_wrapper": "gradlew.bat",
+  "build_tasks": [
+    "assembleArm64FossDebug"
+  ],
+  "artifact_paths": [
+    "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk"
+  ],
+  "package_name": "iad1tya.echo.music.debug",
+  "launcher_activity": "iad1tya.echo.music.debug/iad1tya.echo.music.MainActivityAlias",
+  "version_name": "5.2.22",
+  "version_code": "516",
+  "device_serial": "IRK7QGBEMB4D4XAE",
+  "android_sdk": "C:\\Users\\91939\\AppData\\Local\\Android\\Sdk",
+  "java_home": "C:\\Program Files\\Android\\Android Studio\\jbr",
+  "git_branch": "master",
+  "git_head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d"
+}

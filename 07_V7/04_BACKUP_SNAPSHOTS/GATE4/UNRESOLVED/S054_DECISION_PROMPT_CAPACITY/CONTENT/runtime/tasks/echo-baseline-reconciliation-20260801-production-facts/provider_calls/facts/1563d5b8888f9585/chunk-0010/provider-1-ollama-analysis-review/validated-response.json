@@ -1,0 +1,45 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T00:37:50.304860+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The code resets the topAppBarScrollBehavior state height offset under certain navigation conditions.",
+        "end_record": 740,
+        "start_record": 736
+      },
+      {
+        "claim": "The code updates the previousTab when the current back stack entry changes.",
+        "end_record": 745,
+        "start_record": 743
+      },
+      {
+        "claim": "The code manages the playerBottomSheetState based on the player's current media item and its transition reasons.",
+        "end_record": 780,
+        "start_record": 748
+      },
+      {
+        "claim": "The code determines whether to show the top bar based on navigation conditions and settings.",
+        "end_record": 791,
+        "start_record": 782
+      },
+      {
+        "claim": "The code initializes various UI-related states and preferences, including sharedSong, snackbarHostState, and lastOpenedVersionCode.",
+        "end_record": 800,
+        "start_record": 793
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "1aedcb7f1d4abd951904a00cb6317b439a3cf45f49ce0a3f776675b0211bf663",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 247,
+    "eval_duration": 131988576999,
+    "load_duration": 589053200,
+    "prompt_eval_count": 2854,
+    "prompt_eval_duration": 428562819000,
+    "total_duration": 562130602900
+  }
+}

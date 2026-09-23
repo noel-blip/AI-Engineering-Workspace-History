@@ -1,0 +1,71 @@
+{
+  "release": "v4.1.0-phase7-final-recovery",
+  "principle": "Evidence > execution. No speculative implementation.",
+  "uploaded_archives": {
+    "v403-decision-evidence.zip": {
+      "sha256": "392E87776BF2CAAE1AA814BE2F9F081BCE447B55F4F92E62B666AC25BFD67DEA",
+      "used_for": [
+        "Stage-B checkpoint revalidation defect",
+        "deterministic MainScreens no-model repair contract"
+      ]
+    },
+    "v406-apk-evidence.zip": {
+      "sha256": "F0C24D3BB92C9B5BAF2007D444556B7BE8B16A8646B6F072A50988FCB3585600",
+      "used_for": [
+        "build/artifact attachment paths",
+        "verified-APK device preflight behavior"
+      ]
+    },
+    "v406-final-evidence.zip": {
+      "sha256": "8D91B7165AA8555C3A77FB684564397A5A83BECA95CD3BF9B332BA71CFBAABB9",
+      "used_for": [
+        "request omitted explicit Expected APK",
+        "UP-TO-DATE expected artifact acceptance coverage"
+      ]
+    },
+    "v407-recovery-evidence.zip": {
+      "sha256": "9DE110B8C3280B68F6756B857533A7EFF550A541DC3B3785820DB7E91E0E5DD5",
+      "used_for": [
+        "current Screens.kt getter state",
+        "Git status/diff/HEAD",
+        "prior grouped device report and fatal scan"
+      ]
+    },
+    "v408-final-recovery-evidence.zip": {
+      "sha256": "124E04667ADDE7C3802BB9E55B7999134331B9BC7CA48791DDD4A7A099413620",
+      "used_for": [
+        "complete active lifecycle source",
+        "acceptance suite",
+        "build logs",
+        "APK metadata/hash/integrity",
+        "device report/Logcat/package/window evidence",
+        "Git branches/checkpoints/status",
+        "current Echo Music sources and documents"
+      ]
+    },
+    "v409-doc-evidence.zip": {
+      "sha256": "263C6A96B817724E531CDACFA0E5BC8A9B94094A782F5D512A0430D4FFED4D94",
+      "used_for": [
+        "PROJECT_STATE.md and CHANGELOG.md current content",
+        "proof that four permanent documents are absent",
+        "tracked Markdown inventory"
+      ]
+    }
+  },
+  "verified_echo_state": {
+    "git_head": "e830479df8653721e0a414d0d97f1c17d0a37434",
+    "screens_sha256": "E4DCF8C25F21E77987EC66F29FFDBC6888D2B15056F3DFAC046494D066F8E561",
+    "apk_path": "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk",
+    "apk_sha256": "29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09",
+    "apk_size_bytes": 77486709,
+    "package": "iad1tya.echo.music.debug",
+    "version_code": "516",
+    "version_name": "5.2.22",
+    "runtime_checks": [
+      "Collector Mode live disable/re-enable and Online Home: PASS",
+      "embedded artwork, ordinary playback, Dolby EAC3-JOC: PASS",
+      "conditional rollback: SKIP, correctly non-applicable",
+      "successful-run Echo Music fatal scan: clean"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T21:12:30.039652+00:00",
+  "payload": {
+    "reasoning_summary": "Selected the necessary files to understand and modify the specified owner goal. Included required source files, documentation for context, and build configuration files as needed.",
+    "selected_keys": [
+      "06572a96a58dc510",
+      "b53168a3368d0f1c"
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "selection",
+  "raw_sha256": "76efb610d824204652620a60b7bc6c2eab5c68e400bf609f1c876f2b4df129de",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 84,
+    "eval_duration": 38711946000,
+    "load_duration": 474213200,
+    "prompt_eval_count": 1887,
+    "prompt_eval_duration": 273908490000,
+    "total_duration": 313414107300
+  }
+}

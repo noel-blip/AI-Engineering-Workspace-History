@@ -1,0 +1,24 @@
+{
+  "facts": [
+    {
+      "claim": "Installed Visual Studio Code and Continue extension.",
+      "end_record": 23,
+      "start_record": 21
+    },
+    {
+      "claim": "Configured local qwen2.5:7b model and created initial project engineering documentation.",
+      "end_record": 25,
+      "start_record": 24
+    },
+    {
+      "claim": "Project builds successfully, APK generation works, local playback works, FLAC playback works.",
+      "end_record": 49,
+      "start_record": 45
+    },
+    {
+      "claim": "Mapped the complete artwork pipeline from MediaStore to AsyncImage (Coil).",
+      "end_record": 80,
+      "start_record": 54
+    }
+  ]
+}

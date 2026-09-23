@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 69,
+              "minimum": 65,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 69,
+              "minimum": 65,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":69,\"minimum\":65,\"type\":\"integer\"},\"start_record\":{\"maximum\":69,\"minimum\":65,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"b53168a3368d0f1c\", \"relative_path\": \"INVESTIGATION_LOG.md\", \"chunk_index\": 2, \"first_record\": 65, \"last_record\": 69, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 65, \"line\": 65, \"text\": \"- T003 / CODE_REVIEW: Review the current source state against every approved behavior, API, privacy, and scope constraint. Evidence: Semantic code review: APPROVED; Review model: deterministic-main-screens-init-current-state-review; Review summary: The current Screens.kt source contains exactly one typed computed MainScreens getter, no eager snapshot, and preserves the approved Home, Search, ListenTogether, Library order.\\n\"}, {\"record\": 66, \"line\": 66, \"text\": \"- T004 / BUILD: Run approved Gradle task(s): assembleArm64FossDebug Evidence: Gradle tasks: assembleArm64FossDebug; Exit code: 0; Build log: C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\builds\\\\20260720-191156-assembleArm64FossDebug.log; Transient retry used: False; Artifact: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk | SHA-256 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09 | expected=True | updated=False\\n\"}, {\"record\": 67, \"line\": 67, \"text\": \"- T005 / VERIFY: Verify all approved desktop success criteria in one evidence pass. Evidence: Source exists: app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt: 1312 bytes; Source hash: app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt: E4DCF8C25F21E77987EC66F29FFDBC6888D2B15056F3DFAC046494D066F8E561; Semantic post-implementation code review: The current Screens.kt source contains exactly one typed computed MainScreens getter, no eager snapshot, and preserves the approved Home, Search, ListenTogether, Library order.; Build log exists: C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\builds\\\\20260720-191156-assembleArm64FossDebug.log; Gradle build result: BUILD SUCCESSFUL; Artifact exists: C:\\\\Users\\\\91939\\\\Downloads\\\\Echo-Music-main\\\\Echo-Music-main\\\\app\\\\build\\\\outputs\\\\apk\\\\arm64Foss\\\\debug\\\\app-arm64-foss-debug.apk | 77486709 bytes; Artifact SHA-256: 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09; Artifact archive integrity: 1565 entries; APK structure: manifest=True, dex=True; Recorded generated artifacts allowed: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk; Approved target files changed: No source change was required by the approved verification-only lifecycle.; No unintended repository files changed: Only approved source changes and recorded generated artifacts differ from the checkpoint.; Approved verification requirements recorded: 1 requirement(s): Desktop: review the one-property Screens.kt diff, run gradlew.bat assembleArm64FossDebug, verify the expected APK, SHA-256, archive integrity, manifest/dex, and repository scope.\\n\"}, {\"record\": 68, \"line\": 68, \"text\": \"- T006 / DEVICE_VERIFY: Run all approved device/runtime checks in one grouped phone block. Evidence: Revalidated device report: C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\device\\\\20260720-134241-254439-UTC-revalidated-device-report.json; Preserved Logcat: C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\device\\\\20260719-114316-212174-UTC-logcat.txt; Source device report: C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\device\\\\20260719-114316-212174-UTC-device-report.json; Current verified APK SHA-256: 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09; Preserved Logcat fatal scan: PASS (C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\device\\\\20260719-114316-212174-UTC-logcat.txt); Preserved package evidence: C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\device\\\\20260719-114316-212174-UTC-package.txt; Preserved window evidence: C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\device\\\\20260719-114316-212174-UTC-window.txt; Temporary phone settings restoration: VERIFIED; ADB and phone state were not touched during evidence reuse.\\n\"}, {\"record\": 69, \"line\": 69, \"text\": \"<!-- AI_WORKSPACE_MANAGED_END:CYCLE_20260720_134241_UTC_INVESTIGATION_LOG -->\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

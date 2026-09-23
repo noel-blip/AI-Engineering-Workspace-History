@@ -1,0 +1,40 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T00:09:32.292602+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The code initializes themeColor based on selectedThemeColor and updates it dynamically based on player connection and metadata.",
+        "end_record": 524,
+        "start_record": 481
+      },
+      {
+        "claim": "The echomusicTheme composable is called with darkTheme, pureBlack, and themeColor parameters.",
+        "end_record": 530,
+        "start_record": 526
+      },
+      {
+        "claim": "Navigation controller and view models are set up for handling navigation and state management.",
+        "end_record": 549,
+        "start_record": 544
+      },
+      {
+        "claim": "Preferences for listenTogetherInTopBar and collectorMode are retrieved and used to determine navigation items.",
+        "end_record": 560,
+        "start_record": 550
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "cb034f98eaad02604dad55229cb15f0ad485a8d78757984fcf65128df2d67a30",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 202,
+    "eval_duration": 109405876000,
+    "load_duration": 505230300,
+    "prompt_eval_count": 2926,
+    "prompt_eval_duration": 433924557000,
+    "total_duration": 544520866800
+  }
+}

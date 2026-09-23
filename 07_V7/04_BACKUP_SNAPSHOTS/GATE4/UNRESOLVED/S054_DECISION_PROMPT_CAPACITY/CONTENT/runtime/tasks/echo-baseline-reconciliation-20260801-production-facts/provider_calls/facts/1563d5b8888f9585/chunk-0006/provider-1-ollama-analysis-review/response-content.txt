@@ -1,0 +1,34 @@
+{
+  "facts": [
+    {
+      "claim": "The function echomusicApp initializes various components and settings for the MainActivity.",
+      "end_record": 406,
+      "start_record": 401
+    },
+    {
+      "claim": "Logs diagnostic information about update checks during startup.",
+      "end_record": 423,
+      "start_record": 417
+    },
+    {
+      "claim": "Applies high refresh rate settings based on user preference.",
+      "end_record": 462,
+      "start_record": 437
+    },
+    {
+      "claim": "Sets system bar appearance based on dark theme preference.",
+      "end_record": 473,
+      "start_record": 471
+    },
+    {
+      "claim": "Enables pure black mode if enabled and in dark theme.",
+      "end_record": 478,
+      "start_record": 475
+    },
+    {
+      "claim": "Remembers the selected theme color preference.",
+      "end_record": 480,
+      "start_record": 479
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 160,
+              "minimum": 81,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 160,
+              "minimum": 81,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":160,\"minimum\":81,\"type\":\"integer\"},\"start_record\":{\"maximum\":160,\"minimum\":81,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"cb9997483a292699\", \"relative_path\": \"app/src/main/kotlin/com/music/echo/App.kt\", \"chunk_index\": 2, \"first_record\": 81, \"last_record\": 160, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 81, \"line\": 81, \"text\": \"            initializeSettings()\\n\"}, {\"record\": 82, \"line\": 82, \"text\": \"            observeSettingsChanges()\\n\"}, {\"record\": 83, \"line\": 83, \"text\": \"        }\\n\"}, {\"record\": 84, \"line\": 84, \"text\": \"    }\\n\"}, {\"record\": 85, \"line\": 85, \"text\": \"\\n\"}, {\"record\": 86, \"line\": 86, \"text\": \"    private suspend fun initializeSettings() {\\n\"}, {\"record\": 87, \"line\": 87, \"text\": \"        val settings = dataStore.data.first()\\n\"}, {\"record\": 88, \"line\": 88, \"text\": \"        val locale = Locale.getDefault()\\n\"}, {\"record\": 89, \"line\": 89, \"text\": \"        val languageTag = locale.language\\n\"}, {\"record\": 90, \"line\": 90, \"text\": \"\\n\"}, {\"record\": 91, \"line\": 91, \"text\": \"        YouTube.locale = YouTubeLocale(\\n\"}, {\"record\": 92, \"line\": 92, \"text\": \"            gl = settings[ContentCountryKey]?.takeIf { it != SYSTEM_DEFAULT }\\n\"}, {\"record\": 93, \"line\": 93, \"text\": \"                ?: locale.country.takeIf { it in CountryCodeToName }\\n\"}, {\"record\": 94, \"line\": 94, \"text\": \"                ?: \\\"US\\\",\\n\"}, {\"record\": 95, \"line\": 95, \"text\": \"            hl = settings[ContentLanguageKey]?.takeIf { it != SYSTEM_DEFAULT }\\n\"}, {\"record\": 96, \"line\": 96, \"text\": \"                ?: locale.language.takeIf { it in LanguageCodeToName }\\n\"}, {\"record\": 97, \"line\": 97, \"text\": \"                ?: languageTag.takeIf { it in LanguageCodeToName }\\n\"}, {\"record\": 98, \"line\": 98, \"text\": \"                ?: \\\"en\\\"\\n\"}, {\"record\": 99, \"line\": 99, \"text\": \"        )\\n\"}, {\"record\": 100, \"line\": 100, \"text\": \"\\n\"}, {\"record\": 101, \"line\": 101, \"text\": \"        if (languageTag == \\\"zh-TW\\\") {\\n\"}, {\"record\": 102, \"line\": 102, \"text\": \"            KuGou.useTraditionalChinese = true\\n\"}, {\"record\": 103, \"line\": 103, \"text\": \"        }\\n\"}, {\"record\": 104, \"line\": 104, \"text\": \"\\n\"}, {\"record\": 105, \"line\": 105, \"text\": \"        if (settings[ProxyEnabledKey] == true) {\\n\"}, {\"record\": 106, \"line\": 106, \"text\": \"            val username = settings[ProxyUsernameKey].orEmpty()\\n\"}, {\"record\": 107, \"line\": 107, \"text\": \"            val password = settings[ProxyPasswordKey].orEmpty()\\n\"}, {\"record\": 108, \"line\": 108, \"text\": \"            val type = settings[ProxyTypeKey].toEnum(defaultValue = Proxy.Type.HTTP)\\n\"}, {\"record\": 109, \"line\": 109, \"text\": \"\\n\"}, {\"record\": 110, \"line\": 110, \"text\": \"            if (username.isNotEmpty() || password.isNotEmpty()) {\\n\"}, {\"record\": 111, \"line\": 111, \"text\": \"                if (type == Proxy.Type.HTTP) {\\n\"}, {\"record\": 112, \"line\": 112, \"text\": \"                    YouTube.proxyAuth = Credentials.basic(username, password)\\n\"}, {\"record\": 113, \"line\": 113, \"text\": \"                } else {\\n\"}, {\"record\": 114, \"line\": 114, \"text\": \"                    Authenticator.setDefault(object : Authenticator() {\\n\"}, {\"record\": 115, \"line\": 115, \"text\": \"                        override fun getPasswordAuthentication(): PasswordAuthentication =\\n\"}, {\"record\": 116, \"line\": 116, \"text\": \"                            PasswordAuthentication(username, password.toCharArray())\\n\"}, {\"record\": 117, \"line\": 117, \"text\": \"                    })\\n\"}, {\"record\": 118, \"line\": 118, \"text\": \"                }\\n\"}, {\"record\": 119, \"line\": 119, \"text\": \"            }\\n\"}, {\"record\": 120, \"line\": 120, \"text\": \"            try {\\n\"}, {\"record\": 121, \"line\": 121, \"text\": \"                settings[ProxyUrlKey]?.let {\\n\"}, {\"record\": 122, \"line\": 122, \"text\": \"                    YouTube.proxy = Proxy(type, it.toInetSocketAddress())\\n\"}, {\"record\": 123, \"line\": 123, \"text\": \"                }\\n\"}, {\"record\": 124, \"line\": 124, \"text\": \"            } catch (e: Exception) {\\n\"}, {\"record\": 125, \"line\": 125, \"text\": \"                withContext(Dispatchers.Main) {\\n\"}, {\"record\": 126, \"line\": 126, \"text\": \"                    Toast.makeText(this@App, getString(R.string.failed_to_parse_proxy), Toast.LENGTH_SHORT).show()\\n\"}, {\"record\": 127, \"line\": 127, \"text\": \"                }\\n\"}, {\"record\": 128, \"line\": 128, \"text\": \"                reportException(e)\\n\"}, {\"record\": 129, \"line\": 129, \"text\": \"            }\\n\"}, {\"record\": 130, \"line\": 130, \"text\": \"        }\\n\"}, {\"record\": 131, \"line\": 131, \"text\": \"\\n\"}, {\"record\": 132, \"line\": 132, \"text\": \"        YouTube.useLoginForBrowse = settings[UseLoginForBrowse] ?: true\\n\"}, {\"record\": 133, \"line\": 133, \"text\": \"        YouTube.ipVersion = settings[IpVersionKey]?.toEnum(defaultValue = IpVersion.AUTO) ?: IpVersion.AUTO\\n\"}, {\"record\": 134, \"line\": 134, \"text\": \"\\n\"}, {\"record\": 135, \"line\": 135, \"text\": \"        val channel = NotificationChannel(\\n\"}, {\"record\": 136, \"line\": 136, \"text\": \"            \\\"updates\\\",\\n\"}, {\"record\": 137, \"line\": 137, \"text\": \"            getString(R.string.update_channel_name),\\n\"}, {\"record\": 138, \"line\": 138, \"text\": \"            NotificationManager.IMPORTANCE_DEFAULT\\n\"}, {\"record\": 139, \"line\": 139, \"text\": \"        ).apply {\\n\"}, {\"record\": 140, \"line\": 140, \"text\": \"            description = getString(R.string.update_channel_desc)\\n\"}, {\"record\": 141, \"line\": 141, \"text\": \"        }\\n\"}, {\"record\": 142, \"line\": 142, \"text\": \"        val nm = getSystemService(NotificationManager::class.java)\\n\"}, {\"record\": 143, \"line\": 143, \"text\": \"        nm.createNotificationChannel(channel)\\n\"}, {\"record\": 144, \"line\": 144, \"text\": \"    }\\n\"}, {\"record\": 145, \"line\": 145, \"text\": \"\\n\"}, {\"record\": 146, \"line\": 146, \"text\": \"    private fun observeSettingsChanges() {\\n\"}, {\"record\": 147, \"line\": 147, \"text\": \"        applicationScope.launch(Dispatchers.IO) {\\n\"}, {\"record\": 148, \"line\": 148, \"text\": \"            dataStore.data\\n\"}, {\"record\": 149, \"line\": 149, \"text\": \"                .map { it[VisitorDataKey] }\\n\"}, {\"record\": 150, \"line\": 150, \"text\": \"                .distinctUntilChanged()\\n\"}, {\"record\": 151, \"line\": 151, \"text\": \"                .collect { visitorData ->\\n\"}, {\"record\": 152, \"line\": 152, \"text\": \"                    YouTube.visitorData = visitorData?.takeIf { it != \\\"null\\\" }\\n\"}, {\"record\": 153, \"line\": 153, \"text\": \"                        ?: YouTube.visitorData().getOrNull()?.also { newVisitorData ->\\n\"}, {\"record\": 154, \"line\": 154, \"text\": \"                            dataStore.edit { settings ->\\n\"}, {\"record\": 155, \"line\": 155, \"text\": \"                                settings[VisitorDataKey] = newVisitorData\\n\"}, {\"record\": 156, \"line\": 156, \"text\": \"                            }\\n\"}, {\"record\": 157, \"line\": 157, \"text\": \"                        }\\n\"}, {\"record\": 158, \"line\": 158, \"text\": \"                }\\n\"}, {\"record\": 159, \"line\": 159, \"text\": \"        }\\n\"}, {\"record\": 160, \"line\": 160, \"text\": \"\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

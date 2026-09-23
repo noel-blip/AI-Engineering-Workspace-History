@@ -1,0 +1,25 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T01:54:46.705021+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Define a local composition variable for player expansion state.",
+        "end_record": 1418,
+        "start_record": 1418
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "9105f5b6994cdeb8de980f4c0d34a37cadfd9c9935921fef87eee6f6d1ce6f85",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 51,
+    "eval_duration": 19624548000,
+    "load_duration": 511394400,
+    "prompt_eval_count": 573,
+    "prompt_eval_duration": 67837076000,
+    "total_duration": 89768102700
+  }
+}

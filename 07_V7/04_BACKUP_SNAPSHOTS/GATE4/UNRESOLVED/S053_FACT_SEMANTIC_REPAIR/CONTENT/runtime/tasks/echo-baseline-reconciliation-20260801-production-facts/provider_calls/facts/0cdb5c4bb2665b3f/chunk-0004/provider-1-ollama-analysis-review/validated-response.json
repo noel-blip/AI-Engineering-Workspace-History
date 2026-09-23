@@ -1,0 +1,45 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T03:07:47.217659+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The method getOutput() returns the current output buffer and resets it to EMPTY_BUFFER.",
+        "end_record": 247,
+        "start_record": 243
+      },
+      {
+        "claim": "The method isEnded() checks if both input has ended and the output buffer is empty.",
+        "end_record": 251,
+        "start_record": 250
+      },
+      {
+        "claim": "The deprecated flush() method resets the output buffer, inputEnded flag, and calls reset() on each filter.",
+        "end_record": 260,
+        "start_record": 254
+      },
+      {
+        "claim": "The reset() method suppresses deprecation warnings, calls flush(), resets inputBuffer, sampleRate, channelCount, encoding, isActive, and calls reset() on each filter.",
+        "end_record": 271,
+        "start_record": 263
+      },
+      {
+        "claim": "The queueEndOfStream() method sets the inputEnded flag to true.",
+        "end_record": 275,
+        "start_record": 274
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "122a6970c0e91e78f497004c4a909bf30132e756b9f3ee61bbb08e192c6fcf89",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 262,
+    "eval_duration": 112674341000,
+    "load_duration": 541078700,
+    "prompt_eval_count": 1512,
+    "prompt_eval_duration": 200528721000,
+    "total_duration": 313970367900
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "chunk_index": 18,
+  "chunk_sha256": "0a4f5f92f6a8f8edd94323e7fd05694c4bc072c12841f1bd3f51d1a1ab14b2fd",
+  "file_key": "1563d5b8888f9585",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "The function handleDeepLinkIntent processes deep link intents and navigates based on the URI path segments.",
+      "end_record": 1337,
+      "start_record": 1280
+    }
+  ]
+}

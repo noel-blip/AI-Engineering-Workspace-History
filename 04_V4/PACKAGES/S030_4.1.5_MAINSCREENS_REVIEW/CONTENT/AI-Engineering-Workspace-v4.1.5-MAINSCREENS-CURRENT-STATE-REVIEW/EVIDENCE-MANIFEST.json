@@ -1,0 +1,37 @@
+{
+  "release": "v4.1.5-mainscreens-current-state-review",
+  "principle": "Verification-only current source must be reviewed as current source, not fabricated into an applied patch.",
+  "observed_failure": {
+    "understand": "READY",
+    "decide": "READY",
+    "plan_execution_mode": "VERIFY_ONLY",
+    "source_sha256": "E4DCF8C25F21E77987EC66F29FFDBC6888D2B15056F3DFAC046494D066F8E561",
+    "queue_failure_task": "T003 CODE_REVIEW",
+    "review_model": "deterministic-main-screens-init-code-review",
+    "incorrect_old_text": "<CURRENT_SOURCE_STATE>",
+    "execution_reached_build": false,
+    "echo_music_changed": false,
+    "apk_changed": false,
+    "phone_or_adb_touched": false
+  },
+  "confirmed_root_cause": "CodeReviewEngine.review_existing_state had no MainScreens-specific current-state contract. It converted the already-fixed full source into a synthetic applied change, then the patch reviewer demanded the removed eager property as old_text.",
+  "correction": "Dispatch verification-only MainScreens goals to a deterministic current-state reviewer that requires exactly one Screens.kt state, exactly one typed computed getter, no eager initializer, and no unrelated source states.",
+  "scope": {
+    "workspace_files_changed": [
+      "engines/code_review_engine.py",
+      "workspace_acceptance_test.py"
+    ],
+    "echo_music_files_changed": [],
+    "apk_changed": false,
+    "phone_or_adb_used": false,
+    "git_commit_created": false
+  },
+  "old_hashes": {
+    "engines/code_review_engine.py": "26ADE8EAAA3097991B784F9335AA6F9A1F0DDE34168AD493A45CEB151DAD0237",
+    "workspace_acceptance_test.py": "9F590CA40F5A34296D9DCA7429A321D858F5841B663A139BAF96436E8481B14E"
+  },
+  "new_hashes": {
+    "engines/code_review_engine.py": "0207DD18D90E18465BB5854E9204546A07E62095B6B3C9C1D10AF4501C4FB41D",
+    "workspace_acceptance_test.py": "0DEAF1A4AAD9849506B92A880A517B5C312F3BA8A7B86135A496BEF3A25903B6"
+  }
+}

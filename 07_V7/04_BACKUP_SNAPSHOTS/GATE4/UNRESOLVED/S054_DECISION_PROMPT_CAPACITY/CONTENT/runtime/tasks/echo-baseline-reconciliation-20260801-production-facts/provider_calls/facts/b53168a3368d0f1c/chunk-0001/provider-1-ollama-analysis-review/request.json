@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 64,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 64,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":64,\"minimum\":1,\"type\":\"integer\"},\"start_record\":{\"maximum\":64,\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"b53168a3368d0f1c\", \"relative_path\": \"INVESTIGATION_LOG.md\", \"chunk_index\": 1, \"first_record\": 1, \"last_record\": 64, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 1, \"line\": 1, \"text\": \"# Echo Music Investigation Log\\n\"}, {\"record\": 2, \"line\": 2, \"text\": \"\\n\"}, {\"record\": 3, \"line\": 3, \"text\": \"## 2026-07-19 — Phase 7 Second Runtime Crash\\n\"}, {\"record\": 4, \"line\": 4, \"text\": \"\\n\"}, {\"record\": 5, \"line\": 5, \"text\": \"### Problem\\n\"}, {\"record\": 6, \"line\": 6, \"text\": \"\\n\"}, {\"record\": 7, \"line\": 7, \"text\": \"Launching with Collector Mode enabled and disabling it live could crash while the floating navigation toolbar processed a non-null `screen` parameter.\\n\"}, {\"record\": 8, \"line\": 8, \"text\": \"\\n\"}, {\"record\": 9, \"line\": 9, \"text\": \"### Runtime Evidence\\n\"}, {\"record\": 10, \"line\": 10, \"text\": \"\\n\"}, {\"record\": 11, \"line\": 11, \"text\": \"Preserved Logcat recorded:\\n\"}, {\"record\": 12, \"line\": 12, \"text\": \"\\n\"}, {\"record\": 13, \"line\": 13, \"text\": \"- `java.lang.NullPointerException`\\n\"}, {\"record\": 14, \"line\": 14, \"text\": \"- `Parameter specified as non-null is null`\\n\"}, {\"record\": 15, \"line\": 15, \"text\": \"- parameter `screen`\\n\"}, {\"record\": 16, \"line\": 16, \"text\": \"- `ToolbarItemsContainer(FloatingNavigationToolbar.kt:251)`\\n\"}, {\"record\": 17, \"line\": 17, \"text\": \"\\n\"}, {\"record\": 18, \"line\": 18, \"text\": \"### Source Evidence\\n\"}, {\"record\": 19, \"line\": 19, \"text\": \"\\n\"}, {\"record\": 20, \"line\": 20, \"text\": \"- `MainActivity.kt` already used `navigationItems.mapNotNull { it?.route }.toSet()`, which protected only route-set derivation.\\n\"}, {\"record\": 21, \"line\": 21, \"text\": \"- `Screens.MainScreens` was an eager companion list of nested `Screens` singleton objects.\\n\"}, {\"record\": 22, \"line\": 22, \"text\": \"- The eager snapshot could read a nested object `INSTANCE` before assignment during JVM class initialization and permanently retain a null list entry.\\n\"}, {\"record\": 23, \"line\": 23, \"text\": \"\\n\"}, {\"record\": 24, \"line\": 24, \"text\": \"### Decision\\n\"}, {\"record\": 25, \"line\": 25, \"text\": \"\\n\"}, {\"record\": 26, \"line\": 26, \"text\": \"Replace only the eager `MainScreens` property with:\\n\"}, {\"record\": 27, \"line\": 27, \"text\": \"\\n\"}, {\"record\": 28, \"line\": 28, \"text\": \"```kotlin\\n\"}, {\"record\": 29, \"line\": 29, \"text\": \"val MainScreens: List<Screens>\\n\"}, {\"record\": 30, \"line\": 30, \"text\": \"    get() = listOf(Home, Search, ListenTogether, Library)\\n\"}, {\"record\": 31, \"line\": 31, \"text\": \"```\\n\"}, {\"record\": 32, \"line\": 32, \"text\": \"\\n\"}, {\"record\": 33, \"line\": 33, \"text\": \"Do not modify `MainActivity.kt`, `FloatingNavigationToolbar.kt`, routes, ordering, dependencies, or unrelated source.\\n\"}, {\"record\": 34, \"line\": 34, \"text\": \"\\n\"}, {\"record\": 35, \"line\": 35, \"text\": \"### Verification Evidence Available Before Final Closure\\n\"}, {\"record\": 36, \"line\": 36, \"text\": \"\\n\"}, {\"record\": 37, \"line\": 37, \"text\": \"- The bounded `Screens.kt` change built successfully with `assembleArm64FossDebug`.\\n\"}, {\"record\": 38, \"line\": 38, \"text\": \"- APK SHA-256: `29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09`.\\n\"}, {\"record\": 39, \"line\": 39, \"text\": \"- Collector Mode disabled and re-enabled live without the crash.\\n\"}, {\"record\": 40, \"line\": 40, \"text\": \"- Anonymous Online Home loaded and local-first behavior returned.\\n\"}, {\"record\": 41, \"line\": 41, \"text\": \"- Embedded artwork, ordinary local playback, and Dolby EAC3-JOC regression checks passed.\\n\"}, {\"record\": 42, \"line\": 42, \"text\": \"- The successful-run Logcat contained no Echo Music fatal marker.\\n\"}, {\"record\": 43, \"line\": 43, \"text\": \"- Temporary phone settings were restored.\\n\"}, {\"record\": 44, \"line\": 44, \"text\": \"\\n\"}, {\"record\": 45, \"line\": 45, \"text\": \"Final Evaluation, Learning, permanent documentation update, and Git closure remain part of the deterministic recovery cycle.\\n\"}, {\"record\": 46, \"line\": 46, \"text\": \"\\n\"}, {\"record\": 47, \"line\": 47, \"text\": \"<!-- AI_WORKSPACE_MANAGED_START:CYCLE_20260720_134241_UTC_INVESTIGATION_LOG -->\\n\"}, {\"record\": 48, \"line\": 48, \"text\": \"# 2026-07-19 — Second Collector Mode Live-Disable Crash\\n\"}, {\"record\": 49, \"line\": 49, \"text\": \"\\n\"}, {\"record\": 50, \"line\": 50, \"text\": \"Problem: launching with Collector Mode enabled and disabling it live could pass a null `screen` to `ToolbarItemsContainer` at `FloatingNavigationToolbar.kt:251`. The earlier route-set `mapNotNull` guard did not prevent the toolbar from receiving the null list item.\\n\"}, {\"record\": 51, \"line\": 51, \"text\": \"\\n\"}, {\"record\": 52, \"line\": 52, \"text\": \"Evidence: preserved Logcat captured the exact `NullPointerException`, source inspection showed an eager `Screens.MainScreens` list, and a JVM initialization-cycle proof explained how `Library.INSTANCE` could be read before assignment.\\n\"}, {\"record\": 53, \"line\": 53, \"text\": \"\\n\"}, {\"record\": 54, \"line\": 54, \"text\": \"Decision: make `MainScreens` a typed computed getter and prohibit changes to `MainActivity.kt`, `FloatingNavigationToolbar.kt`, route ordering, dependencies, or unrelated source.\\n\"}, {\"record\": 55, \"line\": 55, \"text\": \"\\n\"}, {\"record\": 56, \"line\": 56, \"text\": \"Result: desktop verification and grouped device verification passed. Collector Mode disabled and re-enabled live, Online Home loaded anonymously, local-first navigation returned, and artwork, ordinary playback, and Dolby EAC3-JOC regressions passed. No app fatal marker was present in the successful-run Logcat.\\n\"}, {\"record\": 57, \"line\": 57, \"text\": \"\\n\"}, {\"record\": 58, \"line\": 58, \"text\": \"Lesson: remove the initialization cycle at the source rather than adding downstream null filters that protect only one consumer.\\n\"}, {\"record\": 59, \"line\": 59, \"text\": \"\\n\"}, {\"record\": 60, \"line\": 60, \"text\": \"Evaluation verdict: `GOAL_ACHIEVED`. All approved desktop and grouped runtime engineering tasks completed. The final source state passed semantic review, the explicit build succeeded, deterministic source/artifact/scope verification passed, and the approved device behavior and regression checks passed.\\n\"}, {\"record\": 61, \"line\": 61, \"text\": \"\\n\"}, {\"record\": 62, \"line\": 62, \"text\": \"Verified lifecycle evidence:\\n\"}, {\"record\": 63, \"line\": 63, \"text\": \"- T001 / READ_SOURCE: Read and confirm the current source state of app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt. Evidence: app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt | SHA-256 E4DCF8C25F21E77987EC66F29FFDBC6888D2B15056F3DFAC046494D066F8E561 | 49 line(s)\\n\"}, {\"record\": 64, \"line\": 64, \"text\": \"- T002 / GIT_CHECKPOINT: Create a verified Git checkpoint before source changes. Evidence: Checkpoint ai-workspace/checkpoint/20260720-191155-before-execution; Commit b893ef0212829a03320b38a7a6dd9f67939c6531; Repository C:\\\\Users\\\\91939\\\\Downloads\\\\Echo-Music-main\\\\Echo-Music-main\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

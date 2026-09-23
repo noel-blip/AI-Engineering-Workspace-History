@@ -1,0 +1,29 @@
+{
+  "facts": [
+    {
+      "claim": "The method getOutput() returns the current output buffer and resets it to EMPTY_BUFFER.",
+      "end_record": 247,
+      "start_record": 243
+    },
+    {
+      "claim": "The method isEnded() checks if both input has ended and the output buffer is empty.",
+      "end_record": 251,
+      "start_record": 250
+    },
+    {
+      "claim": "The deprecated flush() method resets the output buffer, inputEnded flag, and calls reset() on each filter.",
+      "end_record": 260,
+      "start_record": 254
+    },
+    {
+      "claim": "The reset() method suppresses deprecation warnings, calls flush(), resets inputBuffer, sampleRate, channelCount, encoding, isActive, and calls reset() on each filter.",
+      "end_record": 271,
+      "start_record": 263
+    },
+    {
+      "claim": "The queueEndOfStream() method sets the inputEnded flag to true.",
+      "end_record": 275,
+      "start_record": 274
+    }
+  ]
+}

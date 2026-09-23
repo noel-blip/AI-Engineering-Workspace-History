@@ -1,0 +1,45 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T01:53:16.824230+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "YouTube.queue is called with a list of videoId and playlistId, and on success, it updates the player queue with the first item's metadata.",
+        "end_record": 1345,
+        "start_record": 1338
+      },
+      {
+        "claim": "If playlistId is not null, YouTube.queue is called without a videoId list, and on success, it updates the player queue with the first item's metadata.",
+        "end_record": 1362,
+        "start_record": 1350
+      },
+      {
+        "claim": "setSystemBarAppearance sets the system bar appearance based on the isDark parameter, adjusting status and navigation bars accordingly.",
+        "end_record": 1384,
+        "start_record": 1372
+      },
+      {
+        "claim": "handleRecognitionIntent checks for a recognition action in the intent and navigates to the recognition screen if autoStart is true or false.",
+        "end_record": 1395,
+        "start_record": 1385
+      },
+      {
+        "claim": "handleAssistantSearchIntent handles media search intents by navigating to a search screen with the encoded query string.",
+        "end_record": 1405,
+        "start_record": 1402
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "2bb8a0deb7cd9e03f567deadb0d001f67e8f1cb2fa577c33c55bb3832468db6d",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 297,
+    "eval_duration": 166484812000,
+    "load_duration": 535685400,
+    "prompt_eval_count": 3157,
+    "prompt_eval_duration": 464078283000,
+    "total_duration": 631366364100
+  }
+}

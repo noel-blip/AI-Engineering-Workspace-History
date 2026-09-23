@@ -1,0 +1,50 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T21:45:07.619150+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Hilt dependency injection is in use.",
+        "end_record": 241,
+        "start_record": 241
+      },
+      {
+        "claim": "LocalSongScanner execution is part of the current process.",
+        "end_record": 243,
+        "start_record": 242
+      },
+      {
+        "claim": "Thumbnail execution is part of the current process.",
+        "end_record": 243,
+        "start_record": 243
+      },
+      {
+        "claim": "Logging instrumentation is present in the system.",
+        "end_record": 245,
+        "start_record": 244
+      },
+      {
+        "claim": "The current root cause of issues is still unknown.",
+        "end_record": 247,
+        "start_record": 246
+      },
+      {
+        "claim": "Thumbnail.kt investigation is in progress, while LocalSongScanner.kt and SongEntity.kt are pending further evidence. Repository / DAO and MediaItem Mapping are not required yet.",
+        "end_record": 265,
+        "start_record": 249
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "17763c13ada9f62480971461e72c31d98439954052f83b4f5625d18a4b0239c5",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 266,
+    "eval_duration": 137129556000,
+    "load_duration": 508018700,
+    "prompt_eval_count": 2590,
+    "prompt_eval_duration": 368893908000,
+    "total_duration": 506745360300
+  }
+}

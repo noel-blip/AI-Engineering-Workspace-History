@@ -1,0 +1,30 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T23:35:09.498569+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "MainActivity.kt imports Log from android.util for diagnostic logging.",
+        "end_record": 167,
+        "start_record": 167
+      },
+      {
+        "claim": "MainActivity.kt includes a temporary high-refresh-rate Log.d diagnostic that needs to be removed.",
+        "end_record": 240,
+        "start_record": 239
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "467ac718130b88011ee03ceaf88146339034a271490979f2de95ac294f018553",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 98,
+    "eval_duration": 55088280000,
+    "load_duration": 510885000,
+    "prompt_eval_count": 3201,
+    "prompt_eval_duration": 474031640000,
+    "total_duration": 529917757400
+  }
+}

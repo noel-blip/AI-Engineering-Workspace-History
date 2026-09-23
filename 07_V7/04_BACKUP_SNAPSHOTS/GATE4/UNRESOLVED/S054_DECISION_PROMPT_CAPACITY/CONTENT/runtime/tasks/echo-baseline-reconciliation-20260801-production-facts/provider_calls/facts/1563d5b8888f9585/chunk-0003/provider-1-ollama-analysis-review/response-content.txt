@@ -1,0 +1,14 @@
+{
+  "facts": [
+    {
+      "claim": "MainActivity.kt imports Log from android.util for diagnostic logging.",
+      "end_record": 167,
+      "start_record": 167
+    },
+    {
+      "claim": "MainActivity.kt includes a temporary high-refresh-rate Log.d diagnostic that needs to be removed.",
+      "end_record": 240,
+      "start_record": 239
+    }
+  ]
+}

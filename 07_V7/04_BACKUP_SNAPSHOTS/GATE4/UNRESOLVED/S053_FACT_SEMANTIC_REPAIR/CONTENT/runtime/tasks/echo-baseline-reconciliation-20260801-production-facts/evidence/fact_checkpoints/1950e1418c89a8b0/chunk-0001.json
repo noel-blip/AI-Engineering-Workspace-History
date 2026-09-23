@@ -1,0 +1,31 @@
+{
+  "chunk_index": 1,
+  "chunk_sha256": "23a2f7399a34874c1b6c4ee839da39c50ad39ad6a116dc8eab2048d4b24cf29a",
+  "file_key": "1950e1418c89a8b0",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "The approved build command is `gradlew.bat assembleArm64FossDebug`.",
+      "end_record": 12,
+      "start_record": 9
+    },
+    {
+      "claim": "The expected APK path is `app\\build\\outputs\\apk\\arm64Foss\\debug\\app-arm64-foss-debug.apk`.",
+      "end_record": 15,
+      "start_record": 13
+    },
+    {
+      "claim": "The required lifecycle includes UNDERSTAND, DECIDE, EXECUTE, BUILD & VERIFY, EVALUATE, and LEARN steps.",
+      "end_record": 24,
+      "start_record": 17
+    },
+    {
+      "claim": "Safety contracts require evidence before implementation, no assumed root causes, no modification of unrelated source, a Git checkpoint before changes, no touching the phone until desktop verification succeeds, captured fatal runtime evidence overriding PASS, and mandatory evaluation, learning, documentation, and final Git closure.",
+      "end_record": 36,
+      "start_record": 25
+    }
+  ]
+}

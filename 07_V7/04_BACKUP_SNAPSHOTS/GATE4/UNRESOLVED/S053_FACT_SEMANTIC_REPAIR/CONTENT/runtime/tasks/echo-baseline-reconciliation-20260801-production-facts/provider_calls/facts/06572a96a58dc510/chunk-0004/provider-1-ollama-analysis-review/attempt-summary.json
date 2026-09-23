@@ -1,0 +1,17 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "duration_seconds": 506.75,
+      "event_count": 266,
+      "provider_id": "ollama-analysis-review",
+      "purpose": "facts",
+      "raw_response_path": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\runtime\\tasks\\echo-baseline-reconciliation-20260801-production-facts\\provider_calls\\facts\\06572a96a58dc510\\chunk-0004\\provider-1-ollama-analysis-review\\response-envelope.raw.ndjson",
+      "raw_sha256": "17763c13ada9f62480971461e72c31d98439954052f83b4f5625d18a4b0239c5",
+      "requested_model": "qwen2.5-coder:14b",
+      "response_content_path": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\runtime\\tasks\\echo-baseline-reconciliation-20260801-production-facts\\provider_calls\\facts\\06572a96a58dc510\\chunk-0004\\provider-1-ollama-analysis-review\\response-content.txt",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

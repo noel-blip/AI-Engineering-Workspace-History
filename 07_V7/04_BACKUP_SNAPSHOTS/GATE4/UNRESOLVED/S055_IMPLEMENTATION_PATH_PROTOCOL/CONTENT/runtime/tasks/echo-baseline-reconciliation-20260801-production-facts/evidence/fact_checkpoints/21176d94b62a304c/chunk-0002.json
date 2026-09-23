@@ -1,0 +1,41 @@
+{
+  "chunk_index": 2,
+  "chunk_sha256": "5f4be1c8910aba2d204b0c47c9bcc91fa84478549e7a1fc29aee9d0a7747fa3e",
+  "file_key": "21176d94b62a304c",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "Registered a narrowly scoped Coil fetcher for MediaStore audio-item URIs.",
+      "end_record": 84,
+      "start_record": 83
+    },
+    {
+      "claim": "MediaStore returned valid artwork for the affected files.",
+      "end_record": 88,
+      "start_record": 87
+    },
+    {
+      "claim": "Diagnostics proved the URI was unchanged through scanner → SongEntity → MediaItem → ThumbnailImage → Coil request.",
+      "end_record": 90,
+      "start_record": 89
+    },
+    {
+      "claim": "Baseline Coil failure was captured with its full exception chain.",
+      "end_record": 92,
+      "start_record": 91
+    },
+    {
+      "claim": "The fixed request completed successfully for affected local FLAC files.",
+      "end_record": 94,
+      "start_record": 93
+    },
+    {
+      "claim": "Local-song list, album page, mini player, full player, restart, FLAC playback, synchronized lyrics, Collector Mode, online Home, and anonymous online search were exercised on-device.",
+      "end_record": 96,
+      "start_record": 95
+    }
+  ]
+}

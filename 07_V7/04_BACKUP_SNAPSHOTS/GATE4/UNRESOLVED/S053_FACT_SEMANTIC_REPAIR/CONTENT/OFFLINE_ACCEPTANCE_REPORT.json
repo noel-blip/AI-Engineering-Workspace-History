@@ -1,0 +1,11 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-1",
+  "test_count": 240,
+  "duration_seconds": 51.916,
+  "platform": "Linux-6.12.13-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "returncode": 0,
+  "status": "PASS",
+  "output_file": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "output_sha256": "4c155767c0de30106094a4b94464a8a371cc205928fdb311f03bb56c37b047e9"
+}

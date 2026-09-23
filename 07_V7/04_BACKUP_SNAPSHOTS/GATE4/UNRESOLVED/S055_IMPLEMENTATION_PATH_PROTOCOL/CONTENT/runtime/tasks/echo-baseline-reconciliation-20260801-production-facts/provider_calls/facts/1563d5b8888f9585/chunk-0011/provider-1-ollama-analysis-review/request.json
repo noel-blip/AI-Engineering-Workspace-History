@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 876,
+              "minimum": 801,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 876,
+              "minimum": 801,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":876,\"minimum\":801,\"type\":\"integer\"},\"start_record\":{\"maximum\":876,\"minimum\":801,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"1563d5b8888f9585\", \"relative_path\": \"app/src/main/kotlin/com/music/echo/MainActivity.kt\", \"chunk_index\": 11, \"first_record\": 801, \"last_record\": 876, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 801, \"line\": 801, \"text\": \"                var showWelcomeDialog by remember { mutableStateOf(false) }\\n\"}, {\"record\": 802, \"line\": 802, \"text\": \"\\n\"}, {\"record\": 803, \"line\": 803, \"text\": \"                LaunchedEffect(lastOpenedVersionCode) {\\n\"}, {\"record\": 804, \"line\": 804, \"text\": \"                    if (lastOpenedVersionCode < BuildConfig.VERSION_CODE) {\\n\"}, {\"record\": 805, \"line\": 805, \"text\": \"                        showWelcomeDialog = true\\n\"}, {\"record\": 806, \"line\": 806, \"text\": \"                    }\\n\"}, {\"record\": 807, \"line\": 807, \"text\": \"                }\\n\"}, {\"record\": 808, \"line\": 808, \"text\": \"\\n\"}, {\"record\": 809, \"line\": 809, \"text\": \"                LaunchedEffect(Unit) {\\n\"}, {\"record\": 810, \"line\": 810, \"text\": \"                    if (pendingIntent != null) {\\n\"}, {\"record\": 811, \"line\": 811, \"text\": \"                        handleDeepLinkIntent(pendingIntent!!, navController)\\n\"}, {\"record\": 812, \"line\": 812, \"text\": \"                        handleRecognitionIntent(pendingIntent!!, navController)\\n\"}, {\"record\": 813, \"line\": 813, \"text\": \"                        handleAssistantSearchIntent(pendingIntent!!, navController)\\n\"}, {\"record\": 814, \"line\": 814, \"text\": \"                        pendingIntent = null\\n\"}, {\"record\": 815, \"line\": 815, \"text\": \"                    } else if (intent != null && intent.action == Intent.ACTION_VIEW) {\\n\"}, {\"record\": 816, \"line\": 816, \"text\": \"                        handleDeepLinkIntent(intent, navController)\\n\"}, {\"record\": 817, \"line\": 817, \"text\": \"                    } else if (intent != null && intent.action == ACTION_RECOGNITION) {\\n\"}, {\"record\": 818, \"line\": 818, \"text\": \"                        handleRecognitionIntent(intent, navController)\\n\"}, {\"record\": 819, \"line\": 819, \"text\": \"                    } else if (intent != null && intent.action == android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {\\n\"}, {\"record\": 820, \"line\": 820, \"text\": \"                        handleAssistantSearchIntent(intent, navController)\\n\"}, {\"record\": 821, \"line\": 821, \"text\": \"                    }\\n\"}, {\"record\": 822, \"line\": 822, \"text\": \"                }\\n\"}, {\"record\": 823, \"line\": 823, \"text\": \"\\n\"}, {\"record\": 824, \"line\": 824, \"text\": \"                DisposableEffect(Unit) {\\n\"}, {\"record\": 825, \"line\": 825, \"text\": \"                    val listener = Consumer<Intent> { intent ->\\n\"}, {\"record\": 826, \"line\": 826, \"text\": \"                        if (intent.action == Intent.ACTION_VIEW) {\\n\"}, {\"record\": 827, \"line\": 827, \"text\": \"                            handleDeepLinkIntent(intent, navController)\\n\"}, {\"record\": 828, \"line\": 828, \"text\": \"                        } else if (intent.action == ACTION_RECOGNITION) {\\n\"}, {\"record\": 829, \"line\": 829, \"text\": \"                            handleRecognitionIntent(intent, navController)\\n\"}, {\"record\": 830, \"line\": 830, \"text\": \"                        } else if (intent.action == android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {\\n\"}, {\"record\": 831, \"line\": 831, \"text\": \"                            handleAssistantSearchIntent(intent, navController)\\n\"}, {\"record\": 832, \"line\": 832, \"text\": \"                        }\\n\"}, {\"record\": 833, \"line\": 833, \"text\": \"                    }\\n\"}, {\"record\": 834, \"line\": 834, \"text\": \"\\n\"}, {\"record\": 835, \"line\": 835, \"text\": \"                    addOnNewIntentListener(listener)\\n\"}, {\"record\": 836, \"line\": 836, \"text\": \"                    onDispose { removeOnNewIntentListener(listener) }\\n\"}, {\"record\": 837, \"line\": 837, \"text\": \"                }\\n\"}, {\"record\": 838, \"line\": 838, \"text\": \"\\n\"}, {\"record\": 839, \"line\": 839, \"text\": \"                val currentTitle = when (navBackStackEntry?.destination?.route) {\\n\"}, {\"record\": 840, \"line\": 840, \"text\": \"                    Screens.Home.route -> \\\"Echo Music\\\"\\n\"}, {\"record\": 841, \"line\": 841, \"text\": \"                    Screens.Search.route -> stringResource(R.string.search)\\n\"}, {\"record\": 842, \"line\": 842, \"text\": \"                    Screens.Library.route -> stringResource(R.string.filter_library)\\n\"}, {\"record\": 843, \"line\": 843, \"text\": \"                    Screens.ListenTogether.route -> stringResource(R.string.together)\\n\"}, {\"record\": 844, \"line\": 844, \"text\": \"                    else -> \\\"\\\"\\n\"}, {\"record\": 845, \"line\": 845, \"text\": \"                }\\n\"}, {\"record\": 846, \"line\": 846, \"text\": \"\\n\"}, {\"record\": 847, \"line\": 847, \"text\": \"\\n\"}, {\"record\": 848, \"line\": 848, \"text\": \"\\n\"}, {\"record\": 849, \"line\": 849, \"text\": \"                val pauseListenHistory by rememberPreference(PauseListenHistoryKey, defaultValue = false)\\n\"}, {\"record\": 850, \"line\": 850, \"text\": \"                val eventCount by database.eventCount().collectAsState(initial = 0)\\n\"}, {\"record\": 851, \"line\": 851, \"text\": \"                val showHistoryButton = remember(pauseListenHistory, eventCount) {\\n\"}, {\"record\": 852, \"line\": 852, \"text\": \"                    !(pauseListenHistory && eventCount == 0)\\n\"}, {\"record\": 853, \"line\": 853, \"text\": \"                }\\n\"}, {\"record\": 854, \"line\": 854, \"text\": \"\\n\"}, {\"record\": 855, \"line\": 855, \"text\": \"                val baseBg = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer\\n\"}, {\"record\": 856, \"line\": 856, \"text\": \"\\n\"}, {\"record\": 857, \"line\": 857, \"text\": \"                val ringtoneViewModel: RingtoneViewModel = viewModel()\\n\"}, {\"record\": 858, \"line\": 858, \"text\": \"                val ringtoneUiState by ringtoneViewModel.uiState.collectAsState()\\n\"}, {\"record\": 859, \"line\": 859, \"text\": \"\\n\"}, {\"record\": 860, \"line\": 860, \"text\": \"                CompositionLocalProvider(\\n\"}, {\"record\": 861, \"line\": 861, \"text\": \"                    LocalRingtoneViewModel provides ringtoneViewModel,\\n\"}, {\"record\": 862, \"line\": 862, \"text\": \"                    LocalDatabase provides database,\\n\"}, {\"record\": 863, \"line\": 863, \"text\": \"                    LocalContentColor provides if (pureBlack) Color.White else contentColorFor(MaterialTheme.colorScheme.surface),\\n\"}, {\"record\": 864, \"line\": 864, \"text\": \"                    LocalPlayerConnection provides playerConnection,\\n\"}, {\"record\": 865, \"line\": 865, \"text\": \"                    LocalPlayerAwareWindowInsets provides playerAwareWindowInsets,\\n\"}, {\"record\": 866, \"line\": 866, \"text\": \"                    LocalDownloadUtil provides downloadUtil,\\n\"}, {\"record\": 867, \"line\": 867, \"text\": \"                    LocalShimmerTheme provides getShimmerTheme(),\\n\"}, {\"record\": 868, \"line\": 868, \"text\": \"                    LocalSyncUtils provides syncUtils,\\n\"}, {\"record\": 869, \"line\": 869, \"text\": \"                    LocalListenTogetherManager provides listenTogetherManager,\\n\"}, {\"record\": 870, \"line\": 870, \"text\": \"                ) {\\n\"}, {\"record\": 871, \"line\": 871, \"text\": \"\\n\"}, {\"record\": 872, \"line\": 872, \"text\": \"                    Scaffold(\\n\"}, {\"record\": 873, \"line\": 873, \"text\": \"                        snackbarHost = { SnackbarHost(snackbarHostState) },\\n\"}, {\"record\": 874, \"line\": 874, \"text\": \"                        topBar = {\\n\"}, {\"record\": 875, \"line\": 875, \"text\": \"                            AnimatedVisibility(\\n\"}, {\"record\": 876, \"line\": 876, \"text\": \"                                visible = shouldShowTopBar,\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

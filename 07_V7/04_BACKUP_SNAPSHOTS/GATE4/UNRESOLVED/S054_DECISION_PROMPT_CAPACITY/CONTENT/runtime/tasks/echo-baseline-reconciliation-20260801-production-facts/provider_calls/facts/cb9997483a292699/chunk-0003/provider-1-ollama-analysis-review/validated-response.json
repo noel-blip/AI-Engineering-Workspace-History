@@ -1,0 +1,45 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T02:33:31.157280+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "App.kt contains code to update YouTube.dataSyncId based on dataStore changes.",
+        "end_record": 171,
+        "start_record": 161
+      },
+      {
+        "claim": "App.kt includes error handling for parsing cookies, logging errors and clearing accounts if necessary.",
+        "end_record": 184,
+        "start_record": 173
+      },
+      {
+        "claim": "App.kt sets YouTube.locale based on content country, language, and app language preferences.",
+        "end_record": 210,
+        "start_record": 190
+      },
+      {
+        "claim": "App.kt updates YouTube.ipVersion from dataStore changes.",
+        "end_record": 220,
+        "start_record": 213
+      },
+      {
+        "claim": "App.kt configures ImageLoader with cache size and fetcher components.",
+        "end_record": 240,
+        "start_record": 222
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "9589aa0f7832e73b041b487adb3520f45bafe58460f2065b30a97447c36db4cf",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 235,
+    "eval_duration": 128413087000,
+    "load_duration": 488724900,
+    "prompt_eval_count": 2885,
+    "prompt_eval_duration": 417438007000,
+    "total_duration": 546628339000
+  }
+}

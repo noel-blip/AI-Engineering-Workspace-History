@@ -1,0 +1,50 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T01:34:45.265159+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The MainActivity.kt file contains navigationBuilder with parameters for navController, scrollBehavior, activity, and snackbarHostState.",
+        "end_record": 1189,
+        "start_record": 1184
+      },
+      {
+        "claim": "There is a BottomSheetMenu component aligned at the bottom center of the screen.",
+        "end_record": 1198,
+        "start_record": 1195
+      },
+      {
+        "claim": "A sharedSong variable, when not null, triggers a Dialog with a YouTubeSongMenu inside.",
+        "end_record": 1231,
+        "start_record": 1207
+      },
+      {
+        "claim": "RingtoneTrimmerDialog is conditionally displayed based on ringtoneUiState.showTrimmer.",
+        "end_record": 1242,
+        "start_record": 1234
+      },
+      {
+        "claim": "RingtoneProgressDialog shows progress related to setting a ringtone, with options to dismiss or open settings.",
+        "end_record": 1253,
+        "start_record": 1244
+      },
+      {
+        "claim": "SettingDialoge is conditionally displayed based on the showSettingDialoge variable.",
+        "end_record": 1257,
+        "start_record": 1256
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "afec1ef84f63792a6e9a0a743ce15af9039d6f406f81cfa4144309f967ddfdf4",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 311,
+    "eval_duration": 171175870000,
+    "load_duration": 505908400,
+    "prompt_eval_count": 2955,
+    "prompt_eval_duration": 429716892000,
+    "total_duration": 601643930600
+  }
+}

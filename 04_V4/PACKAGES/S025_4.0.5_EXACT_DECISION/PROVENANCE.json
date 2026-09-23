@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S025",
+  "family": "V4",
+  "version": "4.0.5",
+  "artifact_short_name": "EXACT_DECISION",
+  "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+  "historical_evidence": "Historical audit: accepted/applied; PASS.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S025",
+  "original_source": "C:\\Users\\91939\\Downloads\\AI-Engineering-Workspace-v4.0.5-EXACT-DECISION-HOTFIX.zip",
+  "tree_sha256": "f92cb281b62a681d990695d3c68ebd10b46b63b570db706a5a431069b9af9ed7",
+  "file_count": 5,
+  "byte_count": 19384,
+  "original_source_verification": "EXACT_ZIP_VERIFIED",
+  "original_zip_sha256": "12e58ef03ba3d7deaac682bf9bed486f4a3272789dcbd4140546bdcc45951f30",
+  "content_copy_verified": true,
+  "is_complete_installed_state": false
+}

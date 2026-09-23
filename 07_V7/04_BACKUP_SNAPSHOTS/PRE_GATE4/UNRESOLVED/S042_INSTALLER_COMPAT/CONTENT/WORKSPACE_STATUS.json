@@ -1,0 +1,11 @@
+{
+  "goal_achieved_for_release": false,
+  "next_gate": "Extract this installer-compatibility candidate fresh and run RUN_OFFLINE_ACCEPTANCE.cmd on the owner Windows laptop. Do not install unless the complete 76-test run passes.",
+  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_76_TESTS",
+  "offline_test_count": 76,
+  "owner_windows_acceptance": "PRIOR_WINDOWS_OFFLINE_ACCEPTANCE_PASS_75_TESTS; PRIOR_INSTALLER_PARSE_FAILED; CURRENT_REPLACEMENT_NOT_RUN",
+  "reason": "The prior replacement passed all 75 Windows offline tests but its PowerShell installer failed during parsing before any installation action. The installer contained a UTF-8 em dash without a BOM; Windows PowerShell 5.1 can decode those bytes through the active ANSI code page, turning one byte into a smart quote and corrupting string parsing. This candidate makes the installer ASCII-only and adds a regression test. Windows rerun, installer transaction, real providers, live Echo Music build/APK, and real ADB/device gates remain unverified.",
+  "release_status": "CONSOLIDATED_INSTALLER_COMPATIBILITY_CANDIDATE_AWAITING_OWNER_RERUN",
+  "schema": "workspace-v7-status-1",
+  "workspace_protocol": "7"
+}

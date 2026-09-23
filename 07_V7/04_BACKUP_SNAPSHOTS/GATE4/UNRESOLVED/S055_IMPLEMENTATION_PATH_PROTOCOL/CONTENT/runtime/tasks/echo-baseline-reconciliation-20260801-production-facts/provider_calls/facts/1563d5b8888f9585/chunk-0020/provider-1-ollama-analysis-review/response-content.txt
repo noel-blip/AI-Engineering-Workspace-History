@@ -1,0 +1,9 @@
+{
+  "facts": [
+    {
+      "claim": "Define a local composition variable for player expansion state.",
+      "end_record": 1418,
+      "start_record": 1418
+    }
+  ]
+}

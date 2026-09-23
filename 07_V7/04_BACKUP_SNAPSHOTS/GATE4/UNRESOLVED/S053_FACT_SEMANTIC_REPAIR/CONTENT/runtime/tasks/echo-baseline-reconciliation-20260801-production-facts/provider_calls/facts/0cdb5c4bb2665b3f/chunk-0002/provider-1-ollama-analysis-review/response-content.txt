@@ -1,0 +1,19 @@
+{
+  "facts": [
+    {
+      "claim": "The method `createFilters` filters and maps audio bands to BiquadFilter objects.",
+      "end_record": 92,
+      "start_record": 81
+    },
+    {
+      "claim": "The method `configure` sets up the audio format and applies a pending profile if available.",
+      "end_record": 114,
+      "start_record": 97
+    },
+    {
+      "claim": "The method `queueInput` processes input buffers, applying equalization if enabled.",
+      "end_record": 160,
+      "start_record": 128
+    }
+  ]
+}

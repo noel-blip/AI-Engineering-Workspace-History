@@ -1,0 +1,9 @@
+{
+  "facts": [
+    {
+      "claim": "The function `processAudioBuffer16Bit` processes audio buffers for 16-bit encoding by iterating over samples and applying filters.",
+      "end_record": 239,
+      "start_record": 181
+    }
+  ]
+}

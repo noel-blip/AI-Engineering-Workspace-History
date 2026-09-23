@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 254,
+              "minimum": 251,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 254,
+              "minimum": 251,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":254,\"minimum\":251,\"type\":\"integer\"},\"start_record\":{\"maximum\":254,\"minimum\":251,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"21176d94b62a304c\", \"relative_path\": \"PROJECT_STATE.md\", \"chunk_index\": 5, \"first_record\": 251, \"last_record\": 254, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 251, \"line\": 251, \"text\": \"- T006 / DEVICE_VERIFY: Run all approved device/runtime checks in one grouped phone block. Evidence: Revalidated device report: C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\device\\\\20260720-134241-254439-UTC-revalidated-device-report.json; Preserved Logcat: C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\device\\\\20260719-114316-212174-UTC-logcat.txt; Source device report: C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\device\\\\20260719-114316-212174-UTC-device-report.json; Current verified APK SHA-256: 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09; Preserved Logcat fatal scan: PASS (C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\device\\\\20260719-114316-212174-UTC-logcat.txt); Preserved package evidence: C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\device\\\\20260719-114316-212174-UTC-package.txt; Preserved window evidence: C:\\\\Users\\\\91939\\\\Documents\\\\Evidence Collection on Agent\\\\Agent\\\\workspace_logs\\\\device\\\\20260719-114316-212174-UTC-window.txt; Temporary phone settings restoration: VERIFIED; ADB and phone state were not touched during evidence reuse.\\n\"}, {\"record\": 252, \"line\": 252, \"text\": \"\\n\"}, {\"record\": 253, \"line\": 253, \"text\": \"Next phase: continue with Phase 8 audio-quality work without disturbing the verified artwork, multichannel playback, or Collector Mode navigation contracts.\\n\"}, {\"record\": 254, \"line\": 254, \"text\": \"<!-- AI_WORKSPACE_MANAGED_END:CURRENT_PROJECT_STATE -->\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

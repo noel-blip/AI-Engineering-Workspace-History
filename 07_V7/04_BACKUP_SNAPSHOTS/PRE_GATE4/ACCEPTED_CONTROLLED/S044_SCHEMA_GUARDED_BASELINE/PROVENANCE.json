@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S044",
+  "family": "V7",
+  "version": "V7",
+  "artifact_short_name": "SCHEMA_GUARDED_BASELINE",
+  "classification": "EXACT_BACKUP_OF_ACCEPTED_CONTROLLED_RELEASE",
+  "historical_evidence": "Controlled manifest identity equals accepted baseline S068; unmanaged backup additions preserved.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S044\\WorkspaceV7-backup-20260731-191130-800-UTC",
+  "original_source": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7-backup-20260731-191130-800-UTC",
+  "tree_sha256": "c0f3d6207aad2e7e827df934f521dc7126f3b96ac410c40a0d0843067718fd27",
+  "file_count": 96,
+  "byte_count": 851457,
+  "original_source_verification": "ORIGINAL_BACKUP_DIR_VERIFIED",
+  "original_zip_sha256": null,
+  "content_copy_verified": true,
+  "is_complete_installed_state": null
+}

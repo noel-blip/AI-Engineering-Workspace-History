@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 36,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 36,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":36,\"minimum\":1,\"type\":\"integer\"},\"start_record\":{\"maximum\":36,\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"1950e1418c89a8b0\", \"relative_path\": \"WORKSPACE_SPECIFICATION.md\", \"chunk_index\": 1, \"first_record\": 1, \"last_record\": 36, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 1, \"line\": 1, \"text\": \"# Echo Music Engineering Workspace Specification\\n\"}, {\"record\": 2, \"line\": 2, \"text\": \"\\n\"}, {\"record\": 3, \"line\": 3, \"text\": \"## Repository\\n\"}, {\"record\": 4, \"line\": 4, \"text\": \"\\n\"}, {\"record\": 5, \"line\": 5, \"text\": \"`C:\\\\Users\\\\91939\\\\Downloads\\\\Echo-Music-main\\\\Echo-Music-main`\\n\"}, {\"record\": 6, \"line\": 6, \"text\": \"\\n\"}, {\"record\": 7, \"line\": 7, \"text\": \"## Approved Build\\n\"}, {\"record\": 8, \"line\": 8, \"text\": \"\\n\"}, {\"record\": 9, \"line\": 9, \"text\": \"Command:\\n\"}, {\"record\": 10, \"line\": 10, \"text\": \"\\n\"}, {\"record\": 11, \"line\": 11, \"text\": \"`gradlew.bat assembleArm64FossDebug`\\n\"}, {\"record\": 12, \"line\": 12, \"text\": \"\\n\"}, {\"record\": 13, \"line\": 13, \"text\": \"Expected APK:\\n\"}, {\"record\": 14, \"line\": 14, \"text\": \"\\n\"}, {\"record\": 15, \"line\": 15, \"text\": \"`app\\\\build\\\\outputs\\\\apk\\\\arm64Foss\\\\debug\\\\app-arm64-foss-debug.apk`\\n\"}, {\"record\": 16, \"line\": 16, \"text\": \"\\n\"}, {\"record\": 17, \"line\": 17, \"text\": \"## Required Lifecycle\\n\"}, {\"record\": 18, \"line\": 18, \"text\": \"\\n\"}, {\"record\": 19, \"line\": 19, \"text\": \"1. UNDERSTAND — collect source, runtime, repository, and documentation evidence.\\n\"}, {\"record\": 20, \"line\": 20, \"text\": \"2. DECIDE — establish an evidence-cited root cause or stop safely.\\n\"}, {\"record\": 21, \"line\": 21, \"text\": \"3. EXECUTE — apply the smallest approved change only.\\n\"}, {\"record\": 22, \"line\": 22, \"text\": \"4. BUILD & VERIFY — run only the approved build, verify the expected artifact, hashes, archive structure, source scope, and required device behavior.\\n\"}, {\"record\": 23, \"line\": 23, \"text\": \"5. EVALUATE — declare success only when every approved criterion is supported by completed task evidence.\\n\"}, {\"record\": 24, \"line\": 24, \"text\": \"6. LEARN — update permanent documents transactionally and close only approved paths in Git.\\n\"}, {\"record\": 25, \"line\": 25, \"text\": \"\\n\"}, {\"record\": 26, \"line\": 26, \"text\": \"## Safety Contracts\\n\"}, {\"record\": 27, \"line\": 27, \"text\": \"\\n\"}, {\"record\": 28, \"line\": 28, \"text\": \"- Evidence is required before implementation.\\n\"}, {\"record\": 29, \"line\": 29, \"text\": \"- Root causes must not be assumed.\\n\"}, {\"record\": 30, \"line\": 30, \"text\": \"- Unrelated source, formatting, dependencies, generated files, and documentation must not be modified.\\n\"}, {\"record\": 31, \"line\": 31, \"text\": \"- A Git checkpoint and pre-build artifact snapshot are required before a source-changing cycle.\\n\"}, {\"record\": 32, \"line\": 32, \"text\": \"- The phone must not be touched before desktop verification succeeds.\\n\"}, {\"record\": 33, \"line\": 33, \"text\": \"- Captured fatal runtime evidence overrides an owner-entered PASS.\\n\"}, {\"record\": 34, \"line\": 34, \"text\": \"- Conditional rollback policies are not runtime tests; they are not applicable when no failure occurs.\\n\"}, {\"record\": 35, \"line\": 35, \"text\": \"- Preserved device evidence may be reused only when the current verified APK path and hash, approved requirements, report chronology, package/window evidence, restored settings, and successful-run Logcat all match exactly.\\n\"}, {\"record\": 36, \"line\": 36, \"text\": \"- Evaluation, Learning, documentation, and final Git closure are mandatory for a completed milestone.\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

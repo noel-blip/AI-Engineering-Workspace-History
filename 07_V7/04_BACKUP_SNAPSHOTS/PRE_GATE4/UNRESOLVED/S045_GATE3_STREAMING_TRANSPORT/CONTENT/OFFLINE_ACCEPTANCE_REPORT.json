@@ -1,0 +1,39 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-4",
+  "status": "PASS",
+  "created_utc": "2026-07-31T18:49:00Z",
+  "command": "python main.py self-test --start-dir tests --module-timeout 240",
+  "execution_model": "ISOLATED_BOUNDED_TEST_MODULE_SUBPROCESSES",
+  "compileall_status": "PASS",
+  "duration_seconds": 47.704,
+  "tests_expected": 209,
+  "tests_run": 209,
+  "gate2_core_tests": 204,
+  "release_hardening_tests": 5,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "platform": "Linux-6.12.13-x86_64-with-glibc2.41",
+  "python_version": "3.13.5 (main, May  5 2026, 21:05:52) [GCC 14.2.0]",
+  "output_file": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "output_sha256": "6ee6fe93650c25ec2d7dce50a0957f86f769d0b45f83cd9079b8c754e04879d1",
+  "verified_here": [
+    "Python source and test compilation",
+    "209 construction-environment tests with isolated bounded module execution",
+    "WP-1 through WP-5 Gate 2 reliability requirements",
+    "Gate 3 Windows exact-byte, Unicode argv, transport typing, and descendant-containment corrections",
+    "schema-constrained Ollama requests use streamed NDJSON",
+    "stream progress may exceed the inactivity threshold without false provider failure",
+    "complete raw NDJSON preservation and content-only schema parsing",
+    "exact requested model identity on every streamed event",
+    "terminal done=true and no post-completion events",
+    "independent connect, inactivity, wall, request-byte, and response-byte boundaries"
+  ],
+  "not_verified_here": [
+    "209/209 offline acceptance on the owner Windows laptop",
+    "both configured real Ollama model checks through this corrected streaming transport",
+    "transactional replacement installation of this candidate",
+    "installed Echo Music read-only preflight after replacement",
+    "real Echo baseline contract, build, APK, Poco/Android 16 verification, closure, rollback/resume, and evidence archive"
+  ]
+}

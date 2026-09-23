@@ -1,0 +1,34 @@
+{
+  "facts": [
+    {
+      "claim": "The MainActivity.kt file contains navigationBuilder with parameters for navController, scrollBehavior, activity, and snackbarHostState.",
+      "end_record": 1189,
+      "start_record": 1184
+    },
+    {
+      "claim": "There is a BottomSheetMenu component aligned at the bottom center of the screen.",
+      "end_record": 1198,
+      "start_record": 1195
+    },
+    {
+      "claim": "A sharedSong variable, when not null, triggers a Dialog with a YouTubeSongMenu inside.",
+      "end_record": 1231,
+      "start_record": 1207
+    },
+    {
+      "claim": "RingtoneTrimmerDialog is conditionally displayed based on ringtoneUiState.showTrimmer.",
+      "end_record": 1242,
+      "start_record": 1234
+    },
+    {
+      "claim": "RingtoneProgressDialog shows progress related to setting a ringtone, with options to dismiss or open settings.",
+      "end_record": 1253,
+      "start_record": 1244
+    },
+    {
+      "claim": "SettingDialoge is conditionally displayed based on the showSettingDialoge variable.",
+      "end_record": 1257,
+      "start_record": 1256
+    }
+  ]
+}

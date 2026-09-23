@@ -1,0 +1,31 @@
+{
+  "chunk_index": 2,
+  "chunk_sha256": "d4f0b2e9aaa9dd552b7318a08f9ade12c0a33da1df7bdd5c9ce02b64aa226e3a",
+  "file_key": "b53168a3368d0f1c",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "Semantic code review of Screens.kt approved; preserves Home, Search, ListenTogether, Library order.",
+      "end_record": 65,
+      "start_record": 65
+    },
+    {
+      "claim": "Gradle task assembleArm64FossDebug ran successfully with exit code 0.",
+      "end_record": 66,
+      "start_record": 66
+    },
+    {
+      "claim": "All approved desktop success criteria verified; no source change required.",
+      "end_record": 67,
+      "start_record": 67
+    },
+    {
+      "claim": "Device/runtime checks passed; Logcat fatal scan PASS; temporary phone settings restored.",
+      "end_record": 68,
+      "start_record": 68
+    }
+  ]
+}

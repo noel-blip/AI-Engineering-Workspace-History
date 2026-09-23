@@ -1,0 +1,293 @@
+from __future__ import annotations
+
+import json
+import os
+import stat
+import tempfile
+import unittest
+from pathlib import Path
+
+from workspace.configuration import build_provider_router, load_project_profile, load_task_request
+from workspace.errors import ContractError, EvidenceError
+from workspace.io_utils import canonical_json_bytes, sha256_bytes, sha256_file
+from workspace.project_init import initialize_from_template
+from workspace.orchestrator import WorkspaceOrchestrator
+from workspace.release_verify import verify_release
+
+from helpers import DEFAULT_BUILD_WRAPPER, init_repo, run_git
+
+
+class ConfigurationTests(unittest.TestCase):
+    @staticmethod
+    def _valid_config(runtime_root="runtime"):
+        return {
+            "runtime_root": runtime_root,
+            "apply_verified_state": False,
+            "commit_verified_state": False,
+            "providers": [
+                {
+                    "id": "analysis-review",
+                    "type": "ollama",
+                    "base_url": "http://127.0.0.1:11434",
+                    "models": {
+                        "selection": "analysis-model",
+                        "facts": "analysis-model",
+                        "decision": "analysis-model",
+                        "review": "analysis-model",
+                    },
+                    "high_risk_allowed": True,
+                    "allow_sensitive_payload": True,
+                },
+                {
+                    "id": "implementation",
+                    "type": "ollama",
+                    "base_url": "http://127.0.0.1:11434",
+                    "models": {"implementation": "implementation-model"},
+                    "high_risk_allowed": True,
+                    "allow_sensitive_payload": True,
+                },
+            ],
+            "routes": {
+                "selection": ["analysis-review"],
+                "facts": ["analysis-review"],
+                "decision": ["analysis-review"],
+                "implementation": ["implementation"],
+                "review": ["analysis-review"],
+            },
+        }
+
+    def test_non_ollama_provider_is_rejected(self):
+        config = self._valid_config()
+        config["providers"][0]["type"] = "remote-gateway"
+        with self.assertRaises(ContractError):
+            build_provider_router(config)
+
+    def test_unknown_local_provider_key_is_rejected(self):
+        config = self._valid_config()
+        config["providers"][0]["api_key"] = "not-allowed"
+        with self.assertRaises(ContractError):
+            build_provider_router(config)
+
+    def test_unknown_profile_key_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "profile.json"
+            path.write_text(json.dumps({
+                "project_id":"p", "project_root":temp, "project_type":"generic-git", "source_roots":[], "document_paths":[],
+                "include_extensions":[], "exclude_globs":[], "unknown":True
+            }))
+            with self.assertRaises(ContractError):
+                load_project_profile(path)
+
+    def test_unknown_request_key_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "request.json"
+            path.write_text(json.dumps({
+                "task_id":"t", "project_id":"p", "goal":"g", "requested_roles":[], "forbidden_scope":[], "success_criteria":[], "unknown":True
+            }))
+            with self.assertRaises(ContractError):
+                load_task_request(path)
+
+    def test_unknown_provider_route_is_rejected(self):
+        config = self._valid_config()
+        config["routes"]["facts"] = ["missing"]
+        with self.assertRaises(ContractError):
+            build_provider_router(config)
+
+    def test_all_five_local_routes_are_required(self):
+        config = self._valid_config()
+        del config["routes"]["review"]
+        with self.assertRaises(ContractError):
+            build_provider_router(config)
+
+    def test_implementation_and_review_models_must_differ(self):
+        config = self._valid_config()
+        config["providers"][1]["models"]["implementation"] = "analysis-model"
+        with self.assertRaises(ContractError):
+            build_provider_router(config)
+
+    def test_high_risk_route_requires_explicit_local_approval(self):
+        config = self._valid_config()
+        config["providers"][1]["high_risk_allowed"] = False
+        with self.assertRaises(ContractError):
+            build_provider_router(config)
+
+    def test_workspace_policy_can_forbid_owner_closure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            config = root / "config.json"
+            config.write_text(json.dumps(self._valid_config()))
+            request = load_task_request(self._request_file(root, apply=True, commit=True))
+            with self.assertRaises(ContractError):
+                WorkspaceOrchestrator(config)._enforce_request_policy(request)
+
+    @staticmethod
+    def _request_file(root: Path, *, apply: bool, commit: bool) -> Path:
+        path = root / "request-policy.json"
+        path.write_text(json.dumps({
+            "task_id":"t", "project_id":"p", "goal":"g",
+            "requested_roles":["source"], "forbidden_scope":[], "success_criteria":["done"],
+            "apply_verified_state":apply, "commit_verified_state":commit
+        }))
+        return path
+
+    def test_apply_without_commit_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "request.json"
+            path.write_text(json.dumps({
+                "task_id":"t", "project_id":"p", "goal":"g",
+                "requested_roles":["source"], "success_criteria":["done"],
+                "apply_verified_state":True, "commit_verified_state":False
+            }))
+            with self.assertRaises(ContractError):
+                load_task_request(path)
+
+    def test_relative_runtime_root_resolves_against_config_folder(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            config = root / "config.json"
+            config.write_text(json.dumps(self._valid_config(runtime_root="runtime")))
+            orchestrator = WorkspaceOrchestrator(config)
+            self.assertEqual(orchestrator.runtime_root, (root / "runtime").resolve())
+
+
+class ProjectInitializationTests(unittest.TestCase):
+    def _template(self, root: Path) -> Path:
+        template = root / "template"
+        init_repo(template, {
+            DEFAULT_BUILD_WRAPPER: "@echo off\r\nexit /b 0\r\n" if os.name == "nt" else "#!/bin/sh\nexit 0\n",
+            "settings.gradle.kts": "pluginManagement {}\n",
+            "app/build.gradle.kts": "plugins {}\n",
+            "app/src/main/AndroidManifest.xml": "<manifest package=\"fixture\"/>\n",
+            "app/src/main/kotlin/Main.kt": "class Main\n",
+        })
+        wrapper = template / DEFAULT_BUILD_WRAPPER
+        if os.name != "nt":
+            wrapper.chmod(wrapper.stat().st_mode | stat.S_IXUSR)
+            run_git(template, "add", DEFAULT_BUILD_WRAPPER)
+            if run_git(template, "diff", "--cached", "--name-only"):
+                run_git(template, "commit", "-q", "-m", "mode")
+        return template
+
+    def test_initialize_from_real_template(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            template = self._template(root)
+            destination = root / "new-app"
+            result = initialize_from_template(template, destination, project_id="new-app")
+            self.assertTrue((destination / DEFAULT_BUILD_WRAPPER).is_file())
+            self.assertTrue((destination / ".git").is_dir())
+            self.assertEqual(run_git(destination, "status", "--short"), "")
+            self.assertEqual(run_git(destination, "rev-parse", "HEAD"), result["final_head"])
+            self.assertFalse(result["build_verified"])
+
+    def test_missing_wrapper_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            template = root / "template"
+            (template / "app/src/main").mkdir(parents=True)
+            (template / "settings.gradle.kts").write_text("")
+            (template / "app/src/main/AndroidManifest.xml").write_text("<manifest/>")
+            with self.assertRaises(ContractError):
+                initialize_from_template(template, root / "dest", project_id="p")
+
+    def test_nonempty_destination_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            template = self._template(root)
+            destination = root / "dest"
+            destination.mkdir()
+            (destination / "owner.txt").write_text("do not touch")
+            with self.assertRaises(ContractError):
+                initialize_from_template(template, destination, project_id="p")
+            self.assertEqual((destination / "owner.txt").read_text(), "do not touch")
+
+
+class ReleaseVerifierTests(unittest.TestCase):
+    def _seal(self, root: Path):
+        (root / "a.txt").write_text("a")
+        files = [{"path":"a.txt", "size_bytes":1, "sha256":sha256_file(root / "a.txt")}]
+        manifest = {"schema":"workspace-v7-release-manifest-1", "release_id":"test", "files":files}
+        manifest["manifest_sha256"] = sha256_bytes(canonical_json_bytes(manifest))
+        (root / "RELEASE_MANIFEST.json").write_text(json.dumps(manifest))
+
+    def test_release_round_trip(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._seal(root)
+            self.assertTrue(verify_release(root)["verified"])
+
+
+    def test_acceptance_logs_are_runtime_outputs_not_release_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._seal(root)
+            (root / "acceptance-logs").mkdir()
+            (root / "acceptance-logs" / "run.log").write_text("pass")
+            self.assertTrue(verify_release(root)["verified"])
+
+    def test_offline_launcher_always_displays_its_log(self):
+        release_root = Path(__file__).resolve().parents[1]
+        launcher = (release_root / "RUN_OFFLINE_ACCEPTANCE.cmd").read_text(encoding="utf-8")
+        self.assertIn('type "%LOG%"', launcher)
+        self.assertNotIn("if errorlevel 1 exit /b 1", launcher.casefold())
+        self.assertIn("OFFLINE ACCEPTANCE: FAIL - self-test", launcher)
+
+    def test_windows_installer_is_ascii_compatible(self):
+        release_root = Path(__file__).resolve().parents[1]
+        installer = (release_root / "installer" / "INSTALL_WORKSPACE_V7.ps1").read_bytes()
+        self.assertTrue(installer.isascii())
+        self.assertIn(b"INSTALLATION_ACCEPTANCE: PASS", installer)
+        self.assertIn(b"INSTALLATION_ACCEPTANCE: FAIL", installer)
+
+
+    def test_local_launchers_use_only_shipped_local_config(self):
+        release_root = Path(__file__).resolve().parents[1]
+        local_config = "examples\\config\\workspace.local-ollama.json"
+        for name in ["RUN_ECHO_PREFLIGHT.cmd", "RUN_LOCAL_MODEL_ACCEPTANCE.cmd"]:
+            launcher = (release_root / name).read_text(encoding="utf-8")
+            self.assertIn(local_config, launcher)
+
+    def test_release_contains_no_rejected_router_architecture_references(self):
+        release_root = Path(__file__).resolve().parents[1]
+        forbidden = [
+            ("omni" + "route").casefold(),
+            "20" + "128",
+            "workspace." + "omni" + "route-and-ollama.json",
+        ]
+        violations = []
+        for path in release_root.rglob("*"):
+            if not path.is_file() or "__pycache__" in path.parts or path.name == "RELEASE_MANIFEST.json":
+                continue
+            if path.suffix.lower() not in {".py", ".md", ".json", ".cmd", ".ps1", ".txt"}:
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore").casefold()
+            for token in forbidden:
+                if token in text:
+                    violations.append(f"{path.relative_to(release_root).as_posix()}: {token}")
+        self.assertEqual(violations, [])
+
+    def test_phase8_launcher_fails_closed_until_baseline_is_reconciled(self):
+        release_root = Path(__file__).resolve().parents[1]
+        launcher = (release_root / "RUN_PHASE8_CONTRACT.cmd").read_text(encoding="utf-8")
+        self.assertIn("PHASE8_START_BLOCKED", launcher)
+        self.assertIn("exit /b 20", launcher)
+        self.assertNotIn("run-task", launcher)
+
+    def test_owner_acceptance_orders_local_model_gate_before_install(self):
+        release_root = Path(__file__).resolve().parents[1]
+        launcher = (release_root / "RUN_OWNER_ACCEPTANCE_AND_INSTALL.cmd").read_text(encoding="utf-8")
+        self.assertLess(launcher.index("RUN_OFFLINE_ACCEPTANCE.cmd"), launcher.index("RUN_LOCAL_MODEL_ACCEPTANCE.cmd"))
+        self.assertLess(launcher.index("RUN_LOCAL_MODEL_ACCEPTANCE.cmd"), launcher.index("INSTALL_WORKSPACE_V7.ps1"))
+        self.assertLess(launcher.index("INSTALL_WORKSPACE_V7.ps1"), launcher.index("RUN_ECHO_PREFLIGHT.cmd"))
+
+    def test_release_unexpected_file_blocks(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._seal(root)
+            (root / "extra.txt").write_text("x")
+            with self.assertRaises(EvidenceError):
+                verify_release(root)
+
+
+if __name__ == "__main__":
+    unittest.main()

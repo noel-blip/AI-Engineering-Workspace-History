@@ -1,0 +1,45 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T01:24:43.523079+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The navigation controller is configured with a start destination based on the tab opened from a shortcut or default open tab.",
+        "end_record": 1125,
+        "start_record": 1120
+      },
+      {
+        "claim": "The enter transition for navigation is defined to slide in horizontally and fade in, depending on the route index comparison.",
+        "end_record": 1139,
+        "start_record": 1127
+      },
+      {
+        "claim": "The exit transition for navigation is defined to slide out horizontally and fade out, based on the route index comparison.",
+        "end_record": 1153,
+        "start_record": 1141
+      },
+      {
+        "claim": "The pop enter transition for navigation is defined to slide in horizontally and fade in, conditional on the previous and current route indices.",
+        "end_record": 1167,
+        "start_record": 1155
+      },
+      {
+        "claim": "The pop exit transition for navigation is defined to slide out horizontally and fade out, based on the current and target route indices.",
+        "end_record": 1179,
+        "start_record": 1169
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "545553f47c7baa2b79918390af820d31ba5b4664653c00eb576808d2bb7dc3bc",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 281,
+    "eval_duration": 142298575000,
+    "load_duration": 493387500,
+    "prompt_eval_count": 2463,
+    "prompt_eval_duration": 349952871000,
+    "total_duration": 492989361400
+  }
+}

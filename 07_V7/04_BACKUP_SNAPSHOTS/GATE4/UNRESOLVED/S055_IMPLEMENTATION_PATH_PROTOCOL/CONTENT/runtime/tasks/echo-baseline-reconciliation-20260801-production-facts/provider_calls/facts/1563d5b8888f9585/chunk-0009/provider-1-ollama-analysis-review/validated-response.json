@@ -1,0 +1,50 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T00:28:28.059616+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "NavigationBarHeight and FloatingToolbarBottomPadding are used to calculate the navigation bar height.",
+        "end_record": 643,
+        "start_record": 641
+      },
+      {
+        "claim": "navigationBarHeight is animated based on shouldShowNavigationBar and showRail states.",
+        "end_record": 650,
+        "start_record": 646
+      },
+      {
+        "claim": "playerBottomSheetState is initialized with specific bounds based on various conditions.",
+        "end_record": 659,
+        "start_record": 652
+      },
+      {
+        "claim": "onShuffleClick toggles the shuffle mode of the player and collapses the bottom sheet if expanded.",
+        "end_record": 670,
+        "start_record": 661
+      },
+      {
+        "claim": "onMusicRecognitionClick navigates to the recognition screen and collapses the bottom sheet if expanded.",
+        "end_record": 681,
+        "start_record": 672
+      },
+      {
+        "claim": "playerAwareWindowInsets calculates insets based on navigation bar, player state, and rail visibility.",
+        "end_record": 697,
+        "start_record": 683
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "ab71d82be0ae07a90fd7ceea391ae6b68dc2fc2abd8176b05d3d336a14dd0cd3",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 284,
+    "eval_duration": 162519494000,
+    "load_duration": 417886600,
+    "prompt_eval_count": 2860,
+    "prompt_eval_duration": 420196908000,
+    "total_duration": 583496736800
+  }
+}

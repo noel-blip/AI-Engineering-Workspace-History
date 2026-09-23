@@ -1,0 +1,19 @@
+{
+  "facts": [
+    {
+      "claim": "Screens.kt source contains exactly one typed computed MainScreens getter, no eager snapshot, and preserves the approved Home, Search, ListenTogether, Library order.",
+      "end_record": 414,
+      "start_record": 414
+    },
+    {
+      "claim": "Gradle build result was successful for app-arm64-foss-debug.apk with a size of 77486709 bytes and SHA-256: 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09.",
+      "end_record": 414,
+      "start_record": 414
+    },
+    {
+      "claim": "Device report revalidated with no fatal logcat issues, and temporary phone settings were restored.",
+      "end_record": 415,
+      "start_record": 415
+    }
+  ]
+}

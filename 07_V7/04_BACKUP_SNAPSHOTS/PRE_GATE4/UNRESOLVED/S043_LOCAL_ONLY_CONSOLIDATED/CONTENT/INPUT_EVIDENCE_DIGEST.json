@@ -1,0 +1,23 @@
+{
+  "schema": "workspace-v7-local-only-input-evidence-digest-1",
+  "source_archive": {
+    "name": "AI_ENGINEERING_WORKSPACE_V7_CONSOLIDATED_INSTALLER_COMPATIBILITY_CANDIDATE.zip",
+    "sha256": "7254B54845E66837D24360CAFAF616A6FB92728E225467FE88726EF31A0FDA12"
+  },
+  "owner_windows_install_evidence_sha256": "C7BD60D847EDD9950AE14E3E3E74F2990C6ABBFDD53680B999F37E6A1F76B080",
+  "echo_dirty_baseline_evidence_sha256": "EF1AA39522275794748746598828B87203EA094DFB742AA6DF4AC8C8FC6E0FF1",
+  "configured_local_models": [
+    "qwen2.5-coder:14b",
+    "qwen3.5:9b-q4_K_M"
+  ],
+  "construction_environment_accessed_live_owner_paths": false,
+  "architecture": "LOCAL_OLLAMA_ONLY",
+  "unverified_owner_gates": [
+    "Windows offline acceptance for this local-only candidate",
+    "real structured protocol acceptance for both configured local models",
+    "transactional replacement installation",
+    "installed Echo Music read-only preflight",
+    "Echo Music dirty-baseline reconciliation",
+    "real Echo Music build and device verification for a future sealed task"
+  ]
+}

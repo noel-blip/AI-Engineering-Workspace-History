@@ -1,0 +1,53 @@
+{
+  "release": "v4.1.3-semantic-coverage-alignment",
+  "principle": "Evidence > execution. Correct the exact acceptance regression.",
+  "v412_acceptance_failure": {
+    "sha256": "B430F23E745E219B5642EFAADEF356F38094D0C75617B3FC57672D318A2D8B85",
+    "passing_tests_before_failure": 77,
+    "tracebacks": 1,
+    "failed_test": "test_phase7_evidence_selection_prefers_navigation_sources",
+    "failure_phase": "transactional installer acceptance validation",
+    "installer_committed": false,
+    "targets_restored": true
+  },
+  "confirmed_root_cause": [
+    "v4.1.2 validated every decision window against a narrower marker contract than the Investigation Engine.",
+    "preferences[CollectorModeKey] was valid observation evidence in UNDERSTAND but rejected by DECIDE.",
+    "NavHost/startDestination was valid transition evidence in UNDERSTAND but rejected by DECIDE."
+  ],
+  "retained_v412_corrections": [
+    "exclude non-architectural supporting runtime artifacts from Phase-7 DECIDE",
+    "validate window-level claimed architecture surfaces",
+    "require Collector Mode-specific preference write semantics",
+    "preserve explicitly named Screens.kt before relevance-only filling"
+  ],
+  "scope": {
+    "workspace_files_changed": [
+      "integrations/ai_collaboration.py",
+      "workspace_acceptance_test.py"
+    ],
+    "echo_music_files_changed": [],
+    "apk_changed": false,
+    "phone_or_adb_used": false,
+    "git_commit_created": false
+  },
+  "old_hashes": {
+    "integrations/ai_collaboration.py": "94E821F391DD09B2DC91B7543C56B1C0075FBF21E4C5226CD8D0B0EEF39306E0",
+    "workspace_acceptance_test.py": "AB0C99479A8DD15AC57469B64E8CDE80F7414BDCFFD997640BC3C4AADE0BB433"
+  },
+  "new_hashes": {
+    "integrations/ai_collaboration.py": "E80E4C19B31878EBBD31030E1BC9F0CCC0AA92690D8A1B175ABFFDAEEBE9646A",
+    "workspace_acceptance_test.py": "EEA56FB4BC78DC5B60B71CC50AB52C82EC18ED67259CE6A3D681B3C5B9E5F840"
+  },
+  "evidence_chain": [
+    "v403-decision-evidence.zip",
+    "v406-apk-evidence.zip",
+    "v406-final-evidence.zip",
+    "v407-recovery-evidence.zip",
+    "v408-final-recovery-evidence.zip",
+    "v409-doc-evidence.zip",
+    "v411-runtime-role-evidence.zip",
+    "Pasted text(40).txt",
+    "v412-acceptance-failure.txt"
+  ]
+}

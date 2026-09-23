@@ -1,0 +1,25 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T02:38:38.374041+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The function `forgetAccount` logs multiple debug messages during the logout process.",
+        "end_record": 288,
+        "start_record": 256
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "815dd24cf429836eae7ec42721e77991c93a116debf84459c9d657e4705e3e76",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 54,
+    "eval_duration": 24913798000,
+    "load_duration": 513583500,
+    "prompt_eval_count": 2045,
+    "prompt_eval_duration": 281398169000,
+    "total_duration": 307114574100
+  }
+}

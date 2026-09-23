@@ -1,0 +1,26 @@
+{
+  "chunk_index": 2,
+  "chunk_sha256": "ad318fef2bb0fc1a38e17ff80717a5762bfe3be4b264bf19b0060b293a3f2c55",
+  "file_key": "12e993bd6611d99f",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "Gradle task assembleArm64FossDebug completed successfully with exit code 0.",
+      "end_record": 50,
+      "start_record": 50
+    },
+    {
+      "claim": "Source file Screens.kt verified for correct order of Home, Search, ListenTogether, Library without changes required.",
+      "end_record": 51,
+      "start_record": 51
+    },
+    {
+      "claim": "Device verification passed with no fatal logcat entries and preserved settings.",
+      "end_record": 52,
+      "start_record": 52
+    }
+  ]
+}

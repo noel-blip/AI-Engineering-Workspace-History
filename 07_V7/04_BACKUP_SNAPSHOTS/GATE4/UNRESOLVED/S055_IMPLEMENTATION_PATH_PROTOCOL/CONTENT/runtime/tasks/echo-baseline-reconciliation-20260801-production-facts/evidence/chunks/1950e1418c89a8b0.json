@@ -1,0 +1,240 @@
+{
+  "chunks": [
+    {
+      "byte_count": 1725,
+      "chunk_index": 1,
+      "file_key": "1950e1418c89a8b0",
+      "first_record": 1,
+      "last_record": 36,
+      "records": [
+        {
+          "exact_sha256": "22d9c7aeb373cc371e6a25411a5b387c0bcbc1a1d1b350bb68ad6d3acaf89543",
+          "line_number": 1,
+          "record_number": 1,
+          "text": "# Echo Music Engineering Workspace Specification\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 2,
+          "record_number": 2,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "667f241a9da0bf6c10a0b6c64fb88beefb5be305aa942250ffcf38ade901d94b",
+          "line_number": 3,
+          "record_number": 3,
+          "text": "## Repository\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 4,
+          "record_number": 4,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "3796d231f05cf3b8d211711d57862a12855b46d62fc17fbff67c3b8ab56f2e55",
+          "line_number": 5,
+          "record_number": 5,
+          "text": "`C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main`\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 6,
+          "record_number": 6,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9a5f80b99e8d7470f463a6df36c1a1eeea329a1eec9518039d4e9b7d45e39302",
+          "line_number": 7,
+          "record_number": 7,
+          "text": "## Approved Build\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 8,
+          "record_number": 8,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "ba9b08e586ecfe55ed63ce3617e7c5d6fe7e09eb60e8aa767cd5f18e1da47a44",
+          "line_number": 9,
+          "record_number": 9,
+          "text": "Command:\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 10,
+          "record_number": 10,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "e721669c09127e3aae65467e854404c40bf8d0293fdf21c03325994f38002b0d",
+          "line_number": 11,
+          "record_number": 11,
+          "text": "`gradlew.bat assembleArm64FossDebug`\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 12,
+          "record_number": 12,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "6101b142df0874d9b37d532b12228e44f6f400f46f369d1e8a1a77aef20667ae",
+          "line_number": 13,
+          "record_number": 13,
+          "text": "Expected APK:\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 14,
+          "record_number": 14,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "eeeeff81a96501a7556aa704d642a06d780485651398143f4d52eb905a37a3db",
+          "line_number": 15,
+          "record_number": 15,
+          "text": "`app\\build\\outputs\\apk\\arm64Foss\\debug\\app-arm64-foss-debug.apk`\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 16,
+          "record_number": 16,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "a16906fc1278f879402364553d428012e636dc7d4e5c56f9615421e6cf0d6812",
+          "line_number": 17,
+          "record_number": 17,
+          "text": "## Required Lifecycle\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 18,
+          "record_number": 18,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9946e41d058bb412ddad9182c059d21f8bdf4cef41aad6e56c2bdf32bdcfdf3d",
+          "line_number": 19,
+          "record_number": 19,
+          "text": "1. UNDERSTAND — collect source, runtime, repository, and documentation evidence.\n"
+        },
+        {
+          "exact_sha256": "1f9238f9fa212531e7d270744ff9775c4e6907888f51de24351b403b96607ea0",
+          "line_number": 20,
+          "record_number": 20,
+          "text": "2. DECIDE — establish an evidence-cited root cause or stop safely.\n"
+        },
+        {
+          "exact_sha256": "dc57d163d38f0f319e2594d96e897763749d251db3efd7a484d9470d9aa1cbbd",
+          "line_number": 21,
+          "record_number": 21,
+          "text": "3. EXECUTE — apply the smallest approved change only.\n"
+        },
+        {
+          "exact_sha256": "2e4c109cd0b3f6de26b83ac3489f9b4989ccad5ae2a5789c45e937855606bfcd",
+          "line_number": 22,
+          "record_number": 22,
+          "text": "4. BUILD & VERIFY — run only the approved build, verify the expected artifact, hashes, archive structure, source scope, and required device behavior.\n"
+        },
+        {
+          "exact_sha256": "761bf55f93d16be2c3cf8d8053ec0ca5d6df7aaf2884f28ad4635009acf31cb5",
+          "line_number": 23,
+          "record_number": 23,
+          "text": "5. EVALUATE — declare success only when every approved criterion is supported by completed task evidence.\n"
+        },
+        {
+          "exact_sha256": "c541c0fd29db2290e58d1ca07680c2e1f49bcfdfe861439abf8ab7c726126d99",
+          "line_number": 24,
+          "record_number": 24,
+          "text": "6. LEARN — update permanent documents transactionally and close only approved paths in Git.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 25,
+          "record_number": 25,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "335ac94479358fdc0c5ecc283ddfcb0ee71545df6fdf1043dd8ccc19704932bb",
+          "line_number": 26,
+          "record_number": 26,
+          "text": "## Safety Contracts\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 27,
+          "record_number": 27,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "7656343c5898d59fa7358a7715d11337a0df6f232eb61b99c3798f545e1d809d",
+          "line_number": 28,
+          "record_number": 28,
+          "text": "- Evidence is required before implementation.\n"
+        },
+        {
+          "exact_sha256": "dbf7f9561b6b81e6d238c6c033a720e030a33d845e65e63297f4de09eabaec3b",
+          "line_number": 29,
+          "record_number": 29,
+          "text": "- Root causes must not be assumed.\n"
+        },
+        {
+          "exact_sha256": "af7d92bf7f39f65a16bb0bf89404be3d7f332c8c72f6793190f44dd86001d416",
+          "line_number": 30,
+          "record_number": 30,
+          "text": "- Unrelated source, formatting, dependencies, generated files, and documentation must not be modified.\n"
+        },
+        {
+          "exact_sha256": "694c3b72e1398ea707c12f0681ff7420a71d7d3040f57af3701e2728dc9f7d94",
+          "line_number": 31,
+          "record_number": 31,
+          "text": "- A Git checkpoint and pre-build artifact snapshot are required before a source-changing cycle.\n"
+        },
+        {
+          "exact_sha256": "446c3dc0f42de21be414ee2ad456547874f06b85141e72322e3f14d819d1675c",
+          "line_number": 32,
+          "record_number": 32,
+          "text": "- The phone must not be touched before desktop verification succeeds.\n"
+        },
+        {
+          "exact_sha256": "39b1a0f270617a90cc1e99b764598c95026a4b470abe51f2ec8088cb87c2b3bd",
+          "line_number": 33,
+          "record_number": 33,
+          "text": "- Captured fatal runtime evidence overrides an owner-entered PASS.\n"
+        },
+        {
+          "exact_sha256": "37ff1d6a10a381c800e4d7b3708e7e9f5e6ad686a91e7b3e530a4815e5ebc80d",
+          "line_number": 34,
+          "record_number": 34,
+          "text": "- Conditional rollback policies are not runtime tests; they are not applicable when no failure occurs.\n"
+        },
+        {
+          "exact_sha256": "d21b97f880e040bb84aa705ba63eecf3c4b67b32af3254adcac67e31097a27be",
+          "line_number": 35,
+          "record_number": 35,
+          "text": "- Preserved device evidence may be reused only when the current verified APK path and hash, approved requirements, report chronology, package/window evidence, restored settings, and successful-run Logcat all match exactly.\n"
+        },
+        {
+          "exact_sha256": "82f0197871a379df3c8600612197a9793527f2c904e4923ddb31b84336a044e3",
+          "line_number": 36,
+          "record_number": 36,
+          "text": "- Evaluation, Learning, documentation, and final Git closure are mandatory for a completed milestone.\n"
+        }
+      ],
+      "relative_path": "WORKSPACE_SPECIFICATION.md"
+    }
+  ],
+  "file": {
+    "encoding": "utf-8",
+    "key": "1950e1418c89a8b0",
+    "newline": "LF",
+    "reason": "controller-required-path",
+    "relative_path": "WORKSPACE_SPECIFICATION.md",
+    "role": "documentation",
+    "sha256": "9e57d44c3cd80e20f7732968ab6e4cde91023e8897f1f05ef4575d4cdff3267e",
+    "size_bytes": 1725
+  }
+}

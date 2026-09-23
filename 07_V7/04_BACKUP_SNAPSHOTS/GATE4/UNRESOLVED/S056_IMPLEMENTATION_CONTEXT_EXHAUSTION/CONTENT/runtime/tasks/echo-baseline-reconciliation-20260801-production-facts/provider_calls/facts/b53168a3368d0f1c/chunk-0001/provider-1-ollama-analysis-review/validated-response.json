@@ -1,0 +1,50 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T22:51:27.969994+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Collector Mode enabled and disabled live could crash due to a null `screen` parameter in `ToolbarItemsContainer(FloatingNavigationToolbar.kt:251)`.",
+        "end_record": 16,
+        "start_record": 7
+      },
+      {
+        "claim": "`MainActivity.kt` already used `navigationItems.mapNotNull { it?.route }.toSet()`, which protected only route-set derivation.",
+        "end_record": 20,
+        "start_record": 20
+      },
+      {
+        "claim": "The eager `MainScreens` property in `Screens.kt` could retain a null list entry due to JVM class initialization order.",
+        "end_record": 23,
+        "start_record": 21
+      },
+      {
+        "claim": "Replace the eager `MainScreens` property with a computed getter to prevent null entries.",
+        "end_record": 28,
+        "start_record": 26
+      },
+      {
+        "claim": "Collector Mode disabled and re-enabled live without crashing, Online Home loaded anonymously, local-first navigation returned, and artwork, ordinary playback, and Dolby EAC3-JOC regressions passed.",
+        "end_record": 40,
+        "start_record": 39
+      },
+      {
+        "claim": "Verified Git checkpoint created before source changes with commit b893ef0212829a03320b38a7a6dd9f67939c6531.",
+        "end_record": 64,
+        "start_record": 62
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "ea02d5818003739892bbc037f5087dd886db631d694f7bade4156f033ab94487",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 360,
+    "eval_duration": 190999053000,
+    "load_duration": 565450900,
+    "prompt_eval_count": 2735,
+    "prompt_eval_duration": 394277582000,
+    "total_duration": 586003080100
+  }
+}

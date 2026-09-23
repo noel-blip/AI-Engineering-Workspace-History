@@ -1,0 +1,62 @@
+{
+  "approval_path": null,
+  "baseline": {
+    "branch": "master",
+    "dirty_paths": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+    ],
+    "head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
+    "index_sha256": "66d044dbb0b4dc8db59fad6709bff55c6cd8df836e21c7c90f2a3c1d1db4ed3c",
+    "root": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
+    "staged_paths": [],
+    "status_porcelain": " M app/src/main/kotlin/com/music/echo/App.kt\u0000 M app/src/main/kotlin/com/music/echo/MainActivity.kt\u0000 M app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt\u0000?? app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt\u0000",
+    "status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9",
+    "untracked_paths": [
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ]
+  },
+  "build": {},
+  "completed_phases": [
+    "UNDERSTAND"
+  ],
+  "completed_side_effects": [],
+  "contract_path": null,
+  "contract_sha256": null,
+  "current_phase": "DECIDE",
+  "decision": {},
+  "device": {},
+  "evaluation": {},
+  "evidence": {
+    "checkpointed_chunks": 49,
+    "fact_count": 207,
+    "facts_path": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\runtime\\tasks\\echo-baseline-reconciliation-20260801-production-facts\\evidence\\facts.json",
+    "facts_sha256": "764d9ed17fdc66358de4cc9564d1f24098dab4b6a055349f8ee9c97c2dc68687",
+    "manifest_path": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\runtime\\tasks\\echo-baseline-reconciliation-20260801-production-facts\\evidence\\selection_manifest.json",
+    "manifest_sha256": "38b80ea1bcc2243026f29f58f3bec17c8d635d34dcdd17d5645722a5bcee62ad",
+    "selected_bytes": 138966,
+    "selected_files": 11
+  },
+  "execution": {},
+  "failure": {
+    "code": "PROVIDER_PROTOCOL",
+    "created_utc": "2026-08-02T08:31:01.483859+00:00",
+    "details": {},
+    "message": "Implementation widened target scope: ",
+    "phase": "DECIDE",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\orchestrator.py\", line 366, in _advance\n    self._decide(state, store, profile, request)\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\orchestrator.py\", line 933, in _decide\n    parse_proposed_changes(payload, [path], valid_fact_ids, request.adopt_existing_paths)\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\protocol.py\", line 581, in parse_proposed_changes\n    raise ProviderProtocolError(f\"Implementation widened target scope: {path}\")\nworkspace.errors.ProviderProtocolError: Implementation widened target scope: \n",
+    "verdict": "BLOCKED_PROVIDER_PROTOCOL"
+  },
+  "phase_attempts": {
+    "DECIDE": 2,
+    "UNDERSTAND": 1
+  },
+  "project_id": "echo-music",
+  "protocol_version": "7",
+  "state_sha256": "4f94eb0d2f5a4f8a3719a4f0634b2381f6b1ea8919ca2e5f3b9d1ace3e9276f8",
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+  "task_root": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\runtime\\tasks\\echo-baseline-reconciliation-20260801-production-facts",
+  "updated_utc": "2026-08-02T08:31:01.483859+00:00",
+  "verdict": "BLOCKED_PROVIDER_PROTOCOL"
+}

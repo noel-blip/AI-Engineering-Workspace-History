@@ -1,0 +1,40 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T22:00:37.144429+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Fixed the second live Collector Mode disable crash by replacing the eager `Screens.MainScreens` companion list with a typed computed getter in `Screens.kt`.",
+        "end_record": 403,
+        "start_record": 401
+      },
+      {
+        "claim": "Desktop verification passed for source scope, Gradle build, expected APK path, SHA-256, ZIP integrity, manifest/dex, and repository diff.",
+        "end_record": 405,
+        "start_record": 404
+      },
+      {
+        "claim": "Evaluation verdict: `GOAL_ACHIEVED`. All approved desktop and grouped runtime engineering tasks completed.",
+        "end_record": 407,
+        "start_record": 406
+      },
+      {
+        "claim": "Verified lifecycle evidence includes reading the current source state of `Screens.kt`, creating a verified Git checkpoint, reviewing the current source state against approved constraints, and running the approved Gradle task.",
+        "end_record": 413,
+        "start_record": 408
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "b709ec5adc3081a8397f3e3580e234b6d7799d74c3bc0f915cc808a0070a2df5",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 248,
+    "eval_duration": 107602403000,
+    "load_duration": 510309000,
+    "prompt_eval_count": 1528,
+    "prompt_eval_duration": 207318779000,
+    "total_duration": 315696382200
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "before_sha256": "929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6",
+  "decision_sha256": "ed9aa2576048e151902d1bbf7d8849c65a7e6c5e1decee7b449e3783d3cb45ac",
+  "path": "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+  "payload": {
+    "changes": [
+      {
+        "action": "ADOPT",
+        "before_sha256": "929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6",
+        "path": "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+        "rationale_fact_ids": [
+          "a9f726a130b9d89642fd",
+          "c27bb736783cba5c5d1b"
+        ]
+      }
+    ]
+  },
+  "provider": {
+    "mode": "controller-sealed-exact-owner-bytes",
+    "model": "deterministic-owner-adopt",
+    "provider_id": "workspace-controller"
+  }
+}

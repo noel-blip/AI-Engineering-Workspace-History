@@ -1,0 +1,34 @@
+{
+  "APPLY_V4_1_1_RUNTIME_EVIDENCE_ROLE_FIX.cmd": {
+    "size_bytes": 512,
+    "sha256": "16972F9B455C5F378211C26D15E368DBEEFB164104DEF7185AE5A02E425C365A"
+  },
+  "EVIDENCE-MANIFEST.json": {
+    "size_bytes": 2382,
+    "sha256": "9E4A1F0D0C32483CCAE999B1EA11981575A059432E69B2A746C2CC47BE80ACE5"
+  },
+  "README.md": {
+    "size_bytes": 1775,
+    "sha256": "9F487568CF87BC045ACD7CDF010278D6A3121427D71AE70EE0709CBC05B8AFF9"
+  },
+  "install_v4_1_1_runtime_evidence_role_fix.py": {
+    "size_bytes": 15914,
+    "sha256": "664FFCF16AAD444B3DA1F2B116421E07DE60F0FEB07AD28D16C3EC861ED01204"
+  },
+  "package_acceptance_test.py": {
+    "size_bytes": 7640,
+    "sha256": "0AAB96C7505228E14F74298F780DC406BE63EA5CD5770559B87FDC5269D8925E"
+  },
+  "payload/Agent/engines/investigation_engine.py": {
+    "size_bytes": 41914,
+    "sha256": "9F69BE76263513DAE0E1E0D51D6AB698C496B53FD1E84D2A71E69FCBE4673FEB"
+  },
+  "payload/Agent/workspace_acceptance_test.py": {
+    "size_bytes": 288960,
+    "sha256": "AB0C99479A8DD15AC57469B64E8CDE80F7414BDCFFD997640BC3C4AADE0BB433"
+  },
+  "phase7_exact_understand_role_acceptance.py": {
+    "size_bytes": 3758,
+    "sha256": "627D37BE1E1B409CD48CBCFDC87C99E827BEF8998061BED38B2227DA10AB2C2D"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-1",
+  "status": "PASS",
+  "created_utc": "2026-07-31T13:39:54Z",
+  "command": "python main.py self-test --start-dir tests",
+  "compileall_status": "PASS",
+  "duration_seconds": 13.381,
+  "tests_expected": 100,
+  "tests_run": 100,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "platform": "Linux-6.12.13-x86_64-with-glibc2.41",
+  "python_version": "3.13.5 (main, May  5 2026, 21:05:52) [GCC 14.2.0]",
+  "output_file": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "output_sha256": "4114285d6e4ce30fb57eadc0025029b720a170c628b8d1b267f5b6d51a58b3d6",
+  "verified_here": [
+    "Python source and test compilation",
+    "100 construction-environment acceptance tests",
+    "direct local-Ollama-only routing and implementation/review model separation",
+    "Ollama JSON-Schema generation from Workspace response contracts",
+    "schema grounding in the system prompt plus deterministic post-validation",
+    "one bounded same-model protocol-repair retry and fail-closed second failure",
+    "exact raw response-envelope and response-content preservation for every attempt",
+    "role-specific ADOPT decision and implementation local-model acceptance logic against fixture endpoints",
+    "task-level exact Git HEAD, complete status SHA-256, and per-file SHA-256 guards before provider calls",
+    "owner-authorized ADOPT parsing, no-content enforcement, dirty/untracked-only validation, and identical hash sealing",
+    "HEAD-to-owner independent review diffs for adopted files",
+    "mixed MODIFY plus ADOPT sandbox scope and post-build hash rules",
+    "complete six-phase target-only closure of dirty tracked and untracked adopted bytes with a clean final owner state",
+    "dynamic Phase 8 clean-working-tree launcher gate",
+    "Windows CMD ASCII/CRLF and installer ASCII compatibility",
+    "release, evidence, archive, rollback, build, APK, and device gate logic"
+  ],
+  "not_verified_here": [
+    "this candidate on the owner Windows laptop",
+    "the owner's live Ollama runtime with JSON-Schema constrained probes",
+    "transactional replacement installation on the owner laptop",
+    "the current live Echo Music checkout after installation",
+    "the sealed real Echo baseline decision and candidate",
+    "real Gradle/Android SDK, APK installation, ADB, grouped device verification, target-only commit, and evidence archive"
+  ]
+}

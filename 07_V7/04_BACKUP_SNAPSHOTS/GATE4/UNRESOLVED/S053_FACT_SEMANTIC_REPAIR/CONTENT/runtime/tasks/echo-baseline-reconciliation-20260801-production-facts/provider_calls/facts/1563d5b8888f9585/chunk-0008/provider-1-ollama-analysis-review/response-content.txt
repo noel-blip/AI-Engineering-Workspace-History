@@ -1,0 +1,34 @@
+{
+  "facts": [
+    {
+      "claim": "The code sets the default open tab based on collector mode and dataStore preferences.",
+      "end_record": 566,
+      "start_record": 562
+    },
+    {
+      "claim": "The code handles navigation based on intent actions for search and library.",
+      "end_record": 573,
+      "start_record": 568
+    },
+    {
+      "claim": "The code defines a list of top-level screens for navigation.",
+      "end_record": 582,
+      "start_record": 575
+    },
+    {
+      "claim": "The code manages search query state and navigation on search execution.",
+      "end_record": 602,
+      "start_record": 584
+    },
+    {
+      "claim": "The code updates navigation based on collector mode changes.",
+      "end_record": 621,
+      "start_record": 609
+    },
+    {
+      "claim": "The code determines whether to show the navigation bar based on current route and screen configuration.",
+      "end_record": 635,
+      "start_record": 623
+    }
+  ]
+}

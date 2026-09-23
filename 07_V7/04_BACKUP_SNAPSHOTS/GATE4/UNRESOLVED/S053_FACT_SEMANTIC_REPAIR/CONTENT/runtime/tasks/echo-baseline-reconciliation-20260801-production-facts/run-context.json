@@ -1,0 +1,12 @@
+{
+  "config_path": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\examples\\config\\workspace.local-ollama.json",
+  "config_sha256": "28c35e45ae4e62ec2006c33b8a1220f4aad7e3f2af199572802d2fc2fedddb21",
+  "context_sha256": "2ec2940c3345d463edc6776d23a5d3e737f0c4b46c93cad979ba8a7cdf59bca3",
+  "created_utc": "2026-08-01T21:06:30.835960+00:00",
+  "profile_sha256": "d22e47eb93d48cdc5529621838ad237c972f73e1bb1dc666af567b4cc3cc0e29",
+  "project_id": "echo-music",
+  "request_sha256": "778198373369f4c7ffa9d7313b66e6687da9c96aa7640ebc480854a30b0052ad",
+  "schema": "workspace-v7-run-context-1",
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+  "workspace_protocol": "7"
+}

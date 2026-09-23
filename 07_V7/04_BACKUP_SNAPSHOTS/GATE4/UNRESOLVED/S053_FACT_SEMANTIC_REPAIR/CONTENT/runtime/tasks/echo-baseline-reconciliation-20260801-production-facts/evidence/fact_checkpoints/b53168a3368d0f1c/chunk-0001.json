@@ -1,0 +1,41 @@
+{
+  "chunk_index": 1,
+  "chunk_sha256": "8c081338309d33121866cd9bea566ac96731e1b8a6d4702eddb6f2a8d1b68b49",
+  "file_key": "b53168a3368d0f1c",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "Collector Mode enabled and disabled live could crash due to a null `screen` parameter in `ToolbarItemsContainer(FloatingNavigationToolbar.kt:251)`.",
+      "end_record": 16,
+      "start_record": 7
+    },
+    {
+      "claim": "`MainActivity.kt` already used `navigationItems.mapNotNull { it?.route }.toSet()`, which protected only route-set derivation.",
+      "end_record": 20,
+      "start_record": 20
+    },
+    {
+      "claim": "The eager `MainScreens` property in `Screens.kt` could retain a null list entry due to JVM class initialization order.",
+      "end_record": 23,
+      "start_record": 21
+    },
+    {
+      "claim": "Replace the eager `MainScreens` property with a computed getter to prevent null entries.",
+      "end_record": 28,
+      "start_record": 26
+    },
+    {
+      "claim": "Collector Mode disabled and re-enabled live without crashing, Online Home loaded anonymously, local-first navigation returned, and artwork, ordinary playback, and Dolby EAC3-JOC regressions passed.",
+      "end_record": 40,
+      "start_record": 39
+    },
+    {
+      "claim": "Verified Git checkpoint created before source changes with commit b893ef0212829a03320b38a7a6dd9f67939c6531.",
+      "end_record": 64,
+      "start_record": 62
+    }
+  ]
+}

@@ -1,0 +1,592 @@
+{
+  "chunks": [
+    {
+      "byte_count": 2490,
+      "chunk_index": 1,
+      "file_key": "33fbd7a182c49672",
+      "first_record": 1,
+      "last_record": 80,
+      "records": [
+        {
+          "exact_sha256": "b1dcb7e629ec34c6fe6d7707e3a61eeb53231d2710bbdb749233c6b0cb314ce6",
+          "line_number": 1,
+          "record_number": 1,
+          "text": "@rem\n"
+        },
+        {
+          "exact_sha256": "f0694f01f0a2b9969fd6a6d0b7061bc1d2ef1bfc1bcf539fa864ac66f53862f0",
+          "line_number": 2,
+          "record_number": 2,
+          "text": "@rem Copyright 2015 the original author or authors.\n"
+        },
+        {
+          "exact_sha256": "b1dcb7e629ec34c6fe6d7707e3a61eeb53231d2710bbdb749233c6b0cb314ce6",
+          "line_number": 3,
+          "record_number": 3,
+          "text": "@rem\n"
+        },
+        {
+          "exact_sha256": "4a2298334899da495c4042d5b5219ac7fb069902dccf819934213552b0cee679",
+          "line_number": 4,
+          "record_number": 4,
+          "text": "@rem Licensed under the Apache License, Version 2.0 (the \"License\");\n"
+        },
+        {
+          "exact_sha256": "50e51db0bd969dfc0ea88f8b00969c39de594b5dafd12f7e5cd87061c891292e",
+          "line_number": 5,
+          "record_number": 5,
+          "text": "@rem you may not use this file except in compliance with the License.\n"
+        },
+        {
+          "exact_sha256": "1b3507f8825a4f8a71fb302d5f2f0c24c861f8cb39804c738769e8fe5b0ee260",
+          "line_number": 6,
+          "record_number": 6,
+          "text": "@rem You may obtain a copy of the License at\n"
+        },
+        {
+          "exact_sha256": "b1dcb7e629ec34c6fe6d7707e3a61eeb53231d2710bbdb749233c6b0cb314ce6",
+          "line_number": 7,
+          "record_number": 7,
+          "text": "@rem\n"
+        },
+        {
+          "exact_sha256": "052679928b1cdf483e67cfd188a2d40173f994dac5020ccb2c6ec50419e5e468",
+          "line_number": 8,
+          "record_number": 8,
+          "text": "@rem      https://www.apache.org/licenses/LICENSE-2.0\n"
+        },
+        {
+          "exact_sha256": "b1dcb7e629ec34c6fe6d7707e3a61eeb53231d2710bbdb749233c6b0cb314ce6",
+          "line_number": 9,
+          "record_number": 9,
+          "text": "@rem\n"
+        },
+        {
+          "exact_sha256": "bc19b256036ca3810dc3c9c8bdf2472b573aa0758afc8b556d150761440f1ea2",
+          "line_number": 10,
+          "record_number": 10,
+          "text": "@rem Unless required by applicable law or agreed to in writing, software\n"
+        },
+        {
+          "exact_sha256": "0fdb3478631f33066b64752325bae0664b25eb0108a951903215f79ffd0cc6ea",
+          "line_number": 11,
+          "record_number": 11,
+          "text": "@rem distributed under the License is distributed on an \"AS IS\" BASIS,\n"
+        },
+        {
+          "exact_sha256": "96417b9c283506b25cfb9a52c46fca8f8fe7f4b16dda4b4fbc967bf3d78d957b",
+          "line_number": 12,
+          "record_number": 12,
+          "text": "@rem WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n"
+        },
+        {
+          "exact_sha256": "0c92210817f20c681bb2798c2a65ee8c14ff4539296404b6afe7ce023d84097f",
+          "line_number": 13,
+          "record_number": 13,
+          "text": "@rem See the License for the specific language governing permissions and\n"
+        },
+        {
+          "exact_sha256": "2e5a3dc6462713551fbd8b4ef6e70c6612e03161c1ce4e81f61e96fdad5a0d7b",
+          "line_number": 14,
+          "record_number": 14,
+          "text": "@rem limitations under the License.\n"
+        },
+        {
+          "exact_sha256": "b1dcb7e629ec34c6fe6d7707e3a61eeb53231d2710bbdb749233c6b0cb314ce6",
+          "line_number": 15,
+          "record_number": 15,
+          "text": "@rem\n"
+        },
+        {
+          "exact_sha256": "e3efdcd5fabc38b14b8e1fcd59f7a8dd4385b6fc704ba874613a78d162cbcd27",
+          "line_number": 16,
+          "record_number": 16,
+          "text": "@rem SPDX-License-Identifier: Apache-2.0\n"
+        },
+        {
+          "exact_sha256": "b1dcb7e629ec34c6fe6d7707e3a61eeb53231d2710bbdb749233c6b0cb314ce6",
+          "line_number": 17,
+          "record_number": 17,
+          "text": "@rem\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 18,
+          "record_number": 18,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "5f98f99ba31af1d4b0531ce4262cc3fc552bc6c850a0de6276245972ce4bc6ac",
+          "line_number": 19,
+          "record_number": 19,
+          "text": "@if \"%DEBUG%\"==\"\" @echo off\n"
+        },
+        {
+          "exact_sha256": "5051afd9d00589174a7bbdb8571098f0e0c67f725e07762ab4b29ba1ade857a0",
+          "line_number": 20,
+          "record_number": 20,
+          "text": "@rem ##########################################################################\n"
+        },
+        {
+          "exact_sha256": "b1dcb7e629ec34c6fe6d7707e3a61eeb53231d2710bbdb749233c6b0cb314ce6",
+          "line_number": 21,
+          "record_number": 21,
+          "text": "@rem\n"
+        },
+        {
+          "exact_sha256": "58235641cd6cb3193b69e2ce5b24c2cab88f37088b845b3ec65a57c15b2ebec3",
+          "line_number": 22,
+          "record_number": 22,
+          "text": "@rem  Gradle startup script for Windows\n"
+        },
+        {
+          "exact_sha256": "b1dcb7e629ec34c6fe6d7707e3a61eeb53231d2710bbdb749233c6b0cb314ce6",
+          "line_number": 23,
+          "record_number": 23,
+          "text": "@rem\n"
+        },
+        {
+          "exact_sha256": "5051afd9d00589174a7bbdb8571098f0e0c67f725e07762ab4b29ba1ade857a0",
+          "line_number": 24,
+          "record_number": 24,
+          "text": "@rem ##########################################################################\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 25,
+          "record_number": 25,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "4e9cf0378b89806dd90a8ad791ecd5eed186d34fa69034a1b142bab65d8ed0f5",
+          "line_number": 26,
+          "record_number": 26,
+          "text": "@rem Set local scope for the variables with windows NT shell\n"
+        },
+        {
+          "exact_sha256": "b2b54db4000e75396eb5b7d0c5ab6ed251c85f3f5d46db9213de7c523b3bfb0d",
+          "line_number": 27,
+          "record_number": 27,
+          "text": "if \"%OS%\"==\"Windows_NT\" setlocal\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 28,
+          "record_number": 28,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "65d30b842553919d509318dc98904e3a44d32fd219d7bf8f47a6723199359a82",
+          "line_number": 29,
+          "record_number": 29,
+          "text": "set DIRNAME=%~dp0\n"
+        },
+        {
+          "exact_sha256": "7dc5faab8289c268d4266567f755a46f3279001b30c5486564959497815d8453",
+          "line_number": 30,
+          "record_number": 30,
+          "text": "if \"%DIRNAME%\"==\"\" set DIRNAME=.\n"
+        },
+        {
+          "exact_sha256": "fc23feaac7dccde57ffc1bf383b1c8fd4ae4d2aca290cc28969d01540b27a584",
+          "line_number": 31,
+          "record_number": 31,
+          "text": "@rem This is normally unused\n"
+        },
+        {
+          "exact_sha256": "9569a05d0e522e489b9c0497181349772dc54c38530795573b5cff9166c963d5",
+          "line_number": 32,
+          "record_number": 32,
+          "text": "set APP_BASE_NAME=%~n0\n"
+        },
+        {
+          "exact_sha256": "f2ae727e456141ae2aab2f48d55a968c3c7e844e7ce86967991410789e601d68",
+          "line_number": 33,
+          "record_number": 33,
+          "text": "set APP_HOME=%DIRNAME%\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 34,
+          "record_number": 34,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "a2c47e81e0c8f38cc5ae8f17ced5b6f8f0e23e8fe039bba46b6a5d7a0766ded5",
+          "line_number": 35,
+          "record_number": 35,
+          "text": "@rem Resolve any \".\" and \"..\" in APP_HOME to make it shorter.\n"
+        },
+        {
+          "exact_sha256": "83fa4ecdb3cdaee607b928ddd2ab6d5f9dd2cdcbda5474593195f7ad471daaf6",
+          "line_number": 36,
+          "record_number": 36,
+          "text": "for %%i in (\"%APP_HOME%\") do set APP_HOME=%%~fi\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 37,
+          "record_number": 37,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "78ae7f4ab2fc08066f0cbe56c6ba37622788adaaaeebebbd86a0fff5484063b5",
+          "line_number": 38,
+          "record_number": 38,
+          "text": "@rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.\n"
+        },
+        {
+          "exact_sha256": "7f0620f16692c80d990fcb1c74451b504bb70ee47f88125d7797c24e12de2ce6",
+          "line_number": 39,
+          "record_number": 39,
+          "text": "set DEFAULT_JVM_OPTS=\"-Xmx64m\" \"-Xms64m\"\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 40,
+          "record_number": 40,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "17d181b9fb853aa6ac8826d17adcd073515aaa36e597e17744720d6dfdab76d2",
+          "line_number": 41,
+          "record_number": 41,
+          "text": "@rem Find java.exe\n"
+        },
+        {
+          "exact_sha256": "265388a2a54a7f56320558d3c8c6aa7b3493801a2648e00a459da5ca6bb90595",
+          "line_number": 42,
+          "record_number": 42,
+          "text": "if defined JAVA_HOME goto findJavaFromJavaHome\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 43,
+          "record_number": 43,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "3310bd9f3c6093d80496ac01d71e014def7901237bc732459397098cc4a4d451",
+          "line_number": 44,
+          "record_number": 44,
+          "text": "set JAVA_EXE=java.exe\n"
+        },
+        {
+          "exact_sha256": "bc06c0f31729602c67a55108a0d79241c11d9309035c1cee58b9fe2b67d21745",
+          "line_number": 45,
+          "record_number": 45,
+          "text": "%JAVA_EXE% -version >NUL 2>&1\n"
+        },
+        {
+          "exact_sha256": "be57981c56fed5d6b28fb4af3eca63436e2f6da382d4a2396486c684f817a21b",
+          "line_number": 46,
+          "record_number": 46,
+          "text": "if %ERRORLEVEL% equ 0 goto execute\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 47,
+          "record_number": 47,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "3f5a4e992de8f73a4e1630baad3f9c4f9c07f01d3a3ceff724bb6087467c4735",
+          "line_number": 48,
+          "record_number": 48,
+          "text": "echo. 1>&2\n"
+        },
+        {
+          "exact_sha256": "1f160d7de3a8a8e3650f5f07335fd4a75f7a25ceb191e37ed54793168fcbe3aa",
+          "line_number": 49,
+          "record_number": 49,
+          "text": "echo ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH. 1>&2\n"
+        },
+        {
+          "exact_sha256": "3f5a4e992de8f73a4e1630baad3f9c4f9c07f01d3a3ceff724bb6087467c4735",
+          "line_number": 50,
+          "record_number": 50,
+          "text": "echo. 1>&2\n"
+        },
+        {
+          "exact_sha256": "08333c3fafef128a50cb8cfdd845f8b82300dfe2446848dc7e0cdfb29c8a1245",
+          "line_number": 51,
+          "record_number": 51,
+          "text": "echo Please set the JAVA_HOME variable in your environment to match the 1>&2\n"
+        },
+        {
+          "exact_sha256": "f1a3bafabb3a0f5717bed2202e630c70a02f94ef0983f0944f9aa692333aee32",
+          "line_number": 52,
+          "record_number": 52,
+          "text": "echo location of your Java installation. 1>&2\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 53,
+          "record_number": 53,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "210a516efdf113df4340bc3902256cf9e18ed576b63f4878bf5e3a4b83bce78a",
+          "line_number": 54,
+          "record_number": 54,
+          "text": "goto fail\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 55,
+          "record_number": 55,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "b148c57a75d76ed7cdc73d659334d657b3e71d3fd1d5a0193f72e21749258700",
+          "line_number": 56,
+          "record_number": 56,
+          "text": ":findJavaFromJavaHome\n"
+        },
+        {
+          "exact_sha256": "9469111d4a97d394864c3b5ac447080d0dab2cce6daa397579d87745b807f9cd",
+          "line_number": 57,
+          "record_number": 57,
+          "text": "set JAVA_HOME=%JAVA_HOME:\"=%\n"
+        },
+        {
+          "exact_sha256": "d39ea83e8317d129b34cf7c194cb08e9a79548fe40023dde69f5478214a22967",
+          "line_number": 58,
+          "record_number": 58,
+          "text": "set JAVA_EXE=%JAVA_HOME%/bin/java.exe\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 59,
+          "record_number": 59,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "39e1a501993647b9ec56a67370871605f416ac8df02d8fdb39fee88539519224",
+          "line_number": 60,
+          "record_number": 60,
+          "text": "if exist \"%JAVA_EXE%\" goto execute\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 61,
+          "record_number": 61,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "3f5a4e992de8f73a4e1630baad3f9c4f9c07f01d3a3ceff724bb6087467c4735",
+          "line_number": 62,
+          "record_number": 62,
+          "text": "echo. 1>&2\n"
+        },
+        {
+          "exact_sha256": "95f02a3f35a5bc2097bf644e9c2598359eef246e1fd9a3a9110d6019010d1e92",
+          "line_number": 63,
+          "record_number": 63,
+          "text": "echo ERROR: JAVA_HOME is set to an invalid directory: %JAVA_HOME% 1>&2\n"
+        },
+        {
+          "exact_sha256": "3f5a4e992de8f73a4e1630baad3f9c4f9c07f01d3a3ceff724bb6087467c4735",
+          "line_number": 64,
+          "record_number": 64,
+          "text": "echo. 1>&2\n"
+        },
+        {
+          "exact_sha256": "08333c3fafef128a50cb8cfdd845f8b82300dfe2446848dc7e0cdfb29c8a1245",
+          "line_number": 65,
+          "record_number": 65,
+          "text": "echo Please set the JAVA_HOME variable in your environment to match the 1>&2\n"
+        },
+        {
+          "exact_sha256": "f1a3bafabb3a0f5717bed2202e630c70a02f94ef0983f0944f9aa692333aee32",
+          "line_number": 66,
+          "record_number": 66,
+          "text": "echo location of your Java installation. 1>&2\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 67,
+          "record_number": 67,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "210a516efdf113df4340bc3902256cf9e18ed576b63f4878bf5e3a4b83bce78a",
+          "line_number": 68,
+          "record_number": 68,
+          "text": "goto fail\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 69,
+          "record_number": 69,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "e2b81dd03b9de0e9c37a407e0a37668139cfbb9cf81b334a410dc487ff191485",
+          "line_number": 70,
+          "record_number": 70,
+          "text": ":execute\n"
+        },
+        {
+          "exact_sha256": "7817fd5bf8d0831f34c83b8d8595e7cb836cc8cb52cefdff2eced2b48a8d7b22",
+          "line_number": 71,
+          "record_number": 71,
+          "text": "@rem Setup the command line\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 72,
+          "record_number": 72,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 73,
+          "record_number": 73,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 74,
+          "record_number": 74,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "364173e19c80475eb76ad376cd0345fcb5146cc2f7c020cf28174c697a5845ea",
+          "line_number": 75,
+          "record_number": 75,
+          "text": "@rem Execute Gradle\n"
+        },
+        {
+          "exact_sha256": "23817b60e945c4591b8b9dff4133fa2bc4acafd208d0dee480a981f12885bbe1",
+          "line_number": 76,
+          "record_number": 76,
+          "text": "\"%JAVA_EXE%\" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% \"-Dorg.gradle.appname=%APP_BASE_NAME%\" -jar \"%APP_HOME%\\gradle\\wrapper\\gradle-wrapper.jar\" %*\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 77,
+          "record_number": 77,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "049fa6417955e8f93d06445b88aa8d76bee552fafedf67c7b8369e8c382a45b6",
+          "line_number": 78,
+          "record_number": 78,
+          "text": ":end\n"
+        },
+        {
+          "exact_sha256": "37d2702a978ee2b5a424ea78d4b8b35006ad3641a222a69cee5d7ee61f18fa2d",
+          "line_number": 79,
+          "record_number": 79,
+          "text": "@rem End local scope for the variables with windows NT shell\n"
+        },
+        {
+          "exact_sha256": "017dae18686c7397b66d15c6a4bc34ae65720198082da49ee39624953472f13e",
+          "line_number": 80,
+          "record_number": 80,
+          "text": "if %ERRORLEVEL% equ 0 goto mainEnd\n"
+        }
+      ],
+      "relative_path": "gradlew.bat"
+    },
+    {
+      "byte_count": 313,
+      "chunk_index": 2,
+      "file_key": "33fbd7a182c49672",
+      "first_record": 81,
+      "last_record": 93,
+      "records": [
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 81,
+          "record_number": 81,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "b9b9597e0eaf869e587efeffa919bfafecff4867d3d200d90ce39a71e8e72d72",
+          "line_number": 82,
+          "record_number": 82,
+          "text": ":fail\n"
+        },
+        {
+          "exact_sha256": "799331cfd5f5d7b42379eecc38916b12f1c973c441fff2229c5f775079363cee",
+          "line_number": 83,
+          "record_number": 83,
+          "text": "rem Set variable GRADLE_EXIT_CONSOLE if you need the _script_ return code instead of\n"
+        },
+        {
+          "exact_sha256": "96888828f0e353ae8046242ae4b0a772e0c4861df3640591d6c16708117f2e0c",
+          "line_number": 84,
+          "record_number": 84,
+          "text": "rem the _cmd.exe /c_ return code!\n"
+        },
+        {
+          "exact_sha256": "3c66ef38c2d9365f166949f1468ebe80463fe8f7ef8a80b30ab0824ff059883a",
+          "line_number": 85,
+          "record_number": 85,
+          "text": "set EXIT_CODE=%ERRORLEVEL%\n"
+        },
+        {
+          "exact_sha256": "9a8d8c53c41de5ae099d69e3daa40d3c2ef1165a4a8d3ad5284e6c04b15627f8",
+          "line_number": 86,
+          "record_number": 86,
+          "text": "if %EXIT_CODE% equ 0 set EXIT_CODE=1\n"
+        },
+        {
+          "exact_sha256": "577a9dde03dd60a8ff67374efc3e11e59dbe3c5d60e98e1a83257575ec7c4e61",
+          "line_number": 87,
+          "record_number": 87,
+          "text": "if not \"\"==\"%GRADLE_EXIT_CONSOLE%\" exit %EXIT_CODE%\n"
+        },
+        {
+          "exact_sha256": "c06de2a944f2fe757610e54f428913824ea2b07715dfe1cd67d115fe4360f676",
+          "line_number": 88,
+          "record_number": 88,
+          "text": "exit /b %EXIT_CODE%\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 89,
+          "record_number": 89,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "a6821788f7f4b20cf5781863dfb5ae3c3b61deab6c6a1abde54b161a6ea5cf0d",
+          "line_number": 90,
+          "record_number": 90,
+          "text": ":mainEnd\n"
+        },
+        {
+          "exact_sha256": "0fa4b8d2bc5c18b15a8b1a3a71a84a35cabd2e9291cf38c713afd21373cebeae",
+          "line_number": 91,
+          "record_number": 91,
+          "text": "if \"%OS%\"==\"Windows_NT\" endlocal\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 92,
+          "record_number": 92,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "6b64525064bb4cca254ea3bb0e79b1ab6752a7babc4296be34244f4bdd8e4e65",
+          "line_number": 93,
+          "record_number": 93,
+          "text": ":omega\n"
+        }
+      ],
+      "relative_path": "gradlew.bat"
+    }
+  ],
+  "file": {
+    "encoding": "utf-8",
+    "key": "33fbd7a182c49672",
+    "newline": "LF",
+    "reason": "controller-required-path",
+    "relative_path": "gradlew.bat",
+    "role": "build",
+    "sha256": "9ca26d733ada3a45f27b2151288f54e75c9f95b287d1f82ef942ec5cc2d4f006",
+    "size_bytes": 2803
+  }
+}

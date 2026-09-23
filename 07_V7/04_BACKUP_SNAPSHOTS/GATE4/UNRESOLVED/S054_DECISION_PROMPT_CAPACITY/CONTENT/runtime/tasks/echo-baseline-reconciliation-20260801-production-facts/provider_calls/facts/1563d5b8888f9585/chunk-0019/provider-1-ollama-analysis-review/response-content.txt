@@ -1,0 +1,29 @@
+{
+  "facts": [
+    {
+      "claim": "YouTube.queue is called with a list of videoId and playlistId, and on success, it updates the player queue with the first item's metadata.",
+      "end_record": 1345,
+      "start_record": 1338
+    },
+    {
+      "claim": "If playlistId is not null, YouTube.queue is called without a videoId list, and on success, it updates the player queue with the first item's metadata.",
+      "end_record": 1362,
+      "start_record": 1350
+    },
+    {
+      "claim": "setSystemBarAppearance sets the system bar appearance based on the isDark parameter, adjusting status and navigation bars accordingly.",
+      "end_record": 1384,
+      "start_record": 1372
+    },
+    {
+      "claim": "handleRecognitionIntent checks for a recognition action in the intent and navigates to the recognition screen if autoStart is true or false.",
+      "end_record": 1395,
+      "start_record": 1385
+    },
+    {
+      "claim": "handleAssistantSearchIntent handles media search intents by navigating to a search screen with the encoded query string.",
+      "end_record": 1405,
+      "start_record": 1402
+    }
+  ]
+}

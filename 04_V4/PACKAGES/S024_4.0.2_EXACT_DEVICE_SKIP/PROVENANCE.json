@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S024",
+  "family": "V4",
+  "version": "4.0.2",
+  "artifact_short_name": "EXACT_DEVICE_SKIP",
+  "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+  "historical_evidence": "Historical audit: installed/committed; full suite exit 0.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S024",
+  "original_source": "C:\\Users\\91939\\Downloads\\AI-Engineering-Workspace-v4.0.2-EXACT-DEVICE-SKIP-HOTFIX.zip",
+  "tree_sha256": "c6e0773ebf009bf05b30d6b5f053cff3c4953c005f4020820d957550a0852858",
+  "file_count": 5,
+  "byte_count": 10966,
+  "original_source_verification": "EXACT_ZIP_VERIFIED",
+  "original_zip_sha256": "5b9b722ba9329ba9e235f04d394ea68570aaeb9b49916add64fff6a64a0d44f9",
+  "content_copy_verified": true,
+  "is_complete_installed_state": false
+}

@@ -1,0 +1,35 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T03:22:06.541300+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Set variable GRADLE_EXIT_CONSOLE if you need the _script_ return code instead of the _cmd.exe /c_ return code!",
+        "end_record": 84,
+        "start_record": 83
+      },
+      {
+        "claim": "Set EXIT_CODE to ERRORLEVEL and if it is 0, set it to 1",
+        "end_record": 87,
+        "start_record": 85
+      },
+      {
+        "claim": "If GRADLE_EXIT_CONSOLE is not empty, exit with EXIT_CODE, otherwise exit /b with EXIT_CODE",
+        "end_record": 89,
+        "start_record": 88
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "ebcb0f05fcc9a2c2c9ba7e360bd10822ed08bc116f8b26f99e23af50f186995e",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 161,
+    "eval_duration": 62567760000,
+    "load_duration": 537097600,
+    "prompt_eval_count": 865,
+    "prompt_eval_duration": 105727994000,
+    "total_duration": 169039216300
+  }
+}

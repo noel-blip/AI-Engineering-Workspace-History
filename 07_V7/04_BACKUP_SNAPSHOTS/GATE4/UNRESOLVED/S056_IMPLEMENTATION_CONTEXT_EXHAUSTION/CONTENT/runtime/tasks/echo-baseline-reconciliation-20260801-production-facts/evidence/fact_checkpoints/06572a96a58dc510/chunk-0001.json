@@ -1,0 +1,31 @@
+{
+  "chunk_index": 1,
+  "chunk_sha256": "7d0adfdfdf47e52aeaf23835bac11e47ffce46f94e960ac63e90ac940765efe6",
+  "file_key": "06572a96a58dc510",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "Installed Visual Studio Code and Continue extension.",
+      "end_record": 23,
+      "start_record": 21
+    },
+    {
+      "claim": "Configured local qwen2.5:7b model and created initial project engineering documentation.",
+      "end_record": 25,
+      "start_record": 24
+    },
+    {
+      "claim": "Project builds successfully, APK generation works, local playback works, FLAC playback works.",
+      "end_record": 49,
+      "start_record": 45
+    },
+    {
+      "claim": "Mapped the complete artwork pipeline from MediaStore to AsyncImage (Coil).",
+      "end_record": 80,
+      "start_record": 54
+    }
+  ]
+}

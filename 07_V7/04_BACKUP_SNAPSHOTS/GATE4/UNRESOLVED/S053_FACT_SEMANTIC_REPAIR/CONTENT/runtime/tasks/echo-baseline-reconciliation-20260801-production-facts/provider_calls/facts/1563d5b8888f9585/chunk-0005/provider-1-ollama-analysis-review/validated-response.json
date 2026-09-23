@@ -1,0 +1,35 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T23:51:01.091430+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The onDestroy method stops the MusicService and unbinds the service connection if certain conditions are met.",
+        "end_record": 329,
+        "start_record": 321
+      },
+      {
+        "claim": "The onNewIntent method handles deep link, recognition, and assistant search intents using the navController if it is initialized; otherwise, it stores the intent for later processing.",
+        "end_record": 341,
+        "start_record": 332
+      },
+      {
+        "claim": "The onCreate method initializes various components such as the splash screen, locale settings, and dataStore observers for disabling screenshots and enabling EchoBrain.",
+        "end_record": 396,
+        "start_record": 344
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "106108a60667e1922dff82e11ede5c9419922ba6e0b1e3693814c20af2793663",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 178,
+    "eval_duration": 93338863000,
+    "load_duration": 522812200,
+    "prompt_eval_count": 2794,
+    "prompt_eval_duration": 401756453000,
+    "total_duration": 495862482000
+  }
+}

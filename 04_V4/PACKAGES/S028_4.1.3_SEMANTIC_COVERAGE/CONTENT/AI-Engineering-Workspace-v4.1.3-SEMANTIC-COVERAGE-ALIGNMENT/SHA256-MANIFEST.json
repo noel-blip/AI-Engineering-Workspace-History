@@ -1,0 +1,42 @@
+{
+  "APPLY_V4_1_3_SEMANTIC_COVERAGE_ALIGNMENT.cmd": {
+    "size_bytes": 516,
+    "sha256": "C34ACBA51D1DAE5B323DCD16F1E85E244A7B4A42C49765F6A55B1274DCCE0F4D"
+  },
+  "EVIDENCE-MANIFEST.json": {
+    "size_bytes": 2248,
+    "sha256": "58DC0BDC0597D4EAA57FCCABC7DDA436E666E14D0C06A53CC157BECC625268CA"
+  },
+  "README.md": {
+    "size_bytes": 1452,
+    "sha256": "A6FE11A905C57B9B44AE9F9727D5CA8BC71858A44A55C271F6FA7639B737D0D1"
+  },
+  "install_v4_1_3_semantic_coverage_alignment.py": {
+    "size_bytes": 12931,
+    "sha256": "D1BB0EB3D228EF72341268518FA0D3CEE3B1329D58DAEFFF93AEF36FFF96E4B2"
+  },
+  "package_acceptance_test.py": {
+    "size_bytes": 6007,
+    "sha256": "75AC8D7EB3E2C3EC3552D48621220DE614ACD5A1AAD5C0FEAB0336BB78B6D783"
+  },
+  "payload/Agent/integrations/ai_collaboration.py": {
+    "size_bytes": 278941,
+    "sha256": "E80E4C19B31878EBBD31030E1BC9F0CCC0AA92690D8A1B175ABFFDAEEBE9646A"
+  },
+  "payload/Agent/workspace_acceptance_test.py": {
+    "size_bytes": 304632,
+    "sha256": "EEA56FB4BC78DC5B60B71CC50AB52C82EC18ED67259CE6A3D681B3C5B9E5F840"
+  },
+  "phase7_semantic_coverage_acceptance.py": {
+    "size_bytes": 1075,
+    "sha256": "7BE0238B7290A2C76A410D01BDA14E878DBD31BB1B6FFF92F46C71194F5B0661"
+  },
+  "validation_sources/investigation_engine.py": {
+    "size_bytes": 35019,
+    "sha256": "B9008921C095C534E19E2BD462578403453390B980D82917900C9255189348C5"
+  },
+  "validation_sources/runtime_evidence.py": {
+    "size_bytes": 13999,
+    "sha256": "4105705A2A8ACDD70EE66D6BC9DA84BFCF74A3B3D8A6C8BFD2BEA6E3BF9AB774"
+  }
+}

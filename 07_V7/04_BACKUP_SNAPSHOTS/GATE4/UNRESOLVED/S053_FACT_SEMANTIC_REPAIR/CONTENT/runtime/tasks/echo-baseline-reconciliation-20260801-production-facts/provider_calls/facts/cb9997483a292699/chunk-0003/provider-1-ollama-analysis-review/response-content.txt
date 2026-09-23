@@ -1,0 +1,29 @@
+{
+  "facts": [
+    {
+      "claim": "App.kt contains code to update YouTube.dataSyncId based on dataStore changes.",
+      "end_record": 171,
+      "start_record": 161
+    },
+    {
+      "claim": "App.kt includes error handling for parsing cookies, logging errors and clearing accounts if necessary.",
+      "end_record": 184,
+      "start_record": 173
+    },
+    {
+      "claim": "App.kt sets YouTube.locale based on content country, language, and app language preferences.",
+      "end_record": 210,
+      "start_record": 190
+    },
+    {
+      "claim": "App.kt updates YouTube.ipVersion from dataStore changes.",
+      "end_record": 220,
+      "start_record": 213
+    },
+    {
+      "claim": "App.kt configures ImageLoader with cache size and fetcher components.",
+      "end_record": 240,
+      "start_record": 222
+    }
+  ]
+}

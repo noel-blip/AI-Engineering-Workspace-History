@@ -1,0 +1,43 @@
+{
+  "release": "v4.1.1-runtime-evidence-role-fix",
+  "principle": "Evidence > execution. One exact correction after complete evidence.",
+  "evidence_chain": {
+    "v403-decision-evidence.zip": "392E87776BF2CAAE1AA814BE2F9F081BCE447B55F4F92E62B666AC25BFD67DEA",
+    "v406-apk-evidence.zip": "F0C24D3BB92C9B5BAF2007D444556B7BE8B16A8646B6F072A50988FCB3585600",
+    "v406-final-evidence.zip": "8D91B7165AA8555C3A77FB684564397A5A83BECA95CD3BF9B332BA71CFBAABB9",
+    "v407-recovery-evidence.zip": "9DE110B8C3280B68F6756B857533A7EFF550A541DC3B3785820DB7E91E0E5DD5",
+    "v408-final-recovery-evidence.zip": "124E04667ADDE7C3802BB9E55B7999134331B9BC7CA48791DDD4A7A099413620",
+    "v409-doc-evidence.zip": "263C6A96B817724E531CDACFA0E5BC8A9B94094A782F5D512A0430D4FFED4D94",
+    "v411-runtime-role-evidence.zip": "951B04A8113B4B5E9F0B7E165D6A636292312384355C717BC2676FC128F63FA0"
+  },
+  "confirmed_defect": {
+    "component": "engines/investigation_engine.py UNDERSTAND adequacy gate",
+    "incorrect_behavior": "Every named large Logcat in a runtime-crash request was required to contain a fatal block, including the preserved successful-run Logcat whose required property is the absence of a fatal block.",
+    "correct_roles": {
+      "Runtime evidence": "crash_required",
+      "Preserved verified device Logcat": "clean_verification",
+      "Preserved device report/package/window": "supporting"
+    }
+  },
+  "scope": {
+    "workspace_files_changed": [
+      "engines/investigation_engine.py",
+      "workspace_acceptance_test.py"
+    ],
+    "echo_music_files_changed": [],
+    "request_changed": false,
+    "runtime_parser_changed": false,
+    "apk_changed": false,
+    "phone_or_adb_used": false
+  },
+  "old_hashes": {
+    "engines/investigation_engine.py": "B9008921C095C534E19E2BD462578403453390B980D82917900C9255189348C5",
+    "workspace_acceptance_test.py": "3623F5B0C02E4B57E376F119784CCE46219B274151A2BD922AF8FB001F79FD23",
+    "support/runtime_evidence.py": "4105705A2A8ACDD70EE66D6BC9DA84BFCF74A3B3D8A6C8BFD2BEA6E3BF9AB774",
+    "requests/PHASE7_SECOND_RUNTIME_CRASH.txt": "20B01877B54F4641F3A105BDA74AD4A6B0B41EB379E3DF1FE7B2CCC738281AF7"
+  },
+  "new_hashes": {
+    "engines/investigation_engine.py": "9F69BE76263513DAE0E1E0D51D6AB698C496B53FD1E84D2A71E69FCBE4673FEB",
+    "workspace_acceptance_test.py": "AB0C99479A8DD15AC57469B64E8CDE80F7414BDCFFD997640BC3C4AADE0BB433"
+  }
+}

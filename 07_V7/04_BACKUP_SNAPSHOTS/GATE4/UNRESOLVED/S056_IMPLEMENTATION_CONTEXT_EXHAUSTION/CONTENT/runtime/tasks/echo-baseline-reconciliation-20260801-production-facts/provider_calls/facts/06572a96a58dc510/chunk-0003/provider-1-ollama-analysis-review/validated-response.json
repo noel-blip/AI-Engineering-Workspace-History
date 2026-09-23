@@ -1,0 +1,50 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T21:36:40.782676+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "No files were modified in the latest commit.",
+        "end_record": 165,
+        "start_record": 163
+      },
+      {
+        "claim": "The build was successful and the APK was installed on Poco X6 Pro.",
+        "end_record": 190,
+        "start_record": 175
+      },
+      {
+        "claim": "LocalSongScanner, Thumbnail, and SongEntity files were modified.",
+        "end_record": 198,
+        "start_record": 193
+      },
+      {
+        "claim": "Runtime artwork debugging, EchoArt logging, and ArtworkPipeline logging were added. Compilation issues in LocalSongScanner and unresolved reference errors in Thumbnail.kt were fixed.",
+        "end_record": 208,
+        "start_record": 201
+      },
+      {
+        "claim": "LocalSongScanner executes, Thumbnail composable executes, runtime logging works, EchoArt logs generated, ArtworkPipeline logs generated, Coil image loading pipeline executes, and Coil reaches a runtime exception during artwork loading.",
+        "end_record": 223,
+        "start_record": 213
+      },
+      {
+        "claim": "The bug is not caused by the build system or APK installation.",
+        "end_record": 240,
+        "start_record": 235
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "03eedddec93e99dbd93d81bb2e435cbf81e516e2010dd9d626a5f9241911270c",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 309,
+    "eval_duration": 159228678000,
+    "load_duration": 497999200,
+    "prompt_eval_count": 2551,
+    "prompt_eval_duration": 363639517000,
+    "total_duration": 523519780900
+  }
+}

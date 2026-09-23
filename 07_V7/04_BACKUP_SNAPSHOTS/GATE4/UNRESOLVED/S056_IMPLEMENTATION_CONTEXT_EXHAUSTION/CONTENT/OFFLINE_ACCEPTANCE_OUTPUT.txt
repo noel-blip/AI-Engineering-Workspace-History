@@ -1,0 +1,29 @@
+AI Engineering Workspace V7 construction acceptance
+
+Release: AI-ENGINEERING-WORKSPACE-V7-GATE4-IMPLEMENTATION-CONTEXT-EXHAUSTION-CORRECTION-CANDIDATE-20260802
+Python compilation: PASS
+
+MODULE RESULT: test_adopt_existing.py tests=8 status=PASS
+MODULE RESULT: test_build_apk_faults.py tests=21 status=PASS
+MODULE RESULT: test_build_device.py tests=14 status=PASS
+MODULE RESULT: test_configuration_release_init.py tests=35 status=PASS
+MODULE RESULT: test_device_faults.py tests=38 status=PASS
+MODULE RESULT: test_evaluator_bundle.py tests=6 status=PASS
+MODULE RESULT: test_file_evidence_boundaries.py tests=19 status=PASS
+MODULE RESULT: test_gate4_implementation_capacity.py tests=10 status=PASS
+MODULE RESULT: test_gate4_implementation_protocol.py tests=15 status=PASS
+MODULE RESULT: test_git_contract_resume_faults.py tests=13 status=PASS
+MODULE RESULT: test_io_contracts.py tests=11 status=PASS
+MODULE RESULT: test_local_acceptance.py tests=3 status=PASS
+MODULE RESULT: test_orchestrator_integration.py tests=8 status=PASS
+MODULE RESULT: test_process_repository.py tests=11 status=PASS
+MODULE RESULT: test_provider_process_faults.py tests=16 status=PASS
+MODULE RESULT: test_providers_evidence.py tests=45 status=PASS
+MODULE RESULT: test_self_test_runner.py tests=3 status=PASS
+
+----------------------------------------------------------------------
+Ran 276 tests across 17 isolated modules
+OK
+
+Focused Gate 4/provider/orchestration/adoption run: 89/89 PASS.
+Owner Windows launcher must rerun canonical acceptance before installation.

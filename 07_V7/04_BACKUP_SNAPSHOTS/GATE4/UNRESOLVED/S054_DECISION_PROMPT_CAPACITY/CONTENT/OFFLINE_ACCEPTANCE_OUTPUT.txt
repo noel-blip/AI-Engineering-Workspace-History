@@ -1,0 +1,24 @@
+AI Engineering Workspace V7 Gate 4 Decision Prompt Capacity Correction
+CONSTRUCTION VERIFICATION
+
+compileall: PASS
+test execution policy: each module in a fresh interpreter process
+test_adopt_existing.py: 8/8 PASS
+test_build_apk_faults.py: 21/21 PASS
+test_build_device.py: 14/14 PASS
+test_configuration_release_init.py: 35/35 PASS
+test_device_faults.py: 38/38 PASS
+test_evaluator_bundle.py: 6/6 PASS
+test_file_evidence_boundaries.py: 19/19 PASS
+test_git_contract_resume_faults.py: 13/13 PASS
+test_io_contracts.py: 11/11 PASS
+test_local_acceptance.py: 3/3 PASS
+test_orchestrator_integration.py: 8/8 PASS
+test_process_repository.py: 11/11 PASS
+test_provider_process_faults.py: 16/16 PASS
+test_providers_evidence.py: 45/45 PASS
+test_self_test_runner.py: 3/3 PASS
+
+TOTAL: 251/251 PASS
+FAILURES: 0
+ERRORS: 0

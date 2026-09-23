@@ -1,0 +1,35 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T23:10:59.861086+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Gradle task assembleArm64FossDebug completed successfully with exit code 0.",
+        "end_record": 50,
+        "start_record": 50
+      },
+      {
+        "claim": "Source file Screens.kt verified for correct order of Home, Search, ListenTogether, Library without changes required.",
+        "end_record": 51,
+        "start_record": 51
+      },
+      {
+        "claim": "Device verification passed with no fatal logcat entries and preserved settings.",
+        "end_record": 52,
+        "start_record": 52
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "f71d7d8155df5a417f0d6c9e51a913ae722f43cac594c2335c257df29d37723b",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 144,
+    "eval_duration": 64379997000,
+    "load_duration": 492098800,
+    "prompt_eval_count": 1776,
+    "prompt_eval_duration": 240779302000,
+    "total_duration": 305842038600
+  }
+}

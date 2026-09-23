@@ -1,0 +1,9 @@
+{
+  "facts": [
+    {
+      "claim": "The function `forgetAccount` logs multiple debug messages during the logout process.",
+      "end_record": 288,
+      "start_record": 256
+    }
+  ]
+}

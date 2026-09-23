@@ -6,91 +6,45 @@ The reconstruction audit contains **84 materialized/deferred state rows**.
 
 Current organized-history coverage:
 
-- **61** materialized/deferred state rows are now represented directly as browsable state/package/evidence trees.
-- **23** materialized/deferred rows remain not represented as their own browsable tree.
+- **80** rows are represented directly as browsable state/package/evidence trees.
+- **4** rows remain without their own browsable tree.
 
-## Completed materialized imports
+## Closed import groups
 
-### V7 R-series packages
+- V7 R1-R8 exact package sequence — **DONE**
+- R5/R7/R8 accepted snapshot linkage — **DONE**
+- B001/B002/B003 rollback preimages + M_PRE_R5 — **DONE**
+- V4/V5 exact incremental packages S024-S034 — **DONE**
+- V7 backup/candidate snapshots S042-S045 and S053-S056 — **DONE**
 
-The complete exact package sequence **R1 through R8** is now browsable:
+## Remaining four rows
 
-- S069 — R1
-- S070 — R2
-- S071 — R3
-- S072 — R4
-- S073 — R5
-- S074 — R6
-- S075 — R7
-- S076 — R8
-
-Acceptance remains separate from package existence. R5, R7 and R8 also retain their exact accepted installed snapshots.
-
-### Rollback / predecessor evidence
-
-The following exact evidence objects are now browsable:
-
-- B003 — R5 rollback preimages
-- B002 — R7 rollback preimages
-- B001 — R8 rollback preimages
-- M_PRE_R5 — exact manifest-controlled pre-R5 baseline
-
-These are evidence/preimage objects, not additional accepted releases.
-
-## Remaining browsable-content gaps — 23 rows
-
-### V4 / V5 exact partial packages — 11
-
-S024-S034 cover:
-
-- v4.0.2
-- v4.0.5
-- v4.1.0
-- v4.1.1
-- v4.1.3
-- v4.1.4
-- v4.1.5
-- v4.2.0
-- v4.2.1-R2
-- v5.0.0
-- v5.0.1
-
-These are exact package/overlay artifacts. They must not be synthesized into fake complete installed states.
-
-### Early foundation / documentation material — 3
+### Foundation/documentation material — 3
 
 - S039 — Agent-before-v1.5.3
 - S040 — realistic v1.0 replacement package
 - S041 — AI Engineering Workspace Documentation package
 
-### V7 backup/candidate material — 8
+### Deliberately deferred runtime/cache tree — 1
 
-- S042-S045
-- S053-S056
+- S077 — full current WorkspaceV7 runtime/cache tree, marked `DEFERRED_EXPENSIVE`.
 
-These require evidence-grounded status classification before promotion into accepted/candidate/failed views.
+S077 is not a missing managed release. The exact managed R8 release is already preserved; S077 represents the large current runtime/cache filesystem.
 
-### Deliberately deferred current runtime tree — 1
+## Step 7 classification semantics
 
-- S077 — full current WorkspaceV7 runtime/cache tree.
+V4/V5 S024-S034 are exact historically accepted **incremental packages**, not fabricated complete installed states.
 
-The reconstruction audit stopped after observing 10,001 files / 324,845,623 bytes and marked it `DEFERRED_EXPENSIVE`. The exact managed R8 release is already preserved, so this runtime/cache tree must not be mistaken for a missing release.
+V7 S042/S043/S045/S053/S054/S055/S056 are exact backup/candidate snapshots with manifest PASS evidence but unresolved acceptance-to-source linkage.
 
-## Current priority
+V7 S044 is an exact backup of the accepted controlled schema-guarded baseline; its controlled identity matches S068 while unmanaged backup additions remain preserved.
 
-1. Classify/import remaining V4/V5 exact package/overlay artifacts.
-2. Classify remaining V7 backup/candidate states.
-3. Import foundation/documentation material S039-S041 where justified.
-4. Re-run repository-wide reconstruction coverage verification.
-5. Import Factory donor-research journey.
-6. Import Factory Round 1 into the correct post-R8 boundary.
-7. Final repository-wide verification.
+## Next
 
-No source tree may be synthesized by applying an overlay to a guessed parent.
+1. Resolve/import S039-S041 foundation/documentation material.
+2. Perform reconstruction-wide coverage verification and decide whether S077 requires any archival representation beyond its deferred record.
+3. Import Factory donor-research journey.
+4. Import Factory Round 1 at the correct post-R8 boundary.
+5. Final repository-wide verification.
 
-## Completion ledger
-
-- R1-R4 + R6 exact packages: **DONE**
-- R5/R7/R8 exact update packages: **DONE**
-- B001/B002/B003 + M_PRE_R5 rollback/predecessor evidence: **DONE**
-- Materialized gap count progression: **35 → 30 → 27 → 23**
+No source tree may be synthesized from a guessed parent.

@@ -1,0 +1,29 @@
+{
+  "facts": [
+    {
+      "claim": "Current development phase is Phase 7 – Dolby Atmos Validation.",
+      "end_record": 19,
+      "start_record": 19
+    },
+    {
+      "claim": "Embedded local artwork is fixed and runtime-verified.",
+      "end_record": 54,
+      "start_record": 53
+    },
+    {
+      "claim": "No artwork-related crash, ANR, or Coil error in the final verification run.",
+      "end_record": 60,
+      "start_record": 60
+    },
+    {
+      "claim": "Disabling Collector Mode live while the Content settings route is open can trigger a pre-existing `MainActivity.kt:619` null-route crash.",
+      "end_record": 64,
+      "start_record": 63
+    },
+    {
+      "claim": "`App.kt` and `EmbeddedArtworkFetcher.kt` are explicitly authorized ADOPT targets.",
+      "end_record": 78,
+      "start_record": 77
+    }
+  ]
+}

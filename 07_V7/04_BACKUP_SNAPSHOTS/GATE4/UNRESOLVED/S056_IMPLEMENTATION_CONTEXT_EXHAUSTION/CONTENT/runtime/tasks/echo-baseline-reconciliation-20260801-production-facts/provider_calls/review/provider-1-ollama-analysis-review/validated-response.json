@@ -1,0 +1,53 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T11:22:02.304756+00:00",
+  "payload": {
+    "approved": true,
+    "fact_ids": [
+      "8a840ef528d0cef0024b",
+      "8c443888afb660d38d4c",
+      "a9f726a130b9d89642fd",
+      "c27bb736783cba5c5d1b",
+      "270edbfa49f4dcedbf13",
+      "82fac14678daeedc6ef5"
+    ],
+    "findings": [
+      {
+        "description": "Added EmbeddedArtworkFetcher to App.kt to handle embedded artwork fetching.",
+        "fact_id": "8a840ef528d0cef0024b"
+      },
+      {
+        "description": "Removed Log statement from MainActivity.kt as it was not related to the main functionality.",
+        "fact_id": "8c443888afb660d38d4c"
+      },
+      {
+        "description": "Adopted CustomEqualizerAudioProcessor with no changes, ensuring it handles audio processing correctly.",
+        "fact_id": "a9f726a130b9d89642fd"
+      },
+      {
+        "description": "Adopted CustomEqualizerAudioProcessor with no changes, ensuring it handles audio processing correctly.",
+        "fact_id": "c27bb736783cba5c5d1b"
+      },
+      {
+        "description": "Adopted EmbeddedArtworkFetcher to handle embedded artwork fetching from media store URIs.",
+        "fact_id": "270edbfa49f4dcedbf13"
+      },
+      {
+        "description": "Adopted EmbeddedArtworkFetcher to handle embedded artwork fetching from media store URIs.",
+        "fact_id": "82fac14678daeedc6ef5"
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "review",
+  "raw_sha256": "030596d2999450f54a891b01a5d338ed23589d8c58ff2ce76835b5f2ba716a44",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 443,
+    "eval_duration": 217993633000,
+    "load_duration": 31499999400,
+    "prompt_eval_count": 2050,
+    "prompt_eval_duration": 313213507000,
+    "total_duration": 563069294900
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "chunk_index": 16,
+  "chunk_sha256": "d287ed68eb6f7aae059ee33ef73301155b52dab129fdfa2d8a37dadb22beb82a",
+  "file_key": "1563d5b8888f9585",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "The navigation controller is configured with a start destination based on the tab opened from a shortcut or default open tab.",
+      "end_record": 1125,
+      "start_record": 1120
+    },
+    {
+      "claim": "The enter transition for navigation is defined to slide in horizontally and fade in, depending on the route index comparison.",
+      "end_record": 1139,
+      "start_record": 1127
+    },
+    {
+      "claim": "The exit transition for navigation is defined to slide out horizontally and fade out, based on the route index comparison.",
+      "end_record": 1153,
+      "start_record": 1141
+    },
+    {
+      "claim": "The pop enter transition for navigation is defined to slide in horizontally and fade in, conditional on the previous and current route indices.",
+      "end_record": 1167,
+      "start_record": 1155
+    },
+    {
+      "claim": "The pop exit transition for navigation is defined to slide out horizontally and fade out, based on the current and target route indices.",
+      "end_record": 1179,
+      "start_record": 1169
+    }
+  ]
+}

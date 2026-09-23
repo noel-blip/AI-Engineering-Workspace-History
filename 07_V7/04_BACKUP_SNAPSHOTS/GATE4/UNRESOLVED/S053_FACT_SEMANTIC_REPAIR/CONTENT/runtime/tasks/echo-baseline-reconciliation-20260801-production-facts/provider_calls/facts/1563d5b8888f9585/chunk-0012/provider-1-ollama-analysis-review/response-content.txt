@@ -1,0 +1,29 @@
+{
+  "facts": [
+    {
+      "claim": "The TopAppBar title is set to currentTitle with bold style and 24sp font size.",
+      "end_record": 887,
+      "start_record": 883
+    },
+    {
+      "claim": "If showHistoryButton is true, an IconButton for music history navigation is displayed.",
+      "end_record": 898,
+      "start_record": 892
+    },
+    {
+      "claim": "An IconButton for stats navigation is always displayed in the TopAppBar actions.",
+      "end_record": 905,
+      "start_record": 900
+    },
+    {
+      "claim": "If listenTogetherInTopBar is true, an IconButton for listen together navigation is displayed.",
+      "end_record": 912,
+      "start_record": 906
+    },
+    {
+      "claim": "An IconButton for settings or account image is displayed in the TopAppBar actions.",
+      "end_record": 931,
+      "start_record": 914
+    }
+  ]
+}

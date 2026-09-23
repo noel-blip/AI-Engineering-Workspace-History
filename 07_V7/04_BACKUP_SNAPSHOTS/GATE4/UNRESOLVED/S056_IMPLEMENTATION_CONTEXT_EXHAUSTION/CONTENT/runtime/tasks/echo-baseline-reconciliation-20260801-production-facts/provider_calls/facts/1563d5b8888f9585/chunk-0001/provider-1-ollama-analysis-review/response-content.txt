@@ -1,0 +1,14 @@
+{
+  "facts": [
+    {
+      "claim": "The package declaration is for 'iad1tya.echo.music'.",
+      "end_record": 3,
+      "start_record": 3
+    },
+    {
+      "claim": "Imports include various Android and Jetpack Compose libraries.",
+      "end_record": 79,
+      "start_record": 4
+    }
+  ]
+}

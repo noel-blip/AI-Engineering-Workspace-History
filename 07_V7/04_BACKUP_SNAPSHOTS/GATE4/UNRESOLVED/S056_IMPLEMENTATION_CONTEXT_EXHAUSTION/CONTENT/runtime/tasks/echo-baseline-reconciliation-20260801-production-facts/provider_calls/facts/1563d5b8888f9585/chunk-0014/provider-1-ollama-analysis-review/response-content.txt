@@ -1,0 +1,24 @@
+{
+  "facts": [
+    {
+      "claim": "The code calculates slideOffset and hideOffset based on navSlideDistance and playerBottomSheetState.progress.",
+      "end_record": 997,
+      "start_record": 993
+    },
+    {
+      "claim": "A Box is created with a modifier that aligns it to the bottom center, sets its height to navSlideDistance, and offsets it vertically by navOffsetY.",
+      "end_record": 1004,
+      "start_record": 1000
+    },
+    {
+      "claim": "FloatingNavigationToolbar is called with various parameters including items, icons, content descriptions, and click handlers.",
+      "end_record": 1027,
+      "start_record": 1006
+    },
+    {
+      "claim": "Another Box is created to fill the maximum width, align to the bottom center, set its height to bottomInsetDp, and apply a graphicsLayer for alpha blending.",
+      "end_record": 1047,
+      "start_record": 1036
+    }
+  ]
+}

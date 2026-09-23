@@ -1,0 +1,36 @@
+{
+  "chunk_index": 12,
+  "chunk_sha256": "9cecaada06ef30bff707fa4648193c3ce8169f18a532b0e24aae5fb225b833de",
+  "file_key": "1563d5b8888f9585",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "The TopAppBar title is set to currentTitle with bold style and 24sp font size.",
+      "end_record": 887,
+      "start_record": 883
+    },
+    {
+      "claim": "If showHistoryButton is true, an IconButton for music history navigation is displayed.",
+      "end_record": 898,
+      "start_record": 892
+    },
+    {
+      "claim": "An IconButton for stats navigation is always displayed in the TopAppBar actions.",
+      "end_record": 905,
+      "start_record": 900
+    },
+    {
+      "claim": "If listenTogetherInTopBar is true, an IconButton for listen together navigation is displayed.",
+      "end_record": 912,
+      "start_record": 906
+    },
+    {
+      "claim": "An IconButton for settings or account image is displayed in the TopAppBar actions.",
+      "end_record": 931,
+      "start_record": 914
+    }
+  ]
+}

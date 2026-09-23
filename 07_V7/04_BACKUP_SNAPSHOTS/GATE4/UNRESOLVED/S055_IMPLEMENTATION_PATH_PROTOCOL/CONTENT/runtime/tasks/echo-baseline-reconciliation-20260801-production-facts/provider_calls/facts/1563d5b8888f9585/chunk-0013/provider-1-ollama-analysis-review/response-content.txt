@@ -1,0 +1,24 @@
+{
+  "facts": [
+    {
+      "claim": "The topAppBarScrollBehavior is set with specific colors and content colors.",
+      "end_record": 940,
+      "start_record": 936
+    },
+    {
+      "claim": "The modifier for the TopAppBar includes windowInsetsPadding based on showRail condition.",
+      "end_record": 951,
+      "start_record": 943
+    },
+    {
+      "claim": "The bottomBar contains a navigation item click handler that manages navigation and state.",
+      "end_record": 976,
+      "start_record": 957
+    },
+    {
+      "claim": "If showRail is false, the BottomSheetPlayer is displayed with specific conditions.",
+      "end_record": 987,
+      "start_record": 980
+    }
+  ]
+}

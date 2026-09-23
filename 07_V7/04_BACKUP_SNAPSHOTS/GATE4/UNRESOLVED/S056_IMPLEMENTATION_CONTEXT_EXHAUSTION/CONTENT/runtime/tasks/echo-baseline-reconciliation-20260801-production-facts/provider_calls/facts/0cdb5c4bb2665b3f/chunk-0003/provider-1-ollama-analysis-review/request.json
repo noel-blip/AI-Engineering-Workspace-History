@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 240,
+              "minimum": 161,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 240,
+              "minimum": 161,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":240,\"minimum\":161,\"type\":\"integer\"},\"start_record\":{\"maximum\":240,\"minimum\":161,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"0cdb5c4bb2665b3f\", \"relative_path\": \"app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt\", \"chunk_index\": 3, \"first_record\": 161, \"last_record\": 240, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 161, \"line\": 161, \"text\": \"        }\\n\"}, {\"record\": 162, \"line\": 162, \"text\": \"\\n\"}, {\"record\": 163, \"line\": 163, \"text\": \"        \\n\"}, {\"record\": 164, \"line\": 164, \"text\": \"        when (encoding) {\\n\"}, {\"record\": 165, \"line\": 165, \"text\": \"            C.ENCODING_PCM_16BIT -> {\\n\"}, {\"record\": 166, \"line\": 166, \"text\": \"                \\n\"}, {\"record\": 167, \"line\": 167, \"text\": \"                \\n\"}, {\"record\": 168, \"line\": 168, \"text\": \"                processAudioBuffer16Bit(inputBuffer, outputBuffer)\\n\"}, {\"record\": 169, \"line\": 169, \"text\": \"            }\\n\"}, {\"record\": 170, \"line\": 170, \"text\": \"            else -> {\\n\"}, {\"record\": 171, \"line\": 171, \"text\": \"                \\n\"}, {\"record\": 172, \"line\": 172, \"text\": \"                outputBuffer.put(inputBuffer)\\n\"}, {\"record\": 173, \"line\": 173, \"text\": \"            }\\n\"}, {\"record\": 174, \"line\": 174, \"text\": \"        }\\n\"}, {\"record\": 175, \"line\": 175, \"text\": \"\\n\"}, {\"record\": 176, \"line\": 176, \"text\": \"        outputBuffer.flip()\\n\"}, {\"record\": 177, \"line\": 177, \"text\": \"        \\n\"}, {\"record\": 178, \"line\": 178, \"text\": \"    }\\n\"}, {\"record\": 179, \"line\": 179, \"text\": \"\\n\"}, {\"record\": 180, \"line\": 180, \"text\": \"    \\n\"}, {\"record\": 181, \"line\": 181, \"text\": \"    private fun processAudioBuffer16Bit(input: ByteBuffer, output: ByteBuffer) {\\n\"}, {\"record\": 182, \"line\": 182, \"text\": \"        \\n\"}, {\"record\": 183, \"line\": 183, \"text\": \"        \\n\"}, {\"record\": 184, \"line\": 184, \"text\": \"        \\n\"}, {\"record\": 185, \"line\": 185, \"text\": \"\\n\"}, {\"record\": 186, \"line\": 186, \"text\": \"        val sampleCount = input.remaining() / 2 \\n\"}, {\"record\": 187, \"line\": 187, \"text\": \"\\n\"}, {\"record\": 188, \"line\": 188, \"text\": \"        repeat(sampleCount / channelCount) {\\n\"}, {\"record\": 189, \"line\": 189, \"text\": \"            when (channelCount) {\\n\"}, {\"record\": 190, \"line\": 190, \"text\": \"                1 -> {\\n\"}, {\"record\": 191, \"line\": 191, \"text\": \"                    \\n\"}, {\"record\": 192, \"line\": 192, \"text\": \"                    val sample = input.getShort().toDouble() / 32768.0 \\n\"}, {\"record\": 193, \"line\": 193, \"text\": \"                    var processed = sample\\n\"}, {\"record\": 194, \"line\": 194, \"text\": \"\\n\"}, {\"record\": 195, \"line\": 195, \"text\": \"                    \\n\"}, {\"record\": 196, \"line\": 196, \"text\": \"                    for (filter in filters) {\\n\"}, {\"record\": 197, \"line\": 197, \"text\": \"                        processed = filter.processSample(processed)\\n\"}, {\"record\": 198, \"line\": 198, \"text\": \"                    }\\n\"}, {\"record\": 199, \"line\": 199, \"text\": \"\\n\"}, {\"record\": 200, \"line\": 200, \"text\": \"                    \\n\"}, {\"record\": 201, \"line\": 201, \"text\": \"                    processed *= preampGain\\n\"}, {\"record\": 202, \"line\": 202, \"text\": \"\\n\"}, {\"record\": 203, \"line\": 203, \"text\": \"                    \\n\"}, {\"record\": 204, \"line\": 204, \"text\": \"                    val outputSample = (processed * 32768.0).coerceIn(-32768.0, 32767.0).toInt().toShort()\\n\"}, {\"record\": 205, \"line\": 205, \"text\": \"                    output.putShort(outputSample)\\n\"}, {\"record\": 206, \"line\": 206, \"text\": \"                }\\n\"}, {\"record\": 207, \"line\": 207, \"text\": \"                2 -> {\\n\"}, {\"record\": 208, \"line\": 208, \"text\": \"                    \\n\"}, {\"record\": 209, \"line\": 209, \"text\": \"                    val leftSample = input.getShort().toDouble() / 32768.0\\n\"}, {\"record\": 210, \"line\": 210, \"text\": \"                    val rightSample = input.getShort().toDouble() / 32768.0\\n\"}, {\"record\": 211, \"line\": 211, \"text\": \"\\n\"}, {\"record\": 212, \"line\": 212, \"text\": \"                    var processedLeft = leftSample\\n\"}, {\"record\": 213, \"line\": 213, \"text\": \"                    var processedRight = rightSample\\n\"}, {\"record\": 214, \"line\": 214, \"text\": \"\\n\"}, {\"record\": 215, \"line\": 215, \"text\": \"                    \\n\"}, {\"record\": 216, \"line\": 216, \"text\": \"                    for (filter in filters) {\\n\"}, {\"record\": 217, \"line\": 217, \"text\": \"                        val (left, right) = filter.processStereo(processedLeft, processedRight)\\n\"}, {\"record\": 218, \"line\": 218, \"text\": \"                        processedLeft = left\\n\"}, {\"record\": 219, \"line\": 219, \"text\": \"                        processedRight = right\\n\"}, {\"record\": 220, \"line\": 220, \"text\": \"                    }\\n\"}, {\"record\": 221, \"line\": 221, \"text\": \"\\n\"}, {\"record\": 222, \"line\": 222, \"text\": \"                    \\n\"}, {\"record\": 223, \"line\": 223, \"text\": \"                    processedLeft *= preampGain\\n\"}, {\"record\": 224, \"line\": 224, \"text\": \"                    processedRight *= preampGain\\n\"}, {\"record\": 225, \"line\": 225, \"text\": \"\\n\"}, {\"record\": 226, \"line\": 226, \"text\": \"                    \\n\"}, {\"record\": 227, \"line\": 227, \"text\": \"                    val outputLeft = (processedLeft * 32768.0).coerceIn(-32768.0, 32767.0).toInt().toShort()\\n\"}, {\"record\": 228, \"line\": 228, \"text\": \"                    val outputRight = (processedRight * 32768.0).coerceIn(-32768.0, 32767.0).toInt().toShort()\\n\"}, {\"record\": 229, \"line\": 229, \"text\": \"\\n\"}, {\"record\": 230, \"line\": 230, \"text\": \"                    output.putShort(outputLeft)\\n\"}, {\"record\": 231, \"line\": 231, \"text\": \"                    output.putShort(outputRight)\\n\"}, {\"record\": 232, \"line\": 232, \"text\": \"                }\\n\"}, {\"record\": 233, \"line\": 233, \"text\": \"                else -> {\\n\"}, {\"record\": 234, \"line\": 234, \"text\": \"                    \\n\"}, {\"record\": 235, \"line\": 235, \"text\": \"                    repeat(channelCount) {\\n\"}, {\"record\": 236, \"line\": 236, \"text\": \"                        output.putShort(input.getShort())\\n\"}, {\"record\": 237, \"line\": 237, \"text\": \"                    }\\n\"}, {\"record\": 238, \"line\": 238, \"text\": \"                }\\n\"}, {\"record\": 239, \"line\": 239, \"text\": \"            }\\n\"}, {\"record\": 240, \"line\": 240, \"text\": \"        }\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

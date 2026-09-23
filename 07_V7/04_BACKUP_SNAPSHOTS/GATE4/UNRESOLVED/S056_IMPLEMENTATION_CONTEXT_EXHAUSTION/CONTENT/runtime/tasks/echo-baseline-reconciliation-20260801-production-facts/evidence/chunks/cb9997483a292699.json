@@ -1,0 +1,1800 @@
+{
+  "chunks": [
+    {
+      "byte_count": 2535,
+      "chunk_index": 1,
+      "file_key": "cb9997483a292699",
+      "first_record": 1,
+      "last_record": 80,
+      "records": [
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 1,
+          "record_number": 1,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 2,
+          "record_number": 2,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "d93b362ed615a26e13f8d34c999f2447295c5bf52b17c5c85b26c829d92386af",
+          "line_number": 3,
+          "record_number": 3,
+          "text": "package iad1tya.echo.music\n"
+        },
+        {
+          "exact_sha256": "9c1eef62256aa6af277607e3811dd2619ade9fc6002291830ab0be6a6c7f7fdd",
+          "line_number": 4,
+          "record_number": 4,
+          "text": "import iad1tya.echo.music.R\n"
+        },
+        {
+          "exact_sha256": "87d200d1f00a711e81b00e776c3621d39af73e3493b94383ec23e651d91f8f54",
+          "line_number": 5,
+          "record_number": 5,
+          "text": "import iad1tya.echo.music.BuildConfig\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 6,
+          "record_number": 6,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "d758251cef3fdd3fff7c5cc6aca76e656eca60b9416e01c201b055334e3c9647",
+          "line_number": 7,
+          "record_number": 7,
+          "text": "import android.app.Application\n"
+        },
+        {
+          "exact_sha256": "ad382dea98b026727ba536b1b407eaf901c4e5f833df81e498f515258ca7ee63",
+          "line_number": 8,
+          "record_number": 8,
+          "text": "import android.app.NotificationChannel\n"
+        },
+        {
+          "exact_sha256": "8ef559647bb149f27a69d66ddb705b568172632dfff074d8d2946bdad72ec6e7",
+          "line_number": 9,
+          "record_number": 9,
+          "text": "import android.app.NotificationManager\n"
+        },
+        {
+          "exact_sha256": "19d29b7290d862dcd68e1410a7707deaee0944387fb575720d87a8323fc2c865",
+          "line_number": 10,
+          "record_number": 10,
+          "text": "import android.content.Context\n"
+        },
+        {
+          "exact_sha256": "f89c2df326c2e91b4a8d34f5d680b122ebceb15e3fd8f4a7a242f73cd3890849",
+          "line_number": 11,
+          "record_number": 11,
+          "text": "import android.os.Build\n"
+        },
+        {
+          "exact_sha256": "32a174e0d327a30b5ff3a844b08aac04f6777a6352d8a756d63197b424341833",
+          "line_number": 12,
+          "record_number": 12,
+          "text": "import android.widget.Toast\n"
+        },
+        {
+          "exact_sha256": "2e349abbfbab67e830e498ba8303615e2bd109b7d31ca7cfd73411375538e84b",
+          "line_number": 13,
+          "record_number": 13,
+          "text": "import androidx.datastore.preferences.core.edit\n"
+        },
+        {
+          "exact_sha256": "a862ee20514083ae22cd17866c9117b4c64181094ca6807e32429e93cf611222",
+          "line_number": 14,
+          "record_number": 14,
+          "text": "import coil3.ImageLoader\n"
+        },
+        {
+          "exact_sha256": "01fb22a978188b73c6ddd14a403fabc6f75081d8f6ec581856aeb566a9ae9aa9",
+          "line_number": 15,
+          "record_number": 15,
+          "text": "import coil3.PlatformContext\n"
+        },
+        {
+          "exact_sha256": "fbe2a8fbf79e27eee65f6cbee141bb81e2f9f97d31f5c71492124e65cfcbd315",
+          "line_number": 16,
+          "record_number": 16,
+          "text": "import coil3.SingletonImageLoader\n"
+        },
+        {
+          "exact_sha256": "bcb4fc084520bd454a5d52aba87b9217fa8e7abde94b501b5f536122eb834b6b",
+          "line_number": 17,
+          "record_number": 17,
+          "text": "import coil3.video.MediaDataSourceFetcher\n"
+        },
+        {
+          "exact_sha256": "9264a723c01873fe19cef3725e2997680a1602c0fce1ade8c2fe453a9dd06444",
+          "line_number": 18,
+          "record_number": 18,
+          "text": "import coil3.disk.DiskCache\n"
+        },
+        {
+          "exact_sha256": "e2a668bbf1060fcc2591beae2fdcb63e36c511d1f3c7d3fbe665bdbac01d4747",
+          "line_number": 19,
+          "record_number": 19,
+          "text": "import coil3.disk.directory\n"
+        },
+        {
+          "exact_sha256": "17c003d7e24808be79e017bbb350cc86760efd22e7bc4aacaba18d23d2127e9f",
+          "line_number": 20,
+          "record_number": 20,
+          "text": "import coil3.memory.MemoryCache\n"
+        },
+        {
+          "exact_sha256": "c68cbf035bf45866b75b243a2bfa228862821ac3a85f48cd99963327f0f58953",
+          "line_number": 21,
+          "record_number": 21,
+          "text": "import coil3.request.CachePolicy\n"
+        },
+        {
+          "exact_sha256": "eb52039296810a59c84438704487d8e83fbaa15c04fe36e7d99a8b269df0c7e6",
+          "line_number": 22,
+          "record_number": 22,
+          "text": "import coil3.request.allowHardware\n"
+        },
+        {
+          "exact_sha256": "ceca99995a6164ba9e2f90939c9e9b1c8531eeb8272bd4558c137d1c89844a8e",
+          "line_number": 23,
+          "record_number": 23,
+          "text": "import coil3.request.crossfade\n"
+        },
+        {
+          "exact_sha256": "947318a42e3a7dbbdc75e43d47725950987fbdce08cff883b434190aa1b3e6e4",
+          "line_number": 24,
+          "record_number": 24,
+          "text": "import com.music.innertube.YouTube\n"
+        },
+        {
+          "exact_sha256": "0cbdfae35d526420746437435aa236370800123a95d7cc8ea3a6ec6c57112eb2",
+          "line_number": 25,
+          "record_number": 25,
+          "text": "import com.music.innertube.models.IpVersion\n"
+        },
+        {
+          "exact_sha256": "c43f82419718dbc979cb5b34cf8ab93e5984a607887af35bd71a4c7a9138f3fa",
+          "line_number": 26,
+          "record_number": 26,
+          "text": "import com.music.innertube.models.YouTubeLocale\n"
+        },
+        {
+          "exact_sha256": "e169181716c8b800d89c5a163addea52acbebba070ba9e0180b02590153b1658",
+          "line_number": 27,
+          "record_number": 27,
+          "text": "import com.music.kugou.KuGou\n"
+        },
+        {
+          "exact_sha256": "ea5bcf9a9a4b34b5d0356b01646f8b41362390fd887828d5edef66ee6f7b97c5",
+          "line_number": 28,
+          "record_number": 28,
+          "text": "import iad1tya.echo.music.constants.*\n"
+        },
+        {
+          "exact_sha256": "1b9cd7e0a810f46ad5c48f385d4a11a692231cc123fd6e5cbec1803456338582",
+          "line_number": 29,
+          "record_number": 29,
+          "text": "import iad1tya.echo.music.di.ApplicationScope\n"
+        },
+        {
+          "exact_sha256": "994b1424530b3419843386ddd6d836aea5a805b6170aca4f2cf122e9d8c79128",
+          "line_number": 30,
+          "record_number": 30,
+          "text": "import iad1tya.echo.music.extensions.toEnum\n"
+        },
+        {
+          "exact_sha256": "34e06800249e894e69c05d095ab2fb8e6c62d995322c23cb858ae9a016e2cbc4",
+          "line_number": 31,
+          "record_number": 31,
+          "text": "import iad1tya.echo.music.extensions.toInetSocketAddress\n"
+        },
+        {
+          "exact_sha256": "c19535e68d4b1fb87f4abf4f07df755acd46178f85ac8669390ea51aeff3ff41",
+          "line_number": 32,
+          "record_number": 32,
+          "text": "import iad1tya.echo.music.utils.CrashHandler\n"
+        },
+        {
+          "exact_sha256": "4ae5615243fc851586ab5724f0446b36f7c345246c31d6a8d11bd58e9fee8639",
+          "line_number": 33,
+          "record_number": 33,
+          "text": "import iad1tya.echo.music.utils.EmbeddedArtworkFetcher\n"
+        },
+        {
+          "exact_sha256": "e054555b55b044ef1303a6b86eae499f4ae51f711b1d56af0c90680433f907c0",
+          "line_number": 34,
+          "record_number": 34,
+          "text": "import iad1tya.echo.music.utils.cipher.CipherDeobfuscator\n"
+        },
+        {
+          "exact_sha256": "9279b8d0083dd635a15eac002dfa238ba66b450a6c74372bc09050bf68c3e04e",
+          "line_number": 35,
+          "record_number": 35,
+          "text": "import iad1tya.echo.music.utils.dataStore\n"
+        },
+        {
+          "exact_sha256": "f655c3b1451c0552e304c03303739b5695833f2bac7c16e5f6c27698ba1b26f0",
+          "line_number": 36,
+          "record_number": 36,
+          "text": "import iad1tya.echo.music.utils.reportException\n"
+        },
+        {
+          "exact_sha256": "0da8d6c67b45be9b7209fc7787c163c6a6e1739ac639fdcfed60b85c561acbc2",
+          "line_number": 37,
+          "record_number": 37,
+          "text": "import dagger.hilt.android.HiltAndroidApp\n"
+        },
+        {
+          "exact_sha256": "937c1716b809fd765c30a172768903b5fa7ff179be039c117ec55b44be1e8755",
+          "line_number": 38,
+          "record_number": 38,
+          "text": "import kotlinx.coroutines.CoroutineScope\n"
+        },
+        {
+          "exact_sha256": "957059ba78091cb9c4c843a4aac651e1eabcc15a306a859828b34a7e44f4658b",
+          "line_number": 39,
+          "record_number": 39,
+          "text": "import kotlinx.coroutines.Dispatchers\n"
+        },
+        {
+          "exact_sha256": "2a680b817dda3fdf135228fe9d37b7ffc2e40c3ffce4290548756b07bf11137d",
+          "line_number": 40,
+          "record_number": 40,
+          "text": "import kotlinx.coroutines.flow.distinctUntilChanged\n"
+        },
+        {
+          "exact_sha256": "0fbb7a3d7cf2c1bdcf31223d672b76bb54a057a68185da5a2da3a34cfafe8049",
+          "line_number": 41,
+          "record_number": 41,
+          "text": "import kotlinx.coroutines.flow.first\n"
+        },
+        {
+          "exact_sha256": "9d1f24221cfdbb8be64eb016b7fa512b0adc663dbc0c5c75afaa6025d1372bee",
+          "line_number": 42,
+          "record_number": 42,
+          "text": "import kotlinx.coroutines.flow.map\n"
+        },
+        {
+          "exact_sha256": "1b616d288a870fbc6b8e142e3e9ae336648ff6cec3523709922fe0f22c33147a",
+          "line_number": 43,
+          "record_number": 43,
+          "text": "import kotlinx.coroutines.launch\n"
+        },
+        {
+          "exact_sha256": "e55ef99c98a093c94b129028bebc0be91297524a44c185f3835509ea46e4333c",
+          "line_number": 44,
+          "record_number": 44,
+          "text": "import kotlinx.coroutines.runBlocking\n"
+        },
+        {
+          "exact_sha256": "e826c732fbc3d74818ace88a9f950e38e9e107bb2695fae627c99dc533f1c97d",
+          "line_number": 45,
+          "record_number": 45,
+          "text": "import kotlinx.coroutines.withContext\n"
+        },
+        {
+          "exact_sha256": "9f0c6a13289f7a79b71796bed2da7ff8addc4e6a85afa595f2867c697e46a0eb",
+          "line_number": 46,
+          "record_number": 46,
+          "text": "import okhttp3.Credentials\n"
+        },
+        {
+          "exact_sha256": "0885235bf0faf70d266e023d4b5a7e73f16a41cb2a30853d64b9bf466d971229",
+          "line_number": 47,
+          "record_number": 47,
+          "text": "import timber.log.Timber\n"
+        },
+        {
+          "exact_sha256": "5681715bc69c321ffd16c23f9ab29bcba5e9fff566106e41b8c0d4d1d5169bc6",
+          "line_number": 48,
+          "record_number": 48,
+          "text": "import java.net.Authenticator\n"
+        },
+        {
+          "exact_sha256": "d4b9355f73f813e6c9a2c2bb6ea3c7f968cc40b25b2b492f358d0613e916e5f0",
+          "line_number": 49,
+          "record_number": 49,
+          "text": "import java.net.PasswordAuthentication\n"
+        },
+        {
+          "exact_sha256": "28c2e8c878515257e13d4b0195beb4610af4424272790b7271afee391eebac21",
+          "line_number": 50,
+          "record_number": 50,
+          "text": "import java.net.Proxy\n"
+        },
+        {
+          "exact_sha256": "66628cf9f99c026c755e614e337cab6ae87d9292d542b002af3f3e0b404fa645",
+          "line_number": 51,
+          "record_number": 51,
+          "text": "import java.util.Locale\n"
+        },
+        {
+          "exact_sha256": "374625c6657012b528a442edb544feb7b276d262e914872bc253f589c5995cbc",
+          "line_number": 52,
+          "record_number": 52,
+          "text": "import javax.inject.Inject\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 53,
+          "record_number": 53,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "0e6869a9adf5699007b2317aaa6236e6624ee0b29f44a93d498428db957e1a4b",
+          "line_number": 54,
+          "record_number": 54,
+          "text": "@HiltAndroidApp\n"
+        },
+        {
+          "exact_sha256": "a01576d4a40656f3d68e7675456cda64f9f31275174a911fc93b5fd69c678094",
+          "line_number": 55,
+          "record_number": 55,
+          "text": "class App : Application(), SingletonImageLoader.Factory {\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 56,
+          "record_number": 56,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "91418d27ebe853ced79a2b6a4381290164fc8b75c58c764c8abc76e4e6050875",
+          "line_number": 57,
+          "record_number": 57,
+          "text": "    @Inject\n"
+        },
+        {
+          "exact_sha256": "6b4b569b1ba6944c6f481e83cc41b59a5ed4c631fa3ec8abe841982327e2adbb",
+          "line_number": 58,
+          "record_number": 58,
+          "text": "    @ApplicationScope\n"
+        },
+        {
+          "exact_sha256": "d3bcdc7152c94e9f315e62d81c104578f630ca3e3435d4c778aad947f672c8b8",
+          "line_number": 59,
+          "record_number": 59,
+          "text": "    lateinit var applicationScope: CoroutineScope\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 60,
+          "record_number": 60,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f673497154c052dfb1a4404b7ffde49ee3d14d01e35a45084ab373bc7636ee80",
+          "line_number": 61,
+          "record_number": 61,
+          "text": "    override fun onCreate() {\n"
+        },
+        {
+          "exact_sha256": "335d06274638d5dec029cb5624cbe8dc934f5c665cd78383c69ff8a14d3c6f4f",
+          "line_number": 62,
+          "record_number": 62,
+          "text": "        super.onCreate()\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 63,
+          "record_number": 63,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "a4131976c5e66859eface41f58c9eab2014e5ded73ca59ff3a7d688650de129c",
+          "line_number": 64,
+          "record_number": 64,
+          "text": "        com.music.jiosaavn.DeviceRouter.init(this)\n"
+        },
+        {
+          "exact_sha256": "b03b5dcab37936ab4faa8d826991387d1f4cba30c965ddcc42453a292bc6afbb",
+          "line_number": 65,
+          "record_number": 65,
+          "text": "        timber.log.Timber.d(\"Device ID: ${com.music.jiosaavn.DeviceRouter.getDeviceId()} | Assigned JioSaavn Server: ${com.music.jiosaavn.DeviceRouter.getCurrentServer()}\")\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 66,
+          "record_number": 66,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "df1a8b7eeba9fa9430b77e7683a2669d6462ba2b265f536e75d201025022c609",
+          "line_number": 67,
+          "record_number": 67,
+          "text": "        // Removed destructive database deletion to preserve user data\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 68,
+          "record_number": 68,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 69,
+          "record_number": 69,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "338082c4e5ab79f18390b8a28309e27fb1c8b496b153cb9bcc1ed3323d424634",
+          "line_number": 70,
+          "record_number": 70,
+          "text": "        CrashHandler.install(this)\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 71,
+          "record_number": 71,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 72,
+          "record_number": 72,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "48e982ecc5de963e765d76ed8d488573dc8241c7a005e00e082b85b766d92619",
+          "line_number": 73,
+          "record_number": 73,
+          "text": "        CipherDeobfuscator.initialize(this)\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 74,
+          "record_number": 74,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "243c39e508c4e6090804e0ba21fd3fc0aca81dc65ce0a3069ef29369727ceb09",
+          "line_number": 75,
+          "record_number": 75,
+          "text": "        if (BuildConfig.DEBUG) {\n"
+        },
+        {
+          "exact_sha256": "7d883a4cec48d20ed79bee937c7d292d6b8ea24b2c9ccdc0d56e6ddee60812fa",
+          "line_number": 76,
+          "record_number": 76,
+          "text": "            Timber.plant(Timber.DebugTree())\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 77,
+          "record_number": 77,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 78,
+          "record_number": 78,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9431ee0bca2250b77634725a843e7cfcd088154f19350f1c79ae3de065a4050b",
+          "line_number": 79,
+          "record_number": 79,
+          "text": "        \n"
+        },
+        {
+          "exact_sha256": "5bcb63682e50416afe49a0c2517f5eabef9fc4e6c88fcb8090be48339606139c",
+          "line_number": 80,
+          "record_number": 80,
+          "text": "        applicationScope.launch {\n"
+        }
+      ],
+      "relative_path": "app/src/main/kotlin/com/music/echo/App.kt"
+    },
+    {
+      "byte_count": 3232,
+      "chunk_index": 2,
+      "file_key": "cb9997483a292699",
+      "first_record": 81,
+      "last_record": 160,
+      "records": [
+        {
+          "exact_sha256": "d7225abc08f43acc4e6ea1e9962b17a24e4f69e45849909304e855dd145d2353",
+          "line_number": 81,
+          "record_number": 81,
+          "text": "            initializeSettings()\n"
+        },
+        {
+          "exact_sha256": "ed7a68df3f881beea197fa6d847d8cb3f444b3a1e73246445aaa8b61f1ae1fcd",
+          "line_number": 82,
+          "record_number": 82,
+          "text": "            observeSettingsChanges()\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 83,
+          "record_number": 83,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 84,
+          "record_number": 84,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 85,
+          "record_number": 85,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "7426c55209461194be2ad102b5fd78a6e68b45c256f82a5ba4abbd03b2c6df96",
+          "line_number": 86,
+          "record_number": 86,
+          "text": "    private suspend fun initializeSettings() {\n"
+        },
+        {
+          "exact_sha256": "3dd22a16d7c047e55c90059d5b283cb2cd3a58a224556521b7d7c8b5866da121",
+          "line_number": 87,
+          "record_number": 87,
+          "text": "        val settings = dataStore.data.first()\n"
+        },
+        {
+          "exact_sha256": "ea5e783329fd042225bc9353c0e88acaadc3231d4b0904506f531daa0337ffe7",
+          "line_number": 88,
+          "record_number": 88,
+          "text": "        val locale = Locale.getDefault()\n"
+        },
+        {
+          "exact_sha256": "b1035b32dd0944b317ce8278994be64ea3971478701cc8608a865f0698828887",
+          "line_number": 89,
+          "record_number": 89,
+          "text": "        val languageTag = locale.language\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 90,
+          "record_number": 90,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "277b456b23127fb77ca7f221ccece241df19e8951b961367447520c245fad883",
+          "line_number": 91,
+          "record_number": 91,
+          "text": "        YouTube.locale = YouTubeLocale(\n"
+        },
+        {
+          "exact_sha256": "7d7fa0688f9617aa44dc38c0f79fc4bd95b91c5720349a5d4f05187c1b80bd60",
+          "line_number": 92,
+          "record_number": 92,
+          "text": "            gl = settings[ContentCountryKey]?.takeIf { it != SYSTEM_DEFAULT }\n"
+        },
+        {
+          "exact_sha256": "d94fe26705488588a71489f12b0551814a6a608f5e0056b1fed9b97563929404",
+          "line_number": 93,
+          "record_number": 93,
+          "text": "                ?: locale.country.takeIf { it in CountryCodeToName }\n"
+        },
+        {
+          "exact_sha256": "897298091d3f9d6e48a7605fad8ab16b2af51a38936e6d29dd5b700addd6553d",
+          "line_number": 94,
+          "record_number": 94,
+          "text": "                ?: \"US\",\n"
+        },
+        {
+          "exact_sha256": "d03096043003bf47349e2ad9817f277113ee3044fa0b861f1c82ed51572b611a",
+          "line_number": 95,
+          "record_number": 95,
+          "text": "            hl = settings[ContentLanguageKey]?.takeIf { it != SYSTEM_DEFAULT }\n"
+        },
+        {
+          "exact_sha256": "2a82197af131937c8a4ef032e4701b8df5af6ffda356f8362331799801b8a81f",
+          "line_number": 96,
+          "record_number": 96,
+          "text": "                ?: locale.language.takeIf { it in LanguageCodeToName }\n"
+        },
+        {
+          "exact_sha256": "f9f83d21eac567ef179e7bf1de7fb96caa4590757933e3fb8f6176837699b4e5",
+          "line_number": 97,
+          "record_number": 97,
+          "text": "                ?: languageTag.takeIf { it in LanguageCodeToName }\n"
+        },
+        {
+          "exact_sha256": "bd8a3f31538d843c8fa7a49a9510d0dcb22bf0c232ff66d7c7248272bc03cb6b",
+          "line_number": 98,
+          "record_number": 98,
+          "text": "                ?: \"en\"\n"
+        },
+        {
+          "exact_sha256": "5909a53a618d028e1d3000c0a7abceecbe5fb37f4e511efe46643fad6e66872f",
+          "line_number": 99,
+          "record_number": 99,
+          "text": "        )\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 100,
+          "record_number": 100,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "d43547b23acd3bbbeb2c5d48faeb12801c2a1d5206885bd7e7341180dc2d401f",
+          "line_number": 101,
+          "record_number": 101,
+          "text": "        if (languageTag == \"zh-TW\") {\n"
+        },
+        {
+          "exact_sha256": "06e8db9525a1b8b0e373bd0c009b7bd98b8418dc069e944f03c3ae8d566ccc3b",
+          "line_number": 102,
+          "record_number": 102,
+          "text": "            KuGou.useTraditionalChinese = true\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 103,
+          "record_number": 103,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 104,
+          "record_number": 104,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "c68d85d6dd9007cacc28817025bfa8ba3a9b2b713e6f553cdfbafbb3bd235e78",
+          "line_number": 105,
+          "record_number": 105,
+          "text": "        if (settings[ProxyEnabledKey] == true) {\n"
+        },
+        {
+          "exact_sha256": "285adf2b809d17f6af1c1daf0f0d04385f8c160c65c8ed29361f4c018ba9effe",
+          "line_number": 106,
+          "record_number": 106,
+          "text": "            val username = settings[ProxyUsernameKey].orEmpty()\n"
+        },
+        {
+          "exact_sha256": "ebf2c5f2b4f4fd9018dfd05cf366568b8f5c434f5df3bb8c75cbe3174ead0fdb",
+          "line_number": 107,
+          "record_number": 107,
+          "text": "            val password = settings[ProxyPasswordKey].orEmpty()\n"
+        },
+        {
+          "exact_sha256": "41863ac3dcd61e647bd385e48860c4b094fd577b106747a55afc74ebaf9498c7",
+          "line_number": 108,
+          "record_number": 108,
+          "text": "            val type = settings[ProxyTypeKey].toEnum(defaultValue = Proxy.Type.HTTP)\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 109,
+          "record_number": 109,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "276c10beb3fb8c1dbf258a18769d4872232c07af861787c6aec02abbb11f17ed",
+          "line_number": 110,
+          "record_number": 110,
+          "text": "            if (username.isNotEmpty() || password.isNotEmpty()) {\n"
+        },
+        {
+          "exact_sha256": "798f19d200c9e4774bf7d2b42c7f7895b397b191dc06233f3cc6e35ac58068d0",
+          "line_number": 111,
+          "record_number": 111,
+          "text": "                if (type == Proxy.Type.HTTP) {\n"
+        },
+        {
+          "exact_sha256": "e0e2c60c21c997a12a64c74e2883ebebb6f20239e34a574ad556839d869b7545",
+          "line_number": 112,
+          "record_number": 112,
+          "text": "                    YouTube.proxyAuth = Credentials.basic(username, password)\n"
+        },
+        {
+          "exact_sha256": "87ac4905e6d0c8a25d51a968ccb5fde1df9f8dd7859ecfd7e51de2665594f194",
+          "line_number": 113,
+          "record_number": 113,
+          "text": "                } else {\n"
+        },
+        {
+          "exact_sha256": "bcbda2787fcefae281067eb5ea762456e74098b0c37357bff82b7478403c16df",
+          "line_number": 114,
+          "record_number": 114,
+          "text": "                    Authenticator.setDefault(object : Authenticator() {\n"
+        },
+        {
+          "exact_sha256": "5b58485842866a10c37e5e2148c28c24710c5bba76c44fba990b2c15db071661",
+          "line_number": 115,
+          "record_number": 115,
+          "text": "                        override fun getPasswordAuthentication(): PasswordAuthentication =\n"
+        },
+        {
+          "exact_sha256": "1ac1af637c1f8620c199b3dbf32ce18ccdc468cedca459328c1287a81100fd35",
+          "line_number": 116,
+          "record_number": 116,
+          "text": "                            PasswordAuthentication(username, password.toCharArray())\n"
+        },
+        {
+          "exact_sha256": "bb3a219ae412e620728114dd8ee828d5bfde0f85b22ca77531495d7282295ca6",
+          "line_number": 117,
+          "record_number": 117,
+          "text": "                    })\n"
+        },
+        {
+          "exact_sha256": "0c6479cc230440fd41e8224218679698559d2893bd67b4380afab811b38a55aa",
+          "line_number": 118,
+          "record_number": 118,
+          "text": "                }\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 119,
+          "record_number": 119,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "312537bd392d017931de9d524ab4d1d5b78a75ae68c0d9e94d586406f8c58600",
+          "line_number": 120,
+          "record_number": 120,
+          "text": "            try {\n"
+        },
+        {
+          "exact_sha256": "c624ba69fe8ebfd269eab5789f46ce8bcf3266d1ef7738ec41d9feee0e350723",
+          "line_number": 121,
+          "record_number": 121,
+          "text": "                settings[ProxyUrlKey]?.let {\n"
+        },
+        {
+          "exact_sha256": "0fee592f50daa4d9c1242b62cebc49c865485c32a5c04d76eba50d16f29f7267",
+          "line_number": 122,
+          "record_number": 122,
+          "text": "                    YouTube.proxy = Proxy(type, it.toInetSocketAddress())\n"
+        },
+        {
+          "exact_sha256": "0c6479cc230440fd41e8224218679698559d2893bd67b4380afab811b38a55aa",
+          "line_number": 123,
+          "record_number": 123,
+          "text": "                }\n"
+        },
+        {
+          "exact_sha256": "753528d153081a90dc41148eba547e8353ea0531d14bd60ace4665650669a9b8",
+          "line_number": 124,
+          "record_number": 124,
+          "text": "            } catch (e: Exception) {\n"
+        },
+        {
+          "exact_sha256": "86a97de861b52fb2450b7eb5ce0d00eb93132cfb4141a25b217e6d72c896c2a6",
+          "line_number": 125,
+          "record_number": 125,
+          "text": "                withContext(Dispatchers.Main) {\n"
+        },
+        {
+          "exact_sha256": "351062928a7e8ce2bee4e3df5b30335f318336cbb12d338cc4b4b818bebd6395",
+          "line_number": 126,
+          "record_number": 126,
+          "text": "                    Toast.makeText(this@App, getString(R.string.failed_to_parse_proxy), Toast.LENGTH_SHORT).show()\n"
+        },
+        {
+          "exact_sha256": "0c6479cc230440fd41e8224218679698559d2893bd67b4380afab811b38a55aa",
+          "line_number": 127,
+          "record_number": 127,
+          "text": "                }\n"
+        },
+        {
+          "exact_sha256": "7f9d98a73d25d36580dda958f5bdbb16fbdc63d547044e93ffcc1bf4299874f1",
+          "line_number": 128,
+          "record_number": 128,
+          "text": "                reportException(e)\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 129,
+          "record_number": 129,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 130,
+          "record_number": 130,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 131,
+          "record_number": 131,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "c576858921e2c162965b238d2977153f7b1c1b9194c88477bf64007c012ebb57",
+          "line_number": 132,
+          "record_number": 132,
+          "text": "        YouTube.useLoginForBrowse = settings[UseLoginForBrowse] ?: true\n"
+        },
+        {
+          "exact_sha256": "f195c598594579eb07f975e30a6c7ae5e53bbd77c7d52e498533b76aaaa90032",
+          "line_number": 133,
+          "record_number": 133,
+          "text": "        YouTube.ipVersion = settings[IpVersionKey]?.toEnum(defaultValue = IpVersion.AUTO) ?: IpVersion.AUTO\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 134,
+          "record_number": 134,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "70a34095085a4151237b13c44c445dcda259040b71dafbf0c146f0a524d5e830",
+          "line_number": 135,
+          "record_number": 135,
+          "text": "        val channel = NotificationChannel(\n"
+        },
+        {
+          "exact_sha256": "2c37f23ae1ac65ae45cd208b28f2766dfc68da8f73a4b534a0eda8babed146f3",
+          "line_number": 136,
+          "record_number": 136,
+          "text": "            \"updates\",\n"
+        },
+        {
+          "exact_sha256": "7b7248ff00d58b03418e6dc62adf2618c8ad0df775fc46e02f46c3f656126089",
+          "line_number": 137,
+          "record_number": 137,
+          "text": "            getString(R.string.update_channel_name),\n"
+        },
+        {
+          "exact_sha256": "088cdcc73029b6831f720842bdb82d2b0662bb2395366fe07ca30d6feb8e9f42",
+          "line_number": 138,
+          "record_number": 138,
+          "text": "            NotificationManager.IMPORTANCE_DEFAULT\n"
+        },
+        {
+          "exact_sha256": "ea126852e23829599164fd5276a6e4466c4268363c6905e36e00d91e201bce3d",
+          "line_number": 139,
+          "record_number": 139,
+          "text": "        ).apply {\n"
+        },
+        {
+          "exact_sha256": "7605229bf479a28ef0cba805e1b4f9a8c9a263fb42d88e939f2734ba6f65fec5",
+          "line_number": 140,
+          "record_number": 140,
+          "text": "            description = getString(R.string.update_channel_desc)\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 141,
+          "record_number": 141,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "508e04df0687ef87156f36cecd9d43cd0af08ba3ca34146f1ca8c3d9060c2ba3",
+          "line_number": 142,
+          "record_number": 142,
+          "text": "        val nm = getSystemService(NotificationManager::class.java)\n"
+        },
+        {
+          "exact_sha256": "32a3a06d0e0b6f09da25f980020a2bf611087f28f41934b429a915c7bcdda4e2",
+          "line_number": 143,
+          "record_number": 143,
+          "text": "        nm.createNotificationChannel(channel)\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 144,
+          "record_number": 144,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 145,
+          "record_number": 145,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "8221756b9a1be1d831bd8f6a72ba6c3aa60034a79d19d2c187372eb2d4640599",
+          "line_number": 146,
+          "record_number": 146,
+          "text": "    private fun observeSettingsChanges() {\n"
+        },
+        {
+          "exact_sha256": "22bb607a5f3c19c066390729009470d24a429303e64fd1207a346aadcdcf8dbf",
+          "line_number": 147,
+          "record_number": 147,
+          "text": "        applicationScope.launch(Dispatchers.IO) {\n"
+        },
+        {
+          "exact_sha256": "94e66ee59c5fd16bb03ba5bbd87f943ccb8c83f2a100f59f5664d164d9ec03fe",
+          "line_number": 148,
+          "record_number": 148,
+          "text": "            dataStore.data\n"
+        },
+        {
+          "exact_sha256": "fa87ac20c1cf85f25ffaef8022f03599e6d43c05f60fb8052845beb551ce1e9f",
+          "line_number": 149,
+          "record_number": 149,
+          "text": "                .map { it[VisitorDataKey] }\n"
+        },
+        {
+          "exact_sha256": "f0915d0749933d58f9befc63ebde7f262f2e0ed1ce206cea6c952844ef5c61fd",
+          "line_number": 150,
+          "record_number": 150,
+          "text": "                .distinctUntilChanged()\n"
+        },
+        {
+          "exact_sha256": "ea785474a286c456565607f7e971f112d588e19fa6d84c1db491d3f1f562792e",
+          "line_number": 151,
+          "record_number": 151,
+          "text": "                .collect { visitorData ->\n"
+        },
+        {
+          "exact_sha256": "6a40479891a83a33e7230f89650400fd81f28081e0bab5818f8fe4a3507b2f8b",
+          "line_number": 152,
+          "record_number": 152,
+          "text": "                    YouTube.visitorData = visitorData?.takeIf { it != \"null\" }\n"
+        },
+        {
+          "exact_sha256": "c964ba7259a62d84f8b487c96d8e71b1593febe9aec101370e7a175ef538ebb2",
+          "line_number": 153,
+          "record_number": 153,
+          "text": "                        ?: YouTube.visitorData().getOrNull()?.also { newVisitorData ->\n"
+        },
+        {
+          "exact_sha256": "b3eb2f8e1e56435747a454dbdff5518d63ff3a2f8cd96887e1bfdd063cec3ec5",
+          "line_number": 154,
+          "record_number": 154,
+          "text": "                            dataStore.edit { settings ->\n"
+        },
+        {
+          "exact_sha256": "a26531ee5d14acd9625ea4be50e2cafa75e28092c2c2b5462c0342a6d15524ff",
+          "line_number": 155,
+          "record_number": 155,
+          "text": "                                settings[VisitorDataKey] = newVisitorData\n"
+        },
+        {
+          "exact_sha256": "e7b4e1f1cac9bfd6fd0b350864f65b79e71fd93f0ea21e091d47d63a1890e560",
+          "line_number": 156,
+          "record_number": 156,
+          "text": "                            }\n"
+        },
+        {
+          "exact_sha256": "57a5ffa3e095df05b6b3333871aba1c1b3e25ab3dbf1d492f154c2cc2b122f57",
+          "line_number": 157,
+          "record_number": 157,
+          "text": "                        }\n"
+        },
+        {
+          "exact_sha256": "0c6479cc230440fd41e8224218679698559d2893bd67b4380afab811b38a55aa",
+          "line_number": 158,
+          "record_number": 158,
+          "text": "                }\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 159,
+          "record_number": 159,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 160,
+          "record_number": 160,
+          "text": "\n"
+        }
+      ],
+      "relative_path": "app/src/main/kotlin/com/music/echo/App.kt"
+    },
+    {
+      "byte_count": 3306,
+      "chunk_index": 3,
+      "file_key": "cb9997483a292699",
+      "first_record": 161,
+      "last_record": 240,
+      "records": [
+        {
+          "exact_sha256": "22bb607a5f3c19c066390729009470d24a429303e64fd1207a346aadcdcf8dbf",
+          "line_number": 161,
+          "record_number": 161,
+          "text": "        applicationScope.launch(Dispatchers.IO) {\n"
+        },
+        {
+          "exact_sha256": "94e66ee59c5fd16bb03ba5bbd87f943ccb8c83f2a100f59f5664d164d9ec03fe",
+          "line_number": 162,
+          "record_number": 162,
+          "text": "            dataStore.data\n"
+        },
+        {
+          "exact_sha256": "7cde03aa911930534f6defaccf35249f8de905f409f0f003f8bd75cc4e8ac9cc",
+          "line_number": 163,
+          "record_number": 163,
+          "text": "                .map { it[DataSyncIdKey] }\n"
+        },
+        {
+          "exact_sha256": "f0915d0749933d58f9befc63ebde7f262f2e0ed1ce206cea6c952844ef5c61fd",
+          "line_number": 164,
+          "record_number": 164,
+          "text": "                .distinctUntilChanged()\n"
+        },
+        {
+          "exact_sha256": "ebd4d88f0c343c86b8eacc6b340c5f2d384cbf3c8ef3ffb3afccf76811a01ea0",
+          "line_number": 165,
+          "record_number": 165,
+          "text": "                .collect { dataSyncId ->\n"
+        },
+        {
+          "exact_sha256": "da66bc6e9e3bb2c7b0601e49a79fb47edee5cbc4586ba7cdd8f30e0f70d91acb",
+          "line_number": 166,
+          "record_number": 166,
+          "text": "                    YouTube.dataSyncId = dataSyncId?.let {\n"
+        },
+        {
+          "exact_sha256": "42a4e659f8b7db91fcc1b1a1b51712a6e92d0ddd1e56c9903b2dffd4861a8f00",
+          "line_number": 167,
+          "record_number": 167,
+          "text": "                        it.takeIf { !it.contains(\"||\") }\n"
+        },
+        {
+          "exact_sha256": "313f34a0c3f17121346d2757faae85d3293e59876444e7fb140c1bdc6c10656f",
+          "line_number": 168,
+          "record_number": 168,
+          "text": "                            ?: it.takeIf { it.endsWith(\"||\") }?.substringBefore(\"||\")\n"
+        },
+        {
+          "exact_sha256": "2d4b8cd5baeedb6f25601cf78810369c5cefd1fd3b2c613748f27dea66d87ff4",
+          "line_number": 169,
+          "record_number": 169,
+          "text": "                            ?: it.substringAfter(\"||\")\n"
+        },
+        {
+          "exact_sha256": "8db339c17d4cc54e70c4fcfecb611bb9e7d363f25b18e0923a1d306cc95924e5",
+          "line_number": 170,
+          "record_number": 170,
+          "text": "                    }\n"
+        },
+        {
+          "exact_sha256": "0c6479cc230440fd41e8224218679698559d2893bd67b4380afab811b38a55aa",
+          "line_number": 171,
+          "record_number": 171,
+          "text": "                }\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 172,
+          "record_number": 172,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 173,
+          "record_number": 173,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "22bb607a5f3c19c066390729009470d24a429303e64fd1207a346aadcdcf8dbf",
+          "line_number": 174,
+          "record_number": 174,
+          "text": "        applicationScope.launch(Dispatchers.IO) {\n"
+        },
+        {
+          "exact_sha256": "94e66ee59c5fd16bb03ba5bbd87f943ccb8c83f2a100f59f5664d164d9ec03fe",
+          "line_number": 175,
+          "record_number": 175,
+          "text": "            dataStore.data\n"
+        },
+        {
+          "exact_sha256": "80b7745b5d9ae6a82fd32771ff0f404f1a95c8331beb20677fe0b43c8133fd00",
+          "line_number": 176,
+          "record_number": 176,
+          "text": "                .map { it[InnerTubeCookieKey] }\n"
+        },
+        {
+          "exact_sha256": "f0915d0749933d58f9befc63ebde7f262f2e0ed1ce206cea6c952844ef5c61fd",
+          "line_number": 177,
+          "record_number": 177,
+          "text": "                .distinctUntilChanged()\n"
+        },
+        {
+          "exact_sha256": "f190f9d330f21dd50bb355713cde04554296284b1c98f698a8218f512e4cf7f0",
+          "line_number": 178,
+          "record_number": 178,
+          "text": "                .collect { cookie ->\n"
+        },
+        {
+          "exact_sha256": "cedc9031b32426e5d1a43005f06f7e602cb964744b50ff12b4a442b976adbf47",
+          "line_number": 179,
+          "record_number": 179,
+          "text": "                    try {\n"
+        },
+        {
+          "exact_sha256": "eec053d7e53ce992a9af90df889f435e8af4b65d8658bca595213b711d886a58",
+          "line_number": 180,
+          "record_number": 180,
+          "text": "                        YouTube.cookie = cookie\n"
+        },
+        {
+          "exact_sha256": "150224680cbf69e2f31d56edaf84288b91678cdba249e93da7c16a4afd6d3aee",
+          "line_number": 181,
+          "record_number": 181,
+          "text": "                    } catch (e: Exception) {\n"
+        },
+        {
+          "exact_sha256": "72d08a53f1cae6a928c5ae3b596d120b389dbccd205af43c636a1343c1d46254",
+          "line_number": 182,
+          "record_number": 182,
+          "text": "                        Timber.e(e, \"Could not parse cookie. Clearing existing cookie.\")\n"
+        },
+        {
+          "exact_sha256": "dbf76265c2a5daa84fa33188c2fadad510b0d1f44521e95f9f493e5b3917a5dc",
+          "line_number": 183,
+          "record_number": 183,
+          "text": "                        forgetAccount(this@App)\n"
+        },
+        {
+          "exact_sha256": "8db339c17d4cc54e70c4fcfecb611bb9e7d363f25b18e0923a1d306cc95924e5",
+          "line_number": 184,
+          "record_number": 184,
+          "text": "                    }\n"
+        },
+        {
+          "exact_sha256": "0c6479cc230440fd41e8224218679698559d2893bd67b4380afab811b38a55aa",
+          "line_number": 185,
+          "record_number": 185,
+          "text": "                }\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 186,
+          "record_number": 186,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 187,
+          "record_number": 187,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 188,
+          "record_number": 188,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 189,
+          "record_number": 189,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "22bb607a5f3c19c066390729009470d24a429303e64fd1207a346aadcdcf8dbf",
+          "line_number": 190,
+          "record_number": 190,
+          "text": "        applicationScope.launch(Dispatchers.IO) {\n"
+        },
+        {
+          "exact_sha256": "94e66ee59c5fd16bb03ba5bbd87f943ccb8c83f2a100f59f5664d164d9ec03fe",
+          "line_number": 191,
+          "record_number": 191,
+          "text": "            dataStore.data\n"
+        },
+        {
+          "exact_sha256": "ae69e80b2d7762ab27093e24af900755fc46e7a6335cb0d0686bba4cb5de42e4",
+          "line_number": 192,
+          "record_number": 192,
+          "text": "                .map { Triple(it[ContentCountryKey], it[ContentLanguageKey], it[AppLanguageKey]) }\n"
+        },
+        {
+          "exact_sha256": "f0915d0749933d58f9befc63ebde7f262f2e0ed1ce206cea6c952844ef5c61fd",
+          "line_number": 193,
+          "record_number": 193,
+          "text": "                .distinctUntilChanged()\n"
+        },
+        {
+          "exact_sha256": "a28862a9a2d609b05414b2961eba088e78add280062803561efdaa91a7e9ad50",
+          "line_number": 194,
+          "record_number": 194,
+          "text": "                .collect { (contentCountry, contentLanguage, appLanguage) ->\n"
+        },
+        {
+          "exact_sha256": "32c289c4e72a11149a49527a089477d797e6f6144b043206bcdd164c11726c17",
+          "line_number": 195,
+          "record_number": 195,
+          "text": "                    val systemLocale = Locale.getDefault()\n"
+        },
+        {
+          "exact_sha256": "7f000d55425301ff5866c2f81a3ef9d49cf4eee3f687e82f1d82e3e7bcb1f235",
+          "line_number": 196,
+          "record_number": 196,
+          "text": "                    val effectiveAppLocale = appLanguage\n"
+        },
+        {
+          "exact_sha256": "b8afdc8b49476096dad9c4c8f094348be94a441a406965f48a8928a369e9a96f",
+          "line_number": 197,
+          "record_number": 197,
+          "text": "                        ?.takeUnless { it == SYSTEM_DEFAULT }\n"
+        },
+        {
+          "exact_sha256": "5acefab9aa19c079c2772c70bb1749546c03d3094bc3ef70ff4000a6dbe44351",
+          "line_number": 198,
+          "record_number": 198,
+          "text": "                        ?.let { Locale.forLanguageTag(it) }\n"
+        },
+        {
+          "exact_sha256": "14172c0e51f17c5b6c5e7e5461db0bb21621202b495b7939237ebd07ccca0b85",
+          "line_number": 199,
+          "record_number": 199,
+          "text": "                        ?: systemLocale\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 200,
+          "record_number": 200,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "8fc3e226af6277dcc4d2af127f8cbbf6821e596151a9cb276318285f66f0e6d3",
+          "line_number": 201,
+          "record_number": 201,
+          "text": "                    YouTube.locale = YouTubeLocale(\n"
+        },
+        {
+          "exact_sha256": "f0f86ebd7f67cef4c3b3e9ebd72371fd2ea99cdf5d61f37fe5ed21967710d9c7",
+          "line_number": 202,
+          "record_number": 202,
+          "text": "                        gl = contentCountry?.takeIf { it != SYSTEM_DEFAULT }\n"
+        },
+        {
+          "exact_sha256": "b5579b26d17eccf502f26d8ca0014265531f8fc6b60d3d9d99b0605ddc031f5b",
+          "line_number": 203,
+          "record_number": 203,
+          "text": "                            ?: effectiveAppLocale.country.takeIf { it in CountryCodeToName }\n"
+        },
+        {
+          "exact_sha256": "911253d873be12c4c6e2f055cc0c89b25666e1fa2ab538b94a04845e21eceeb6",
+          "line_number": 204,
+          "record_number": 204,
+          "text": "                            ?: systemLocale.country.takeIf { it in CountryCodeToName }\n"
+        },
+        {
+          "exact_sha256": "d4ff1310012e4baa281613b2baeb427d2c157a25ba7533c3a09568f9c788bfbb",
+          "line_number": 205,
+          "record_number": 205,
+          "text": "                            ?: \"US\",\n"
+        },
+        {
+          "exact_sha256": "dc82669b5ab7ad6beeae187dd0b02d37e2257d9dbf726062dda71ffb957f5a91",
+          "line_number": 206,
+          "record_number": 206,
+          "text": "                        hl = contentLanguage?.takeIf { it != SYSTEM_DEFAULT }\n"
+        },
+        {
+          "exact_sha256": "f892f662f78161c8798ed2928c1588691530e80c78b4327edada7f90ad950df2",
+          "line_number": 207,
+          "record_number": 207,
+          "text": "                            ?: effectiveAppLocale.toLanguageTag().takeIf { it in LanguageCodeToName }\n"
+        },
+        {
+          "exact_sha256": "aa579542753d7c21c3e4d940e3643d9edafa7219361d8ff76984491a7d3a941f",
+          "line_number": 208,
+          "record_number": 208,
+          "text": "                            ?: effectiveAppLocale.language.takeIf { it in LanguageCodeToName }\n"
+        },
+        {
+          "exact_sha256": "5804e6a2578530f979d954b972b8083b0b14b5d1c7d70cfe191ab67e8ed7cbda",
+          "line_number": 209,
+          "record_number": 209,
+          "text": "                            ?: \"en\"\n"
+        },
+        {
+          "exact_sha256": "d00105e0a68521c3d332615390e859e39cf241274a7d781d196a3ada07b10fd7",
+          "line_number": 210,
+          "record_number": 210,
+          "text": "                    )\n"
+        },
+        {
+          "exact_sha256": "0c6479cc230440fd41e8224218679698559d2893bd67b4380afab811b38a55aa",
+          "line_number": 211,
+          "record_number": 211,
+          "text": "                }\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 212,
+          "record_number": 212,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 213,
+          "record_number": 213,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "22bb607a5f3c19c066390729009470d24a429303e64fd1207a346aadcdcf8dbf",
+          "line_number": 214,
+          "record_number": 214,
+          "text": "        applicationScope.launch(Dispatchers.IO) {\n"
+        },
+        {
+          "exact_sha256": "94e66ee59c5fd16bb03ba5bbd87f943ccb8c83f2a100f59f5664d164d9ec03fe",
+          "line_number": 215,
+          "record_number": 215,
+          "text": "            dataStore.data\n"
+        },
+        {
+          "exact_sha256": "7af1b9e7cd4a82792207bec9c89438659e3ca869efcab4dcbd9f3495856e72c6",
+          "line_number": 216,
+          "record_number": 216,
+          "text": "                .map { it[IpVersionKey] }\n"
+        },
+        {
+          "exact_sha256": "f0915d0749933d58f9befc63ebde7f262f2e0ed1ce206cea6c952844ef5c61fd",
+          "line_number": 217,
+          "record_number": 217,
+          "text": "                .distinctUntilChanged()\n"
+        },
+        {
+          "exact_sha256": "9efcb71ca18b5fc1baaa0c92becd293563a2a627670da56ec258f6932b1dab47",
+          "line_number": 218,
+          "record_number": 218,
+          "text": "                .collect { ipVersion ->\n"
+        },
+        {
+          "exact_sha256": "7573f929554a2fa1c2c582189637b304f0150d7aea98d20af7b506cb0b80431b",
+          "line_number": 219,
+          "record_number": 219,
+          "text": "                    YouTube.ipVersion = ipVersion?.toEnum(defaultValue = IpVersion.AUTO) ?: IpVersion.AUTO\n"
+        },
+        {
+          "exact_sha256": "0c6479cc230440fd41e8224218679698559d2893bd67b4380afab811b38a55aa",
+          "line_number": 220,
+          "record_number": 220,
+          "text": "                }\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 221,
+          "record_number": 221,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 222,
+          "record_number": 222,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 223,
+          "record_number": 223,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "1293dd431c7451263a1112697874c245762e0f2cc59403e78c84adb5121da52a",
+          "line_number": 224,
+          "record_number": 224,
+          "text": "    override fun newImageLoader(context: PlatformContext): ImageLoader {\n"
+        },
+        {
+          "exact_sha256": "812b28b47b6abd3309ee0ed64a55da71c32672d3b3cb982ec30988361a3a202f",
+          "line_number": 225,
+          "record_number": 225,
+          "text": "        val cacheSize = runBlocking {\n"
+        },
+        {
+          "exact_sha256": "2794556df442ed40daed1bd6b7339974bf967d702ff4ce35beff6129b39ffd73",
+          "line_number": 226,
+          "record_number": 226,
+          "text": "            dataStore.data.map { it[MaxImageCacheSizeKey] ?: 512 }.first()\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 227,
+          "record_number": 227,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "65581880be5ff2799bebcd3ef8958e6f329075b7d6a29af36438c28bbc24e4c7",
+          "line_number": 228,
+          "record_number": 228,
+          "text": "        return ImageLoader.Builder(this).apply {\n"
+        },
+        {
+          "exact_sha256": "e82f0812d26bc9c3bcd250b2ea8a9a99f722e688d6fe8f9aaede78962049ae37",
+          "line_number": 229,
+          "record_number": 229,
+          "text": "            components {\n"
+        },
+        {
+          "exact_sha256": "7921da298da57d814eb23b469a7c9737b7ba077e5848781a185b97a5c8b508b6",
+          "line_number": 230,
+          "record_number": 230,
+          "text": "                add(EmbeddedArtworkFetcher.Factory())\n"
+        },
+        {
+          "exact_sha256": "f3570a64f18b1569b9288223257463b6dd82869cf9caa7a1b8a0e24b770d36dc",
+          "line_number": 231,
+          "record_number": 231,
+          "text": "                add(MediaDataSourceFetcher.Factory())\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 232,
+          "record_number": 232,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "6bcc040736010b47f1130c18243999034dcc876c0088bde513eaa425f2647a8d",
+          "line_number": 233,
+          "record_number": 233,
+          "text": "            crossfade(true)\n"
+        },
+        {
+          "exact_sha256": "42157ecb42ff020c812d829da06965fc84d8887745a9fb080d5f849fa3c54087",
+          "line_number": 234,
+          "record_number": 234,
+          "text": "            allowHardware(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)\n"
+        },
+        {
+          "exact_sha256": "3762f56309b5683e55b676a19a343690cca4c8b9131972715232488a461e5b3d",
+          "line_number": 235,
+          "record_number": 235,
+          "text": "            \n"
+        },
+        {
+          "exact_sha256": "4b4e83259e75274b2194331a868b2479f66830f8b696b423506242831f097118",
+          "line_number": 236,
+          "record_number": 236,
+          "text": "            memoryCache {\n"
+        },
+        {
+          "exact_sha256": "0f25e0a009a2a314f1fe725316f1efd2b1a8ed24c3420e95df5461a496774b10",
+          "line_number": 237,
+          "record_number": 237,
+          "text": "                MemoryCache.Builder()\n"
+        },
+        {
+          "exact_sha256": "785d3bc82e2c7d01fce49dd5ff3a0ef58e4760d8d34537226c85f9783e9099dd",
+          "line_number": 238,
+          "record_number": 238,
+          "text": "                    .maxSizePercent(context, 0.25)\n"
+        },
+        {
+          "exact_sha256": "a6a8d4015058cd31d3bc1260d9ccaaad7ccea231548d9700d96ddcdc47f523bb",
+          "line_number": 239,
+          "record_number": 239,
+          "text": "                    .build()\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 240,
+          "record_number": 240,
+          "text": "            }\n"
+        }
+      ],
+      "relative_path": "app/src/main/kotlin/com/music/echo/App.kt"
+    },
+    {
+      "byte_count": 2079,
+      "chunk_index": 4,
+      "file_key": "cb9997483a292699",
+      "first_record": 241,
+      "last_record": 291,
+      "records": [
+        {
+          "exact_sha256": "f8166173f530f6cf80d239ec14e94711129b4d8fe3411fa3d4b3c73110ab4e4c",
+          "line_number": 241,
+          "record_number": 241,
+          "text": "            if (cacheSize == 0) {\n"
+        },
+        {
+          "exact_sha256": "e1483c8ed59c981e7330d6db45803f398c56240d74d55d601d80dc886e8df3e4",
+          "line_number": 242,
+          "record_number": 242,
+          "text": "                diskCachePolicy(CachePolicy.DISABLED)\n"
+        },
+        {
+          "exact_sha256": "4d4fd98fd8b88c329502f14cc835f54c506d8ee34ae726c840c246eccd1ac9f1",
+          "line_number": 243,
+          "record_number": 243,
+          "text": "            } else {\n"
+        },
+        {
+          "exact_sha256": "2b572913038fe75433e790438e8dffca1a51a1510fb71d19fddaa9d0ed853ad8",
+          "line_number": 244,
+          "record_number": 244,
+          "text": "                diskCache(\n"
+        },
+        {
+          "exact_sha256": "d4722cd76e72d9b4afbe3e02377186aca312c53e57bb0293c445b1c63c9054eb",
+          "line_number": 245,
+          "record_number": 245,
+          "text": "                    DiskCache.Builder()\n"
+        },
+        {
+          "exact_sha256": "cd3a06ecbcb19ea29de15fa02d699c990be6beb927b529b3a3e45778909eb67b",
+          "line_number": 246,
+          "record_number": 246,
+          "text": "                        .directory(cacheDir.resolve(\"coil\"))\n"
+        },
+        {
+          "exact_sha256": "a846129532bce2fdf2a3a43c2b54d433c0ce8b5e5a925fa52244c7e94a97adaa",
+          "line_number": 247,
+          "record_number": 247,
+          "text": "                        .maxSizeBytes(cacheSize * 1024 * 1024L)\n"
+        },
+        {
+          "exact_sha256": "4795bf39671d2aa5c0f375556b67a642e7830dbf155d6d588cec32f22fd0052e",
+          "line_number": 248,
+          "record_number": 248,
+          "text": "                        .build()\n"
+        },
+        {
+          "exact_sha256": "5103481c57d0f0dc0f76cd2cc8b3604c4e8296da4122add19e81745dc7e331a6",
+          "line_number": 249,
+          "record_number": 249,
+          "text": "                )\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 250,
+          "record_number": 250,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "82da36105710ad1b5d7079c779909c3cb3e350477a4717671f1da0fe608364d3",
+          "line_number": 251,
+          "record_number": 251,
+          "text": "        }.build()\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 252,
+          "record_number": 252,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 253,
+          "record_number": 253,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "bf33027bc20b5bcc4b1390b636b2aca8b0853bf50204b0209a17b8f48407c78b",
+          "line_number": 254,
+          "record_number": 254,
+          "text": "    companion object {\n"
+        },
+        {
+          "exact_sha256": "9f8de470ae5e7d7409beb87b8161be5761548e277b313d3fe6bcdddd6b8e1d12",
+          "line_number": 255,
+          "record_number": 255,
+          "text": "        suspend fun forgetAccount(context: Context) {\n"
+        },
+        {
+          "exact_sha256": "10d9547c323ba91be522748fc0d1afabf16af99243a0f4d19850d2462b4ecff4",
+          "line_number": 256,
+          "record_number": 256,
+          "text": "            Timber.d(\"forgetAccount: Starting logout process\")\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 257,
+          "record_number": 257,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "3762f56309b5683e55b676a19a343690cca4c8b9131972715232488a461e5b3d",
+          "line_number": 258,
+          "record_number": 258,
+          "text": "            \n"
+        },
+        {
+          "exact_sha256": "e554e95eaa4d3925a54285d863786dddc80f6b18700c9acad0631fc8e2bf12c1",
+          "line_number": 259,
+          "record_number": 259,
+          "text": "            Timber.d(\"forgetAccount: Clearing DataStore preferences\")\n"
+        },
+        {
+          "exact_sha256": "812d7cd59644edf68900ac03a64baaeebe7e920f0b7dc53aa51703f7980f2879",
+          "line_number": 260,
+          "record_number": 260,
+          "text": "            context.dataStore.edit { settings ->\n"
+        },
+        {
+          "exact_sha256": "6042f08b15db68d0c983ccba84d3e9f58383bbc282bba5837e470dd616447de5",
+          "line_number": 261,
+          "record_number": 261,
+          "text": "                settings.remove(InnerTubeCookieKey)\n"
+        },
+        {
+          "exact_sha256": "7c26bee2f0f28a22bec4e5b7f069a57427f288b5adc216603ceef932bc7be3fe",
+          "line_number": 262,
+          "record_number": 262,
+          "text": "                settings.remove(VisitorDataKey)\n"
+        },
+        {
+          "exact_sha256": "801fb16513cf7770e7f2604ee354f0406878186c275a863930c6bb85cb8a01e5",
+          "line_number": 263,
+          "record_number": 263,
+          "text": "                settings.remove(DataSyncIdKey)\n"
+        },
+        {
+          "exact_sha256": "a7b5e9aae1dfd589fd0755a4fb546e4634f98725a3e24964fa83211bfd1cb416",
+          "line_number": 264,
+          "record_number": 264,
+          "text": "                settings.remove(AccountNameKey)\n"
+        },
+        {
+          "exact_sha256": "adbd4a295e312e9bc880acad4e1aaa9920b9310088bf68e3053db680d998c390",
+          "line_number": 265,
+          "record_number": 265,
+          "text": "                settings.remove(AccountEmailKey)\n"
+        },
+        {
+          "exact_sha256": "e5ffdf734ecba154a8012897f6c4b2b3d60530c53849aae748172c4da17ea8a8",
+          "line_number": 266,
+          "record_number": 266,
+          "text": "                settings.remove(AccountChannelHandleKey)\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 267,
+          "record_number": 267,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "9a07c276d9db716482079ae5452433bbeb5db3eb54e8bd8aa94f34b539e756ad",
+          "line_number": 268,
+          "record_number": 268,
+          "text": "            Timber.d(\"forgetAccount: DataStore preferences cleared\")\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 269,
+          "record_number": 269,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "3762f56309b5683e55b676a19a343690cca4c8b9131972715232488a461e5b3d",
+          "line_number": 270,
+          "record_number": 270,
+          "text": "            \n"
+        },
+        {
+          "exact_sha256": "9bc79e7c29d30e5a4473ac822974471c3da6365ad94668844ace63ef556771ad",
+          "line_number": 271,
+          "record_number": 271,
+          "text": "            Timber.d(\"forgetAccount: Clearing YouTube object auth state\")\n"
+        },
+        {
+          "exact_sha256": "f373700266b35ba845bd07fe6fcd907122cffdca79be4f278f720411d0518eca",
+          "line_number": 272,
+          "record_number": 272,
+          "text": "            Timber.d(\"forgetAccount: Before - cookie=${YouTube.cookie?.take(50)}, visitorData=${YouTube.visitorData?.take(20)}, dataSyncId=${YouTube.dataSyncId?.take(20)}\")\n"
+        },
+        {
+          "exact_sha256": "76c3a8e99b47b902f7a502600a17112ceb17e94b1c64d3bd8402e7c3c1eca87c",
+          "line_number": 273,
+          "record_number": 273,
+          "text": "            YouTube.cookie = null\n"
+        },
+        {
+          "exact_sha256": "d3efc2a3e8ae48b7a8aed6b0a4a8f8549b43564843cd6718fccfa80893402f37",
+          "line_number": 274,
+          "record_number": 274,
+          "text": "            YouTube.visitorData = null\n"
+        },
+        {
+          "exact_sha256": "b3bbb897befbd552361c988f8606555bff7dd3329e5cc8945ddc392b4071a5cc",
+          "line_number": 275,
+          "record_number": 275,
+          "text": "            YouTube.dataSyncId = null\n"
+        },
+        {
+          "exact_sha256": "0917aaebdbe98b71cb1dd9b052241a009d50ab1c24afd4fea9d09ec08c36fe60",
+          "line_number": 276,
+          "record_number": 276,
+          "text": "            Timber.d(\"forgetAccount: After - cookie=${YouTube.cookie}, visitorData=${YouTube.visitorData}, dataSyncId=${YouTube.dataSyncId}\")\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 277,
+          "record_number": 277,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "3762f56309b5683e55b676a19a343690cca4c8b9131972715232488a461e5b3d",
+          "line_number": 278,
+          "record_number": 278,
+          "text": "            \n"
+        },
+        {
+          "exact_sha256": "77dab630cf55faf9e9a2bbe38d9890157745ef5ff5372cdd32612bbc69654c43",
+          "line_number": 279,
+          "record_number": 279,
+          "text": "            Timber.d(\"forgetAccount: Clearing WebView CookieManager\")\n"
+        },
+        {
+          "exact_sha256": "af98faad86b2635a81c7fbe0eadf01871c8a54d65cc73d92a71030c057ba52a4",
+          "line_number": 280,
+          "record_number": 280,
+          "text": "            withContext(Dispatchers.Main) {\n"
+        },
+        {
+          "exact_sha256": "7d07888b60810e98b102f2ab5b42cf9913c5b8b39a51a4c068358ff1cd16e4df",
+          "line_number": 281,
+          "record_number": 281,
+          "text": "                android.webkit.CookieManager.getInstance().apply {\n"
+        },
+        {
+          "exact_sha256": "063bb408b60cbb3f677cbb0f22c60fd58a2ae6e64d93d2fd2a87d96aa050e264",
+          "line_number": 282,
+          "record_number": 282,
+          "text": "                    removeAllCookies { removed ->\n"
+        },
+        {
+          "exact_sha256": "238c1d73999f6534fbf7bd4bffbbeeb0eb7460274cb9da01042bc8e40c3d9a2e",
+          "line_number": 283,
+          "record_number": 283,
+          "text": "                        Timber.d(\"forgetAccount: CookieManager.removeAllCookies callback: removed=$removed\")\n"
+        },
+        {
+          "exact_sha256": "8db339c17d4cc54e70c4fcfecb611bb9e7d363f25b18e0923a1d306cc95924e5",
+          "line_number": 284,
+          "record_number": 284,
+          "text": "                    }\n"
+        },
+        {
+          "exact_sha256": "26222b17ac2a4e8e0cb4cabd605c070c1d1d7e5bf40f1c2dce459d6087080c5b",
+          "line_number": 285,
+          "record_number": 285,
+          "text": "                    flush()\n"
+        },
+        {
+          "exact_sha256": "0c6479cc230440fd41e8224218679698559d2893bd67b4380afab811b38a55aa",
+          "line_number": 286,
+          "record_number": 286,
+          "text": "                }\n"
+        },
+        {
+          "exact_sha256": "5522c42cd19c6d03d808c452720552825b7ea1c5b491b218511cac7415cf9d9b",
+          "line_number": 287,
+          "record_number": 287,
+          "text": "            }\n"
+        },
+        {
+          "exact_sha256": "d7a2ad11a47bd370496386a4c71cfd3eb44c09fa1f4f5502c5133042a7d8485c",
+          "line_number": 288,
+          "record_number": 288,
+          "text": "            Timber.d(\"forgetAccount: Logout process complete\")\n"
+        },
+        {
+          "exact_sha256": "e6b04491469722e8363a94e4044538e013a2a217e36b1e568ba60acb7b4c8f2e",
+          "line_number": 289,
+          "record_number": 289,
+          "text": "        }\n"
+        },
+        {
+          "exact_sha256": "4893f40e3781eb896c82d046a08067a11e35cdf2f1dfaf26fea90b8db6676413",
+          "line_number": 290,
+          "record_number": 290,
+          "text": "    }\n"
+        },
+        {
+          "exact_sha256": "412ca345ccf75bf9c0806bce695be8de808b79984251a7a54d202cf6101dd451",
+          "line_number": 291,
+          "record_number": 291,
+          "text": "}\n"
+        }
+      ],
+      "relative_path": "app/src/main/kotlin/com/music/echo/App.kt"
+    }
+  ],
+  "file": {
+    "encoding": "utf-8",
+    "key": "cb9997483a292699",
+    "newline": "LF",
+    "reason": "controller-required-path",
+    "relative_path": "app/src/main/kotlin/com/music/echo/App.kt",
+    "role": "source",
+    "sha256": "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f",
+    "size_bytes": 11152
+  }
+}

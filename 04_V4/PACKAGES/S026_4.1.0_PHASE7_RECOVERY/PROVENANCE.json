@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S026",
+  "family": "V4",
+  "version": "4.1.0",
+  "artifact_short_name": "PHASE7_RECOVERY",
+  "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+  "historical_evidence": "Historical audit: installed; PASS.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S026",
+  "original_source": "C:\\Users\\91939\\Downloads\\AI-Engineering-Workspace-v4.1.0-PHASE7-FINAL-RECOVERY.zip",
+  "tree_sha256": "1b0ef69e5273a8a55c1766f903895b12740d5ca47bccb8a85d1913900a7e1ad9",
+  "file_count": 16,
+  "byte_count": 524750,
+  "original_source_verification": "EXACT_ZIP_VERIFIED",
+  "original_zip_sha256": "fe4d246fbdbb48ad1cfb07ffd03c5d81fc123090d22ee96659b4d35709c80950",
+  "content_copy_verified": true,
+  "is_complete_installed_state": false
+}

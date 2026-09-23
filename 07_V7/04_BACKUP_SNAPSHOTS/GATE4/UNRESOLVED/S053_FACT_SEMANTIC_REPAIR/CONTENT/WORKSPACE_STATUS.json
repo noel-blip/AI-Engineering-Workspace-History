@@ -1,0 +1,53 @@
+{
+  "schema": "workspace-v7-status-2",
+  "workspace_protocol": "7",
+  "release_status": "GATE4_FACT_SEMANTIC_REPAIR_CORRECTION_CANDIDATE",
+  "goal_achieved_for_release": false,
+  "offline_acceptance": "PASS_CONSTRUCTION_ENVIRONMENT_240_TESTS",
+  "offline_test_count": 240,
+  "owner_windows_acceptance": "PRIOR BOUNDED-FACT RELEASE OWNER_ACCEPTANCE PASS; REAL BASELINE PRESERVED 30 CHECKPOINTS THEN FAILED ON REVERSED FACT RANGE; THIS CORRECTION PENDING OWNER ACCEPTANCE",
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "provider_deadlines": {
+    "connect_seconds": 30,
+    "first_byte_seconds": 900,
+    "idle_seconds": 400,
+    "wall_seconds": 1200
+  },
+  "fact_chunk_limits": {
+    "source_bytes": 4096,
+    "records": 80
+  },
+  "fact_output_limits": {
+    "max_items_per_chunk": 6,
+    "max_claim_chars": 360,
+    "num_predict": 1024
+  },
+  "fact_semantic_validation": {
+    "ascending_record_range": true,
+    "non_blank_claim": true,
+    "unique_fact_identity": true,
+    "single_exact_error_protocol_repair": true,
+    "automatic_range_swap": false
+  },
+  "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+  "gate4": "FACT_SEMANTIC_REPAIR_CORRECTION_CANDIDATE",
+  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+  "next_gate": "Run owner acceptance, then resume the existing durable task; 30 valid checkpoints remain reusable.",
+  "reason": "The exact real response independently satisfied per-field integer bounds but returned start_record 1089 after end_record 1070. The cross-field rule was outside the provider's existing repair loop.",
+  "construction_compileall": "PASS",
+  "gate4_root_cause": "CROSS_FIELD_FACT_RANGE_VALIDATION_OUTSIDE_PROVIDER_PROTOCOL_REPAIR_BOUNDARY",
+  "gate4_echo_mutation": false,
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-FACT-SEMANTIC-REPAIR-CORRECTION-CANDIDATE-20260802",
+  "real_failure_evidence_bundle_sha256": "4bafe19605c7113d8b66bff593b3fadd97f989ddcccd90f40f30fdf7840adc0f",
+  "real_evidence_replay": "GATE4_FACT_SEMANTIC_REPAIR_REAL_EVIDENCE_REPLAY.json",
+  "structured_thinking": "DISABLED_TOP_LEVEL_OLLAMA_API_FIELD",
+  "progress_reporting": "VISIBLE_FLUSHED_FACT_START_CHECKPOINT_REUSE_AND_SAVE_MESSAGES",
+  "checkpoint_preservation": "EXISTING_30_DURABLE_FACT_CHECKPOINTS_REMAIN_VALID; FAILED CHUNK 15 HAS NO CHECKPOINT",
+  "construction_test_duration_seconds": 51.916,
+  "construction_output_sha256": "4c155767c0de30106094a4b94464a8a371cc205928fdb311f03bb56c37b047e9",
+  "construction_test_output": "OFFLINE_ACCEPTANCE_OUTPUT.txt"
+}

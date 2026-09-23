@@ -1,0 +1,45 @@
+{
+  "release": "v4.2.1-r2-task-intent-isolation",
+  "observed_failure": {
+    "goal": "Phase 8 read-only detailed local audio information",
+    "incorrect_required_coverage": [
+      "preference_declaration",
+      "preference_write_path",
+      "preference_observation_path",
+      "navigation_graph",
+      "live_destination_transition",
+      "online_home_reachability",
+      "runtime_fatal_exception",
+      "runtime_stack_trace",
+      "runtime_source_frame"
+    ],
+    "decision_attempts": 0,
+    "echo_music_modified": false
+  },
+  "root_cause": "Investigation and DECIDE used global keyword co-occurrence over the complete owner prompt. The Phase 8 regression checklist contained Collector Mode, navigation, Logcat, and fatal exception language, so preservation/verification clauses were misclassified as the active Phase 7 runtime-crash goal. Closed milestone filenames also distorted source ranking.",
+  "correction": "A shared deterministic task-intent projection excludes closed milestones, execution, build/runtime verification, evaluation, learning, rollback, and success sections from intent classification and source ranking while preserving the complete owner goal for all later policy and model phases. Crash and Collector-navigation protocols now require positively scoped task language. Strict runtime-crash evidence coverage additionally requires an active runtime-evidence signal such as runtime crash, fatal exception, Logcat, or stack trace, preserving the existing navigation-only Phase 7 acceptance contract.",
+  "scope": {
+    "workspace_files_changed": [
+      "support/task_intent.py",
+      "engines/investigation_engine.py",
+      "integrations/ai_collaboration.py",
+      "workspace_acceptance_test.py"
+    ],
+    "echo_music_files_changed": [],
+    "models_used_by_installer": false,
+    "git_write": false,
+    "apk_changed": false,
+    "adb_or_phone_used": false
+  },
+  "old_hashes": {
+    "engines/investigation_engine.py": "9F69BE76263513DAE0E1E0D51D6AB698C496B53FD1E84D2A71E69FCBE4673FEB",
+    "integrations/ai_collaboration.py": "27272A8379241A0F1E5F5A3836324D4819C2093418850D18E09083D5CD2DDE75",
+    "workspace_acceptance_test.py": "8C5380AC6D96141547E668BAA8E4146795F92CD8437D97C91438A8B139BB335C"
+  },
+  "new_hashes": {
+    "support/task_intent.py": "880BCE70FA2C8144ADB1B6BAB238E96D2F3C834E7111B006F76B99F438637F5F",
+    "engines/investigation_engine.py": "991A7F70E3CAD0896F8D53BDC1FB43754A7F9CB0F13FC0665202380832EA9EDF",
+    "integrations/ai_collaboration.py": "D0165B440D5AF8B2178DB6296A5216E82DCFD18A331A4628306DB522637807A1",
+    "workspace_acceptance_test.py": "5717D843108E6CB93889A430F36855A70E5762D915AE1A973983A5A765045174"
+  }
+}

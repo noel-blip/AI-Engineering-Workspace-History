@@ -1,0 +1,10 @@
+path,size_bytes,sha256
+AI-Engineering-Workspace-v4.1.1-RUNTIME-EVIDENCE-ROLE-FIX/APPLY_V4_1_1_RUNTIME_EVIDENCE_ROLE_FIX.cmd,512,16972f9b455c5f378211c26d15e368dbeefb164104def7185ae5a02e425c365a
+AI-Engineering-Workspace-v4.1.1-RUNTIME-EVIDENCE-ROLE-FIX/EVIDENCE-MANIFEST.json,2382,9e4a1f0d0c32483ccae999b1ea11981575a059432e69b2a746c2cc47be80ace5
+AI-Engineering-Workspace-v4.1.1-RUNTIME-EVIDENCE-ROLE-FIX/install_v4_1_1_runtime_evidence_role_fix.py,15914,664ffcf16aad444b3da1f2b116421e07de60f0feb07ad28d16c3ec861ed01204
+AI-Engineering-Workspace-v4.1.1-RUNTIME-EVIDENCE-ROLE-FIX/package_acceptance_test.py,7640,0aab96c7505228e14f74298f780dc406be63ea5cd5770559b87fdc5269d8925e
+AI-Engineering-Workspace-v4.1.1-RUNTIME-EVIDENCE-ROLE-FIX/payload/Agent/engines/investigation_engine.py,41914,9f69be76263513dae0e1e0d51d6ab698c496b53fd1e84d2a71e69fcbe4673feb
+AI-Engineering-Workspace-v4.1.1-RUNTIME-EVIDENCE-ROLE-FIX/payload/Agent/workspace_acceptance_test.py,288960,ab0c99479a8dd15ac57469b64e8cde80f7414bdcffd997640bc3c4aade0bb433
+AI-Engineering-Workspace-v4.1.1-RUNTIME-EVIDENCE-ROLE-FIX/phase7_exact_understand_role_acceptance.py,3758,627d37be1e1b409cd48cbcfdc87c99e827bef8998061bed38b2227da10ab2c2d
+AI-Engineering-Workspace-v4.1.1-RUNTIME-EVIDENCE-ROLE-FIX/README.md,1775,9f487568cf87bc045acd7cdf010278d6a3121427d71ae70ee0709cbc05b8aff9
+AI-Engineering-Workspace-v4.1.1-RUNTIME-EVIDENCE-ROLE-FIX/SHA256-MANIFEST.json,1220,aadb235ed40fecccc60bf18a21bdbe692172d8daf03337cdfcb4684117a1c12c

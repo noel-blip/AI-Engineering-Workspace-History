@@ -1,0 +1,12 @@
+{
+  "code": "MISSING_EVIDENCE",
+  "created_utc": "2026-08-02T03:37:25.978923+00:00",
+  "details": {
+    "blockers": [],
+    "status": "BLOCKED_MISSING_EVIDENCE"
+  },
+  "message": "Engineering decision is not ready for implementation.",
+  "phase": "DECIDE",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\orchestrator.py\", line 365, in _advance\n    self._decide(state, store, profile, request)\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\orchestrator.py\", line 833, in _decide\n    decision = self._validate_decision(decision_response.payload, profile, request, facts)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\orchestrator.py\", line 671, in _validate_decision\n    raise EvidenceError(\"Engineering decision is not ready for implementation.\", details={\"status\": status, \"blockers\": blockers})\nworkspace.errors.EvidenceError: Engineering decision is not ready for implementation.\n",
+  "verdict": "BLOCKED_MISSING_EVIDENCE"
+}

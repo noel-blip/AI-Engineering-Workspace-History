@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S027",
+  "family": "V4",
+  "version": "4.1.1",
+  "artifact_short_name": "RUNTIME_EVIDENCE_ROLE",
+  "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+  "historical_evidence": "Historical audit: installed; PASS.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S027",
+  "original_source": "C:\\Users\\91939\\Downloads\\AI-Engineering-Workspace-v4.1.1-RUNTIME-EVIDENCE-ROLE-FIX.zip",
+  "tree_sha256": "e8d0631937788fd820f2ca6dc939c944463c4e8e4c3622d818ce3f49d836ed1b",
+  "file_count": 9,
+  "byte_count": 364075,
+  "original_source_verification": "EXACT_ZIP_VERIFIED",
+  "original_zip_sha256": "ac47af59d0c1b28239598621bdb0672ce7991d1a20a57db7a41e5adb427bb207",
+  "content_copy_verified": true,
+  "is_complete_installed_state": false
+}

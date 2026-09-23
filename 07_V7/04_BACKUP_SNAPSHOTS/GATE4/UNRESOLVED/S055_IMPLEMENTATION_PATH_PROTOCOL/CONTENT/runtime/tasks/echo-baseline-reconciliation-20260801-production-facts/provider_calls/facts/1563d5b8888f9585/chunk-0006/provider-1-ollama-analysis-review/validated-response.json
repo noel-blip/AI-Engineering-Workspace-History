@@ -1,0 +1,50 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T00:00:27.674316+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The function echomusicApp initializes various components and settings for the MainActivity.",
+        "end_record": 406,
+        "start_record": 401
+      },
+      {
+        "claim": "Logs diagnostic information about update checks during startup.",
+        "end_record": 423,
+        "start_record": 417
+      },
+      {
+        "claim": "Applies high refresh rate settings based on user preference.",
+        "end_record": 462,
+        "start_record": 437
+      },
+      {
+        "claim": "Sets system bar appearance based on dark theme preference.",
+        "end_record": 473,
+        "start_record": 471
+      },
+      {
+        "claim": "Enables pure black mode if enabled and in dark theme.",
+        "end_record": 478,
+        "start_record": 475
+      },
+      {
+        "claim": "Remembers the selected theme color preference.",
+        "end_record": 480,
+        "start_record": 479
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "ea38442709b476b01144875585d2f0ab3e384b8e32fed9cc02291526703dc852",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 249,
+    "eval_duration": 135896225000,
+    "load_duration": 533180600,
+    "prompt_eval_count": 2960,
+    "prompt_eval_duration": 429800490000,
+    "total_duration": 566482755200
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-01T22:57:07.907789+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "Semantic code review of Screens.kt approved; preserves Home, Search, ListenTogether, Library order.",
+        "end_record": 65,
+        "start_record": 65
+      },
+      {
+        "claim": "Gradle task assembleArm64FossDebug ran successfully with exit code 0.",
+        "end_record": 66,
+        "start_record": 66
+      },
+      {
+        "claim": "All approved desktop success criteria verified; no source change required.",
+        "end_record": 67,
+        "start_record": 67
+      },
+      {
+        "claim": "Device/runtime checks passed; Logcat fatal scan PASS; temporary phone settings restored.",
+        "end_record": 68,
+        "start_record": 68
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "0b3ce5d7c4e34c2d8779b3254932df7de7e12ddd594e4ac6a30af1c4d1d24e8e",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 184,
+    "eval_duration": 83766115000,
+    "load_duration": 481622100,
+    "prompt_eval_count": 1880,
+    "prompt_eval_duration": 255325372000,
+    "total_duration": 339833905200
+  }
+}

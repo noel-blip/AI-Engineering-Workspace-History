@@ -1,0 +1,104 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "changes": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "enum": [
+                "MODIFY"
+              ],
+              "type": "string"
+            },
+            "before_sha256": {
+              "enum": [
+                "caf88f43a9f3f3af407c8239094d803d21ce2853b7afd13cda92e169b21c8542"
+              ],
+              "type": "string"
+            },
+            "line_edits": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "end_line": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "replacement_text": {
+                    "type": "string"
+                  },
+                  "start_line": {
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "start_line",
+                  "end_line",
+                  "replacement_text"
+                ],
+                "type": "object"
+              },
+              "maxItems": 64,
+              "minItems": 1,
+              "type": "array"
+            },
+            "path": {
+              "enum": [
+                "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+              ],
+              "type": "string"
+            },
+            "rationale_fact_ids": {
+              "items": {
+                "enum": [
+                  "8c443888afb660d38d4c",
+                  "fd2f74e611cb5970e668"
+                ],
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "path",
+            "action",
+            "rationale_fact_ids",
+            "before_sha256",
+            "line_edits"
+          ],
+          "type": "object"
+        },
+        "maxItems": 1,
+        "minItems": 1,
+        "type": "array"
+      }
+    },
+    "required": [
+      "changes"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You produce one bounded candidate change without touching the repository. Return strict JSON only. For existing targets, use only exact numbered source excerpts and line edits; for missing targets, use create_text. Use only target-local facts. No prose, markdown, code fences, ellipses, placeholders, TODOs, whole-file rewrites of existing targets, or unrelated refactors.\n\nReturn exactly one JSON object matching the supplied response schema. Do not add prose, markdown, code fences, or wrapper objects.",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"decision\": {\"status\": \"READY_FOR_IMPLEMENTATION\", \"target_paths\": [\"app/src/main/kotlin/com/music/echo/MainActivity.kt\"], \"fact_ids\": [\"8c443888afb660d38d4c\", \"fd2f74e611cb5970e668\"]}, \"facts\": [{\"fact_id\": \"8c443888afb660d38d4c\", \"start_record\": 239, \"end_record\": 240, \"claim\": \"MainActivity.kt includes a temporary high-refresh-rate Log.d diagnostic that needs to be removed.\"}, {\"fact_id\": \"fd2f74e611cb5970e668\", \"start_record\": 857, \"end_record\": 869, \"claim\": \"The code provides various local values for the composition, including ringtone view model, database, content color, player connection, and more.\"}], \"target\": {\"path\": \"app/src/main/kotlin/com/music/echo/MainActivity.kt\", \"exists\": true, \"before_sha256\": \"caf88f43a9f3f3af407c8239094d803d21ce2853b7afd13cda92e169b21c8542\", \"encoding\": \"utf-8\", \"line_count\": 1418, \"source_excerpts\": [{\"start_line\": 144, \"end_line\": 160, \"numbered_text\": \"144: import com.music.innertube.models.WatchEndpoint\\n145: import iad1tya.echo.music.constants.AppBarHeight\\n146: import iad1tya.echo.music.constants.AppLanguageKey\\n147: import iad1tya.echo.music.constants.CollectorModeKey\\n148: import iad1tya.echo.music.constants.DarkModeKey\\n149: import iad1tya.echo.music.constants.DefaultOpenTabKey\\n150: import iad1tya.echo.music.constants.DisableScreenshotKey\\n151: import iad1tya.echo.music.constants.DynamicThemeKey\\n152: import iad1tya.echo.music.constants.EnableHighRefreshRateKey\\n153: import iad1tya.echo.music.constants.FloatingToolbarBottomPadding\\n154: import iad1tya.echo.music.constants.FloatingToolbarHorizontalPadding\\n155: import iad1tya.echo.music.constants.ListenTogetherInTopBarKey\\n156: import iad1tya.echo.music.constants.ListenTogetherUsernameKey\\n157: import iad1tya.echo.music.constants.MiniPlayerBottomSpacing\\n158: import iad1tya.echo.music.constants.MiniPlayerHeight\\n159: import iad1tya.echo.music.constants.NavigationBarAnimationSpec\\n160: import iad1tya.echo.music.constants.NavigationBarHeight\"}, {\"start_line\": 231, \"end_line\": 247, \"numbered_text\": \"231: @AndroidEntryPoint\\n232: class MainActivity : ComponentActivity() {\\n233:     companion object {\\n234:         const val ACTION_SEARCH = \\\"iad1tya.echo.music.action.SEARCH\\\"\\n235:         const val ACTION_LIBRARY = \\\"iad1tya.echo.music.action.LIBRARY\\\"\\n236:         const val ACTION_RECOGNITION = \\\"iad1tya.echo.music.action.RECOGNITION\\\"\\n237:         const val EXTRA_AUTO_START_RECOGNITION = \\\"auto_start_recognition\\\"\\n238:     }\\n239: \\n240:     @Inject\\n241:     lateinit var database: MusicDatabase\\n242: \\n243:     @Inject\\n244:     lateinit var downloadUtil: DownloadUtil\\n245: \\n246:     @Inject\\n247:     lateinit var syncUtils: SyncUtils\"}, {\"start_line\": 417, \"end_line\": 433, \"numbered_text\": \"417:                 checkForUpdate(\\n418:                     context = context,\\n419:                     onSuccess = { latestVersion, isAvailable, _, _, _, _, _, _ ->\\n420:                         val currentVersion = BuildConfig.VERSION_NAME\\n421:                         Log.d(\\\"UpdateCheck\\\", \\\"Startup check success. Latest: $latestVersion, Current: $currentVersion, isAvailable: $isAvailable\\\")\\n422:                         saveUpdateAvailableState(context, isAvailable)\\n423:                         \\n424:                         if (isAvailable && getUpdateNotificationsSetting(context)) {\\n425:                             Log.d(\\\"UpdateCheck\\\", \\\"Posting update notification for $latestVersion\\\")\\n426:                             UpdateNotificationHelper.showUpdateNotification(context, latestVersion)\\n427:                         }\\n428:                     },\\n429:                     onError = {\\n430:                         Log.e(\\\"UpdateCheck\\\", \\\"Startup check failed\\\")\\n431:                         \\n432:                     }\\n433:                 )\"}, {\"start_line\": 454, \"end_line\": 470, \"numbered_text\": \"454:                 val params = window.attributes\\n455:                 if (enableHighRefreshRate) {\\n456:                     params.preferredRefreshRate = 0f\\n457:                 } else {\\n458:                     params.preferredRefreshRate = 60f\\n459:                 }\\n460:                 window.attributes = params\\n461:             }\\n462:         Log.d(\\\"EchoMusic\\\", \\\"Applied high refresh rate setting: $enableHighRefreshRate\\\")\\n463:         }\\n464: \\n465:         val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)\\n466:         val isSystemInDarkTheme = isSystemInDarkTheme()\\n467:         val useDarkTheme = remember(darkTheme, isSystemInDarkTheme) {\\n468:             if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON\\n469:         }\\n470: \"}, {\"start_line\": 855, \"end_line\": 871, \"numbered_text\": \"855:                 val baseBg = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer\\n856: \\n857:                 val ringtoneViewModel: RingtoneViewModel = viewModel()\\n858:                 val ringtoneUiState by ringtoneViewModel.uiState.collectAsState()\\n859: \\n860:                 CompositionLocalProvider(\\n861:                     LocalRingtoneViewModel provides ringtoneViewModel,\\n862:                     LocalDatabase provides database,\\n863:                     LocalContentColor provides if (pureBlack) Color.White else contentColorFor(MaterialTheme.colorScheme.surface),\\n864:                     LocalPlayerConnection provides playerConnection,\\n865:                     LocalPlayerAwareWindowInsets provides playerAwareWindowInsets,\\n866:                     LocalDownloadUtil provides downloadUtil,\\n867:                     LocalShimmerTheme provides getShimmerTheme(),\\n868:                     LocalSyncUtils provides syncUtils,\\n869:                     LocalListenTogetherManager provides listenTogetherManager,\\n870:                 ) {\\n871: \"}, {\"start_line\": 1232, \"end_line\": 1260, \"numbered_text\": \"1232: \\n1233:                     val ringtoneUiState by ringtoneViewModel.uiState.collectAsState()\\n1234:                     RingtoneTrimmerDialog(\\n1235:                         isVisible = ringtoneUiState.showTrimmer,\\n1236:                         songId = ringtoneUiState.targetSongId,\\n1237:                         songTitle = ringtoneUiState.targetSongTitle,\\n1238:                         duration = ringtoneUiState.targetSongDuration,\\n1239:                         onDismiss = { ringtoneViewModel.hideTrimmer() },\\n1240:                         onResolveStreamUrl = { ringtoneViewModel.getStreamUrl(this@MainActivity, it) },\\n1241:                         onConfirm = { start, end -> ringtoneViewModel.setAsRingtone(this@MainActivity, start, end) }\\n1242:                     )\\n1243: \\n1244:                     if (ringtoneUiState.showProgress) {\\n1245:                         RingtoneProgressDialog(\\n1246:                             isVisible = ringtoneUiState.showProgress,\\n1247:                             progress = ringtoneUiState.progress,\\n1248:                             statusMessage = ringtoneUiState.statusMessage,\\n1249:                             isComplete = ringtoneUiState.isComplete,\\n1250:                             isSuccess = ringtoneUiState.isSuccess,\\n1251:                             onDismiss = { ringtoneViewModel.dismissProgress() },\\n1252:                             onOpenSettings = { ringtoneViewModel.openRingtoneSettings(this@MainActivity) }\\n1253:                         )\\n1254:                     }\\n1255: \\n1256:                     if (showSettingDialoge) {\\n1257:                         SettingDialoge(\\n1258:                             onDismissRequest = { showSettingDialoge = false },\\n1259:                             onNavigate = { route ->\\n1260:                                 showSettingDialoge = false\"}]}, \"rules\": [\"Return only the smallest change required for this exact target.\", \"For MODIFY, return one or more exact line_edits using the numbered source excerpts. Do not return whole-file replacement text.\", \"Every line edit must use exact source line numbers visible in source_excerpts.\", \"The controller derives and seals exact region hashes from the current owner bytes after validation.\", \"Do not edit outside the supplied excerpts.\", \"Every change must cite only the supplied target-local fact IDs.\", \"Do not claim build, device, runtime, or repository mutation success.\"]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen3.5:9b-q4_K_M",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 768,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

@@ -1,0 +1,9 @@
+{
+  "code": "PROVIDER_PROTOCOL",
+  "created_utc": "2026-08-02T08:31:01.483859+00:00",
+  "details": {},
+  "message": "Implementation widened target scope: ",
+  "phase": "DECIDE",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\orchestrator.py\", line 366, in _advance\n    self._decide(state, store, profile, request)\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\orchestrator.py\", line 933, in _decide\n    parse_proposed_changes(payload, [path], valid_fact_ids, request.adopt_existing_paths)\n  File \"C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7\\workspace\\protocol.py\", line 581, in parse_proposed_changes\n    raise ProviderProtocolError(f\"Implementation widened target scope: {path}\")\nworkspace.errors.ProviderProtocolError: Implementation widened target scope: \n",
+  "verdict": "BLOCKED_PROVIDER_PROTOCOL"
+}

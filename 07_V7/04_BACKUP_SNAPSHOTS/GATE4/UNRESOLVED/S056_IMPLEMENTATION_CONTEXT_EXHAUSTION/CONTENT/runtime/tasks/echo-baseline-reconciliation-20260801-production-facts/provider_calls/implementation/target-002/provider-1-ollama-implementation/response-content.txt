@@ -1,0 +1,16 @@
+{
+  "changes": [
+    {
+      "action": "MODIFY",
+      "before_sha256": "caf88f43a9f3f3af407c8239094d803d21ce2853b7afd13cda92e169b21c8542",
+      "line_edits": [
+        {
+          "end_line": 463,
+          "replacement_text": "",
+          "start_line": 462
+        }
+      ],
+      "path": "app/src/main/kotlin/com/music/echo/MainActivity.kt","rationale_fact_ids":["8c443888afb660d38d4c"]
+    }
+  ]
+}

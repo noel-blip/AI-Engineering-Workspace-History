@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S029",
+  "family": "V4",
+  "version": "4.1.4",
+  "artifact_short_name": "SURFACE_WINDOW_RECOVERY",
+  "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+  "historical_evidence": "Historical audit: installed; deterministic lifecycle PASS.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S029",
+  "original_source": "C:\\Users\\91939\\Downloads\\AI-Engineering-Workspace-v4.1.4-REQUIRED-SURFACE-WINDOW-RECOVERY.zip",
+  "tree_sha256": "0457d4fe498a8b4dd2e2cf3bb4f877b9b6c26712de1d105367f7a7218e8b5fde",
+  "file_count": 16,
+  "byte_count": 862008,
+  "original_source_verification": "EXACT_ZIP_VERIFIED",
+  "original_zip_sha256": "bacae0927200eb4ac6176137b51c60910b758c8e8622775ff9eaecc2fffc9566",
+  "content_copy_verified": true,
+  "is_complete_installed_state": false
+}

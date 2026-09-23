@@ -1,0 +1,163 @@
+===== GIT STATUS =====
+ M app/src/main/kotlin/com/music/echo/App.kt
+ M app/src/main/kotlin/com/music/echo/MainActivity.kt
+ M app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt
+?? app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt
+
+===== TRACKED DIFFS =====
+warning: in the working copy of 'app/src/main/kotlin/com/music/echo/App.kt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/src/main/kotlin/com/music/echo/MainActivity.kt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt', LF will be replaced by CRLF the next time Git touches it
+diff --git a/app/src/main/kotlin/com/music/echo/App.kt b/app/src/main/kotlin/com/music/echo/App.kt
+index db027cf..01795f6 100644
+--- a/app/src/main/kotlin/com/music/echo/App.kt
++++ b/app/src/main/kotlin/com/music/echo/App.kt
+@@ -30,6 +30,7 @@ import iad1tya.echo.music.di.ApplicationScope
+ import iad1tya.echo.music.extensions.toEnum
+ import iad1tya.echo.music.extensions.toInetSocketAddress
+ import iad1tya.echo.music.utils.CrashHandler
++import iad1tya.echo.music.utils.EmbeddedArtworkFetcher
+ import iad1tya.echo.music.utils.cipher.CipherDeobfuscator
+ import iad1tya.echo.music.utils.dataStore
+ import iad1tya.echo.music.utils.reportException
+@@ -226,6 +227,7 @@ class App : Application(), SingletonImageLoader.Factory {
+         }
+         return ImageLoader.Builder(this).apply {
+             components {
++                add(EmbeddedArtworkFetcher.Factory())
+                 add(MediaDataSourceFetcher.Factory())
+             }
+             crossfade(true)
+diff --git a/app/src/main/kotlin/com/music/echo/MainActivity.kt b/app/src/main/kotlin/com/music/echo/MainActivity.kt
+index f554178..a26ac42 100644
+--- a/app/src/main/kotlin/com/music/echo/MainActivity.kt
++++ b/app/src/main/kotlin/com/music/echo/MainActivity.kt
+@@ -459,6 +459,7 @@ class MainActivity : ComponentActivity() {
+                 }
+                 window.attributes = params
+             }
++        Log.d("EchoMusic", "Applied high refresh rate setting: $enableHighRefreshRate")
+         }
+ 
+         val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+@@ -548,6 +549,7 @@ class MainActivity : ComponentActivity() {
+ 
+                 val (listenTogetherInTopBar) = rememberPreference(ListenTogetherInTopBarKey, defaultValue = true)
+                 val (collectorMode) = rememberPreference(CollectorModeKey, defaultValue = false)
++                val previousCollectorMode = remember { mutableStateOf(collectorMode) }
+                 val navigationItems = remember(listenTogetherInTopBar, collectorMode) { 
+                     if (collectorMode) {
+                         listOf(Screens.Library, Screens.Search)
+@@ -609,14 +611,20 @@ class MainActivity : ComponentActivity() {
+                         navController.navigate(Screens.Library.route) {
+                             popUpTo(Screens.Home.route) { inclusive = true }
+                         }
++                    } else if (previousCollectorMode.value && !collectorMode) {
++                        navController.navigate(Screens.Home.route) {
++                            popUpTo(navController.graph.startDestinationId)
++                            launchSingleTop = true
++                        }
+                     }
++                    previousCollectorMode.value = collectorMode
+                 }
+ 
+                 val inSearchScreen by remember {
+                     derivedStateOf { currentRoute?.startsWith("search/") == true }
+                 }
+                 val navigationItemRoutes = remember(navigationItems) {
+-                    navigationItems.map { it.route }.toSet()
++                    navigationItems.mapNotNull { it?.route }.toSet()
+                 }
+ 
+                 val shouldShowNavigationBar = remember(currentRoute, navigationItemRoutes) {
+diff --git a/app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt b/app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt
+index 8cc2cd7..8928149 100644
+--- a/app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt
++++ b/app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt
+@@ -114,7 +114,7 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
+         }
+ 
+         
+-        if (encoding != C.ENCODING_PCM_16BIT || channelCount > 2) {
++        if (encoding != C.ENCODING_PCM_16BIT) {
+             val exception = AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
+             throw exception 
+         }
+
+===== EMBEDDED ARTWORK FETCHER SHA256 =====
+SHA256 hash of C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main\app\src\main\kotlin\com\music\echo\utils\EmbeddedArtworkFetcher.kt:
+60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec
+CertUtil: -hashfile command completed successfully.
+
+===== EMBEDDED ARTWORK FETCHER CONTENT =====
+package iad1tya.echo.music.utils
+
+import android.content.ContentResolver
+import android.media.MediaMetadataRetriever
+import android.net.Uri as AndroidUri
+import android.provider.MediaStore
+import coil3.ImageLoader
+import coil3.Uri
+import coil3.decode.DataSource
+import coil3.decode.ImageSource
+import coil3.fetch.FetchResult
+import coil3.fetch.Fetcher
+import coil3.fetch.SourceFetchResult
+import coil3.request.Options
+import coil3.toAndroidUri
+import kotlinx.coroutines.CancellationException
+import okio.Buffer
+import timber.log.Timber
+
+/** Extracts embedded cover art when Coil is given a MediaStore audio-item URI. */
+internal class EmbeddedArtworkFetcher(
+    private val data: AndroidUri,
+    private val options: Options,
+) : Fetcher {
+    override suspend fun fetch(): FetchResult? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(options.context, data)
+            val artwork = retriever.embeddedPicture
+                ?.takeIf { it.isNotEmpty() }
+                ?: return null
+            Timber.tag("EchoMusic").d("%d", artwork.size)
+            SourceFetchResult(
+                source = ImageSource(
+                    source = Buffer().write(artwork),
+                    fileSystem = options.fileSystem,
+                ),
+                mimeType = null,
+                dataSource = DataSource.DISK,
+            )
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            Timber.w(error, "Unable to extract embedded artwork from $data")
+            null
+        } finally {
+            try {
+                retriever.release()
+            } catch (error: RuntimeException) {
+                Timber.w(error, "Unable to release artwork retriever for $data")
+            }
+        }
+    }
+
+    class Factory : Fetcher.Factory<Uri> {
+        override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
+            val androidUri = data.toAndroidUri()
+            val pathSegments = androidUri.pathSegments
+            if (
+                androidUri.scheme != ContentResolver.SCHEME_CONTENT ||
+                androidUri.authority != MediaStore.AUTHORITY ||
+                pathSegments.size != 4 ||
+                pathSegments[1] != "audio" ||
+                pathSegments[2] != "media" ||
+                pathSegments[3].toLongOrNull() == null
+            ) {
+                return null
+            }
+            return EmbeddedArtworkFetcher(androidUri, options)
+        }
+    }
+}

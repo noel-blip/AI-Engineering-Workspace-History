@@ -1,0 +1,102 @@
+{
+  "schema": "workspace-v7-gate4-production-fact-workload-real-evidence-replay-1",
+  "source_bundles": [
+    {
+      "name": "GATE4_REPEATED_HEADERS_TIMEOUT_EVIDENCE.zip",
+      "sha256": "2c46bbf918dae70efe43cb01de3f24b7a8e1ac893d28c0d4611c1428b3ca1441"
+    },
+    {
+      "name": "GATE4_FACT_RESPONSE_PROTOCOL_EVIDENCE.zip",
+      "sha256": "255250f471e8fc7fca85a7bb3ad08724ddbdc2025182b5299cac906e1f965a48"
+    }
+  ],
+  "observed_full_context_timeout": {
+    "task_id": "echo-baseline-reconciliation-20260731",
+    "phase": "UNDERSTAND",
+    "phase_attempts": 2,
+    "provider": "ollama-analysis-review",
+    "model": "qwen2.5-coder:14b",
+    "purpose": "facts",
+    "relative_path": "CHANGELOG.md",
+    "records": "1-416",
+    "source_records": 416,
+    "request_bytes": 38126,
+    "request_sha256": "a5bbc94ee8bd1b1639abb50dfa5ced376cecc66631219bb044a4e43b9367ee05",
+    "num_ctx": 8192,
+    "duration_seconds": 400.0310000000027,
+    "recorded_kind": "idle_timeout",
+    "actual_phase": "headers",
+    "http_status": null,
+    "headers": {},
+    "partial_response_bytes": 0,
+    "selected_files": 63,
+    "selected_bytes": 1591411,
+    "ollama_ps": {
+      "size": "10 GB",
+      "processor": "100% CPU",
+      "context": 8192
+    },
+    "completed_phases": [],
+    "completed_side_effects": [],
+    "contract_created": false,
+    "echo_modified": false
+  },
+  "observed_truncated_context_return": {
+    "relative_path": "CHANGELOG.md",
+    "records": "1-416",
+    "request_bytes": 37511,
+    "explicit_num_ctx": false,
+    "prompt_eval_count": 2050,
+    "prompt_eval_duration_seconds": 299.206654,
+    "eval_count": 151,
+    "eval_duration_seconds": 71.307972,
+    "total_duration_seconds": 386.5500464,
+    "response_item_type": "string",
+    "response_schema_valid_under_old_contract": true,
+    "evidence_validator_rejected": true
+  },
+  "corrected_controller": {
+    "first_byte_timeout_seconds": 900,
+    "idle_timeout_seconds": 400,
+    "wall_timeout_seconds": 1200,
+    "header_timeout_kind": "first_byte_timeout",
+    "fact_chunk_bytes": 4096,
+    "guarded_optional_selection_max_items": 2,
+    "guarded_optional_selection_min_items": 0,
+    "guarded_symbol_hops": 0,
+    "general_symbol_hops": 2,
+    "activity_role": "ui",
+    "gradle_wrapper_role": "build",
+    "fresh_task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "launcher_auto_resume": true,
+    "owner_acceptance_production_fact_probe": true
+  },
+  "deterministic_replay": {
+    "controller_required_paths": 11,
+    "controller_required_bytes": 138966,
+    "old_model_first_two_keys": [
+      "06572a96a58dc510",
+      "21176d94b62a304c"
+    ],
+    "old_model_first_two_paths": [
+      "CHANGELOG.md",
+      "PROJECT_STATE.md"
+    ],
+    "additional_files_from_old_first_two": 0,
+    "role_fillers_required_after_reclassification": 0,
+    "corrected_selected_files_for_old_first_two": 11,
+    "corrected_selected_bytes_for_old_first_two": 138966,
+    "first_corrected_chunk_records": "1-283",
+    "first_corrected_chunk_source_bytes": 4094,
+    "first_corrected_serialized_request_bytes": 21542,
+    "file_boundary": 80,
+    "byte_boundary": 16777216,
+    "boundary_status": "PASS"
+  },
+  "classification": "PRODUCTION_FACT_FIRST_BYTE_TIMEOUT_PLUS_OVERSIZED_FACT_CHUNK_PLUS_OVERBROAD_GUARDED_EVIDENCE_AND_UNREPRESENTATIVE_OWNER_PROBE",
+  "verification_boundary": {
+    "construction_replay_only": true,
+    "owner_model_completion_verified": false,
+    "echo_baseline_contract_verified": false
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "chunk_index": 3,
+  "chunk_sha256": "f72e21887abc9b6a98b9ac699dc78e930d8e71034a8742f37ec38f7310080795",
+  "file_key": "21176d94b62a304c",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "Preserve Dolby Atmos compatibility without bypassing or degrading Poco Dolby processing.",
+      "end_record": 166,
+      "start_record": 166
+    },
+    {
+      "claim": "No crashes, No ANRs, Reliable scanning, Reliable playback, Reliable artwork.",
+      "end_record": 197,
+      "start_record": 188
+    },
+    {
+      "claim": "Fast startup, Smooth scrolling, Low RAM usage, Efficient artwork caching.",
+      "end_record": 209,
+      "start_record": 202
+    },
+    {
+      "claim": "Material You, Modern animations, Responsive layouts, Large artwork, Blur effects.",
+      "end_record": 224,
+      "start_record": 214
+    },
+    {
+      "claim": "The primary identity of Echo Music is Audio Quality. Album artwork is no longer the current blocker.",
+      "end_record": 230,
+      "start_record": 228
+    },
+    {
+      "claim": "Phase 7 is verified and closed for the second Collector Mode live-disable crash.",
+      "end_record": 240,
+      "start_record": 237
+    }
+  ]
+}

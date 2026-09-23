@@ -1,0 +1,138 @@
+{
+  "chunks": [
+    {
+      "byte_count": 1014,
+      "chunk_index": 1,
+      "file_key": "b18602a5751734a7",
+      "first_record": 1,
+      "last_record": 19,
+      "records": [
+        {
+          "exact_sha256": "e2864c902971b9d831608ef6588c38ff2016862cf8a40fd410a402d9b5b8d534",
+          "line_number": 1,
+          "record_number": 1,
+          "text": "# Echo Music Vision\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 2,
+          "record_number": 2,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "81004a8b31e9e165b22d558845791ebe0a8b536baca1723f4734d7cc9804ab97",
+          "line_number": 3,
+          "record_number": 3,
+          "text": "Echo Music is a premium, offline-first Android music player focused on audio quality, privacy, stability, performance, and polished interaction.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 4,
+          "record_number": 4,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "0bfebe9f472631d13587c414f69732e3a362c60870112b76d0aa209d33812500",
+          "line_number": 5,
+          "record_number": 5,
+          "text": "## Product Priorities\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 6,
+          "record_number": 6,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "ed66260a7263b86c9a95c5ce77b1e4552485a8c4014bea7afa4edce99db45f72",
+          "line_number": 7,
+          "record_number": 7,
+          "text": "1. Preserve the highest practical playback quality, including local FLAC and Dolby EAC3/EAC3-JOC behavior supported by the device.\n"
+        },
+        {
+          "exact_sha256": "df7b45255957803c7cdf6428128fb1490fa5886e00451c9f3f042bc41ce3c405",
+          "line_number": 8,
+          "record_number": 8,
+          "text": "2. Keep Collector Mode genuinely local-first without breaking normal online Home access when Collector Mode is disabled.\n"
+        },
+        {
+          "exact_sha256": "9bbea484cf6325432ad1a770f5c8e38b090d796b0a8e803869e5fdabc8ab1619",
+          "line_number": 9,
+          "record_number": 9,
+          "text": "3. Preserve reliable embedded artwork, playback, lyrics, library navigation, and restart behavior.\n"
+        },
+        {
+          "exact_sha256": "3c3da0f5c5bec9a01c45bea0b7b10d875dfcc74c83d149aaa9c6c359da340e60",
+          "line_number": 10,
+          "record_number": 10,
+          "text": "4. Prefer minimal, evidence-backed engineering changes over broad rewrites.\n"
+        },
+        {
+          "exact_sha256": "6a3e3390bf8be817dba815c2098cfc0b51719a299dc8b30f2510a8a993b60cf3",
+          "line_number": 11,
+          "record_number": 11,
+          "text": "5. Never trade verified audio behavior or application stability for cosmetic work.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 12,
+          "record_number": 12,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "910c46cfc1d553407ec15bb67d8e50ef1283694e893226b98b21f2bdbd5192b5",
+          "line_number": 13,
+          "record_number": 13,
+          "text": "## Engineering Direction\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 14,
+          "record_number": 14,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "624fe601288fdd72aafa05582865ba9ecfff8c268d13b80251179fdfcc3566bb",
+          "line_number": 15,
+          "record_number": 15,
+          "text": "Every engineering milestone follows:\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 16,
+          "record_number": 16,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f9ac2234eefcc43e8a566694c07277f1a488319c04da81a81f88b0a6a2fba547",
+          "line_number": 17,
+          "record_number": 17,
+          "text": "UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 18,
+          "record_number": 18,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "01aeb706429b4b5de73d571aa842daed5e927216fa71656dcdd80e45ea51fa98",
+          "line_number": 19,
+          "record_number": 19,
+          "text": "A milestone is complete only after its bounded source state, build artifact, required runtime behavior, documentation, and Git closure are supported by preserved evidence.\n"
+        }
+      ],
+      "relative_path": "VISION.md"
+    }
+  ],
+  "file": {
+    "encoding": "utf-8",
+    "key": "b18602a5751734a7",
+    "newline": "LF",
+    "reason": "controller-required-path",
+    "relative_path": "VISION.md",
+    "role": "documentation",
+    "sha256": "f67e329053433e1932dcba2829768335285a7ec62faad7f96acf29189939c0a3",
+    "size_bytes": 1014
+  }
+}

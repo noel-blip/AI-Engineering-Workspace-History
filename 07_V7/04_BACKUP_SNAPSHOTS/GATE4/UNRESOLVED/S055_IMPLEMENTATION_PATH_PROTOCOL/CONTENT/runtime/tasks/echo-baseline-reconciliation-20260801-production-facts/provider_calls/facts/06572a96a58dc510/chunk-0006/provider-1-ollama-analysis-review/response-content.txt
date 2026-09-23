@@ -1,0 +1,24 @@
+{
+  "facts": [
+    {
+      "claim": "Fixed the second live Collector Mode disable crash by replacing the eager `Screens.MainScreens` companion list with a typed computed getter in `Screens.kt`.",
+      "end_record": 403,
+      "start_record": 401
+    },
+    {
+      "claim": "Desktop verification passed for source scope, Gradle build, expected APK path, SHA-256, ZIP integrity, manifest/dex, and repository diff.",
+      "end_record": 405,
+      "start_record": 404
+    },
+    {
+      "claim": "Evaluation verdict: `GOAL_ACHIEVED`. All approved desktop and grouped runtime engineering tasks completed.",
+      "end_record": 407,
+      "start_record": 406
+    },
+    {
+      "claim": "Verified lifecycle evidence includes reading the current source state of `Screens.kt`, creating a verified Git checkpoint, reviewing the current source state against approved constraints, and running the approved Gradle task.",
+      "end_record": 413,
+      "start_record": 408
+    }
+  ]
+}

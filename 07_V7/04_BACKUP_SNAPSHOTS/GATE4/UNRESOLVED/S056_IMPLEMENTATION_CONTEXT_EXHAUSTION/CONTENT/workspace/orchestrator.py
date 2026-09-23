@@ -1,0 +1,1591 @@
+"""Evidence-first six-phase transaction controller.
+
+The controller never lets a provider mutate the owner repository. Providers return structured
+proposals; deterministic code materializes, seals, executes, verifies, closes, and records them.
+"""
+
+from __future__ import annotations
+
+import difflib
+import json
+import os
+import shutil
+import traceback
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
+
+from .build_verify import BuildVerifier
+from .configuration import build_provider_router, load_project_profile, load_task_request, load_workspace_config
+from .constants import CONTRACT_PROTOCOL_VERSION, WORKSPACE_PROTOCOL_VERSION
+from .constants import (
+    DEFAULT_FACT_CHUNK_BYTES,
+    DEFAULT_FACT_CHUNK_RECORDS,
+    DEFAULT_GUARDED_SELECTION_MAX_ITEMS,
+    DEFAULT_SELECTION_MAX_ITEMS,
+)
+from .contracts import (
+    approval_phrase,
+    load_contract,
+    materialize_candidate,
+    save_contract,
+    seal_contract,
+    verify_approval,
+    write_approval,
+)
+from .device_verify import DeviceVerifier, RealADBTransport, device_inventory, find_adb, select_device
+from .errors import (
+    ContractError,
+    EvidenceError,
+    ProviderProtocolError,
+    VerificationError,
+    WorkspaceError,
+)
+from .evaluator import evaluate_task
+from .evidence import EvidenceCollector
+from .evidence_bundle import create_evidence_bundle, verify_evidence_bundle
+from .io_utils import (
+    atomic_write_json,
+    atomic_write_text,
+    canonical_json_bytes,
+    decode_text,
+    load_json,
+    normalize_relative_path,
+    safe_join,
+    sha256_bytes,
+    sha256_file,
+    utc_now,
+)
+from .models import (
+    ArtifactSpec,
+    DeviceStep,
+    EvidenceFile,
+    EvidenceManifest,
+    Fact,
+    Phase,
+    ProjectProfile,
+    SealedContract,
+    TaskRequest,
+    TaskState,
+    Verdict,
+)
+from .process_runner import ProcessRunner
+from .providers import ProviderRouter
+from .protocol import (
+    decision_response_contract,
+    fact_response_contract,
+    implementation_response_contract,
+    controller_adopt_payload,
+    REVIEW_CONTRACT,
+    SELECT_CONTRACT,
+    selection_response_contract,
+    decision_prompt_payload,
+    decision_system_prompt,
+    fact_prompt_payload,
+    fact_system_prompt,
+    implementation_prompt_payload,
+    implementation_system_prompt,
+    parse_proposed_changes,
+    seal_implementation_line_edits,
+    review_prompt_payload,
+    review_system_prompt,
+    select_decision_facts,
+    selection_prompt_payload,
+    selection_system_prompt,
+)
+from .repository import (
+    GitRepository,
+    apply_candidate_targets,
+    apply_verified_targets_to_owner,
+    create_closure_rollback_journal,
+    create_isolated_snapshot,
+    recognize_completed_closure,
+    rollback_owner_closure,
+    validate_changed_scope,
+    verify_contract_baseline,
+)
+from .state_store import StateStore
+
+_SUPPORTED_DEVICE_ACTIONS = {
+    "launch_activity",
+    "wait",
+    "press_back",
+    "tap",
+    "tap_text",
+    "tap_resource",
+    "assert_text",
+    "assert_resource",
+    "swipe",
+    "assert_activity",
+    "assert_media_session",
+    "screenshot",
+    "manual_observation",
+}
+
+
+class WorkspaceOrchestrator:
+    def __init__(
+        self,
+        config_path: Path | str,
+        *,
+        runner: Optional[ProcessRunner] = None,
+        interactive_device: bool = False,
+        router: Optional[ProviderRouter] = None,
+    ):
+        self.config_path = Path(config_path).resolve()
+        self.config = load_workspace_config(self.config_path)
+        configured_runtime = Path(str(self.config.get("runtime_root") or "runtime"))
+        if not configured_runtime.is_absolute():
+            configured_runtime = self.config_path.parent / configured_runtime
+        self.runtime_root = configured_runtime.resolve()
+        self.runtime_root.mkdir(parents=True, exist_ok=True)
+        self.runner = runner or ProcessRunner()
+        self.router = router or build_provider_router(self.config, self.runner)
+        self.interactive_device = interactive_device
+
+    def _task_root(self, task_id: str) -> Path:
+        clean = normalize_relative_path(task_id)
+        if "/" in clean:
+            raise ContractError("task_id must be one path-safe component.")
+        return self.runtime_root / "tasks" / clean
+
+    @staticmethod
+    def _state_store(task_root: Path) -> StateStore:
+        return StateStore(task_root / "state.json")
+
+    @staticmethod
+    def _save_inputs(task_root: Path, profile: ProjectProfile, request: TaskRequest) -> None:
+        atomic_write_json(task_root / "inputs" / "project-profile.json", profile)
+        atomic_write_json(task_root / "inputs" / "task-request.json", request)
+
+    @staticmethod
+    def _load_inputs(task_root: Path) -> tuple[ProjectProfile, TaskRequest]:
+        profile = load_project_profile(task_root / "inputs" / "project-profile.json")
+        request = load_task_request(task_root / "inputs" / "task-request.json")
+        return profile, request
+
+    @staticmethod
+    def _sealed_run_context_payload(record: Mapping[str, Any]) -> Dict[str, Any]:
+        payload = dict(record)
+        payload["context_sha256"] = ""
+        return payload
+
+    def _write_run_context(self, task_root: Path, profile_path: Path, request_path: Path) -> None:
+        record = {
+            "schema": "workspace-v7-run-context-1",
+            "workspace_protocol": WORKSPACE_PROTOCOL_VERSION,
+            "config_path": str(self.config_path),
+            "config_sha256": sha256_file(self.config_path),
+            "profile_sha256": sha256_file(profile_path),
+            "request_sha256": sha256_file(request_path),
+            "task_id": load_json(request_path)["task_id"],
+            "project_id": load_json(request_path)["project_id"],
+            "created_utc": utc_now(),
+            "context_sha256": "",
+        }
+        record["context_sha256"] = sha256_bytes(canonical_json_bytes(record))
+        atomic_write_json(task_root / "run-context.json", record)
+
+    def _verify_run_context(self, task_root: Path) -> Dict[str, Any]:
+        path = task_root / "run-context.json"
+        record = load_json(path)
+        if not isinstance(record, dict) or record.get("schema") != "workspace-v7-run-context-1":
+            raise EvidenceError("Task run-context schema is invalid.")
+        claimed = str(record.get("context_sha256", ""))
+        calculated = sha256_bytes(canonical_json_bytes(self._sealed_run_context_payload(record)))
+        if not claimed or claimed != calculated:
+            raise EvidenceError("Task run-context integrity hash mismatch.")
+        expected = {
+            "config_sha256": sha256_file(self.config_path),
+            "profile_sha256": sha256_file(task_root / "inputs" / "project-profile.json"),
+            "request_sha256": sha256_file(task_root / "inputs" / "task-request.json"),
+        }
+        failures = {
+            key: {"expected": record.get(key), "actual": value}
+            for key, value in expected.items()
+            if record.get(key) != value
+        }
+        if failures:
+            raise EvidenceError("Task configuration or sealed input files changed after creation.", details=failures)
+        if Path(str(record.get("config_path", ""))).resolve() != self.config_path:
+            raise EvidenceError("Task run-context points to a different Workspace configuration.")
+        return record
+
+    def _enforce_request_policy(self, request: TaskRequest) -> None:
+        if request.apply_verified_state and self.config.get("apply_verified_state") is False:
+            raise ContractError("Workspace configuration forbids owner-repository closure for this run.")
+        if request.commit_verified_state and self.config.get("commit_verified_state") is False:
+            raise ContractError("Workspace configuration forbids target-only commits for this run.")
+
+    @staticmethod
+    def _failure_envelope(exc: BaseException, phase: str) -> Dict[str, Any]:
+        if isinstance(exc, WorkspaceError):
+            verdict = exc.verdict
+            code = exc.code
+            details = exc.details or {}
+        else:
+            verdict = Verdict.FAILED_AND_ROLLED_BACK.value
+            code = type(exc).__name__
+            details = {}
+        return {
+            "phase": phase,
+            "verdict": verdict,
+            "code": code,
+            "message": str(exc),
+            "details": details,
+            "traceback": traceback.format_exc(),
+            "created_utc": utc_now(),
+        }
+
+    def _record_failure(self, state: TaskState, store: StateStore, exc: BaseException) -> None:
+        envelope = self._failure_envelope(exc, state.current_phase)
+        state.failure = envelope
+        state.verdict = envelope["verdict"]
+        store.save(state)
+        atomic_write_json(Path(state.task_root) / "failure.json", envelope)
+
+    def inspect_project(self, profile_path: Path | str) -> Dict[str, Any]:
+        profile = load_project_profile(profile_path)
+        root = Path(profile.project_root).resolve()
+        repo = GitRepository(root)
+        git = repo.inspect()
+        build_wrapper_exists = bool(profile.build_wrapper and safe_join(root, profile.build_wrapper).is_file())
+        artifacts = []
+        for relative in profile.artifact_paths:
+            path = safe_join(root, relative)
+            artifacts.append({
+                "path": relative,
+                "exists": path.is_file(),
+                "size_bytes": path.stat().st_size if path.is_file() else 0,
+                "sha256": sha256_file(path) if path.is_file() else None,
+            })
+        result = {
+            "workspace_protocol": WORKSPACE_PROTOCOL_VERSION,
+            "project_id": profile.project_id,
+            "project_root": str(root),
+            "project_type": profile.project_type,
+            "git": asdict(git),
+            "build_wrapper": profile.build_wrapper,
+            "build_wrapper_exists": build_wrapper_exists,
+            "artifacts": artifacts,
+            "read_only": True,
+            "created_utc": utc_now(),
+        }
+        return result
+
+    def start(self, profile_path: Path | str, request_path: Path | str) -> TaskState:
+        profile = load_project_profile(profile_path)
+        request = load_task_request(request_path)
+        self._enforce_request_policy(request)
+        if profile.project_id != request.project_id:
+            raise ContractError("Task project_id does not match the project profile.")
+        task_root = self._task_root(request.task_id)
+        if task_root.exists():
+            raise ContractError(f"Task already exists; use resume-task: {request.task_id}")
+        task_root.mkdir(parents=True)
+        self._save_inputs(task_root, profile, request)
+        store = self._state_store(task_root)
+        state = store.create(request.task_id, request.project_id, task_root)
+        self._write_run_context(
+            task_root,
+            task_root / "inputs" / "project-profile.json",
+            task_root / "inputs" / "task-request.json",
+        )
+        return self._advance(state, store, profile, request)
+
+    def resume(self, task_id: str) -> TaskState:
+        task_root = self._task_root(task_id)
+        store = self._state_store(task_root)
+        state = store.load()
+        if state is None:
+            raise ContractError(f"Task state does not exist: {task_id}")
+        self._verify_run_context(task_root)
+        profile, request = self._load_inputs(task_root)
+        self._enforce_request_policy(request)
+        if state.current_phase == Phase.COMPLETED.value:
+            try:
+                self._verify_completed_task(state, profile, request)
+                return state
+            except BaseException as exc:
+                if Phase.LEARN.value in state.completed_phases:
+                    state.completed_phases.remove(Phase.LEARN.value)
+                state.current_phase = Phase.LEARN.value
+                self._record_failure(state, store, exc)
+                return state
+        state.failure = None
+        state.verdict = Verdict.PENDING.value
+        store.save(state)
+        return self._advance(state, store, profile, request)
+
+    def approve(self, task_id: str, typed_phrase: str) -> TaskState:
+        task_root = self._task_root(task_id)
+        store = self._state_store(task_root)
+        state = store.load()
+        if state is None or not state.contract_path:
+            raise ContractError("No sealed contract is available for approval.")
+        self._verify_run_context(task_root)
+        contract = load_contract(state.contract_path)
+        approval_path = task_root / "approval" / "owner-approval.json"
+        if approval_path.is_file():
+            verify_approval(approval_path, contract)
+            state.approval_path = str(approval_path)
+            return state
+        write_approval(approval_path, contract, typed_phrase)
+        state.approval_path = str(approval_path)
+        state.verdict = Verdict.PENDING.value
+        store.save(state)
+        return state
+
+    def status(self, task_id: str) -> Dict[str, Any]:
+        task_root = self._task_root(task_id)
+        state = self._state_store(task_root).load()
+        if state is None:
+            raise ContractError(f"Task state does not exist: {task_id}")
+        self._verify_run_context(task_root)
+        result = asdict(state)
+        if state.contract_path and Path(state.contract_path).is_file():
+            contract = load_contract(state.contract_path)
+            result["approval_phrase"] = approval_phrase(contract)
+        receipt = self.runtime_root / "evidence_bundles" / f"{task_id}.receipt.json"
+        if receipt.is_file():
+            result["evidence_bundle"] = load_json(receipt)
+        return result
+
+    def _advance(
+        self,
+        state: TaskState,
+        store: StateStore,
+        profile: ProjectProfile,
+        request: TaskRequest,
+    ) -> TaskState:
+        try:
+            while True:
+                self._verify_run_context(Path(state.task_root))
+                phase = state.current_phase
+                if phase == Phase.UNDERSTAND.value:
+                    self._understand(state, store, profile, request)
+                elif phase == Phase.DECIDE.value:
+                    self._decide(state, store, profile, request)
+                elif phase == Phase.EXECUTE.value:
+                    if not state.approval_path:
+                        state.verdict = Verdict.READY_FOR_OWNER_APPROVAL.value
+                        store.save(state)
+                        return state
+                    self._execute(state, store, profile, request)
+                elif phase == Phase.BUILD_VERIFY.value:
+                    completed = self._build_and_verify(state, store, profile, request)
+                    if not completed:
+                        return state
+                elif phase == Phase.EVALUATE.value:
+                    self._evaluate_preclosure(state, store, profile, request)
+                elif phase == Phase.LEARN.value:
+                    self._learn_and_close(state, store, profile, request)
+                elif phase in (Phase.COMPLETED.value, Phase.BLOCKED.value, Phase.FAILED.value):
+                    return state
+                else:
+                    raise ContractError(f"Unknown current phase: {phase}")
+        except KeyboardInterrupt as exc:
+            state.verdict = Verdict.INTERRUPTED_RESUMABLE.value
+            state.failure = self._failure_envelope(exc, state.current_phase)
+            store.save(state)
+            return state
+        except BaseException as exc:
+            self._record_failure(state, store, exc)
+            return state
+
+    @staticmethod
+    def _restore_manifest(path: Path, collector: EvidenceCollector, request: TaskRequest) -> EvidenceManifest:
+        raw = load_json(path)
+        if not isinstance(raw, dict):
+            raise EvidenceError("Saved evidence manifest is not one JSON object.")
+        stored_sha = str(raw.get("manifest_sha256", ""))
+        unsigned = dict(raw)
+        unsigned.pop("manifest_sha256", None)
+        calculated = sha256_bytes(canonical_json_bytes(unsigned))
+        if not stored_sha or stored_sha != calculated:
+            raise EvidenceError("Saved evidence manifest hash mismatch.")
+        selected = [EvidenceFile(**item) for item in raw.get("selected", [])]
+        manifest = EvidenceManifest(
+            task_id=str(raw.get("task_id", "")),
+            project_root=str(raw.get("project_root", "")),
+            inventory_count=int(raw.get("inventory_count", 0)),
+            inventory_bytes=int(raw.get("inventory_bytes", 0)),
+            selected=selected,
+            missing_roles=list(raw.get("missing_roles", [])),
+            additions=list(raw.get("additions", [])),
+            manifest_sha256=stored_sha,
+        )
+        if manifest.task_id != request.task_id or Path(manifest.project_root).resolve() != collector.project_root:
+            raise EvidenceError("Saved evidence manifest belongs to a different task or project.")
+        for item in manifest.selected:
+            current = collector.inventory.get(item.key)
+            if current is None or current.relative_path != item.relative_path or current.sha256 != item.sha256:
+                raise EvidenceError(f"Saved evidence selection no longer matches inventory: {item.relative_path}")
+        collector._copy_selected(manifest)
+        return manifest
+
+    @staticmethod
+    def _verify_manifest_file(path: Path, expected_manifest_sha256: str) -> Dict[str, Any]:
+        raw = load_json(path)
+        if not isinstance(raw, dict):
+            raise EvidenceError("Saved evidence manifest is not one JSON object.")
+        claimed = str(raw.get("manifest_sha256", ""))
+        unsigned = dict(raw)
+        unsigned.pop("manifest_sha256", None)
+        calculated = sha256_bytes(canonical_json_bytes(unsigned))
+        if not claimed or claimed != calculated:
+            raise EvidenceError("Saved evidence manifest hash mismatch.")
+        if claimed != expected_manifest_sha256:
+            raise EvidenceError(
+                "Evidence manifest no longer matches the sealed contract.",
+                details={"expected": expected_manifest_sha256, "actual": claimed},
+            )
+        return raw
+
+    def _verify_contract_chain(
+        self,
+        state: TaskState,
+        profile: ProjectProfile,
+        request: TaskRequest,
+        contract: SealedContract,
+        *,
+        require_approval: bool,
+    ) -> None:
+        task_root = Path(state.task_root).resolve()
+        if contract.task_id != state.task_id or contract.task_id != request.task_id:
+            raise ContractError("Sealed contract task identity mismatch.")
+        if contract.project_id != state.project_id or contract.project_id != profile.project_id:
+            raise ContractError("Sealed contract project identity mismatch.")
+        if Path(contract.project_root).resolve() != Path(profile.project_root).resolve():
+            raise ContractError("Sealed contract project root mismatch.")
+        if not state.contract_path or Path(state.contract_path).resolve() != task_root / "contract" / "sealed-contract.json":
+            raise ContractError("Task state points to an unexpected contract path.")
+        if state.contract_sha256 != contract.contract_sha256:
+            raise ContractError("Task state contract hash does not match the sealed contract.")
+        manifest_path = Path(str(state.evidence.get("manifest_path", ""))).resolve()
+        expected_manifest_path = task_root / "evidence" / "selection_manifest.json"
+        if manifest_path != expected_manifest_path:
+            raise EvidenceError("Task state points to an unexpected evidence manifest path.")
+        self._verify_manifest_file(manifest_path, contract.evidence_manifest_sha256)
+        facts_path = Path(str(state.evidence.get("facts_path", ""))).resolve()
+        expected_facts_path = task_root / "evidence" / "facts.json"
+        if facts_path != expected_facts_path or not facts_path.is_file():
+            raise EvidenceError("Task facts file is missing or points outside the task root.")
+        actual_facts_sha = sha256_file(facts_path)
+        if actual_facts_sha != contract.facts_sha256:
+            raise EvidenceError(
+                "Extracted facts no longer match the sealed contract.",
+                details={"expected": contract.facts_sha256, "actual": actual_facts_sha},
+            )
+        decision_path = task_root / "decision" / "decision.json"
+        if not decision_path.is_file() or sha256_file(decision_path) != contract.decision_sha256:
+            raise EvidenceError("Engineering decision no longer matches the sealed contract.")
+        candidate_root = task_root / "candidate"
+        for target in contract.targets:
+            if target.candidate_relpath is None:
+                continue
+            path = safe_join(candidate_root, target.candidate_relpath)
+            if not path.is_file() or sha256_file(path) != target.after_sha256:
+                raise ContractError(f"Candidate bytes no longer match the sealed contract: {target.path}")
+        if require_approval:
+            expected_approval = task_root / "approval" / "owner-approval.json"
+            if not state.approval_path or Path(state.approval_path).resolve() != expected_approval:
+                raise ContractError("Task state points to an unexpected approval path.")
+            verify_approval(expected_approval, contract)
+
+    @staticmethod
+    def _verify_resume_baseline(state: TaskState, owner_state: Any) -> None:
+        if not state.baseline:
+            return
+        for key in ("head", "status_sha256", "index_sha256"):
+            if state.baseline.get(key) != getattr(owner_state, key):
+                raise EvidenceError(
+                    "Owner repository changed after task acquisition; resumable work is blocked.",
+                    details={"field": key, "expected": state.baseline.get(key), "actual": getattr(owner_state, key)},
+                )
+
+    def _understand(self, state: TaskState, store: StateStore, profile: ProjectProfile, request: TaskRequest) -> None:
+        store.increment_attempt(state, Phase.UNDERSTAND.value)
+        task_root = Path(state.task_root)
+        owner_repo = GitRepository(profile.project_root)
+        owner_state = owner_repo.inspect()
+        if request.required_git_head and request.required_git_head.casefold() != owner_state.head.casefold():
+            raise EvidenceError(
+                f"Task Git HEAD guard mismatch: expected {request.required_git_head}, got {owner_state.head}"
+            )
+        if (
+            request.required_status_sha256
+            and request.required_status_sha256.casefold() != owner_state.status_sha256.casefold()
+        ):
+            raise EvidenceError(
+                "Task working-tree status guard mismatch.",
+                details={
+                    "expected": request.required_status_sha256,
+                    "actual": owner_state.status_sha256,
+                },
+            )
+        file_guard_failures = []
+        owner_root = Path(profile.project_root).resolve()
+        for relative, expected in sorted(request.required_file_sha256.items()):
+            path = safe_join(owner_root, relative)
+            actual = sha256_file(path) if path.is_file() else None
+            if actual is None or actual.casefold() != str(expected).casefold():
+                file_guard_failures.append({
+                    "path": relative,
+                    "expected": str(expected).casefold(),
+                    "actual": actual,
+                })
+        if file_guard_failures:
+            raise EvidenceError(
+                "Task file-hash baseline guard mismatch.",
+                details={"files": file_guard_failures},
+            )
+        if profile.git_head and profile.git_head != owner_state.head:
+            raise EvidenceError(f"Configured Git HEAD mismatch: expected {profile.git_head}, got {owner_state.head}")
+        if profile.git_branch and profile.git_branch != owner_state.branch:
+            raise EvidenceError(f"Configured Git branch mismatch: expected {profile.git_branch}, got {owner_state.branch}")
+        if state.baseline:
+            self._verify_resume_baseline(state, owner_state)
+        else:
+            state.baseline = asdict(owner_state)
+            atomic_write_json(task_root / "baseline" / "owner-git-state.json", owner_state)
+            store.save(state)
+
+        collector = EvidenceCollector(profile, request, task_root)
+        collector.build_inventory()
+        manifest_path = task_root / "evidence" / "selection_manifest.json"
+        if manifest_path.is_file():
+            manifest = self._restore_manifest(manifest_path, collector, request)
+        else:
+            candidates = collector.candidate_index()
+            guarded_selection = bool(request.adopt_existing_paths or request.required_file_sha256)
+            selection = self.router.call_json(
+                purpose="selection",
+                system_prompt=selection_system_prompt(),
+                user_payload=selection_prompt_payload(request, candidates),
+                response_contract=selection_response_contract(
+                    [item.key for item in candidates],
+                    max_items=(DEFAULT_GUARDED_SELECTION_MAX_ITEMS if guarded_selection else DEFAULT_SELECTION_MAX_ITEMS),
+                    min_items=(0 if guarded_selection else 1),
+                ),
+                call_dir=task_root / "provider_calls" / "understand-selection",
+            ).payload
+            keys = [str(item) for item in selection.get("selected_keys", [])]
+            if not keys and not guarded_selection:
+                raise ProviderProtocolError("Evidence selector returned no source keys.")
+            manifest = collector.complete_selection(keys)
+
+        state.evidence = {
+            "manifest_path": str(manifest_path),
+            "manifest_sha256": manifest.manifest_sha256,
+            "selected_files": len(manifest.selected),
+            "selected_bytes": sum(item.size_bytes for item in manifest.selected),
+            "facts_path": str(task_root / "evidence" / "facts.json"),
+            "fact_count": 0,
+            "checkpointed_chunks": 0,
+        }
+        store.save(state)
+
+        facts: List[Fact] = []
+        checkpoint_count = 0
+        for item in manifest.selected:
+            chunks = collector.chunks_for(
+                item,
+                chunk_bytes=DEFAULT_FACT_CHUNK_BYTES,
+                max_records=DEFAULT_FACT_CHUNK_RECORDS,
+            )
+            atomic_write_json(task_root / "evidence" / "chunks" / f"{item.key}.json", {
+                "file": asdict(item),
+                "chunks": [asdict(chunk) for chunk in chunks],
+            })
+            for chunk in chunks:
+                checkpoint_path = task_root / "evidence" / "fact_checkpoints" / item.key / f"chunk-{chunk.chunk_index:04d}.json"
+                chunk_sha = sha256_bytes(canonical_json_bytes(asdict(chunk)))
+                if checkpoint_path.is_file():
+                    checkpoint = load_json(checkpoint_path)
+                    if checkpoint.get("chunk_sha256") != chunk_sha:
+                        raise EvidenceError(f"Fact checkpoint no longer matches source chunk: {item.relative_path}#{chunk.chunk_index}")
+                    provider_facts = checkpoint.get("provider_facts", [])
+                    print(
+                        f"[UNDERSTAND] reused checkpoint: {item.relative_path} "
+                        f"chunk {chunk.chunk_index}/{len(chunks)}",
+                        flush=True,
+                    )
+                else:
+                    print(
+                        f"[UNDERSTAND] model facts started: {item.relative_path} "
+                        f"chunk {chunk.chunk_index}/{len(chunks)}; completed_chunks={checkpoint_count}",
+                        flush=True,
+                    )
+                    response = self.router.call_json(
+                        purpose="facts",
+                        system_prompt=fact_system_prompt(),
+                        user_payload=fact_prompt_payload(request, chunk),
+                        response_contract=fact_response_contract(chunk.first_record, chunk.last_record),
+                        call_dir=task_root / "provider_calls" / "facts" / item.key / f"chunk-{chunk.chunk_index:04d}",
+                    )
+                    provider_facts = response.payload.get("facts", [])
+                    # Validate before making the checkpoint durable.
+                    collector.validate_facts(item, [chunk], provider_facts)
+                    atomic_write_json(checkpoint_path, {
+                        "file_key": item.key,
+                        "chunk_index": chunk.chunk_index,
+                        "chunk_sha256": chunk_sha,
+                        "provider": {"provider_id": response.provider_id, "actual_model": response.actual_model},
+                        "provider_facts": provider_facts,
+                    })
+                    print(
+                        f"[UNDERSTAND] checkpoint saved: {item.relative_path} "
+                        f"chunk {chunk.chunk_index}/{len(chunks)}; returned_facts={len(provider_facts)}",
+                        flush=True,
+                    )
+                facts.extend(collector.validate_facts(item, [chunk], provider_facts))
+                checkpoint_count += 1
+                state.evidence["checkpointed_chunks"] = checkpoint_count
+                state.evidence["fact_count"] = len({fact.fact_id for fact in facts})
+                store.save(state)
+
+        deduplicated = {fact.fact_id: fact for fact in facts}
+        facts = [deduplicated[key] for key in sorted(deduplicated)]
+        if not facts:
+            raise EvidenceError("No evidence facts were extracted; decision is blocked rather than guessed.")
+        facts_path = task_root / "evidence" / "facts.json"
+        atomic_write_json(facts_path, [asdict(fact) for fact in facts])
+        state.evidence.update({
+            "facts_path": str(facts_path),
+            "facts_sha256": sha256_file(facts_path),
+            "fact_count": len(facts),
+            "checkpointed_chunks": checkpoint_count,
+        })
+        store.mark_phase_complete(state, Phase.UNDERSTAND.value, Phase.DECIDE.value)
+
+    @staticmethod
+    def _load_facts(path: Path) -> List[Fact]:
+        raw = load_json(path)
+        return [Fact(**item) for item in raw]
+
+    @staticmethod
+    def _validate_decision(
+        decision: Mapping[str, Any], profile: ProjectProfile, request: TaskRequest, facts: Sequence[Fact]
+    ) -> Dict[str, Any]:
+        status = str(decision.get("status", ""))
+        if status not in {"READY_FOR_IMPLEMENTATION", "BLOCKED_MISSING_EVIDENCE"}:
+            raise ProviderProtocolError(f"Decision returned unsupported status: {status!r}")
+        valid_fact_ids = {item.fact_id for item in facts}
+        raw_fact_ids = decision.get("fact_ids", [])
+        if not isinstance(raw_fact_ids, list):
+            raise ProviderProtocolError("Decision fact_ids must be an array.")
+        cited = {str(item) for item in raw_fact_ids}
+        if not cited or not cited.issubset(valid_fact_ids):
+            raise ProviderProtocolError("Decision cites empty or unknown evidence fact IDs.")
+        raw_blockers = decision.get("blockers", [])
+        if not isinstance(raw_blockers, list) or any(not isinstance(item, str) or not item.strip() for item in raw_blockers):
+            raise ProviderProtocolError("Decision blockers must be an array of non-blank strings.")
+        blockers = [item.strip() for item in raw_blockers]
+        if status == "BLOCKED_MISSING_EVIDENCE":
+            if not blockers:
+                raise ProviderProtocolError("BLOCKED_MISSING_EVIDENCE requires at least one exact blocker.")
+            raise EvidenceError(
+                "Engineering decision is not ready for implementation.",
+                details={"status": status, "blockers": blockers, "fact_ids": sorted(cited)},
+            )
+        if blockers:
+            raise ProviderProtocolError("READY_FOR_IMPLEMENTATION requires blockers to be empty.")
+        target_paths = [normalize_relative_path(str(item)) for item in decision.get("target_paths", [])]
+        if not target_paths or len(set(target_paths)) != len(target_paths):
+            raise ProviderProtocolError("Decision target paths are empty or duplicated.")
+        required_adopt = {normalize_relative_path(item) for item in request.adopt_existing_paths}
+        missing_adopt = sorted(required_adopt.difference(target_paths), key=str.casefold)
+        if missing_adopt:
+            raise ProviderProtocolError(f"Decision omitted owner-authorized existing targets: {missing_adopt}")
+        if required_adopt:
+            owner_root = Path(profile.project_root).resolve()
+            owner_repo = GitRepository(owner_root)
+            owner_changed = set(owner_repo.changed_paths())
+            clean_adopt = sorted(required_adopt.difference(owner_changed), key=str.casefold)
+            missing_files = sorted(
+                [path for path in required_adopt if not safe_join(owner_root, path).is_file()],
+                key=str.casefold,
+            )
+            if clean_adopt or missing_files:
+                raise ProviderProtocolError(
+                    "ADOPT is restricted to existing dirty or untracked owner files.",
+                    details={"clean_adopt_paths": clean_adopt, "missing_adopt_paths": missing_files},
+                )
+            mode_only = sorted(
+                [path for path in required_adopt if owner_repo.has_mode_change(path)],
+                key=str.casefold,
+            )
+            if mode_only:
+                raise ProviderProtocolError(
+                    "ADOPT does not support mode-only Git changes; byte-identical mode drift must be reconciled separately.",
+                    details={"mode_changed_paths": mode_only},
+                )
+        forbidden = [item.casefold().replace("\\", "/") for item in request.forbidden_scope]
+        for path in target_paths:
+            if any(marker and marker in path.casefold() for marker in forbidden):
+                raise ProviderProtocolError(f"Decision entered forbidden scope: {path}")
+        proposed_approved = [normalize_relative_path(str(item)) for item in decision.get("approved_paths", [])]
+        if not proposed_approved:
+            raise ProviderProtocolError("Decision omitted approved path roots.")
+        for path in target_paths:
+            if not any(path == root or path.startswith(root.rstrip("/") + "/") for root in proposed_approved):
+                raise ProviderProtocolError(f"Decision target is outside its own approved roots: {path}")
+        # Seal exact targets, never broad model-proposed directories.
+        approved = list(target_paths)
+        docs = [normalize_relative_path(str(item)) for item in decision.get("documentation_targets", [])]
+        if docs and not request.allow_project_documentation:
+            raise ProviderProtocolError("Decision proposed documentation changes without owner permission.")
+        target_set = set(target_paths)
+        document_set = {normalize_relative_path(item) for item in profile.document_paths}
+        unknown_docs = sorted(set(docs).difference(document_set), key=str.casefold)
+        docs_outside_targets = sorted(set(docs).difference(target_set), key=str.casefold)
+        implicit_docs = sorted(target_set.intersection(document_set).difference(docs), key=str.casefold)
+        if unknown_docs or docs_outside_targets or implicit_docs:
+            raise ProviderProtocolError(
+                "Documentation targets are not an exact explicitly approved subset of configured project documents.",
+                details={
+                    "unknown_document_targets": unknown_docs,
+                    "documentation_targets_outside_targets": docs_outside_targets,
+                    "implicit_document_targets": implicit_docs,
+                },
+            )
+        device_steps = decision.get("device_steps", [])
+        if not isinstance(device_steps, list):
+            raise ProviderProtocolError("device_steps must be an array.")
+        for raw in device_steps:
+            if not isinstance(raw, dict) or str(raw.get("action", "")) not in _SUPPORTED_DEVICE_ACTIONS:
+                raise ProviderProtocolError(f"Unsupported device verification step: {raw}")
+        if request.require_device and not device_steps and not profile.launcher_activity:
+            raise ProviderProtocolError("Task requires device verification but decision contains no device steps.")
+        desktop = [str(item) for item in decision.get("desktop_checks", []) if str(item).strip()]
+        if not desktop:
+            raise ProviderProtocolError("Decision omitted desktop checks.")
+        goal = [str(item) for item in decision.get("goal_achieved_condition", []) if str(item).strip()]
+        if not goal:
+            raise ProviderProtocolError("Decision omitted exact GOAL_ACHIEVED conditions.")
+        result = dict(decision)
+        result["target_paths"] = target_paths
+        result["approved_paths"] = approved
+        result["documentation_targets"] = docs
+        result["desktop_checks"] = desktop
+        result["goal_achieved_condition"] = goal
+        return result
+
+    @staticmethod
+    def _target_payload(owner_root: Path, selected_root: Path, path: str) -> Dict[str, Any]:
+        owner_path = safe_join(owner_root, path)
+        if not owner_path.exists():
+            return {"path": path, "exists": False, "before_sha256": None, "text": None}
+        if not owner_path.is_file():
+            raise EvidenceError(f"Decision target is not a regular file: {path}")
+        data = owner_path.read_bytes()
+        if len(data) > 512 * 1024:
+            raise EvidenceError(
+                f"Target is too large for tool-less whole-file implementation: {path}",
+                details={"size_bytes": len(data), "limit_bytes": 512 * 1024},
+            )
+        text, encoding = decode_text(data)
+        if encoding not in ("utf-8", "utf-8-sig"):
+            raise EvidenceError(f"Target encoding is not safe for provider replacement: {path} ({encoding})")
+        return {
+            "path": path,
+            "exists": True,
+            "before_sha256": sha256_bytes(data),
+            "encoding": encoding,
+            "text": text,
+        }
+
+    @staticmethod
+    def _target_review_record(owner_root: Path, candidate_root: Path, target: Any) -> Dict[str, Any]:
+        if target.action == "ADOPT":
+            owner_repo = GitRepository(owner_root)
+            before = owner_repo.read_head_file(target.path) or b""
+            after = safe_join(owner_root, target.path).read_bytes()
+            fromfile = f"a/{target.path}" if before else "/dev/null"
+        else:
+            before = b""
+            if target.action != "CREATE":
+                before = safe_join(owner_root, target.path).read_bytes()
+            after = b""
+            if target.action != "DELETE":
+                after = safe_join(candidate_root, target.candidate_relpath).read_bytes()
+            fromfile = f"a/{target.path}"
+        before_text = before.decode("utf-8-sig", "replace").splitlines(keepends=True)
+        after_text = after.decode("utf-8-sig", "replace").splitlines(keepends=True)
+        diff = "".join(difflib.unified_diff(
+            before_text,
+            after_text,
+            fromfile=fromfile,
+            tofile=f"b/{target.path}",
+            n=5,
+        ))
+        return {
+            "path": target.path,
+            "action": target.action,
+            "before_sha256": target.before_sha256,
+            "after_sha256": target.after_sha256,
+            "rationale_fact_ids": target.rationale_fact_ids,
+            "unified_diff": diff,
+        }
+
+
+    def _decide(self, state: TaskState, store: StateStore, profile: ProjectProfile, request: TaskRequest) -> None:
+        store.increment_attempt(state, Phase.DECIDE.value)
+        task_root = Path(state.task_root)
+        manifest = load_json(state.evidence["manifest_path"])
+        facts = self._load_facts(Path(state.evidence["facts_path"]))
+        decision_path = task_root / "decision" / "decision.json"
+        decision_meta_path = task_root / "decision" / "decision-provider.json"
+        decision_facts = select_decision_facts(request, profile, manifest, facts)
+        decision_facts_path = task_root / "evidence" / "decision_facts.json"
+        atomic_write_json(decision_facts_path, [asdict(fact) for fact in decision_facts])
+        selected_paths = [
+            normalize_relative_path(str(item.get("relative_path", "")))
+            for item in manifest.get("selected", [])
+            if isinstance(item, Mapping) and str(item.get("relative_path", "")).strip()
+        ]
+        document_paths = {normalize_relative_path(path) for path in profile.document_paths}
+        build_wrapper_path = (
+            normalize_relative_path(profile.build_wrapper) if profile.build_wrapper else None
+        )
+        allowed_target_paths = [
+            path for path in selected_paths
+            if path != build_wrapper_path
+            and (path not in document_paths or request.allow_project_documentation)
+        ]
+        response_contract = decision_response_contract(
+            [fact.fact_id for fact in decision_facts],
+            allowed_target_paths,
+            sorted(document_paths) if request.allow_project_documentation else [],
+            sorted(_SUPPORTED_DEVICE_ACTIONS),
+        )
+        if decision_path.is_file() and decision_meta_path.is_file():
+            decision = self._validate_decision(load_json(decision_path), profile, request, facts)
+            decision_provider = load_json(decision_meta_path)
+        else:
+            decision_response = self.router.call_json(
+                purpose="decision",
+                system_prompt=decision_system_prompt(),
+                user_payload=decision_prompt_payload(request, profile, manifest, decision_facts),
+                response_contract=response_contract,
+                call_dir=task_root / "provider_calls" / "decision",
+            )
+            decision = self._validate_decision(decision_response.payload, profile, request, facts)
+            decision_provider = {
+                "provider_id": decision_response.provider_id,
+                "model": decision_response.actual_model,
+                "decision_fact_count": len(decision_facts),
+                "decision_facts_path": str(decision_facts_path),
+                "decision_facts_sha256": sha256_file(decision_facts_path),
+            }
+            atomic_write_json(decision_path, decision)
+            atomic_write_json(decision_meta_path, decision_provider)
+        selected_paths = {str(item.get("relative_path", "")) for item in manifest.get("selected", [])}
+        unsupported_targets = []
+        owner_root_for_selection = Path(profile.project_root).resolve()
+        for target_path in decision["target_paths"]:
+            existing = safe_join(owner_root_for_selection, target_path)
+            if existing.exists() and target_path not in selected_paths:
+                unsupported_targets.append(target_path)
+        if unsupported_targets:
+            raise EvidenceError(
+                "Decision targeted existing files that were not acquired as evidence.",
+                details={"unsupported_targets": unsupported_targets},
+            )
+        decision_sha = sha256_file(decision_path)
+
+        valid_fact_ids = {item.fact_id for item in facts}
+        cited_facts = [item for item in facts if item.fact_id in set(decision["fact_ids"])]
+        selected_path_by_key = {
+            str(item.get("key", "")): normalize_relative_path(str(item.get("relative_path", "")))
+            for item in manifest.get("selected", [])
+            if isinstance(item, Mapping)
+            and str(item.get("key", "")).strip()
+            and str(item.get("relative_path", "")).strip()
+        }
+        owner_root = Path(profile.project_root).resolve()
+        candidate_root = task_root / "candidate"
+        if candidate_root.exists():
+            shutil.rmtree(candidate_root)
+        all_changes = []
+        implementation_identities = []
+        for index, path in enumerate(decision["target_paths"], start=1):
+            target_facts = [
+                item for item in cited_facts
+                if selected_path_by_key.get(item.file_key) == path
+            ]
+            if not target_facts:
+                raise EvidenceError(
+                    f"Decision target has no target-local cited evidence facts: {path}"
+                )
+            target_fact_ids = {item.fact_id for item in target_facts}
+            checkpoint_path = task_root / "decision" / "implementation_checkpoints" / f"target-{index:03d}.json"
+            target_payload = self._target_payload(owner_root, task_root / "evidence" / "selected_source", path)
+            if checkpoint_path.is_file():
+                checkpoint = load_json(checkpoint_path)
+                if (
+                    checkpoint.get("path") != path
+                    or checkpoint.get("before_sha256") != target_payload.get("before_sha256")
+                    or checkpoint.get("decision_sha256") != decision_sha
+                ):
+                    raise EvidenceError(f"Implementation checkpoint target or decision drifted: {path}")
+                payload = checkpoint.get("payload")
+                provider_identity = checkpoint.get("provider") or {}
+            else:
+                narrowed = dict(decision)
+                narrowed["target_paths"] = [path]
+                narrowed["fact_ids"] = sorted(target_fact_ids)
+                if path in request.adopt_existing_paths:
+                    payload = controller_adopt_payload(
+                        path,
+                        target_payload.get("before_sha256"),
+                        target_fact_ids,
+                    )
+                    provider_identity = {
+                        "provider_id": "workspace-controller",
+                        "model": "deterministic-owner-adopt",
+                        "mode": "controller-sealed-exact-owner-bytes",
+                    }
+                else:
+                    implementation_response = self.router.call_json(
+                        purpose="implementation",
+                        system_prompt=implementation_system_prompt(),
+                        user_payload=implementation_prompt_payload(
+                            request,
+                            narrowed,
+                            target_facts,
+                            [target_payload],
+                        ),
+                        response_contract=implementation_response_contract(
+                            path,
+                            target_fact_ids,
+                            target_exists=bool(target_payload.get("exists")),
+                            before_sha256=target_payload.get("before_sha256"),
+                            adopt_authorized=False,
+                        ),
+                        call_dir=task_root / "provider_calls" / "implementation" / f"target-{index:03d}",
+                    )
+                    payload = dict(implementation_response.payload)
+                    if bool(target_payload.get("exists")):
+                        current_bytes = safe_join(owner_root, path).read_bytes()
+                        payload = seal_implementation_line_edits(payload, path, current_bytes)
+                    provider_identity = {
+                        "provider_id": implementation_response.provider_id,
+                        "model": implementation_response.actual_model,
+                        "raw_payload_sha256": sha256_bytes(
+                            canonical_json_bytes(implementation_response.payload)
+                        ),
+                        "controller_sealed_line_edit_hashes": bool(target_payload.get("exists")),
+                    }
+                # Parse before persisting so invalid output cannot become a resume checkpoint.
+                parse_proposed_changes(
+                    payload,
+                    [path],
+                    target_fact_ids,
+                    request.adopt_existing_paths,
+                )
+                atomic_write_json(checkpoint_path, {
+                    "path": path,
+                    "before_sha256": target_payload.get("before_sha256"),
+                    "decision_sha256": decision_sha,
+                    "provider": provider_identity,
+                    "payload": payload,
+                })
+            implementation_identities.append((
+                str(provider_identity.get("provider_id", "")),
+                str(provider_identity.get("model", "")),
+            ))
+            all_changes.extend(parse_proposed_changes(
+                payload,
+                [path],
+                target_fact_ids,
+                request.adopt_existing_paths,
+            ))
+
+        targets = materialize_candidate(owner_root, candidate_root, all_changes)
+
+        review_records = [self._target_review_record(owner_root, candidate_root, target) for target in targets]
+        total_diff_bytes = sum(len(item["unified_diff"].encode("utf-8")) for item in review_records)
+        if total_diff_bytes > 2 * 1024 * 1024:
+            raise EvidenceError("Candidate review payload exceeds the safe boundary; review is not truncated.", details={"bytes": total_diff_bytes})
+        review_path = task_root / "decision" / "review.json"
+        review_meta_path = task_root / "decision" / "review-provider.json"
+        candidate_review_sha = sha256_bytes(canonical_json_bytes(review_records))
+        if request.require_independent_review:
+            if review_path.is_file() and review_meta_path.is_file():
+                review = load_json(review_path)
+                review_meta = load_json(review_meta_path)
+                if (
+                    review_meta.get("decision_sha256") != decision_sha
+                    or review_meta.get("candidate_review_sha256") != candidate_review_sha
+                ):
+                    raise EvidenceError("Saved independent review does not match the current decision/candidate.")
+            else:
+                review_response = self.router.call_json(
+                    purpose="review",
+                    system_prompt=review_system_prompt(),
+                    user_payload=review_prompt_payload(request, decision, cited_facts, review_records),
+                    response_contract=REVIEW_CONTRACT,
+                    call_dir=task_root / "provider_calls" / "review",
+                )
+                review = review_response.payload
+                review_meta = {
+                    "provider_id": review_response.provider_id,
+                    "model": review_response.actual_model,
+                    "decision_sha256": decision_sha,
+                    "candidate_review_sha256": candidate_review_sha,
+                }
+                atomic_write_json(review_path, review)
+                atomic_write_json(review_meta_path, review_meta)
+            implementation_models = {model for _, model in implementation_identities if model}
+            if str(review_meta.get("model", "")) in implementation_models:
+                raise ProviderProtocolError(
+                    "Independent review used the same actual model as implementation.",
+                    details={"review": review_meta, "implementation_identities": implementation_identities},
+                )
+            if not isinstance(review, dict) or not review.get("approved"):
+                raise VerificationError("Independent review blocked the candidate.", details={"findings": review.get("findings", []) if isinstance(review, dict) else []})
+            review_fact_ids = {str(item) for item in review.get("fact_ids", [])}
+            if review_fact_ids and not review_fact_ids.issubset(valid_fact_ids):
+                raise ProviderProtocolError("Review cited unknown fact IDs.")
+
+        owner_state = GitRepository(owner_root).inspect()
+        steps = [DeviceStep(
+            action=str(item["action"]),
+            args=dict(item.get("args") or {}),
+            required=bool(item.get("required", True)),
+        ) for item in decision.get("device_steps", [])]
+        if request.require_device and profile.launcher_activity and not any(step.action == "launch_activity" for step in steps):
+            steps.insert(0, DeviceStep("launch_activity", {"component": profile.launcher_activity}, True))
+        artifacts = [ArtifactSpec(
+            relative_path=path,
+            package_name=profile.package_name if path.casefold().endswith(".apk") else None,
+            version_name=profile.version_name if path.casefold().endswith(".apk") else None,
+            version_code=profile.version_code if path.casefold().endswith(".apk") else None,
+            require_apk_metadata=path.casefold().endswith(".apk"),
+        ) for path in profile.artifact_paths]
+        contract = SealedContract(
+            protocol_version=CONTRACT_PROTOCOL_VERSION,
+            contract_id=f"{request.task_id}-{decision_sha[:12]}",
+            task_id=request.task_id,
+            project_id=profile.project_id,
+            project_root=str(owner_root),
+            baseline_head=owner_state.head,
+            baseline_branch=owner_state.branch,
+            baseline_status_sha256=owner_state.status_sha256,
+            baseline_index_sha256=owner_state.index_sha256,
+            evidence_manifest_sha256=state.evidence["manifest_sha256"],
+            facts_sha256=state.evidence["facts_sha256"],
+            decision_sha256=decision_sha,
+            targets=targets,
+            approved_paths=decision["approved_paths"],
+            build_wrapper=profile.build_wrapper,
+            build_tasks=profile.build_tasks,
+            artifacts=artifacts,
+            desktop_checks=decision["desktop_checks"],
+            device_steps=steps,
+            require_device=request.require_device,
+            documentation_targets=decision["documentation_targets"],
+            rollback_policy="Owner repository remains untouched until all sandbox desktop/device gates pass; closure restores original target bytes on any exception.",
+            goal_achieved_condition=list(dict.fromkeys([*request.success_criteria, *decision["goal_achieved_condition"]])),
+        )
+        seal_contract(contract)
+        contract_path = task_root / "contract" / "sealed-contract.json"
+        save_contract(contract_path, contract)
+        atomic_write_text(task_root / "contract" / "APPROVAL_REQUIRED.txt", approval_phrase(contract) + "\n")
+        state.decision = {
+            "path": str(decision_path),
+            "sha256": decision_sha,
+            "review_path": str(review_path) if request.require_independent_review else None,
+            "target_count": len(targets),
+            "decision_provider": decision_provider,
+            "implementation_providers": [
+                {"provider_id": provider_id, "model": model} for provider_id, model in implementation_identities
+            ],
+        }
+        state.contract_path = str(contract_path)
+        state.contract_sha256 = contract.contract_sha256
+        store.mark_phase_complete(state, Phase.DECIDE.value, Phase.EXECUTE.value)
+        state.verdict = Verdict.READY_FOR_OWNER_APPROVAL.value
+        store.save(state)
+
+    def _execute(self, state: TaskState, store: StateStore, profile: ProjectProfile, request: TaskRequest) -> None:
+        store.increment_attempt(state, Phase.EXECUTE.value)
+        task_root = Path(state.task_root)
+        contract = load_contract(state.contract_path)
+        self._verify_contract_chain(state, profile, request, contract, require_approval=True)
+        owner_repo = GitRepository(profile.project_root)
+        owner_state = owner_repo.inspect()
+        verify_contract_baseline(contract, owner_state)
+        baseline_state = state.baseline
+        if asdict(owner_state) != baseline_state:
+            raise ContractError("Owner Git state changed after UNDERSTAND.")
+
+        execution_root = task_root / "execution" / "project"
+        snapshot = create_isolated_snapshot(
+            profile.project_root,
+            execution_root,
+            exclude_globs=list(dict.fromkeys([*profile.exclude_globs, "**/build/**", ".gradle/**", "**/.gradle/**"])),
+        )
+        apply_candidate_targets(execution_root, task_root / "candidate", contract.targets)
+        changed = validate_changed_scope(execution_root, contract.targets)
+        state.execution = {
+            "owner_root": str(Path(profile.project_root).resolve()),
+            "execution_root": str(execution_root),
+            "snapshot": asdict(snapshot),
+            "changed_paths": changed,
+            "scope_verified": True,
+            "owner_closure_applied": False,
+            "owner_commit": None,
+        }
+        atomic_write_json(task_root / "execution" / "execution-record.json", state.execution)
+        store.mark_phase_complete(state, Phase.EXECUTE.value, Phase.BUILD_VERIFY.value)
+
+    @staticmethod
+    def _verify_post_build_scope(execution_root: Path, contract: SealedContract, profile: ProjectProfile) -> List[str]:
+        import fnmatch
+
+        repo = GitRepository(execution_root)
+        changed = repo.changed_paths()
+        exact_allowed = {target.path for target in contract.targets}.union({item.relative_path for item in contract.artifacts})
+        patterns = list(dict.fromkeys([
+            *profile.exclude_globs,
+            "build/**",
+            "**/build/**",
+            ".gradle/**",
+            "**/.gradle/**",
+            "local.properties",
+        ]))
+        unexpected = []
+        for path in changed:
+            if path in exact_allowed:
+                continue
+            if any(fnmatch.fnmatch(path, pattern) or fnmatch.fnmatch(Path(path).name, pattern) for pattern in patterns):
+                continue
+            unexpected.append(path)
+        if unexpected:
+            raise VerificationError(
+                "Build created or modified files outside the generated-output allowlist.",
+                details={"unexpected_paths": sorted(unexpected), "all_changed_paths": changed},
+            )
+        for target in contract.targets:
+            path = safe_join(execution_root, target.path)
+            if target.action == "DELETE":
+                if path.exists():
+                    raise VerificationError(f"Build recreated deleted target: {target.path}")
+            elif not path.is_file() or sha256_file(path) != target.after_sha256:
+                raise VerificationError(f"Build modified verified source target: {target.path}")
+        return changed
+
+    def _build_and_verify(self, state: TaskState, store: StateStore, profile: ProjectProfile, request: TaskRequest) -> bool:
+        store.increment_attempt(state, Phase.BUILD_VERIFY.value)
+        task_root = Path(state.task_root)
+        contract = load_contract(state.contract_path)
+        self._verify_contract_chain(state, profile, request, contract, require_approval=True)
+        execution_root = Path(state.execution["execution_root"])
+        environment = {}
+        if profile.java_home:
+            environment["JAVA_HOME"] = profile.java_home
+        verifier = BuildVerifier(self.runner, profile.android_sdk, environment=environment)
+        result = verifier.run(execution_root, contract, task_root / "build")
+        state.build = {
+            "success": result.success,
+            "failures": result.failures,
+            "artifacts": [asdict(item) for item in result.artifacts],
+            "command": asdict(result.command) if result.command else None,
+        }
+        store.save(state)
+        if not result.success:
+            raise VerificationError("Desktop build/artifact verification failed.", details={"failures": result.failures})
+        post_build_paths = self._verify_post_build_scope(execution_root, contract, profile)
+        state.build["post_build_scope_verified"] = True
+        state.build["post_build_changed_paths"] = post_build_paths
+        store.save(state)
+
+        if contract.require_device:
+            if not result.artifacts:
+                raise VerificationError("Device verification requires a desktop-verified APK artifact.", device=True)
+            adb_path = find_adb(profile.android_sdk)
+            inventory = device_inventory(adb_path)
+            selection = select_device(inventory, profile.device_serial)
+            if not selection.ready or not selection.serial:
+                state.verdict = Verdict.WAITING_FOR_DEVICE_VERIFICATION.value
+                state.device = {
+                    "success": False,
+                    "waiting": True,
+                    "reason": selection.reason,
+                    "devices": selection.devices,
+                }
+                store.save(state)
+                return False
+            serial = selection.serial
+            artifact_path = Path(result.artifacts[0].absolute_path)
+            transport = RealADBTransport(adb_path, serial, self.runner, task_root / "device")
+            device_result = DeviceVerifier(
+                transport,
+                serial,
+                task_root / "device",
+                interactive=self.interactive_device,
+            ).verify(artifact_path, contract)
+            state.device = asdict(device_result)
+            store.save(state)
+            if not device_result.success:
+                raise VerificationError("Device verification failed.", device=True, details={"failures": device_result.failures})
+        else:
+            state.device = {"success": True, "required": False, "settings_restored": True}
+            store.save(state)
+        store.mark_phase_complete(state, Phase.BUILD_VERIFY.value, Phase.EVALUATE.value)
+        return True
+
+    def _evaluate_preclosure(self, state: TaskState, store: StateStore, profile: ProjectProfile, request: TaskRequest) -> None:
+        store.increment_attempt(state, Phase.EVALUATE.value)
+        # This pass proves every gate that must precede touching the owner repository.
+        contract = load_contract(state.contract_path)
+        self._verify_contract_chain(state, profile, request, contract, require_approval=True)
+        failures = []
+        if not state.execution.get("scope_verified"):
+            failures.append("execution scope")
+        if not state.build.get("success"):
+            failures.append("desktop verification")
+        if contract.require_device and not state.device.get("success"):
+            failures.append("device verification")
+        if contract.require_device and not state.device.get("settings_restored"):
+            failures.append("device restoration")
+        if failures:
+            raise VerificationError("Pre-closure evaluation failed: " + ", ".join(failures))
+        atomic_write_json(Path(state.task_root) / "evaluation" / "preclosure.json", {
+            "success": True,
+            "gates": ["scope", "desktop", "device" if contract.require_device else "device-not-required"],
+            "created_utc": utc_now(),
+        })
+        state.evaluation = {"preclosure_success": True}
+        store.mark_phase_complete(state, Phase.EVALUATE.value, Phase.LEARN.value)
+
+    @staticmethod
+    def _seal_record(record: Mapping[str, Any], hash_field: str) -> Dict[str, Any]:
+        value = dict(record)
+        value[hash_field] = ""
+        value[hash_field] = sha256_bytes(canonical_json_bytes(value))
+        return value
+
+    @staticmethod
+    def _verify_sealed_record(path: Path, *, schema: str, hash_field: str) -> Dict[str, Any]:
+        value = load_json(path)
+        if not isinstance(value, dict) or value.get("schema") != schema:
+            raise EvidenceError(f"Sealed record schema mismatch: {path}")
+        claimed = str(value.get(hash_field, ""))
+        unsigned = dict(value)
+        unsigned[hash_field] = ""
+        calculated = sha256_bytes(canonical_json_bytes(unsigned))
+        if not claimed or claimed != calculated:
+            raise EvidenceError(f"Sealed record integrity hash mismatch: {path}")
+        return value
+
+    def _verify_closure_receipt(
+        self,
+        task_root: Path,
+        contract: SealedContract,
+        baseline: Any,
+        commit_message: str,
+    ) -> Optional[str]:
+        receipt_path = task_root / "closure" / "receipt.json"
+        if not receipt_path.is_file():
+            return None
+        receipt = self._verify_sealed_record(
+            receipt_path,
+            schema="workspace-v7-closure-receipt-1",
+            hash_field="receipt_sha256",
+        )
+        if receipt.get("task_id") != contract.task_id or receipt.get("contract_sha256") != contract.contract_sha256:
+            raise ContractError("Closure receipt belongs to a different sealed transaction.")
+        commit = recognize_completed_closure(
+            contract.project_root,
+            contract,
+            baseline,
+            commit_message=commit_message,
+        )
+        if not commit or commit != receipt.get("commit"):
+            raise ContractError("Closure receipt cannot be reconciled with the owner repository.")
+        return commit
+
+    def _verify_bundle_receipt(self, task_id: str) -> Optional[Dict[str, Any]]:
+        bundle_dir = self.runtime_root / "evidence_bundles"
+        archive_path = (bundle_dir / f"{task_id}.zip").resolve()
+        receipt_path = bundle_dir / f"{task_id}.receipt.json"
+        if not receipt_path.is_file() and not archive_path.is_file():
+            return None
+        if not receipt_path.is_file() or not archive_path.is_file():
+            raise EvidenceError("Evidence bundle archive/receipt pair is incomplete.")
+        receipt = self._verify_sealed_record(
+            receipt_path,
+            schema="workspace-v7-evidence-bundle-receipt-1",
+            hash_field="receipt_sha256",
+        )
+        if receipt.get("task_id") != task_id:
+            raise EvidenceError("Evidence bundle receipt belongs to a different task.")
+        if Path(str(receipt.get("archive_path", ""))).resolve() != archive_path:
+            raise EvidenceError("Evidence bundle receipt points to an unexpected archive path.")
+        verified = verify_evidence_bundle(archive_path)
+        for key in ("archive_sha256", "file_count", "total_bytes", "manifest_sha256"):
+            if receipt.get(key) != verified.get(key):
+                raise EvidenceError(
+                    "Evidence bundle receipt no longer matches the verified archive.",
+                    details={"field": key, "receipt": receipt.get(key), "verified": verified.get(key)},
+                )
+        return receipt
+
+    def _quarantine_bundle_pair(self, task_id: str, reason: BaseException) -> Optional[Path]:
+        bundle_dir = self.runtime_root / "evidence_bundles"
+        archive = bundle_dir / f"{task_id}.zip"
+        receipt = bundle_dir / f"{task_id}.receipt.json"
+        if not archive.exists() and not receipt.exists():
+            return None
+        quarantine = bundle_dir / "quarantine" / f"{task_id}-{utc_now().replace(':', '').replace('+', '_')}"
+        quarantine.mkdir(parents=True, exist_ok=False)
+        for path in (archive, receipt):
+            if path.exists():
+                os.replace(path, quarantine / path.name)
+        atomic_write_json(quarantine / "reason.json", {
+            "task_id": task_id,
+            "error_type": type(reason).__name__,
+            "error": str(reason),
+            "created_utc": utc_now(),
+        })
+        return quarantine
+
+    def _verify_completed_task(self, state: TaskState, profile: ProjectProfile, request: TaskRequest) -> None:
+        task_root = Path(state.task_root).resolve()
+        if state.current_phase != Phase.COMPLETED.value or state.verdict != Verdict.GOAL_ACHIEVED.value:
+            raise EvidenceError("Task is not in a completed GOAL_ACHIEVED state.")
+        contract = load_contract(state.contract_path)
+        self._verify_contract_chain(state, profile, request, contract, require_approval=True)
+        from .repository import GitState
+        baseline = GitState(**state.baseline)
+        commit_message = request.commit_message or f"{request.task_id}: {request.goal[:72]}"
+        if request.apply_verified_state:
+            commit = self._verify_closure_receipt(task_root, contract, baseline, commit_message)
+            if commit != state.execution.get("owner_commit"):
+                raise ContractError("Completed task state does not match its owner closure commit.")
+        final_state = self._verify_sealed_record(
+            task_root / "learning" / "final-state.json",
+            schema="workspace-v7-final-state-1",
+            hash_field="final_state_sha256",
+        )
+        if (
+            final_state.get("task_id") != state.task_id
+            or final_state.get("contract_sha256") != contract.contract_sha256
+            or final_state.get("owner_commit") != state.execution.get("owner_commit")
+            or final_state.get("verdict") != Verdict.GOAL_ACHIEVED.value
+        ):
+            raise EvidenceError("Completed task does not match its sealed final-state record.")
+        self._verify_bundle_receipt(state.task_id)
+
+    def _learn_and_close(self, state: TaskState, store: StateStore, profile: ProjectProfile, request: TaskRequest) -> None:
+        store.increment_attempt(state, Phase.LEARN.value)
+        task_root = Path(state.task_root).resolve()
+        contract = load_contract(state.contract_path)
+        self._verify_contract_chain(state, profile, request, contract, require_approval=True)
+        execution_root = Path(state.execution["execution_root"])
+        from .repository import GitState
+        baseline = GitState(**state.baseline)
+        commit_message = request.commit_message or f"{request.task_id}: {request.goal[:72]}"
+        closure_dir = task_root / "closure"
+        closure_dir.mkdir(parents=True, exist_ok=True)
+        journal_root = closure_dir / "rollback-journal"
+        closure_receipt_path = closure_dir / "receipt.json"
+        bundle_verified = False
+
+        # A valid bundle receipt proves every post-closure artifact already exists. This is the
+        # only state in which a process interruption after owner closure can finalize without
+        # first restoring the owner repository to its exact baseline.
+        try:
+            existing_bundle = self._verify_bundle_receipt(request.task_id)
+        except EvidenceError as bundle_error:
+            self._quarantine_bundle_pair(request.task_id, bundle_error)
+            existing_bundle = None
+        if existing_bundle is not None:
+            try:
+                commit = None
+                if request.apply_verified_state:
+                    commit = self._verify_closure_receipt(task_root, contract, baseline, commit_message)
+                    if not commit:
+                        raise ContractError("Evidence bundle exists without a reconcilable owner closure.")
+                final_state = self._verify_sealed_record(
+                    task_root / "learning" / "final-state.json",
+                    schema="workspace-v7-final-state-1",
+                    hash_field="final_state_sha256",
+                )
+                if (
+                    final_state.get("task_id") != request.task_id
+                    or final_state.get("contract_sha256") != contract.contract_sha256
+                    or final_state.get("owner_commit") != commit
+                    or final_state.get("verdict") != Verdict.GOAL_ACHIEVED.value
+                ):
+                    raise EvidenceError("Existing evidence bundle cannot be reconciled with final-state evidence.")
+            except (EvidenceError, ContractError) as finalization_error:
+                self._quarantine_bundle_pair(request.task_id, finalization_error)
+                existing_bundle = None
+            else:
+                state.execution["owner_closure_applied"] = bool(request.apply_verified_state)
+                state.execution["owner_commit"] = commit
+                state.execution["evidence_bundle"] = existing_bundle
+                bundle_verified = True
+                state.current_phase = Phase.COMPLETED.value
+                state.verdict = Verdict.GOAL_ACHIEVED.value
+                if Phase.LEARN.value not in state.completed_phases:
+                    state.completed_phases.append(Phase.LEARN.value)
+                store.mark_side_effect_done(state, "evidence-bundle")
+                if request.apply_verified_state:
+                    store.mark_side_effect_done(state, "owner-closure")
+                store.save(state)
+                self._verify_completed_task(state, profile, request)
+                return
+        if existing_bundle is None and journal_root.exists():
+            # Any incomplete closure from a hard kill or earlier controlled failure is rolled
+            # back before retrying LEARN. The journal verifies unrelated owner state first.
+            rollback_owner_closure(profile.project_root, contract, baseline, journal_root)
+            try:
+                closure_receipt_path.unlink()
+            except FileNotFoundError:
+                pass
+            state.execution["owner_closure_applied"] = False
+            state.execution["owner_commit"] = None
+            state.execution.pop("evidence_bundle", None)
+            store.clear_side_effect(state, "owner-closure")
+            store.clear_side_effect(state, "evidence-bundle")
+            store.save(state)
+
+        try:
+            if request.apply_verified_state and not state.execution.get("owner_closure_applied"):
+                intent = self._seal_record({
+                    "schema": "workspace-v7-closure-intent-1",
+                    "task_id": request.task_id,
+                    "baseline_head": baseline.head,
+                    "baseline_branch": baseline.branch,
+                    "baseline_status_sha256": baseline.status_sha256,
+                    "baseline_index_sha256": baseline.index_sha256,
+                    "contract_sha256": contract.contract_sha256,
+                    "commit_message": commit_message,
+                    "targets": [
+                        {"path": item.path, "action": item.action, "after_sha256": item.after_sha256}
+                        for item in contract.targets
+                    ],
+                    "created_utc": utc_now(),
+                    "intent_sha256": "",
+                }, "intent_sha256")
+                atomic_write_json(closure_dir / "intent.json", intent)
+                create_closure_rollback_journal(profile.project_root, contract, baseline, journal_root)
+
+                commit = recognize_completed_closure(
+                    profile.project_root, contract, baseline, commit_message=commit_message
+                )
+                if not commit:
+                    commit = apply_verified_targets_to_owner(
+                        profile.project_root,
+                        execution_root,
+                        contract,
+                        baseline,
+                        commit_message=commit_message,
+                        rollback_journal_root=journal_root,
+                    )
+                receipt = self._seal_record({
+                    "schema": "workspace-v7-closure-receipt-1",
+                    "task_id": request.task_id,
+                    "contract_sha256": contract.contract_sha256,
+                    "commit": commit,
+                    "created_utc": utc_now(),
+                    "receipt_sha256": "",
+                }, "receipt_sha256")
+                atomic_write_json(closure_receipt_path, receipt)
+                state.execution["owner_closure_applied"] = True
+                state.execution["owner_commit"] = commit
+                store.mark_side_effect_done(state, "owner-closure")
+                store.save(state)
+
+            evaluation = evaluate_task(
+                task_root,
+                state,
+                require_owner_closure=request.apply_verified_state,
+                require_commit=request.apply_verified_state and request.commit_verified_state,
+            )
+            state.evaluation = asdict(evaluation)
+            store.save(state)
+            if not evaluation.success:
+                raise VerificationError("Final deterministic evaluation did not pass.", details={"failures": evaluation.failures})
+
+            learning_record = {
+                "task_id": request.task_id,
+                "project_id": profile.project_id,
+                "goal": request.goal,
+                "verified_targets": [asdict(item) for item in contract.targets],
+                "desktop_verified": True,
+                "device_verified": bool(state.device.get("success")) if contract.require_device else "not-required",
+                "owner_commit": state.execution.get("owner_commit"),
+                "limitations": [],
+                "created_utc": utc_now(),
+            }
+            atomic_write_json(task_root / "learning" / "verified-learning.json", learning_record)
+            final_state = self._seal_record({
+                "schema": "workspace-v7-final-state-1",
+                "task_id": request.task_id,
+                "project_id": profile.project_id,
+                "contract_sha256": contract.contract_sha256,
+                "owner_commit": state.execution.get("owner_commit"),
+                "verdict": Verdict.GOAL_ACHIEVED.value,
+                "completed_phases": [
+                    Phase.UNDERSTAND.value,
+                    Phase.DECIDE.value,
+                    Phase.EXECUTE.value,
+                    Phase.BUILD_VERIFY.value,
+                    Phase.EVALUATE.value,
+                    Phase.LEARN.value,
+                ],
+                "created_utc": utc_now(),
+                "final_state_sha256": "",
+            }, "final_state_sha256")
+            atomic_write_json(task_root / "learning" / "final-state.json", final_state)
+
+            if not bundle_verified:
+                bundle_dir = self.runtime_root / "evidence_bundles"
+                bundle_dir.mkdir(parents=True, exist_ok=True)
+                archive_path = bundle_dir / f"{request.task_id}.zip"
+                bundle = create_evidence_bundle(task_root, archive_path)
+                verified = verify_evidence_bundle(archive_path)
+                receipt = self._seal_record({
+                    "schema": "workspace-v7-evidence-bundle-receipt-1",
+                    "task_id": request.task_id,
+                    "archive_path": str(archive_path.resolve()),
+                    "archive_sha256": verified["archive_sha256"],
+                    "file_count": verified["file_count"],
+                    "total_bytes": verified["total_bytes"],
+                    "manifest_sha256": verified["manifest_sha256"],
+                    "created_utc": utc_now(),
+                    "receipt_sha256": "",
+                }, "receipt_sha256")
+                atomic_write_json(bundle_dir / f"{request.task_id}.receipt.json", receipt)
+                state.execution["evidence_bundle"] = receipt
+                store.mark_side_effect_done(state, "evidence-bundle")
+                store.save(state)
+                bundle_verified = True
+
+            state.current_phase = Phase.COMPLETED.value
+            state.verdict = Verdict.GOAL_ACHIEVED.value
+            if Phase.LEARN.value not in state.completed_phases:
+                state.completed_phases.append(Phase.LEARN.value)
+            store.save(state)
+            self._verify_completed_task(state, profile, request)
+        except BaseException:
+            if request.apply_verified_state and state.execution.get("owner_closure_applied") and not bundle_verified:
+                rollback_owner_closure(profile.project_root, contract, baseline, journal_root)
+                try:
+                    closure_receipt_path.unlink()
+                except FileNotFoundError:
+                    pass
+                state.execution["owner_closure_applied"] = False
+                state.execution["owner_commit"] = None
+                state.execution.pop("evidence_bundle", None)
+                store.clear_side_effect(state, "owner-closure")
+                store.clear_side_effect(state, "evidence-bundle")
+                store.save(state)
+            raise

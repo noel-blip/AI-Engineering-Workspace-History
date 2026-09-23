@@ -1,0 +1,325 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from workspace.errors import EvidenceError, ProviderProtocolError, ProviderQuota, ProviderUnavailable
+from workspace.evidence import EvidenceCollector
+from workspace.models import ProjectProfile, TaskRequest
+from workspace.providers import DeterministicFakeProvider, OllamaProvider, ProviderRouter
+from workspace.protocol import FACT_CONTRACT
+
+
+class _OllamaFixtureHandler(BaseHTTPRequestHandler):
+    response_model = "fixture-model"
+    response_payload = {"facts": []}
+    response_payloads = []
+    last_request = None
+    requests = []
+
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        type(self).last_request = json.loads(self.rfile.read(length).decode("utf-8"))
+        type(self).requests.append(type(self).last_request)
+        payload = type(self).response_payloads.pop(0) if type(self).response_payloads else type(self).response_payload
+        content = json.dumps(payload)
+        body = json.dumps({
+            "model": type(self).response_model,
+            "done": True,
+            "message": {"role": "assistant", "content": content},
+            "prompt_eval_count": 1,
+            "eval_count": 1,
+        }).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format, *args):
+        return
+
+
+class ProviderTests(unittest.TestCase):
+    def test_fake_provider_validates_contract(self):
+        with tempfile.TemporaryDirectory() as temp:
+            provider = DeterministicFakeProvider({"facts": {"facts": []}})
+            response = provider.call_json(
+                purpose="facts",
+                system_prompt="x",
+                user_payload={},
+                response_contract=FACT_CONTRACT,
+                call_dir=Path(temp),
+            )
+            self.assertEqual(response.payload, {"facts": []})
+
+    def test_fake_provider_rejects_unexpected_key(self):
+        with tempfile.TemporaryDirectory() as temp:
+            provider = DeterministicFakeProvider({"facts": {"facts": [], "extra": True}})
+            with self.assertRaises(ProviderProtocolError):
+                provider.call_json(
+                    purpose="facts", system_prompt="x", user_payload={}, response_contract=FACT_CONTRACT, call_dir=Path(temp)
+                )
+
+    def test_ollama_provider_round_trip_and_preserves_local_payload(self):
+        _OllamaFixtureHandler.response_model = "fixture-model"
+        _OllamaFixtureHandler.response_payload = {"facts": []}
+        _OllamaFixtureHandler.last_request = None
+        _OllamaFixtureHandler.requests = []
+        _OllamaFixtureHandler.response_payloads = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local", f"http://127.0.0.1:{server.server_port}", {"facts": "fixture-model"},
+                high_risk_allowed=True, allow_sensitive_payload=True,
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                result = provider.call_json(
+                    purpose="facts", system_prompt="strict", user_payload={"source": "complete-local-evidence"},
+                    response_contract=FACT_CONTRACT, call_dir=root,
+                )
+                self.assertEqual(result.actual_model, "fixture-model")
+                self.assertIn("complete-local-evidence", _OllamaFixtureHandler.last_request["messages"][1]["content"])
+                schema = _OllamaFixtureHandler.last_request["format"]
+                self.assertEqual(schema["type"], "object")
+                self.assertEqual(schema["required"], ["facts"])
+                self.assertFalse(schema["additionalProperties"])
+                self.assertEqual(schema["properties"]["facts"]["type"], "array")
+                self.assertIn("exact JSON schema", _OllamaFixtureHandler.last_request["messages"][0]["content"])
+                self.assertFalse(_OllamaFixtureHandler.last_request["stream"])
+                self.assertTrue((root / "response-envelope.raw.json").is_file())
+                self.assertTrue((root / "response-content.txt").is_file())
+                summary = json.loads((root / "attempt-summary.json").read_text())
+                self.assertEqual(summary["status"], "PASS")
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_ollama_protocol_retry_recovers_once(self):
+        _OllamaFixtureHandler.response_model = "fixture-model"
+        _OllamaFixtureHandler.response_payload = {"facts": []}
+        _OllamaFixtureHandler.response_payloads = [
+            {"expected_payload": {"facts": []}},
+            {"facts": []},
+        ]
+        _OllamaFixtureHandler.requests = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local", f"http://127.0.0.1:{server.server_port}", {"facts": "fixture-model"}
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                result = provider.call_json(
+                    purpose="facts", system_prompt="strict", user_payload={},
+                    response_contract=FACT_CONTRACT, call_dir=root,
+                )
+                self.assertEqual(result.payload, {"facts": []})
+                self.assertEqual(len(_OllamaFixtureHandler.requests), 2)
+                self.assertTrue((root / "protocol-error.json").is_file())
+                self.assertTrue((root / "retry-2" / "response-envelope.raw.json").is_file())
+                summary = json.loads((root / "attempt-summary.json").read_text())
+                self.assertEqual([item["status"] for item in summary["attempts"]], [
+                    "BLOCKED_PROVIDER_PROTOCOL", "PASS"
+                ])
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_ollama_protocol_failure_preserves_both_raw_attempts(self):
+        _OllamaFixtureHandler.response_model = "fixture-model"
+        _OllamaFixtureHandler.response_payloads = [
+            {"expected_payload": {"facts": []}},
+            {"still_wrong": []},
+        ]
+        _OllamaFixtureHandler.requests = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local", f"http://127.0.0.1:{server.server_port}", {"facts": "fixture-model"}
+            )
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                with self.assertRaises(ProviderProtocolError) as caught:
+                    provider.call_json(
+                        purpose="facts", system_prompt="strict", user_payload={},
+                        response_contract=FACT_CONTRACT, call_dir=root,
+                    )
+                self.assertEqual(len(caught.exception.details["attempts"]), 2)
+                self.assertTrue((root / "response-envelope.raw.json").is_file())
+                self.assertTrue((root / "response-content.txt").is_file())
+                self.assertTrue((root / "retry-2" / "response-envelope.raw.json").is_file())
+                self.assertTrue((root / "retry-2" / "response-content.txt").is_file())
+                summary = json.loads((root / "attempt-summary.json").read_text())
+                self.assertEqual(summary["status"], "BLOCKED_PROVIDER_PROTOCOL")
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_ollama_actual_model_mismatch_blocks(self):
+        _OllamaFixtureHandler.response_model = "different-model"
+        _OllamaFixtureHandler.response_payload = {"facts": []}
+        _OllamaFixtureHandler.response_payloads = []
+        _OllamaFixtureHandler.requests = []
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _OllamaFixtureHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = OllamaProvider(
+                "local", f"http://127.0.0.1:{server.server_port}", {"facts": "expected-model"}
+            )
+            with tempfile.TemporaryDirectory() as temp, self.assertRaises(ProviderProtocolError):
+                provider.call_json(
+                    purpose="facts", system_prompt="x", user_payload={}, response_contract=FACT_CONTRACT,
+                    call_dir=Path(temp),
+                )
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_ollama_high_risk_requires_explicit_local_approval(self):
+        provider = OllamaProvider(
+            "local", "http://127.0.0.1:9", {"implementation": "m"}, high_risk_allowed=False
+        )
+        with tempfile.TemporaryDirectory() as temp, self.assertRaises(ProviderUnavailable):
+            provider.call_json(
+                purpose="implementation", system_prompt="x", user_payload={},
+                response_contract={"required": [], "allowed": []}, call_dir=Path(temp),
+            )
+
+    def test_router_falls_back_after_quota(self):
+        class QuotaProvider:
+            provider_id = "quota"
+            def call_json(self, **kwargs):
+                raise ProviderQuota("quota")
+        good = DeterministicFakeProvider({"facts": {"facts": []}})
+        good.provider_id = "good"
+        router = ProviderRouter([QuotaProvider(), good], {"facts": ["quota", "good"]})
+        with tempfile.TemporaryDirectory() as temp:
+            result = router.call_json(
+                purpose="facts", system_prompt="x", user_payload={}, response_contract=FACT_CONTRACT, call_dir=Path(temp)
+            )
+        self.assertEqual(result.provider_id, "good")
+
+    def test_router_reports_all_quota(self):
+        class QuotaProvider:
+            def __init__(self, provider_id): self.provider_id = provider_id
+            def call_json(self, **kwargs): raise ProviderQuota("quota")
+        router = ProviderRouter([QuotaProvider("a"), QuotaProvider("b")], {"facts": ["a", "b"]})
+        with tempfile.TemporaryDirectory() as temp, self.assertRaises(ProviderQuota):
+            router.call_json(purpose="facts", system_prompt="x", user_payload={}, response_contract=FACT_CONTRACT, call_dir=Path(temp))
+
+
+class EvidenceTests(unittest.TestCase):
+    def _profile_request(self, root: Path, **request_overrides):
+        profile = ProjectProfile(
+            project_id="p",
+            project_root=str(root),
+            project_type="generic-git",
+            source_roots=["src"],
+            document_paths=[],
+            include_extensions=[".kt", ".txt"],
+            exclude_globs=["00_REFERENCE/**"],
+        )
+        values = dict(
+            task_id="t",
+            project_id="p",
+            goal="scanner metadata UI",
+            requested_roles=["scanner", "ui"],
+            forbidden_scope=["secret"],
+            success_criteria=["works"],
+        )
+        values.update(request_overrides)
+        request = TaskRequest(**values)
+        return profile, request
+
+    def test_inventory_stays_inside_configured_roots(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            (root / "src" / "Scanner.kt").write_text("class Scanner\n")
+            (root / "00_REFERENCE").mkdir()
+            (root / "00_REFERENCE" / "Huge.kt").write_text("class Huge\n")
+            profile, request = self._profile_request(root, requested_roles=["scanner"])
+            collector = EvidenceCollector(profile, request, root / "task")
+            paths = [item.relative_path for item in collector.build_inventory()]
+            self.assertIn("src/Scanner.kt", paths)
+            self.assertNotIn("00_REFERENCE/Huge.kt", paths)
+
+    def test_complete_selection_adds_missing_role(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            (root / "src" / "Scanner.kt").write_text("class Scanner\n")
+            (root / "src" / "PlayerScreen.kt").write_text("class PlayerScreen\n")
+            profile, request = self._profile_request(root)
+            collector = EvidenceCollector(profile, request, root / "task")
+            records = collector.build_inventory()
+            scanner = next(item for item in records if item.role == "scanner")
+            manifest = collector.complete_selection([scanner.key])
+            roles = {item.role for item in manifest.selected}
+            self.assertEqual(roles, {"scanner", "ui"})
+
+    def test_unknown_selected_key_blocks(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            (root / "src" / "Scanner.kt").write_text("class Scanner\n")
+            profile, request = self._profile_request(root, requested_roles=["scanner"])
+            collector = EvidenceCollector(profile, request, root / "task")
+            collector.build_inventory()
+            with self.assertRaises(ProviderProtocolError):
+                collector.complete_selection(["missing"])
+
+    def test_large_evidence_blocks_without_truncation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            (root / "src" / "Scanner.kt").write_text("x" * 2000)
+            profile, request = self._profile_request(root, requested_roles=["scanner"], max_selected_bytes=100)
+            collector = EvidenceCollector(profile, request, root / "task")
+            records = collector.build_inventory()
+            with self.assertRaises(EvidenceError):
+                collector.complete_selection([records[0].key])
+
+    def test_complete_file_is_chunked_sequentially(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            (root / "src" / "Scanner.kt").write_text("\n".join(f"line {i}" for i in range(100)) + "\n")
+            profile, request = self._profile_request(root, requested_roles=["scanner"])
+            collector = EvidenceCollector(profile, request, root / "task")
+            item = collector.build_inventory()[0]
+            manifest = collector.complete_selection([item.key])
+            chunks = collector.chunks_for(manifest.selected[0], chunk_bytes=80)
+            records = [record.record_number for chunk in chunks for record in chunk.records]
+            self.assertEqual(records, list(range(1, 101)))
+            self.assertGreater(len(chunks), 1)
+
+    def test_fact_range_validation_rejects_out_of_range(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            (root / "src" / "Scanner.kt").write_text("one\ntwo\n")
+            profile, request = self._profile_request(root, requested_roles=["scanner"])
+            collector = EvidenceCollector(profile, request, root / "task")
+            item = collector.build_inventory()[0]
+            manifest = collector.complete_selection([item.key])
+            chunks = collector.chunks_for(manifest.selected[0])
+            with self.assertRaises(ProviderProtocolError):
+                collector.validate_facts(manifest.selected[0], chunks, [{"start_record": 9, "end_record": 9, "claim": "bad"}])
+
+
+if __name__ == "__main__":
+    unittest.main()

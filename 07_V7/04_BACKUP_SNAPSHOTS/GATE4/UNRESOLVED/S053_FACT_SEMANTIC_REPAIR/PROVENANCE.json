@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S053",
+  "family": "V7",
+  "version": "V7",
+  "artifact_short_name": "FACT_SEMANTIC_REPAIR",
+  "classification": "EXACT_BACKUP_ACCEPTANCE_UNRESOLVED",
+  "historical_evidence": "Gate-4 fact-semantic-repair candidate backup. Manifest PASS; acceptance-to-source linkage unresolved.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S053\\WorkspaceV7-backup-20260802-080852-446-UTC",
+  "original_source": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7-backup-20260802-080852-446-UTC",
+  "tree_sha256": "8716a00cde90f7fe3becf49649efacbe4de3e10d15ce87021b5030ec794d4bb8",
+  "file_count": 568,
+  "byte_count": 7678493,
+  "original_source_verification": "ORIGINAL_BACKUP_DIR_VERIFIED",
+  "original_zip_sha256": null,
+  "content_copy_verified": true,
+  "is_complete_installed_state": null
+}

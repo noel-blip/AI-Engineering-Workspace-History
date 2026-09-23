@@ -1,0 +1,19 @@
+{
+  "facts": [
+    {
+      "claim": "The script checks if JAVA_HOME is set and validates the java command in PATH.",
+      "end_record": 46,
+      "start_record": 39
+    },
+    {
+      "claim": "If JAVA_HOME is not set or invalid, it outputs an error message and fails.",
+      "end_record": 68,
+      "start_record": 54
+    },
+    {
+      "claim": "The script constructs the command to execute Gradle using the found java executable.",
+      "end_record": 76,
+      "start_record": 73
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+# Construction record
+
+## Scope
+
+This release consolidates the complete Gate 2 reliability campaign on top of the owner-accepted local-only schema-guarded baseline. It is one candidate, not a chain of owner-installed WP patches.
+
+## Baseline evidence
+
+The baseline release passed on the owner Windows laptop with:
+
+- 100/100 offline tests;
+- real structured-protocol probes for `qwen2.5-coder:14b` and `qwen3.5:9b-q4_K_M`;
+- transactional installation;
+- installed Echo Music read-only preflight;
+- `OWNER_ACCEPTANCE: PASS`.
+
+The installed baseline and Echo Music were frozen while WP-1 through WP-5 were implemented in an isolated construction tree.
+
+## Work-package sequence
+
+- WP-1: file and evidence boundaries.
+- WP-2: provider and subprocess failures.
+- WP-3: Git integrity, contract tampering, exact rollback, interruption, and resume.
+- WP-4: build and APK production/identity verification.
+- WP-5: ADB discovery, phone state, exact installed APK, runtime health, evidence, and restoration.
+
+Each work package first documented the baseline defect, added deterministic regression/fault tests, and then modified the smallest relevant controller modules. No work-package candidate was installed on the owner machine.
+
+## Cumulative result
+
+- Python compilation: PASS.
+- 204/204 core reliability tests: PASS.
+- 3/3 isolated acceptance-runner regression tests: PASS.
+- Corrected packaged suite: 208/208 PASS in construction.
+- Failures: 0.
+- Errors: 0.
+- Existing regressions: 0.
+- Installed owner Workspace modified during construction: No.
+- Echo Music modified during construction: No.
+
+## Consolidation defect found before packaging
+
+The original one-process `unittest discover` command could stall during a complete cumulative run even though the same 204 tests passed in non-overlapping batches. This made the owner acceptance command itself insufficiently reliable. The release runner was changed to execute each test module in a fresh bounded subprocess, aggregate counts and failures, terminate a timed-out module tree, and emit one final result. Three direct regression tests cover the runner.
+
+## Gate 3 owner failure and correction
+
+The first owner-Windows run rejected the release during offline self-test before Ollama validation or installation. The failure set was consolidated into one correction:
+
+- exact-LF rollback fixtures no longer pass through Windows newline translation;
+- literal argv verification no longer depends on the child console code page;
+- connect timeouts and idle timeouts are typed by transport phase;
+- Windows isolated test modules use kill-on-close Job Object containment.
+
+The detailed evidence and proof boundary are in `GATE3_OWNER_WINDOWS_FAILURE_CORRECTION.md`.
+
+## Release boundary
+
+This package claims construction-environment certification only. Windows owner acceptance, real Ollama probes, transactional replacement installation, installed Echo preflight, and the real Echo lifecycle remain explicit gates.
+
+## Gate 3 streaming correction construction
+
+The correction was bounded to `workspace/providers.py`, provider tests, release evidence/status, and directly affected documentation. It does not change Echo Music, model routing, contracts, build/APK verification, device verification, Git closure, or installer semantics. Final compile/test hashes are recorded in `OFFLINE_ACCEPTANCE_REPORT.json`, `WORKSPACE_STATUS.json`, and `RELEASE_MANIFEST.json`.
+
+## Gate 4 selection-boundary correction
+
+The first real baseline reconciliation exposed a false `MISSING_EVIDENCE` verdict composed of candidate score reasons. The correction removes model authority over missing-evidence verdicts, validates the closed role taxonomy before provider calls, corrects the shipped baseline request, and adds exact regression coverage. Echo Music was not accessed during construction.
+## Gate 4 exact-key and prompt-boundary correction
+
+The second real Gate 4 run exposed a shortened evidence key after a 526,897-byte selector request was evaluated in only about 2,050 prompt tokens. The correction closes selected keys over the exact candidate enum, bounds and compacts the shortlist, pins controller-required paths, and adds the exact observed suffix regression. Construction compilation passed and 218/218 unique tests passed in seven non-overlapping groups (39.769s aggregate). Echo Music was not accessed during construction.
+
+## Gate 4 guarded evidence-expansion correction
+
+The third real Gate 4 attempt proved that exact-key selection succeeded but deterministic two-hop expansion from all 24 selected files pulled 317 files into the evidence set. The correction uses the four explicit owner-guarded/ADOPT paths as one-hop graph roots for guarded tasks while preserving general-task behavior. Three new regressions raise the complete suite to 221 tests. The preserved real inventory replay falls from 317 files to 63 without changing limits or truncating files. Echo Music was not accessed or modified during construction.
+
+## Gate 4 fact-response protocol correction
+
+The fourth real Gate 4 attempt proved that guarded evidence selection now succeeds at 63 files, but the first facts response was accepted as an array of prose strings because `FACT_CONTRACT` constrained only the root array. The same request used the default ~2K context. The correction closes each fact item over exact fields and per-chunk ranges, applies the same nested checks locally, and requests 8,192 context tokens for facts. Four new regressions raise the complete suite to 225 tests. Echo Music was not accessed or modified during construction.
+
+Construction acceptance for the fact-response correction: compileall PASS and 225/225 discovered tests PASS across three isolated non-overlapping batches. No Echo Music repository or device access occurred.
+
+
+## Gate 4 production fact-workload correction
+
+The fifth real Gate 4 attempt proved that the closed fact schema and 8,192-token context were active, but the exact 38,126-byte `CHANGELOG.md` request produced no response headers or body bytes before the 400.031-second deadline. The owner evidence also shows the 10 GB qwen2.5 model loaded at 100% CPU and context 8,192. A prior 2,050-token truncated request had required 386.550 seconds to return, proving that the generic 400-second stream-idle deadline and tiny acceptance probes did not represent production first-byte latency.
+
+The consolidated correction separates a 900-second first-byte deadline from the unchanged 400-second post-progress idle deadline and 1,200-second wall deadline; bounds complete-source fact chunks to 4 KiB; caps guarded optional selection at two keys; disables automatic symbol expansion for guarded tasks; classifies Android activities and the Gradle wrapper into the correct UI/build roles; adds a production-sized facts-route owner probe; assigns a fresh baseline task ID; and makes the launcher automatically start or resume durable state.
+
+The preserved owner inventory replay reduces the prior 63-file manifest to 11 controller-required files / 138,966 bytes when the prior model's first two selections are capped, and reduces the first serialized facts request from 38,126 bytes to 21,542 bytes while preserving all source records across sequential chunks. Echo Music was not accessed or modified during construction.
+
+## Gate 4 Windows CRLF chunk-accounting test correction
+
+Owner Windows acceptance exposed a test-fixture defect before installation: `Path.write_text` translated 416 LF endings to CRLF, adding exactly 416 bytes. The production collector correctly counted the actual 25,792-byte file, while the test incorrectly expected the 25,376-byte pre-write string. The fixture now writes deterministic LF bytes, and a separate explicit CRLF regression proves bounded chunking, exact byte accounting, and exact reconstruction. Production code was not changed. Construction compilation and 232 isolated tests pass; owner Windows acceptance remains pending.
+
+
+## Gate 4 fact-record-density correction
+
+The next real Gate 4 run passed full owner acceptance and reached the corrected 11-file evidence set, but the first 4,094-byte `CHANGELOG.md` source chunk contained 283 short records. Numbered JSON wrappers expanded the request to 21,552 bytes, and the loaded 8,192-context qwen2.5 model produced no headers in 900.031 seconds. The defect was a missing record-count bound, not another evidence-file expansion or timeout-classification issue.
+
+The correction adds an 80-record facts-chunk cap alongside the unchanged 4 KiB source-byte cap, ties owner production acceptance to the same constant, and preserves exact sequential source coverage. The exact first chunk replays into four requests of 7,624–7,941 bytes for the first three chunks and 5,373 bytes for the final chunk. Echo Music was not accessed or modified during construction.
+
+## Gate 4 structured-thinking disable correction
+
+The owner fact-record-density candidate passed 234/234 offline tests but stopped before installation when the Qwen 3.5 implementation probe returned HTTP 200 and streamed only reasoning tokens. The preserved partial envelope contains 1,843 thinking events, 8,271 reasoning characters, zero content characters, and no terminal event. Its reasoning text is identical to the earlier successful Gate 3 replay of the same 1,040-byte request, proving that default reasoning latency—not schema size, Echo evidence, or parsing—made the probe nondeterministic.
+
+The smallest production change adds top-level `think: false` to every strict structured Ollama request. Regression coverage verifies exact placement, omission from `options`, implementation-route behavior, fact-route behavior, and owner acceptance receipt visibility. No timeout, model, route, evidence, build, Git, installer, or device boundary was widened.
+
+
+## Gate 4 fact semantic-repair correction
+
+The real owner task completed 30 checkpoints and 144 facts before `MainActivity.kt` chunk 15 returned a schema-valid reversed interval (`1089-1070`). The individual record bounds were correct, but the cross-field order rule lived outside the provider's single protocol-repair loop. The correction moves all remaining deterministic fact semantics—ascending range, non-blank claim, and unique fact identity—into provider-contract validation and includes the exact validation error in the existing one-time retry prompt. No invalid range is automatically swapped. Existing task, chunk, and checkpoint identities remain unchanged.
+
+## Gate 4 decision-context and durable-runtime correction — 2026-08-02
+
+Real evidence: UNDERSTAND completed 49/49 chunks and 207 facts. The DECIDE provider request was 79,228 bytes, but Ollama reported `prompt_eval_count=2050`; the returned object used empty blockers, an invented fact ID, and untyped checks. The installed runtime was also proven to be replaced across correction installs.
+
+Correction scope: explicit DECIDE context/output bounds, deterministic 48-fact decision projection, exact closed DECIDE schema and semantic validation, production-sized decision owner-acceptance probe, runtime fingerprint preservation across transactional installation, and one-session acceptance/install/resume launcher.
+
+Construction verification: 247 tests passed in the construction environment. Echo Music was not mutated.
+
+## Gate 4 local-acceptance model-switch ordering correction — 2026-08-02
+
+The decision-context candidate passed 247 offline tests but owner local-model acceptance timed out before response headers on the 20,583-byte production decision probe. Installation and baseline resume did not start. Code inspection proved an avoidable qwen2.5 → qwen3.5 → qwen2.5 acceptance sequence immediately before the largest qwen2.5 probe; the exact OS-level cause of the timeout was not assumed.
+
+The correction groups all qwen2.5 basic/production decision/facts probes before loading qwen3.5, keeps all production limits and real runtime routes unchanged, and streams local-acceptance progress while preserving the command exit code and log. Construction compileall passed and 249/249 isolated tests passed. Echo Music was not accessed or modified during construction.
+
+
+## Gate 4 local-acceptance Windows redirection correction — 2026-08-02
+
+The model-switch-order candidate passed 249 offline tests but PowerShell rejected the literal caret-escaped fragment `2^>^&1` before any local-model process started. Installation and baseline resume did not start. The correction changes only the already quoted PowerShell redirection to `2>&1` and adds an exact regression test rejecting the proven bad fragment. No provider, model, timeout, runtime, Echo Music, Git, build, or device behavior changed. Construction compileall and 250/250 isolated tests are required.
+
+
+## Gate 4 decision prompt-capacity correction
+
+The direct owner diagnostic replayed the exact 20,583-byte production DECIDE request outside Workspace. Ollama loaded `qwen2.5-coder:14b` successfully and passed a basic structured request, then evaluated a 7,143-token production prompt on CPU for 1,200 seconds. The server reached sampler initialization only as the client deadline expired. This proves a prompt-evaluation capacity boundary rather than a Workspace transport, model-switch, service-availability, or schema-capability defect.
+
+The correction keeps all 49 checkpoints and 207 durable facts, selects at most 24 decision facts with direct coverage for every owner-authorized path and the build wrapper, projects each model-visible fact to `fact_id` / exact path / claim, keeps controller-only hashes and record metadata outside the prompt, avoids duplicating the exact `format` schema in decision prompt text, and fails before transport if a DECIDE request exceeds 14 KiB. The preserved real workload serializes to 12,446 bytes.
+
+Construction compilation passed. All 251 tests passed across the complete 15-module suite when each module was executed in a fresh interpreter process. No Echo Music repository, device, installed Workspace, or owner runtime path was accessed during construction.

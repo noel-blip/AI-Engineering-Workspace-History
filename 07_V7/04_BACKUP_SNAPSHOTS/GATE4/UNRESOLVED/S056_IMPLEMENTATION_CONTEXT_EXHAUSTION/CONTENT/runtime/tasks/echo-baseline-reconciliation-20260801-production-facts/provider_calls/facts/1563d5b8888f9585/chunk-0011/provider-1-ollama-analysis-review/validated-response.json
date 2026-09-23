@@ -1,0 +1,50 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T00:47:26.603892+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The code checks if the last opened version code is less than the current build version code and shows a welcome dialog if true.",
+        "end_record": 806,
+        "start_record": 801
+      },
+      {
+        "claim": "The code handles deep link, recognition, and assistant search intents when the activity is launched.",
+        "end_record": 821,
+        "start_record": 809
+      },
+      {
+        "claim": "The code adds a listener to handle new intents for deep link, recognition, and assistant search actions.",
+        "end_record": 836,
+        "start_record": 824
+      },
+      {
+        "claim": "The code sets the current title based on the navigation back stack entry route.",
+        "end_record": 845,
+        "start_record": 839
+      },
+      {
+        "claim": "The code determines whether to show a history button based on pause listen history and event count.",
+        "end_record": 853,
+        "start_record": 849
+      },
+      {
+        "claim": "The code provides various local values for the composition, including ringtone view model, database, content color, player connection, and more.",
+        "end_record": 869,
+        "start_record": 857
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "4757ac2ea09f21c0de9fb11d1416c4e9fed265358954f991514e957a9ff45d81",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 307,
+    "eval_duration": 164823400000,
+    "load_duration": 581325700,
+    "prompt_eval_count": 2841,
+    "prompt_eval_duration": 410522187000,
+    "total_duration": 576194150300
+  }
+}

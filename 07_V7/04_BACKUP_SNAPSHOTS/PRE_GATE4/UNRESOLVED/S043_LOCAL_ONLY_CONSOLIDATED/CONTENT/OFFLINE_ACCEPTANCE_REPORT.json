@@ -1,0 +1,36 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-1",
+  "status": "PASS",
+  "created_utc": "2026-07-31T12:41:30Z",
+  "command": "python main.py self-test --start-dir tests",
+  "compileall_status": "PASS",
+  "duration_seconds": 10.79,
+  "tests_expected": 84,
+  "tests_run": 84,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "platform": "Linux-6.12.13-x86_64-with-glibc2.41",
+  "python_version": "3.13.5 (main, May  5 2026, 21:05:52) [GCC 14.2.0]",
+  "output_file": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "output_sha256": "b1cdf6a7ab14417c21062c281c51def453b1d4561e530fd32b66811c2256e535",
+  "verified_here": [
+    "Python source compilation",
+    "84 construction-environment acceptance tests",
+    "local-only provider-type and route enforcement",
+    "implementation/review model-ID separation",
+    "strict Ollama request/response and exact model identity fixtures",
+    "real-local-model acceptance command logic against fixture endpoints",
+    "deterministic Git/fixture six-phase transaction",
+    "Windows batch dispatch and ASCII-compatible installer regressions",
+    "release, evidence, archive, rollback, build, APK, and device gate logic",
+    "Phase 8 fail-closed launcher guard"
+  ],
+  "not_verified_here": [
+    "this candidate on the owner Windows laptop",
+    "the owner's live Ollama runtime and two installed model tags",
+    "transactional replacement installation on the owner laptop",
+    "the current live Echo Music checkout",
+    "real Gradle/Android SDK, APK installation, ADB, and phone verification"
+  ]
+}

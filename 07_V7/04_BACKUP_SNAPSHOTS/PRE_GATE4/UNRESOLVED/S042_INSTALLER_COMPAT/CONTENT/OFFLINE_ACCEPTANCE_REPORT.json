@@ -1,0 +1,34 @@
+{
+  "command": "/opt/pyvenv/bin/python main.py self-test --start-dir tests",
+  "compileall_status": "PASS",
+  "created_utc": "2026-07-31T11:29:30.360038Z",
+  "duration_seconds": 18.201,
+  "errors": 0,
+  "failures": 0,
+  "not_verified_here": [
+    "installer compatibility candidate on the owner Windows laptop",
+    "Windows installer transaction and rollback behavior on the owner laptop",
+    "real OmniRoute/provider endpoints and credentials",
+    "current live Echo Music checkout and Gradle/Android SDK build",
+    "real APK installation and Android 16 device verification"
+  ],
+  "output_file": "OFFLINE_ACCEPTANCE_OUTPUT.txt",
+  "output_sha256": "ceacd29cc464936b9de5891d132a60174e50e421a187e03fef7f95704da0f573",
+  "platform": "Linux-6.12.13-x86_64-with-glibc2.41",
+  "python_version": "3.13.5 (main, May  5 2026, 21:05:52) [GCC 14.2.0]",
+  "schema": "workspace-v7-offline-acceptance-report-1",
+  "skipped": 0,
+  "status": "PASS",
+  "tests_expected": 76,
+  "tests_run": 76,
+  "verified_here": [
+    "Python source compilation",
+    "76 construction-environment acceptance tests",
+    "ASCII-only Windows PowerShell installer regression",
+    "platform-native wrapper fixture generation on the current platform",
+    "static Windows batch-dispatch regression",
+    "offline launcher failure-log visibility regression",
+    "deterministic Git/fixture six-phase transaction",
+    "release/evidence/archive integrity logic"
+  ]
+}

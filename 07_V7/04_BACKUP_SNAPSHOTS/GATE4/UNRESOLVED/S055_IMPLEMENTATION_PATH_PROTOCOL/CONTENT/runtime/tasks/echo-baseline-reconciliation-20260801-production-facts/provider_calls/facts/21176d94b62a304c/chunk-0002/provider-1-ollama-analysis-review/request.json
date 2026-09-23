@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 160,
+              "minimum": 81,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 160,
+              "minimum": 81,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":160,\"minimum\":81,\"type\":\"integer\"},\"start_record\":{\"maximum\":160,\"minimum\":81,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"21176d94b62a304c\", \"relative_path\": \"PROJECT_STATE.md\", \"chunk_index\": 2, \"first_record\": 81, \"last_record\": 160, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 81, \"line\": 81, \"text\": \"## Fix\\n\"}, {\"record\": 82, \"line\": 82, \"text\": \"\\n\"}, {\"record\": 83, \"line\": 83, \"text\": \"Registered a narrowly scoped Coil fetcher for MediaStore audio-item URIs. It uses `MediaMetadataRetriever.embeddedPicture` to supply the embedded image bytes, returns `null` when no artwork is available so Coil can retain its normal fallback behavior, propagates cancellation, and always releases the retriever.\\n\"}, {\"record\": 84, \"line\": 84, \"text\": \"\\n\"}, {\"record\": 85, \"line\": 85, \"text\": \"## Runtime Evidence\\n\"}, {\"record\": 86, \"line\": 86, \"text\": \"\\n\"}, {\"record\": 87, \"line\": 87, \"text\": \"✅ MediaStore returned valid artwork for the affected files.\\n\"}, {\"record\": 88, \"line\": 88, \"text\": \"\\n\"}, {\"record\": 89, \"line\": 89, \"text\": \"✅ Diagnostics proved the URI was unchanged through scanner → SongEntity → MediaItem → ThumbnailImage → Coil request.\\n\"}, {\"record\": 90, \"line\": 90, \"text\": \"\\n\"}, {\"record\": 91, \"line\": 91, \"text\": \"✅ Baseline Coil failure was captured with its full exception chain.\\n\"}, {\"record\": 92, \"line\": 92, \"text\": \"\\n\"}, {\"record\": 93, \"line\": 93, \"text\": \"✅ The fixed request completed successfully for affected local FLAC files.\\n\"}, {\"record\": 94, \"line\": 94, \"text\": \"\\n\"}, {\"record\": 95, \"line\": 95, \"text\": \"✅ Local-song list, album page, mini player, full player, restart, FLAC playback, synchronized lyrics, Collector Mode, online Home, and anonymous online search were exercised on-device.\\n\"}, {\"record\": 96, \"line\": 96, \"text\": \"\\n\"}, {\"record\": 97, \"line\": 97, \"text\": \"## Temporary Diagnostics\\n\"}, {\"record\": 98, \"line\": 98, \"text\": \"\\n\"}, {\"record\": 99, \"line\": 99, \"text\": \"Focused `EchoArtworkDiag` logging was added during investigation and removed after verification. The scanner, MediaItem mapping, and Thumbnail diagnostic files now match their pre-investigation Git versions exactly.\\n\"}, {\"record\": 100, \"line\": 100, \"text\": \"\\n\"}, {\"record\": 101, \"line\": 101, \"text\": \"---\\n\"}, {\"record\": 102, \"line\": 102, \"text\": \"\\n\"}, {\"record\": 103, \"line\": 103, \"text\": \"# Remaining Risks\\n\"}, {\"record\": 104, \"line\": 104, \"text\": \"\\n\"}, {\"record\": 105, \"line\": 105, \"text\": \"* `MediaMetadataRetriever` embedded-art support can vary across Android vendors and uncommon codecs; the fix was runtime-tested on the connected Android 16 Poco device with the affected local library.\\n\"}, {\"record\": 106, \"line\": 106, \"text\": \"* Dolby Atmos / EAC3 / EAC3-JOC behavior was not changed or validated by this artwork task.\\n\"}, {\"record\": 107, \"line\": 107, \"text\": \"* The separate live Collector Mode disable crash should be handled as a focused navigation task.\\n\"}, {\"record\": 108, \"line\": 108, \"text\": \"\\n\"}, {\"record\": 109, \"line\": 109, \"text\": \"---\\n\"}, {\"record\": 110, \"line\": 110, \"text\": \"\\n\"}, {\"record\": 111, \"line\": 111, \"text\": \"# Current Objective\\n\"}, {\"record\": 112, \"line\": 112, \"text\": \"\\n\"}, {\"record\": 113, \"line\": 113, \"text\": \"1. Begin Dolby Atmos / EAC3 / EAC3-JOC runtime validation without disturbing the verified artwork pipeline.\\n\"}, {\"record\": 114, \"line\": 114, \"text\": \"2. Investigate the separate live Collector Mode disable crash as an isolated navigation issue.\\n\"}, {\"record\": 115, \"line\": 115, \"text\": \"\\r\\n\"}, {\"record\": 116, \"line\": 116, \"text\": \"---\\r\\n\"}, {\"record\": 117, \"line\": 117, \"text\": \"\\r\\n\"}, {\"record\": 118, \"line\": 118, \"text\": \"# Standard Investigation Workflow\\r\\n\"}, {\"record\": 119, \"line\": 119, \"text\": \"\\r\\n\"}, {\"record\": 120, \"line\": 120, \"text\": \"1. Investigate one file.\\r\\n\"}, {\"record\": 121, \"line\": 121, \"text\": \"2. Reach a conclusion.\\r\\n\"}, {\"record\": 122, \"line\": 122, \"text\": \"3. Modify only if necessary.\\r\\n\"}, {\"record\": 123, \"line\": 123, \"text\": \"4. Build the project.\\r\\n\"}, {\"record\": 124, \"line\": 124, \"text\": \"5. Install APK.\\r\\n\"}, {\"record\": 125, \"line\": 125, \"text\": \"6. Test on device.\\r\\n\"}, {\"record\": 126, \"line\": 126, \"text\": \"7. Capture logs.\\r\\n\"}, {\"record\": 127, \"line\": 127, \"text\": \"8. Continue to the next file.\\r\\n\"}, {\"record\": 128, \"line\": 128, \"text\": \"\\r\\n\"}, {\"record\": 129, \"line\": 129, \"text\": \"Never perform random code modifications.\\r\\n\"}, {\"record\": 130, \"line\": 130, \"text\": \"\\r\\n\"}, {\"record\": 131, \"line\": 131, \"text\": \"Never refactor unrelated code.\\r\\n\"}, {\"record\": 132, \"line\": 132, \"text\": \"\\r\\n\"}, {\"record\": 133, \"line\": 133, \"text\": \"Never restart investigation without evidence.\\r\\n\"}, {\"record\": 134, \"line\": 134, \"text\": \"\\r\\n\"}, {\"record\": 135, \"line\": 135, \"text\": \"---\\r\\n\"}, {\"record\": 136, \"line\": 136, \"text\": \"\\r\\n\"}, {\"record\": 137, \"line\": 137, \"text\": \"# Build Commands\\r\\n\"}, {\"record\": 138, \"line\": 138, \"text\": \"\\r\\n\"}, {\"record\": 139, \"line\": 139, \"text\": \"## Build\\r\\n\"}, {\"record\": 140, \"line\": 140, \"text\": \"\\r\\n\"}, {\"record\": 141, \"line\": 141, \"text\": \"gradlew.bat assembleArm64FossDebug\\r\\n\"}, {\"record\": 142, \"line\": 142, \"text\": \"\\r\\n\"}, {\"record\": 143, \"line\": 143, \"text\": \"## Install\\r\\n\"}, {\"record\": 144, \"line\": 144, \"text\": \"\\r\\n\"}, {\"record\": 145, \"line\": 145, \"text\": \"adb install -r app\\\\build\\\\outputs\\\\apk\\\\arm64Foss\\\\debug\\\\app-arm64-foss-debug.apk\\r\\n\"}, {\"record\": 146, \"line\": 146, \"text\": \"\\r\\n\"}, {\"record\": 147, \"line\": 147, \"text\": \"---\\r\\n\"}, {\"record\": 148, \"line\": 148, \"text\": \"\\r\\n\"}, {\"record\": 149, \"line\": 149, \"text\": \"# Artwork Success Criteria\\n\"}, {\"record\": 150, \"line\": 150, \"text\": \"\\n\"}, {\"record\": 151, \"line\": 151, \"text\": \"Completed on 2026-07-13:\\n\"}, {\"record\": 152, \"line\": 152, \"text\": \"\\n\"}, {\"record\": 153, \"line\": 153, \"text\": \"* ✅ Album artwork loads correctly.\\n\"}, {\"record\": 154, \"line\": 154, \"text\": \"* ✅ No artwork Coil runtime exception remains on the tested device/library.\\n\"}, {\"record\": 155, \"line\": 155, \"text\": \"* ✅ Runtime evidence confirms successful artwork loading.\\n\"}, {\"record\": 156, \"line\": 156, \"text\": \"* ✅ Temporary debugging has been removed.\\n\"}, {\"record\": 157, \"line\": 157, \"text\": \"\\r\\n\"}, {\"record\": 158, \"line\": 158, \"text\": \"---\\r\\n\"}, {\"record\": 159, \"line\": 159, \"text\": \"\\r\\n\"}, {\"record\": 160, \"line\": 160, \"text\": \"# Long-Term Priority (DO NOT CHANGE)\\r\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

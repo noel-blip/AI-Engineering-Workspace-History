@@ -1,0 +1,35 @@
+{
+  "artifacts": [
+    {
+      "exists": true,
+      "path": "app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk",
+      "sha256": "29f6228c8805b4124c11fd87f83c2d6e37cd1bafb525679d8ac4086561500f09",
+      "size_bytes": 77486709
+    }
+  ],
+  "build_wrapper": "gradlew.bat",
+  "build_wrapper_exists": true,
+  "created_utc": "2026-07-31T19:13:41.475095+00:00",
+  "git": {
+    "branch": "master",
+    "dirty_paths": [
+      "app/src/main/kotlin/com/music/echo/App.kt",
+      "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+      "app/src/main/kotlin/com/music/echo/MainActivity.kt"
+    ],
+    "head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
+    "index_sha256": "66d044dbb0b4dc8db59fad6709bff55c6cd8df836e21c7c90f2a3c1d1db4ed3c",
+    "root": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
+    "staged_paths": [],
+    "status_porcelain": " M app/src/main/kotlin/com/music/echo/App.kt\u0000 M app/src/main/kotlin/com/music/echo/MainActivity.kt\u0000 M app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt\u0000?? app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt\u0000",
+    "status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9",
+    "untracked_paths": [
+      "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+    ]
+  },
+  "project_id": "echo-music",
+  "project_root": "C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main",
+  "project_type": "android-existing",
+  "read_only": true,
+  "workspace_protocol": "7"
+}

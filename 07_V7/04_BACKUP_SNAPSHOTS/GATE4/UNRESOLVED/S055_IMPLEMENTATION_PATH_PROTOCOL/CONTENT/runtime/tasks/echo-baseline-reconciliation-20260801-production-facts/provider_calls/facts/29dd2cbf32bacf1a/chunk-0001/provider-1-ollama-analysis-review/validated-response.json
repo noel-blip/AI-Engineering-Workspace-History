@@ -1,0 +1,30 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T02:06:36.139888+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "EmbeddedArtworkFetcher class is responsible for extracting embedded cover art from MediaStore audio-item URI.",
+        "end_record": 24,
+        "start_record": 20
+      },
+      {
+        "claim": "Timber logs the size of the artwork in bytes.",
+        "end_record": 32,
+        "start_record": 32
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "c81fb06c7e8d289d275c9644e8e7fc545bbe048490f8c302f547449c39270b77",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 94,
+    "eval_duration": 46124412000,
+    "load_duration": 560585900,
+    "prompt_eval_count": 2418,
+    "prompt_eval_duration": 344480490000,
+    "total_duration": 391390818800
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S043",
+  "family": "V7",
+  "version": "V7",
+  "artifact_short_name": "LOCAL_ONLY_CONSOLIDATED",
+  "classification": "EXACT_BACKUP_ACCEPTANCE_UNRESOLVED",
+  "historical_evidence": "Original before-swap V7 backup. Manifest PASS; acceptance-to-source linkage not independently established.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S043\\WorkspaceV7-backup-20260731-135617-150-UTC",
+  "original_source": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\WorkspaceV7-backup-20260731-135617-150-UTC",
+  "tree_sha256": "b113df5de3f1d061727b4b7dbfb2b623aa8604153f129ea4db928ad7a77ad10d",
+  "file_count": 93,
+  "byte_count": 767805,
+  "original_source_verification": "ORIGINAL_BACKUP_DIR_VERIFIED",
+  "original_zip_sha256": null,
+  "content_copy_verified": true,
+  "is_complete_installed_state": null
+}

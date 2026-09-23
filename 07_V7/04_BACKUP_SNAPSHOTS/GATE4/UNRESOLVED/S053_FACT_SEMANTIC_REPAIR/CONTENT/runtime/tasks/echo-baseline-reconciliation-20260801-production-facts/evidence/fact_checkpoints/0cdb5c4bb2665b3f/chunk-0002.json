@@ -1,0 +1,26 @@
+{
+  "chunk_index": 2,
+  "chunk_sha256": "29a136c8739609d959eb776e16f7c8e5196f32b10f98c8621fd4e7486d4799ab",
+  "file_key": "0cdb5c4bb2665b3f",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "The method `createFilters` filters and maps audio bands to BiquadFilter objects.",
+      "end_record": 92,
+      "start_record": 81
+    },
+    {
+      "claim": "The method `configure` sets up the audio format and applies a pending profile if available.",
+      "end_record": 114,
+      "start_record": 97
+    },
+    {
+      "claim": "The method `queueInput` processes input buffers, applying equalization if enabled.",
+      "end_record": 160,
+      "start_record": 128
+    }
+  ]
+}

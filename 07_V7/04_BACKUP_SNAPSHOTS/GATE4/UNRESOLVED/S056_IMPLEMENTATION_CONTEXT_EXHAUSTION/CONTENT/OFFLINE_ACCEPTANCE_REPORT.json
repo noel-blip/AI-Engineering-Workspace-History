@@ -1,0 +1,97 @@
+{
+  "schema": "workspace-v7-offline-acceptance-report-2",
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-IMPLEMENTATION-CONTEXT-EXHAUSTION-CORRECTION-CANDIDATE-20260802",
+  "compileall": "PASS",
+  "test_count": 276,
+  "module_count": 17,
+  "module_results": [
+    {
+      "module": "test_adopt_existing.py",
+      "tests": 8,
+      "status": "PASS"
+    },
+    {
+      "module": "test_build_apk_faults.py",
+      "tests": 21,
+      "status": "PASS"
+    },
+    {
+      "module": "test_build_device.py",
+      "tests": 14,
+      "status": "PASS"
+    },
+    {
+      "module": "test_configuration_release_init.py",
+      "tests": 35,
+      "status": "PASS"
+    },
+    {
+      "module": "test_device_faults.py",
+      "tests": 38,
+      "status": "PASS"
+    },
+    {
+      "module": "test_evaluator_bundle.py",
+      "tests": 6,
+      "status": "PASS"
+    },
+    {
+      "module": "test_file_evidence_boundaries.py",
+      "tests": 19,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_implementation_capacity.py",
+      "tests": 10,
+      "status": "PASS"
+    },
+    {
+      "module": "test_gate4_implementation_protocol.py",
+      "tests": 15,
+      "status": "PASS"
+    },
+    {
+      "module": "test_git_contract_resume_faults.py",
+      "tests": 13,
+      "status": "PASS"
+    },
+    {
+      "module": "test_io_contracts.py",
+      "tests": 11,
+      "status": "PASS"
+    },
+    {
+      "module": "test_local_acceptance.py",
+      "tests": 3,
+      "status": "PASS"
+    },
+    {
+      "module": "test_orchestrator_integration.py",
+      "tests": 8,
+      "status": "PASS"
+    },
+    {
+      "module": "test_process_repository.py",
+      "tests": 11,
+      "status": "PASS"
+    },
+    {
+      "module": "test_provider_process_faults.py",
+      "tests": 16,
+      "status": "PASS"
+    },
+    {
+      "module": "test_providers_evidence.py",
+      "tests": 45,
+      "status": "PASS"
+    },
+    {
+      "module": "test_self_test_runner.py",
+      "tests": 3,
+      "status": "PASS"
+    }
+  ],
+  "focused_gate4_tests": 89,
+  "status": "PASS",
+  "owner_windows_rerun_required": true
+}

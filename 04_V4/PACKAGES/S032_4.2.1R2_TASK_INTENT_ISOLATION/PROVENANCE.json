@@ -1,0 +1,18 @@
+{
+  "schema": "workspace-history-step7-classified-artifact-1",
+  "state_id": "S032",
+  "family": "V4",
+  "version": "4.2.1-R2",
+  "artifact_short_name": "TASK_INTENT_ISOLATION",
+  "classification": "HISTORICALLY_ACCEPTED_INCREMENTAL_PACKAGE",
+  "historical_evidence": "Historical audit: installed; PASS.",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\S032",
+  "original_source": "C:\\Users\\91939\\Downloads\\AI-Engineering-Workspace-v4.2.1-R2-TASK-INTENT-ISOLATION.zip",
+  "tree_sha256": "e85834aad325ddefe5965cc4c8ba4748ce6bc2ba9e10620e164d9026f42858ac",
+  "file_count": 11,
+  "byte_count": 679215,
+  "original_source_verification": "EXACT_ZIP_VERIFIED",
+  "original_zip_sha256": "767c0b24b9857bfe45d9fcf5857c6c8440dc11fc9d1b6f60e4564eb7d61d0989",
+  "content_copy_verified": true,
+  "is_complete_installed_state": false
+}

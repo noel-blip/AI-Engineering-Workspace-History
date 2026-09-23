@@ -1,0 +1,59 @@
+{
+  "format": {
+    "additionalProperties": false,
+    "properties": {
+      "facts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "maxLength": 360,
+              "minLength": 1,
+              "type": "string"
+            },
+            "end_record": {
+              "maximum": 992,
+              "minimum": 933,
+              "type": "integer"
+            },
+            "start_record": {
+              "maximum": 992,
+              "minimum": 933,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_record",
+            "end_record",
+            "claim"
+          ],
+          "type": "object"
+        },
+        "maxItems": 6,
+        "type": "array"
+      }
+    },
+    "required": [
+      "facts"
+    ],
+    "type": "object"
+  },
+  "messages": [
+    {
+      "content": "You extract evidence facts from numbered source records. Return strict JSON only. Never invent a field, source line, target, behavior, or runtime result.\n\nReturn exactly one JSON object. Do not wrap it in another object, markdown, prose, or code fences. The response must validate against this exact JSON schema:\n{\"additionalProperties\":false,\"properties\":{\"facts\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"claim\":{\"maxLength\":360,\"minLength\":1,\"type\":\"string\"},\"end_record\":{\"maximum\":992,\"minimum\":933,\"type\":\"integer\"},\"start_record\":{\"maximum\":992,\"minimum\":933,\"type\":\"integer\"}},\"required\":[\"start_record\",\"end_record\",\"claim\"],\"type\":\"object\"},\"maxItems\":6,\"type\":\"array\"}},\"required\":[\"facts\"],\"type\":\"object\"}",
+      "role": "system"
+    },
+    {
+      "content": "{\"owner_goal\": \"Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.\", \"file_key\": \"1563d5b8888f9585\", \"relative_path\": \"app/src/main/kotlin/com/music/echo/MainActivity.kt\", \"chunk_index\": 13, \"first_record\": 933, \"last_record\": 992, \"rules\": [\"Return at most six concise facts that are directly relevant to the owner goal.\", \"Merge adjacent records that support one engineering conclusion into one fact.\", \"Omit repeated summaries, duplicated lifecycle history, and line-by-line restatements.\", \"Return claims plus contiguous record-number ranges only.\", \"For every fact, start_record must be less than or equal to end_record and both must stay inside this exact chunk.\", \"Do not return duplicate facts with the same start_record, end_record, and claim.\", \"Every claim must contain non-whitespace text.\", \"Do not copy or paraphrase source as an excerpt field.\", \"Every claim must be directly supported by its exact record range.\", \"Return an empty facts array when this chunk has no relevant fact.\"], \"records\": [{\"record\": 933, \"line\": 933, \"text\": \"                                        },\\n\"}, {\"record\": 934, \"line\": 934, \"text\": \"                                        scrollBehavior = topAppBarScrollBehavior,\\n\"}, {\"record\": 935, \"line\": 935, \"text\": \"                                        colors = TopAppBarDefaults.topAppBarColors(\\n\"}, {\"record\": 936, \"line\": 936, \"text\": \"                                            containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer,\\n\"}, {\"record\": 937, \"line\": 937, \"text\": \"                                            scrolledContainerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer,\\n\"}, {\"record\": 938, \"line\": 938, \"text\": \"                                            titleContentColor = MaterialTheme.colorScheme.onSurface,\\n\"}, {\"record\": 939, \"line\": 939, \"text\": \"                                            actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,\\n\"}, {\"record\": 940, \"line\": 940, \"text\": \"                                            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant\\n\"}, {\"record\": 941, \"line\": 941, \"text\": \"                                        ),\\n\"}, {\"record\": 942, \"line\": 942, \"text\": \"                                        windowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top),\\n\"}, {\"record\": 943, \"line\": 943, \"text\": \"                                        modifier = Modifier\\n\"}, {\"record\": 944, \"line\": 944, \"text\": \"                                            .windowInsetsPadding(\\n\"}, {\"record\": 945, \"line\": 945, \"text\": \"                                            if (showRail) {\\n\"}, {\"record\": 946, \"line\": 946, \"text\": \"                                                WindowInsets(left = NavigationBarHeight)\\n\"}, {\"record\": 947, \"line\": 947, \"text\": \"                                                    .add(cutoutInsets.only(WindowInsetsSides.Start))\\n\"}, {\"record\": 948, \"line\": 948, \"text\": \"                                            } else {\\n\"}, {\"record\": 949, \"line\": 949, \"text\": \"                                                cutoutInsets.only(WindowInsetsSides.Start + WindowInsetsSides.End)\\n\"}, {\"record\": 950, \"line\": 950, \"text\": \"                                            }\\n\"}, {\"record\": 951, \"line\": 951, \"text\": \"                                        )\\n\"}, {\"record\": 952, \"line\": 952, \"text\": \"                                    )\\n\"}, {\"record\": 953, \"line\": 953, \"text\": \"                                }\\n\"}, {\"record\": 954, \"line\": 954, \"text\": \"                            }\\n\"}, {\"record\": 955, \"line\": 955, \"text\": \"                        },\\n\"}, {\"record\": 956, \"line\": 956, \"text\": \"                        bottomBar = {\\n\"}, {\"record\": 957, \"line\": 957, \"text\": \"                            val onNavItemClick: (Screens, Boolean) -> Unit = remember(navController, coroutineScope, topAppBarScrollBehavior, playerBottomSheetState) {\\n\"}, {\"record\": 958, \"line\": 958, \"text\": \"                                { screen: Screens, isSelected: Boolean ->\\n\"}, {\"record\": 959, \"line\": 959, \"text\": \"                                    if (playerBottomSheetState.isExpanded) {\\n\"}, {\"record\": 960, \"line\": 960, \"text\": \"                                        playerBottomSheetState.collapseSoft()\\n\"}, {\"record\": 961, \"line\": 961, \"text\": \"                                    }\\n\"}, {\"record\": 962, \"line\": 962, \"text\": \"\\n\"}, {\"record\": 963, \"line\": 963, \"text\": \"                                    if (isSelected) {\\n\"}, {\"record\": 964, \"line\": 964, \"text\": \"                                        navController.currentBackStackEntry?.savedStateHandle?.set(\\\"scrollToTop\\\", true)\\n\"}, {\"record\": 965, \"line\": 965, \"text\": \"                                        coroutineScope.launch {\\n\"}, {\"record\": 966, \"line\": 966, \"text\": \"                                            topAppBarScrollBehavior.state.resetHeightOffset()\\n\"}, {\"record\": 967, \"line\": 967, \"text\": \"                                        }\\n\"}, {\"record\": 968, \"line\": 968, \"text\": \"                                    } else {\\n\"}, {\"record\": 969, \"line\": 969, \"text\": \"                                        navController.navigate(screen.route) {\\n\"}, {\"record\": 970, \"line\": 970, \"text\": \"                                            popUpTo(navController.graph.startDestinationId) {\\n\"}, {\"record\": 971, \"line\": 971, \"text\": \"                                                saveState = true\\n\"}, {\"record\": 972, \"line\": 972, \"text\": \"                                            }\\n\"}, {\"record\": 973, \"line\": 973, \"text\": \"                                            launchSingleTop = true\\n\"}, {\"record\": 974, \"line\": 974, \"text\": \"                                            restoreState = true\\n\"}, {\"record\": 975, \"line\": 975, \"text\": \"                                        }\\n\"}, {\"record\": 976, \"line\": 976, \"text\": \"                                    }\\n\"}, {\"record\": 977, \"line\": 977, \"text\": \"                                }\\n\"}, {\"record\": 978, \"line\": 978, \"text\": \"                            }\\n\"}, {\"record\": 979, \"line\": 979, \"text\": \"\\n\"}, {\"record\": 980, \"line\": 980, \"text\": \"                            if (!showRail && currentRoute != \\\"update\\\" && currentRoute != \\\"listen_together/chat\\\" && currentRoute != \\\"ambient_mode\\\" && currentRoute != \\\"uptime\\\" && currentRoute?.startsWith(\\\"settings\\\") != true) {\\n\"}, {\"record\": 981, \"line\": 981, \"text\": \"                                Box {\\n\"}, {\"record\": 982, \"line\": 982, \"text\": \"                                    BottomSheetPlayer(\\n\"}, {\"record\": 983, \"line\": 983, \"text\": \"                                        state = playerBottomSheetState,\\n\"}, {\"record\": 984, \"line\": 984, \"text\": \"                                        navController = navController,\\n\"}, {\"record\": 985, \"line\": 985, \"text\": \"                                        pureBlack = pureBlack\\n\"}, {\"record\": 986, \"line\": 986, \"text\": \"                                    )\\n\"}, {\"record\": 987, \"line\": 987, \"text\": \"\\n\"}, {\"record\": 988, \"line\": 988, \"text\": \"                                    val navSlideDistance = bottomInset + FloatingToolbarBottomPadding + NavigationBarHeight\\n\"}, {\"record\": 989, \"line\": 989, \"text\": \"\\n\"}, {\"record\": 990, \"line\": 990, \"text\": \"                                    val navOffsetY = if (navigationBarHeight == 0.dp) {\\n\"}, {\"record\": 991, \"line\": 991, \"text\": \"                                        navSlideDistance\\n\"}, {\"record\": 992, \"line\": 992, \"text\": \"                                    } else {\\n\"}]}",
+      "role": "user"
+    }
+  ],
+  "model": "qwen2.5-coder:14b",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "temperature": 0
+  },
+  "stream": true,
+  "think": false
+}

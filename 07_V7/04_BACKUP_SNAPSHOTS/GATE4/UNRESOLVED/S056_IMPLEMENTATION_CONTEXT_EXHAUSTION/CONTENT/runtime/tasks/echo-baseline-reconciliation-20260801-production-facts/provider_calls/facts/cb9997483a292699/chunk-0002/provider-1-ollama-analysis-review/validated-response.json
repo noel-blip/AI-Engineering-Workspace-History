@@ -1,0 +1,50 @@
+{
+  "actual_model": "qwen2.5-coder:14b",
+  "created_utc": "2026-08-02T02:24:24.427824+00:00",
+  "payload": {
+    "facts": [
+      {
+        "claim": "The function initializeSettings() sets up YouTube locale based on settings and default locale.",
+        "end_record": 99,
+        "start_record": 86
+      },
+      {
+        "claim": "If the language tag is 'zh-TW', KuGou.useTraditionalChinese is set to true.",
+        "end_record": 103,
+        "start_record": 101
+      },
+      {
+        "claim": "Proxy settings are configured based on user settings, with error handling for proxy URL parsing.",
+        "end_record": 129,
+        "start_record": 105
+      },
+      {
+        "claim": "YouTube.useLoginForBrowse and YouTube.ipVersion are set from user settings.",
+        "end_record": 134,
+        "start_record": 132
+      },
+      {
+        "claim": "A notification channel for updates is created with a description.",
+        "end_record": 144,
+        "start_record": 135
+      },
+      {
+        "claim": "The function observeSettingsChanges() observes changes in visitor data and updates YouTube settings accordingly.",
+        "end_record": 159,
+        "start_record": 146
+      }
+    ]
+  },
+  "provider_id": "ollama-analysis-review",
+  "purpose": "facts",
+  "raw_sha256": "c020480379ada670ddcc61fe8ad29a9ee02583bdd6eadd32126d219c96f87edf",
+  "requested_model": "qwen2.5-coder:14b",
+  "usage": {
+    "eval_count": 279,
+    "eval_duration": 150162275000,
+    "load_duration": 560361400,
+    "prompt_eval_count": 2829,
+    "prompt_eval_duration": 409295567000,
+    "total_duration": 560278900300
+  }
+}

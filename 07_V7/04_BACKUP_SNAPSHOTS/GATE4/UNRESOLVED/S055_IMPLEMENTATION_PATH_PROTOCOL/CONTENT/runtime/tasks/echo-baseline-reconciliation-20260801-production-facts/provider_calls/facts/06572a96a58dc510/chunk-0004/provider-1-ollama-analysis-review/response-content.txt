@@ -1,0 +1,34 @@
+{
+  "facts": [
+    {
+      "claim": "Hilt dependency injection is in use.",
+      "end_record": 241,
+      "start_record": 241
+    },
+    {
+      "claim": "LocalSongScanner execution is part of the current process.",
+      "end_record": 243,
+      "start_record": 242
+    },
+    {
+      "claim": "Thumbnail execution is part of the current process.",
+      "end_record": 243,
+      "start_record": 243
+    },
+    {
+      "claim": "Logging instrumentation is present in the system.",
+      "end_record": 245,
+      "start_record": 244
+    },
+    {
+      "claim": "The current root cause of issues is still unknown.",
+      "end_record": 247,
+      "start_record": 246
+    },
+    {
+      "claim": "Thumbnail.kt investigation is in progress, while LocalSongScanner.kt and SongEntity.kt are pending further evidence. Repository / DAO and MediaItem Mapping are not required yet.",
+      "end_record": 265,
+      "start_record": 249
+    }
+  ]
+}

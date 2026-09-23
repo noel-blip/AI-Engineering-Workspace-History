@@ -1,0 +1,14 @@
+{
+  "facts": [
+    {
+      "claim": "PlayerConnection creation and initialization are logged with Timber.",
+      "end_record": 278,
+      "start_record": 267
+    },
+    {
+      "claim": "Service connection handles binding and unbinding of MusicService.",
+      "end_record": 319,
+      "start_record": 295
+    }
+  ]
+}

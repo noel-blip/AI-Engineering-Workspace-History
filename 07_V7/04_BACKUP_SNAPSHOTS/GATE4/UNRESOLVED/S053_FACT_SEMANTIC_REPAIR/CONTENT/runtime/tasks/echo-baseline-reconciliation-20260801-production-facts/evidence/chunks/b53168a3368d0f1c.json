@@ -1,0 +1,448 @@
+{
+  "chunks": [
+    {
+      "byte_count": 3975,
+      "chunk_index": 1,
+      "file_key": "b53168a3368d0f1c",
+      "first_record": 1,
+      "last_record": 64,
+      "records": [
+        {
+          "exact_sha256": "c56c6920dd5c82432d2ceb4e391b827c91da72abb4aaf322009cdd2eb8ff8cce",
+          "line_number": 1,
+          "record_number": 1,
+          "text": "# Echo Music Investigation Log\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 2,
+          "record_number": 2,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "f578c8254f2a09d99f262fea52b53fd95046458c9ebbf36c1857d2ddc8bf873e",
+          "line_number": 3,
+          "record_number": 3,
+          "text": "## 2026-07-19 — Phase 7 Second Runtime Crash\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 4,
+          "record_number": 4,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "aca083244ff8c5c4d34a10885619a9784ace63a891e818dcbcc1c8376350ac63",
+          "line_number": 5,
+          "record_number": 5,
+          "text": "### Problem\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 6,
+          "record_number": 6,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "441e9a6d702ea0b4ecc65adb86fa31cb225f95f1c94e74559e32176f3d7818ef",
+          "line_number": 7,
+          "record_number": 7,
+          "text": "Launching with Collector Mode enabled and disabling it live could crash while the floating navigation toolbar processed a non-null `screen` parameter.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 8,
+          "record_number": 8,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "324a90067f696e94b22a93fd96eb70f95c4e7706eef4099e9ed368bd46c58904",
+          "line_number": 9,
+          "record_number": 9,
+          "text": "### Runtime Evidence\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 10,
+          "record_number": 10,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "657c6af2f34ee2a50b995f5d18cdf85ef63351d5d56ed22f951501537e6c0ce4",
+          "line_number": 11,
+          "record_number": 11,
+          "text": "Preserved Logcat recorded:\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 12,
+          "record_number": 12,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "e376427e910c10ea2c744abc5a488cca8eeb4bf8f393589530da61e2f8be4397",
+          "line_number": 13,
+          "record_number": 13,
+          "text": "- `java.lang.NullPointerException`\n"
+        },
+        {
+          "exact_sha256": "8ad0fa0a3f396b1dbfa62fe33c8e9f4aaea967aa0a9329af70299cf7addd6d6a",
+          "line_number": 14,
+          "record_number": 14,
+          "text": "- `Parameter specified as non-null is null`\n"
+        },
+        {
+          "exact_sha256": "f3f43eb69d04c56733649865b06108de1b629ae392f55abe53231c1854b1784d",
+          "line_number": 15,
+          "record_number": 15,
+          "text": "- parameter `screen`\n"
+        },
+        {
+          "exact_sha256": "f99ebb161639765e189135364ccd04e00be2ea7fe681d90d34f9a5e31bcffb68",
+          "line_number": 16,
+          "record_number": 16,
+          "text": "- `ToolbarItemsContainer(FloatingNavigationToolbar.kt:251)`\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 17,
+          "record_number": 17,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "1850f861f2eed012194c3c431b84d97eb59a8fd937ff886c42ca606c4cca7cf4",
+          "line_number": 18,
+          "record_number": 18,
+          "text": "### Source Evidence\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 19,
+          "record_number": 19,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "6c2e9cc6e0e9a88d45ef9d30e84ac126dfb6431aba4be7d20a6f68fb2ab525f5",
+          "line_number": 20,
+          "record_number": 20,
+          "text": "- `MainActivity.kt` already used `navigationItems.mapNotNull { it?.route }.toSet()`, which protected only route-set derivation.\n"
+        },
+        {
+          "exact_sha256": "b429d43b2fc3aa6eb1be0cfd03b49cde6c695ee15e3563b782665aa760ee9151",
+          "line_number": 21,
+          "record_number": 21,
+          "text": "- `Screens.MainScreens` was an eager companion list of nested `Screens` singleton objects.\n"
+        },
+        {
+          "exact_sha256": "91de38a1cc4761e97639cf9f7df629a17e015fa1694e4cd43eb3e81f32d63242",
+          "line_number": 22,
+          "record_number": 22,
+          "text": "- The eager snapshot could read a nested object `INSTANCE` before assignment during JVM class initialization and permanently retain a null list entry.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 23,
+          "record_number": 23,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "0ced6dc0eb2d42153be7b3fbba02f666e228424eb51c876541466e60f44c14e7",
+          "line_number": 24,
+          "record_number": 24,
+          "text": "### Decision\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 25,
+          "record_number": 25,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "ca9783b79adcf06e63783fd5fcfa960f8b71d06e053152e34e1f56e098b17ac7",
+          "line_number": 26,
+          "record_number": 26,
+          "text": "Replace only the eager `MainScreens` property with:\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 27,
+          "record_number": 27,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9999f9e704611d8fdc688042fa6912ecfde05f2247b729d19e04c1cbf75a97d5",
+          "line_number": 28,
+          "record_number": 28,
+          "text": "```kotlin\n"
+        },
+        {
+          "exact_sha256": "f5df9030b208aed74b359f270f898778b902fc48327d76404db2c3bac25b9e15",
+          "line_number": 29,
+          "record_number": 29,
+          "text": "val MainScreens: List<Screens>\n"
+        },
+        {
+          "exact_sha256": "e0b80216e8921d826ec995f2f254a601e0f026b136ec156d7a90447c44b4e69e",
+          "line_number": 30,
+          "record_number": 30,
+          "text": "    get() = listOf(Home, Search, ListenTogether, Library)\n"
+        },
+        {
+          "exact_sha256": "47c06c561d5c327343685268a46b3391f3998eee890d2be51f0d21cc4a53ae6d",
+          "line_number": 31,
+          "record_number": 31,
+          "text": "```\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 32,
+          "record_number": 32,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "a2977ba96a8ed00b60197dcef5666f754bfedf199595002f4b567c35d4b564b3",
+          "line_number": 33,
+          "record_number": 33,
+          "text": "Do not modify `MainActivity.kt`, `FloatingNavigationToolbar.kt`, routes, ordering, dependencies, or unrelated source.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 34,
+          "record_number": 34,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "d4af81abca28a64d9562e52717c400dd65d777462e4697ed5794cdd58bba932b",
+          "line_number": 35,
+          "record_number": 35,
+          "text": "### Verification Evidence Available Before Final Closure\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 36,
+          "record_number": 36,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "e65cb4f1d39ff9543e678cd631b1fa9f8e3d8831631063e8cc7b7930b2587ae4",
+          "line_number": 37,
+          "record_number": 37,
+          "text": "- The bounded `Screens.kt` change built successfully with `assembleArm64FossDebug`.\n"
+        },
+        {
+          "exact_sha256": "44dd6a40e76e842d7f255ba58a992728f9cfd91ea60e5a958b73ec73c5c6dca3",
+          "line_number": 38,
+          "record_number": 38,
+          "text": "- APK SHA-256: `29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09`.\n"
+        },
+        {
+          "exact_sha256": "2d7d1ac060133796b865859910b1ef10a6e818836db138f9dd6f9e39dbb180e4",
+          "line_number": 39,
+          "record_number": 39,
+          "text": "- Collector Mode disabled and re-enabled live without the crash.\n"
+        },
+        {
+          "exact_sha256": "4b9b5ee91c42c363e3bf6da4b82d5ca1b550b26579d71a0f537cdfeb65e63dbc",
+          "line_number": 40,
+          "record_number": 40,
+          "text": "- Anonymous Online Home loaded and local-first behavior returned.\n"
+        },
+        {
+          "exact_sha256": "b2acfdc0ef2c30638bc57c5fbd1fb044a82153b88da2335ea3f72d806be9cbbb",
+          "line_number": 41,
+          "record_number": 41,
+          "text": "- Embedded artwork, ordinary local playback, and Dolby EAC3-JOC regression checks passed.\n"
+        },
+        {
+          "exact_sha256": "be145e5cae4527691fbf53c1f09a0f8b54e0156b8e7c4552d6c0402e1ba772ad",
+          "line_number": 42,
+          "record_number": 42,
+          "text": "- The successful-run Logcat contained no Echo Music fatal marker.\n"
+        },
+        {
+          "exact_sha256": "847ec97bd1ecf6acde7c38521cb35208ad6bc5375cc3ad88970d862d59ed5bdc",
+          "line_number": 43,
+          "record_number": 43,
+          "text": "- Temporary phone settings were restored.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 44,
+          "record_number": 44,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9e11c8b21a641a0acdd09897452fe7d2ce4fa7e8398f1f82c760d1935a7a9a3e",
+          "line_number": 45,
+          "record_number": 45,
+          "text": "Final Evaluation, Learning, permanent documentation update, and Git closure remain part of the deterministic recovery cycle.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 46,
+          "record_number": 46,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "3f74eeec2e16228ac60fcea06dc02409f5e7fb25e03039cb57b580138341c941",
+          "line_number": 47,
+          "record_number": 47,
+          "text": "<!-- AI_WORKSPACE_MANAGED_START:CYCLE_20260720_134241_UTC_INVESTIGATION_LOG -->\n"
+        },
+        {
+          "exact_sha256": "afde7548f50935497dc712bdca3f1ea63a275bfce5c89ad6e26c1f989b9997c9",
+          "line_number": 48,
+          "record_number": 48,
+          "text": "# 2026-07-19 — Second Collector Mode Live-Disable Crash\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 49,
+          "record_number": 49,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "190561728ca9380b0670a053698f3d31183c6e552bccc9718f7b254863960715",
+          "line_number": 50,
+          "record_number": 50,
+          "text": "Problem: launching with Collector Mode enabled and disabling it live could pass a null `screen` to `ToolbarItemsContainer` at `FloatingNavigationToolbar.kt:251`. The earlier route-set `mapNotNull` guard did not prevent the toolbar from receiving the null list item.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 51,
+          "record_number": 51,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "a6a45af0ba9c6b5d8dab85eb3dac9c7e8af422382657ff585395fe5b2f5d2b30",
+          "line_number": 52,
+          "record_number": 52,
+          "text": "Evidence: preserved Logcat captured the exact `NullPointerException`, source inspection showed an eager `Screens.MainScreens` list, and a JVM initialization-cycle proof explained how `Library.INSTANCE` could be read before assignment.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 53,
+          "record_number": 53,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "c0461b431fd3b0889e9f6f9be30ec5cda5bad5327e9927c715c8811a383ba774",
+          "line_number": 54,
+          "record_number": 54,
+          "text": "Decision: make `MainScreens` a typed computed getter and prohibit changes to `MainActivity.kt`, `FloatingNavigationToolbar.kt`, route ordering, dependencies, or unrelated source.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 55,
+          "record_number": 55,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "b4c32d5c22ebd92f0f2ecf9df64392cc8ed9af54e9864d34a6c055a1f42085ae",
+          "line_number": 56,
+          "record_number": 56,
+          "text": "Result: desktop verification and grouped device verification passed. Collector Mode disabled and re-enabled live, Online Home loaded anonymously, local-first navigation returned, and artwork, ordinary playback, and Dolby EAC3-JOC regressions passed. No app fatal marker was present in the successful-run Logcat.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 57,
+          "record_number": 57,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "092a92f6494ca0bc17af047e53448484727ea658e86299e7b0565b73a7193f12",
+          "line_number": 58,
+          "record_number": 58,
+          "text": "Lesson: remove the initialization cycle at the source rather than adding downstream null filters that protect only one consumer.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 59,
+          "record_number": 59,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "3170062a6a7f7ffe5d1e9286b8b8b5df2c49d6db8b7112ec340db7f6831ab516",
+          "line_number": 60,
+          "record_number": 60,
+          "text": "Evaluation verdict: `GOAL_ACHIEVED`. All approved desktop and grouped runtime engineering tasks completed. The final source state passed semantic review, the explicit build succeeded, deterministic source/artifact/scope verification passed, and the approved device behavior and regression checks passed.\n"
+        },
+        {
+          "exact_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "line_number": 61,
+          "record_number": 61,
+          "text": "\n"
+        },
+        {
+          "exact_sha256": "9af69b115227ab22a069ef110c9ea841906090f5b97ae2e878bb06e6e197cb9a",
+          "line_number": 62,
+          "record_number": 62,
+          "text": "Verified lifecycle evidence:\n"
+        },
+        {
+          "exact_sha256": "918d48b9175a5ba29083977338df9424a75bdfacd6b3e2fd3e003db82cc260a6",
+          "line_number": 63,
+          "record_number": 63,
+          "text": "- T001 / READ_SOURCE: Read and confirm the current source state of app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt. Evidence: app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt | SHA-256 E4DCF8C25F21E77987EC66F29FFDBC6888D2B15056F3DFAC046494D066F8E561 | 49 line(s)\n"
+        },
+        {
+          "exact_sha256": "fcf7e9829720892ab78f014f37f37b4784dc99c1c1dc186f70690d2a0e180ca6",
+          "line_number": 64,
+          "record_number": 64,
+          "text": "- T002 / GIT_CHECKPOINT: Create a verified Git checkpoint before source changes. Evidence: Checkpoint ai-workspace/checkpoint/20260720-191155-before-execution; Commit b893ef0212829a03320b38a7a6dd9f67939c6531; Repository C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main\n"
+        }
+      ],
+      "relative_path": "INVESTIGATION_LOG.md"
+    },
+    {
+      "byte_count": 3820,
+      "chunk_index": 2,
+      "file_key": "b53168a3368d0f1c",
+      "first_record": 65,
+      "last_record": 69,
+      "records": [
+        {
+          "exact_sha256": "8456cc371f5542aecfe5568a136482568386343bec9ef17754f1fc530eb236fe",
+          "line_number": 65,
+          "record_number": 65,
+          "text": "- T003 / CODE_REVIEW: Review the current source state against every approved behavior, API, privacy, and scope constraint. Evidence: Semantic code review: APPROVED; Review model: deterministic-main-screens-init-current-state-review; Review summary: The current Screens.kt source contains exactly one typed computed MainScreens getter, no eager snapshot, and preserves the approved Home, Search, ListenTogether, Library order.\n"
+        },
+        {
+          "exact_sha256": "e4fdd21580627d8af414ac85de760619c19b0c19a44b4eae25cccdc690659304",
+          "line_number": 66,
+          "record_number": 66,
+          "text": "- T004 / BUILD: Run approved Gradle task(s): assembleArm64FossDebug Evidence: Gradle tasks: assembleArm64FossDebug; Exit code: 0; Build log: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\builds\\20260720-191156-assembleArm64FossDebug.log; Transient retry used: False; Artifact: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk | SHA-256 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09 | expected=True | updated=False\n"
+        },
+        {
+          "exact_sha256": "dded8ce15910ca7c4978b1a10cb7ca11cf679221caa9a7812838a98f9d34d9c6",
+          "line_number": 67,
+          "record_number": 67,
+          "text": "- T005 / VERIFY: Verify all approved desktop success criteria in one evidence pass. Evidence: Source exists: app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt: 1312 bytes; Source hash: app/src/main/kotlin/com/music/echo/ui/screens/Screens.kt: E4DCF8C25F21E77987EC66F29FFDBC6888D2B15056F3DFAC046494D066F8E561; Semantic post-implementation code review: The current Screens.kt source contains exactly one typed computed MainScreens getter, no eager snapshot, and preserves the approved Home, Search, ListenTogether, Library order.; Build log exists: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\builds\\20260720-191156-assembleArm64FossDebug.log; Gradle build result: BUILD SUCCESSFUL; Artifact exists: C:\\Users\\91939\\Downloads\\Echo-Music-main\\Echo-Music-main\\app\\build\\outputs\\apk\\arm64Foss\\debug\\app-arm64-foss-debug.apk | 77486709 bytes; Artifact SHA-256: 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09; Artifact archive integrity: 1565 entries; APK structure: manifest=True, dex=True; Recorded generated artifacts allowed: app/build/outputs/apk/arm64Foss/debug/app-arm64-foss-debug.apk; Approved target files changed: No source change was required by the approved verification-only lifecycle.; No unintended repository files changed: Only approved source changes and recorded generated artifacts differ from the checkpoint.; Approved verification requirements recorded: 1 requirement(s): Desktop: review the one-property Screens.kt diff, run gradlew.bat assembleArm64FossDebug, verify the expected APK, SHA-256, archive integrity, manifest/dex, and repository scope.\n"
+        },
+        {
+          "exact_sha256": "77f0ca47cf5bb6348440fc49bd0aa4362f62d1702d0de99c39ccc4d3bfa662e7",
+          "line_number": 68,
+          "record_number": 68,
+          "text": "- T006 / DEVICE_VERIFY: Run all approved device/runtime checks in one grouped phone block. Evidence: Revalidated device report: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260720-134241-254439-UTC-revalidated-device-report.json; Preserved Logcat: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260719-114316-212174-UTC-logcat.txt; Source device report: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260719-114316-212174-UTC-device-report.json; Current verified APK SHA-256: 29F6228C8805B4124C11FD87F83C2D6E37CD1BAFB525679D8AC4086561500F09; Preserved Logcat fatal scan: PASS (C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260719-114316-212174-UTC-logcat.txt); Preserved package evidence: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260719-114316-212174-UTC-package.txt; Preserved window evidence: C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\Agent\\workspace_logs\\device\\20260719-114316-212174-UTC-window.txt; Temporary phone settings restoration: VERIFIED; ADB and phone state were not touched during evidence reuse.\n"
+        },
+        {
+          "exact_sha256": "ebb7e5ee87c9e6aab1c3eee638e50fe62dc9f20f68df2e7b3968cf9f85f09964",
+          "line_number": 69,
+          "record_number": 69,
+          "text": "<!-- AI_WORKSPACE_MANAGED_END:CYCLE_20260720_134241_UTC_INVESTIGATION_LOG -->\n"
+        }
+      ],
+      "relative_path": "INVESTIGATION_LOG.md"
+    }
+  ],
+  "file": {
+    "encoding": "utf-8",
+    "key": "b53168a3368d0f1c",
+    "newline": "LF",
+    "reason": "model-selected",
+    "relative_path": "INVESTIGATION_LOG.md",
+    "role": "documentation",
+    "sha256": "d7eea0a21b0a0a68148c3cbec761b8eb011bdbb45ced8cf5c635117ef8138856",
+    "size_bytes": 7795
+  }
+}

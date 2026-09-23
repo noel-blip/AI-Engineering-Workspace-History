@@ -1,0 +1,41 @@
+{
+  "chunk_index": 1,
+  "chunk_sha256": "1ee751e4d812aaff5d61be9679ea2ad5ee70472a78cb0689881e039cd20d2fa7",
+  "file_key": "0cdb5c4bb2665b3f",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "The class CustomEqualizerAudioProcessor is annotated with @UnstableApi and @SuppressWarnings(\"Deprecated\").",
+      "end_record": 16,
+      "start_record": 14
+    },
+    {
+      "claim": "The method applyProfile logs a diagnostic message if the audio processor is not configured yet.",
+      "end_record": 45,
+      "start_record": 39
+    },
+    {
+      "claim": "The method applyProfile creates filters and applies an EQ profile when the audio processor is configured.",
+      "end_record": 58,
+      "start_record": 47
+    },
+    {
+      "claim": "The method disable resets the equalizer settings and logs a diagnostic message.",
+      "end_record": 69,
+      "start_record": 62
+    },
+    {
+      "claim": "The method isEnabled returns whether the equalizer is enabled.",
+      "end_record": 73,
+      "start_record": 72
+    },
+    {
+      "claim": "The private method createFilters creates filters based on the sample rate and bands provided.",
+      "end_record": 80,
+      "start_record": 75
+    }
+  ]
+}

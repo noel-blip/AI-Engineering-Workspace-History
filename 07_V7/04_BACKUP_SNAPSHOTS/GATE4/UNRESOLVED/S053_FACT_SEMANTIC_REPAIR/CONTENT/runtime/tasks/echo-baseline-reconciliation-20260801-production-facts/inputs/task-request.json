@@ -1,0 +1,53 @@
+{
+  "adopt_existing_paths": [
+    "app/src/main/kotlin/com/music/echo/App.kt",
+    "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt",
+    "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt"
+  ],
+  "allow_project_documentation": true,
+  "apply_verified_state": true,
+  "commit_message": "Close verified Phase 7 artwork, Dolby, and navigation baseline",
+  "commit_verified_state": true,
+  "forbidden_scope": [
+    "LocalSongScanner.kt",
+    "Lyrics.kt",
+    "Player.kt",
+    "AlbumScreen.kt",
+    "LibraryScreen.kt"
+  ],
+  "goal": "Reconcile the exact current dirty Echo Music baseline into one verified clean Git commit before Phase 8. Preserve the exact current owner bytes of App.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt as explicitly authorized ADOPT targets; modify only MainActivity.kt to remove the temporary high-refresh-rate Log.d diagnostic while preserving the existing Collector Mode and Online Home navigation correction. Investigate current source and project documents first, do not revisit closed root causes, do not implement technical-audio-metadata Phase 8 work, and do not change any unrelated product behavior.",
+  "max_selected_bytes": 16777216,
+  "max_selected_files": 80,
+  "project_id": "echo-music",
+  "requested_roles": [
+    "scanner",
+    "source",
+    "ui",
+    "build",
+    "documentation"
+  ],
+  "require_device": true,
+  "require_independent_review": true,
+  "required_file_sha256": {
+    "app/src/main/kotlin/com/music/echo/App.kt": "7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f",
+    "app/src/main/kotlin/com/music/echo/MainActivity.kt": "caf88f43a9f3f3af407c8239094d803d21ce2853b7afd13cda92e169b21c8542",
+    "app/src/main/kotlin/com/music/echo/eq/audio/CustomEqualizerAudioProcessor.kt": "929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6",
+    "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt": "60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec"
+  },
+  "required_git_head": "3ff05fc21552aec3d044fc2ef84c75a1588fb70d",
+  "required_status_sha256": "1f652a48b3c2bb31887c5d3af1d26a13e381df8e441ee66115f621aff334e4b9",
+  "success_criteria": [
+    "Before any model call or modification, the required Git HEAD, full working-tree status SHA-256, and all four guarded file SHA-256 values match exactly; otherwise the task blocks without touching Echo Music.",
+    "The only permitted Echo Music source targets are App.kt, MainActivity.kt, CustomEqualizerAudioProcessor.kt, and EmbeddedArtworkFetcher.kt; project Markdown documents may be targeted only when current evidence proves an exact stale baseline statement.",
+    "App.kt remains byte-for-byte SHA-256 7f2e71abc1ca67beceda6510d7330aca268fd424c130e0044784797c89ee3b6f.",
+    "CustomEqualizerAudioProcessor.kt remains byte-for-byte SHA-256 929dda0385a2f2786d655efc08439dce24ee906a2f0a0107f98e2cd461134bc6.",
+    "EmbeddedArtworkFetcher.kt remains byte-for-byte SHA-256 60ed1871aa89c84f4bfbdea8b72bb3d775b8b85b0ea455863ed1f870a5d3fbec.",
+    "MainActivity.kt changes only by removing the temporary Log.d diagnostic for the high-refresh-rate setting; the existing Collector Mode and Online Home navigation logic and every unrelated byte are preserved.",
+    "The exact arm64FossDebug build succeeds and the expected APK package, version, variant, and artifact metadata pass deterministic verification.",
+    "Grouped device verification proves embedded local artwork across list/album/player and restart persistence, multichannel EAC3/EAC3-JOC playback without the prior equalizer format rejection, Collector Mode and Online Home switching without crash, and no fatal exception or ANR. Missing exact test media, navigation, or expected observations blocks rather than guesses.",
+    "The verified target-only commit contains the three adopted current files plus the exact MainActivity diagnostic removal and any explicitly approved stale project-document corrections; no unrelated owner state is committed or lost.",
+    "After closure, the four source target paths are clean relative to the new HEAD and the evidence bundle verifies successfully.",
+    "GOAL_ACHIEVED is emitted only after every desktop, device, scope, rollback, commit, and evidence gate passes."
+  ],
+  "task_id": "echo-baseline-reconciliation-20260801-production-facts"
+}

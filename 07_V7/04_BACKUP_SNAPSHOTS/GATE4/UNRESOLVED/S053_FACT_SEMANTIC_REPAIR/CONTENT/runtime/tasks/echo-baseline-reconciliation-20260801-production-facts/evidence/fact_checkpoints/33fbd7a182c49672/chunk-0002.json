@@ -1,0 +1,26 @@
+{
+  "chunk_index": 2,
+  "chunk_sha256": "0f9fed59ea3cc925b27f4c9c17787ed6cab5a343c8410b4ef069a11de93d97ff",
+  "file_key": "33fbd7a182c49672",
+  "provider": {
+    "actual_model": "qwen2.5-coder:14b",
+    "provider_id": "ollama-analysis-review"
+  },
+  "provider_facts": [
+    {
+      "claim": "Set variable GRADLE_EXIT_CONSOLE if you need the _script_ return code instead of the _cmd.exe /c_ return code!",
+      "end_record": 84,
+      "start_record": 83
+    },
+    {
+      "claim": "Set EXIT_CODE to ERRORLEVEL and if it is 0, set it to 1",
+      "end_record": 87,
+      "start_record": 85
+    },
+    {
+      "claim": "If GRADLE_EXIT_CONSOLE is not empty, exit with EXIT_CODE, otherwise exit /b with EXIT_CODE",
+      "end_record": 89,
+      "start_record": 88
+    }
+  ]
+}
