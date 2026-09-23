@@ -13,3 +13,10 @@
 - `90_RECONSTRUCTION_META/` — exact reconstruction provenance, timelines, source maps, unresolved-history records and verification reports.
 
 Older historical branches and all tags remain preserved separately.
+
+
+## R-series package completeness
+
+`07_V7/02_R_SERIES/` now preserves the complete exact package sequence R1 through R8. Accepted
+installed snapshots R5/R7/R8 remain separate exact trees; their source update packages are stored
+in sibling `*_ACCEPTED_UPDATE_PACKAGE_*` folders so accepted snapshot tree identities remain unchanged.

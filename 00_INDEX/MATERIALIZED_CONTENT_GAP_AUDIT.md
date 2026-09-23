@@ -67,3 +67,17 @@ status boundary and provenance record. They remain separate from accepted R5/R7/
 Materialized/deferred rows not represented as their own browsable tree decrease from 35 to **30**.
 R5/R7/R8 update-package archives, rollback preimages, V4/V5 partial packages, foundation material,
 unresolved V7 backup candidates and the deliberately deferred runtime/cache tree remain later work.
+
+
+## Exact R5 + R7 + R8 update-package import completion — 2026-09-23
+
+Exact update-package trees **S073/R5, S075/R7 and S076/R8** are now imported and linked to their
+already-preserved exact accepted installed snapshots. Each import contains the original byte-exact
+ZIP, byte-exact browsable extraction, per-member hash inventory and provenance record.
+
+Materialized/deferred rows not represented as their own browsable state/package tree therefore
+decrease from 30 to **27**.
+
+The complete R1→R8 package sequence is now browsable:
+R1, R2, R3, R4, R5, R6, R7 and R8 all have exact package artifacts represented, while acceptance
+status remains separate from package existence.

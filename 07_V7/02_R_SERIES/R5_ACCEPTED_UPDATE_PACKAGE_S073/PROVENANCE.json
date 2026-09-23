@@ -1,0 +1,20 @@
+{
+  "schema": "workspace-history-rseries-accepted-package-import-1",
+  "revision": "R5",
+  "reconstruction_state": "S073",
+  "historical_status": "ACCEPTED_UPDATE_PACKAGE",
+  "source_zip_name": "WORKSPACEV7_NATIVE_MULTIMODAL_VISUAL_EVIDENCE_UPDATE_20260912_R5.zip",
+  "source_zip_sha256": "6619947a64f2a9d3cd4c9e6f69e935c710ae26bbd006a04e0569d15fc7a259cc",
+  "materialization_audit_tree_sha256": "b5e8f7ec840795dda7ed5970b68090d8ddc337fa9e782fee1d4aa3388327133d",
+  "verified_file_count": 20,
+  "verified_uncompressed_file_bytes": 290195,
+  "update_package_manifest_sha256": "facf75b403651022d71c732433073ba2c8553f44c395e7cd1cef47f7cde2d79b",
+  "package_expected_test_count": 367,
+  "linked_accepted_snapshot": "R5_ACCEPTED_M_R5",
+  "linked_accepted_snapshot_tree_sha": "761c68b5fb854b74b2f828c90484d7035d98ba4a",
+  "success_receipt_indexed_in_reconstruction_audit": true,
+  "archive_integrity": "PASS",
+  "tree_fingerprint": "PASS",
+  "exact_archive_preserved": true,
+  "browsable_extraction_preserves_member_bytes": true
+}

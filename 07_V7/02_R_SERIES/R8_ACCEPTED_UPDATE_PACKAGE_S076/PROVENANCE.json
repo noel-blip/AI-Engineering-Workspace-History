@@ -1,0 +1,20 @@
+{
+  "schema": "workspace-history-rseries-accepted-package-import-1",
+  "revision": "R8",
+  "reconstruction_state": "S076",
+  "historical_status": "ACCEPTED_UPDATE_PACKAGE",
+  "source_zip_name": "WORKSPACEV7_ADB_RESILIENCE_EXACT_INSTALLED_SKIP_UPDATE_20260913_R8.zip",
+  "source_zip_sha256": "23c6b7a8975dfb497de6aff5d136a50644bdf5903a3bd0b6f6aa47189cd9b567",
+  "materialization_audit_tree_sha256": "fffcca4c86c0f4d868ccf8e920e51f506762582e76300a75a1c742f6f804d1eb",
+  "verified_file_count": 13,
+  "verified_uncompressed_file_bytes": 187551,
+  "update_package_manifest_sha256": "1fe27053f96ebe82386ca333c413f9970ba005b76b70870ff5da8bf811eb083a",
+  "package_expected_test_count": 439,
+  "linked_accepted_snapshot": "R8_ACCEPTED_M_R8",
+  "linked_accepted_snapshot_tree_sha": "2b22a0ed306abffb2f9b9304901a21abf8cec168",
+  "success_receipt_indexed_in_reconstruction_audit": true,
+  "archive_integrity": "PASS",
+  "tree_fingerprint": "PASS",
+  "exact_archive_preserved": true,
+  "browsable_extraction_preserves_member_bytes": true
+}

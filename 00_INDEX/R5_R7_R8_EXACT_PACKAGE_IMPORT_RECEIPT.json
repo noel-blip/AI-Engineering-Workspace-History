@@ -1,0 +1,45 @@
+{
+  "schema": "workspace-history-rseries-accepted-package-import-receipt-1",
+  "date": "2026-09-23",
+  "branch": "organized-history-v1",
+  "base_commit": "536d83f9e168ff2fbd5470fab3f08abc5bdb0399",
+  "imports": {
+    "R5": {
+      "state": "S073",
+      "folder": "R5_ACCEPTED_UPDATE_PACKAGE_S073",
+      "zip_sha256": "6619947a64f2a9d3cd4c9e6f69e935c710ae26bbd006a04e0569d15fc7a259cc",
+      "tree_sha256": "b5e8f7ec840795dda7ed5970b68090d8ddc337fa9e782fee1d4aa3388327133d",
+      "file_count": 20,
+      "byte_count": 290195,
+      "accepted_snapshot": "R5_ACCEPTED_M_R5",
+      "accepted_snapshot_tree_sha": "761c68b5fb854b74b2f828c90484d7035d98ba4a"
+    },
+    "R7": {
+      "state": "S075",
+      "folder": "R7_ACCEPTED_UPDATE_PACKAGE_S075",
+      "zip_sha256": "0e01aee18589f3b323c03920c8ec57ec5379de04f657ca51925032e447bf2eb2",
+      "tree_sha256": "12518b37131c24910d285c5397696917df883c319c15755750158cc6698393c6",
+      "file_count": 28,
+      "byte_count": 830099,
+      "accepted_snapshot": "R7_ACCEPTED_M_R7",
+      "accepted_snapshot_tree_sha": "5c9a51559712b9c81c79b3453a4e3cb00cdf939e"
+    },
+    "R8": {
+      "state": "S076",
+      "folder": "R8_ACCEPTED_UPDATE_PACKAGE_S076",
+      "zip_sha256": "23c6b7a8975dfb497de6aff5d136a50644bdf5903a3bd0b6f6aa47189cd9b567",
+      "tree_sha256": "fffcca4c86c0f4d868ccf8e920e51f506762582e76300a75a1c742f6f804d1eb",
+      "file_count": 13,
+      "byte_count": 187551,
+      "accepted_snapshot": "R8_ACCEPTED_M_R8",
+      "accepted_snapshot_tree_sha": "2b22a0ed306abffb2f9b9304901a21abf8cec168"
+    }
+  },
+  "protected_scope": {
+    "WorkspaceV7": "UNTOUCHED",
+    "EchoMusic": "UNTOUCHED",
+    "AgentV6": "UNTOUCHED",
+    "accepted_R5_R7_R8_snapshot_trees": "UNCHANGED",
+    "historical_refs": "UNCHANGED"
+  }
+}
