@@ -1,0 +1,48 @@
+{
+  "correction": [
+    "Accept the exact legacy missing-attempt shape only when the immutable status/kind/hash/bytes/max/message all match.",
+    "Continue requiring canonical state.failure == failure.json, DECIDE phase, no contract, no approval, no side effects, unchanged Git state, and unchanged guarded target bytes.",
+    "Record recovery_basis=exact-legacy-state-boundary-signature and legacy_attempt_field_missing=true.",
+    "Reject every wrong hash, byte count, maximum, message, explicit wrong attempt, Git drift, target drift, approval, or side effect without state change."
+  ],
+  "exact_legacy_failure_identity": {
+    "attempt_field_present": false,
+    "code": "PROVIDER_PROTOCOL",
+    "kind": "request_too_large",
+    "max_request_bytes": 14336,
+    "message": "Provider request exceeds the configured byte boundary.",
+    "phase": "DECIDE",
+    "request_bytes": 15550,
+    "request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "status": "BLOCKED_PROVIDER_PROTOCOL"
+  },
+  "observed_owner_result": {
+    "echo_music_mutated": false,
+    "echo_read_only_preflight": "PASS",
+    "first_protocol_error_exists": false,
+    "later_stage_started": false,
+    "local_model_acceptance": "PASS",
+    "offline_acceptance": "PASS",
+    "retry_boundary_error_exists": false,
+    "runtime_preservation": "PASS",
+    "stage5": "BLOCKED_CONTRACT_INVALID",
+    "transactional_install": "PASS"
+  },
+  "proven_historical_writer": {
+    "boundary_record_fields": [
+      "status",
+      "kind",
+      "request_sha256",
+      "request_bytes",
+      "max_request_bytes"
+    ],
+    "note": "The exact older provider source shows the durable request-boundary record did not include an attempt field.",
+    "omitted_field": "attempt",
+    "providers_py_sha256": "749382daa850b00f3a8973de87a341465ce8b77c6de621266b07bd77f007f74b",
+    "release": "G4_FOUR_PIECE_FIX"
+  },
+  "proven_root_cause": "The Stage-5 fallback required attempt=2 in durable state, but the exact blocker was created by the older G4_FOUR_PIECE_FIX provider that omitted only that field from request-boundary details.",
+  "schema": "workspace-v7-gate4-legacy-retry-attempt-omission-real-evidence-1",
+  "source_owner_output": "Pasted text(90).txt",
+  "source_owner_output_sha256": "72ac95758be174e38af795cfbbf0d6a8180d54115df109408c5363e7bff7b037"
+}

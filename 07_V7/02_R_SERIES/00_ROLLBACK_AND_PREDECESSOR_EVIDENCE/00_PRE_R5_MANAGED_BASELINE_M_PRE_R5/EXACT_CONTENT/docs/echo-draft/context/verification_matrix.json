@@ -1,0 +1,37 @@
+{
+  "phase6_artwork": [
+    "local list artwork",
+    "album artwork",
+    "mini player",
+    "full player",
+    "lyrics view",
+    "cold restart",
+    "FLAC playback",
+    "Collector Mode",
+    "anonymous online Home/search",
+    "no artwork crash/ANR/Coil error"
+  ],
+  "phase7_dolby_navigation": [
+    "multichannel EAC3/EAC3-JOC playback without prior equalizer rejection",
+    "Collector disable/enable live",
+    "Online Home reachability",
+    "local-first restoration",
+    "no fatal exception/ANR"
+  ],
+  "gate5_required": [
+    "fresh assembleArm64FossDebug",
+    "APK package/version/variant/provenance",
+    "exact source scope",
+    "grouped artwork/Dolby/Collector runtime block",
+    "target-only commit",
+    "clean targets",
+    "evidence bundle"
+  ],
+  "phase8_future": [
+    "local list/player/media-info values",
+    "unknown handling",
+    "playback continuity",
+    "online/downloaded non-regression",
+    "closed milestone regression block"
+  ]
+}

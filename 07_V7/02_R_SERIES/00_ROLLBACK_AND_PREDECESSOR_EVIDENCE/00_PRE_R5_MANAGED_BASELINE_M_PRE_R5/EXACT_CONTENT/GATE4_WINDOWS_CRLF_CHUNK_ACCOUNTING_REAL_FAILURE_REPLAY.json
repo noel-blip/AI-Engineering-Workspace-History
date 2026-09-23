@@ -1,0 +1,16 @@
+{
+  "schema": "workspace-v7-gate4-windows-crlf-chunk-accounting-real-failure-replay-1",
+  "owner_output_sha256": "a6ced828bdc350c2fde21d15ecf30dcdc579ab1451ffd63ae6e337e075873668",
+  "records": 416,
+  "prewrite_lf_bytes": 25376,
+  "actual_windows_crlf_bytes": 25792,
+  "difference_bytes": 416,
+  "difference_per_record": 1,
+  "production_collector_actual_byte_accounting": 25792,
+  "old_test_expected_prewrite_string_bytes": 25376,
+  "root_cause": "Path.write_text used platform newline translation in a byte-identity fixture",
+  "production_code_changed": false,
+  "corrected_fixture": "write exact bytes and separately certify explicit CRLF bytes",
+  "installation_reached": false,
+  "echo_music_reached": false
+}

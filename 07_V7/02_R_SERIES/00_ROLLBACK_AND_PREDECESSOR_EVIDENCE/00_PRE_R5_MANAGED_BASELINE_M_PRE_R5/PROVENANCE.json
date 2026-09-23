@@ -1,0 +1,14 @@
+{
+  "schema": "workspace-history-rollback-predecessor-import-1",
+  "state_id": "M_PRE_R5",
+  "kind": "MANIFEST_CONTROLLED_TREE",
+  "classification": "MANIFEST_EXACT_PREIMAGE_ACCEPTANCE_UNRESOLVED",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\managed_states\\M_PRE_R5\\WorkspaceV7",
+  "original_source_recorded_by_reconstruction": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\update-backups\\WORKSPACEV7-NATIVE-MULTIMODAL-VISUAL-EVIDENCE-20260912-R5-20260912-194128\\RELEASE_MANIFEST.json",
+  "tree_sha256": "9ac16b0089a4d8798ce1d3ca4d0de31134b921f744a3de2ebcf34ed75cb6aa36",
+  "file_count": 182,
+  "byte_count": 10170068,
+  "copied_bytes_verified": true,
+  "acceptance_claim": false,
+  "manifest_control": "ALL_CONTROLLED_FILE_HASHES_MATCH"
+}

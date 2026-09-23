@@ -1,0 +1,501 @@
+{
+  "accepted_retry_signature_policy": {
+    "max_request_bytes": 14336,
+    "mode": "closed_exact_set",
+    "request_bytes": 15550,
+    "signatures": {
+      "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b": "documented-owner-checklist-retry-v1",
+      "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044": "durable-owner-checklist-retry-v2"
+    }
+  },
+  "architecture": "DIRECT_LOCAL_OLLAMA_ONLY",
+  "checkpoint_preservation": "49 COMPLETED CHUNKS AND 207 FACTS MUST SURVIVE INSTALLATION BYTE-FOR-BYTE",
+  "configured_models": {
+    "analysis_decision_review": "qwen2.5-coder:14b",
+    "implementation": "qwen3.5:9b-q4_K_M"
+  },
+  "construction_compileall": "PASS",
+  "construction_output_sha256": "1c68148b47c578ff4a40bf302d5419879a8e5935da5ea98f5c2ac973886e0a5e",
+  "construction_site_failure_explanation": {
+    "model_names_hidden_from_validated_response_events": true,
+    "parses_last_machine_readable_failure": true,
+    "prints_evidence_flags": true,
+    "prints_exact_review_code_path_description": true,
+    "prints_plain_reason": true,
+    "prints_technical_code": true
+  },
+  "construction_site_view": {
+    "full_raw_log": "acceptance-logs/construction-site-<timestamp>.log",
+    "observational_only": true,
+    "primary_owner_window": "plain-language physical work stages",
+    "shows": [
+      "what is being handled",
+      "what is protected",
+      "what changed",
+      "what did not change",
+      "why work stopped",
+      "what remains"
+    ],
+    "stages": [
+      "safety-rail rehearsal",
+      "local-worker practice",
+      "staged toolbox installation",
+      "read-only app inspection",
+      "failed-draft quarantine",
+      "real planning and safe candidate assembly"
+    ],
+    "structured_event_log": "runtime/live/baseline-live-<timestamp>.jsonl",
+    "suppresses_from_primary_view": [
+      "individual test names",
+      "model names and stream counters",
+      "raw JSON",
+      "source dumps",
+      "hidden reasoning"
+    ]
+  },
+  "construction_test_duration_seconds": null,
+  "construction_test_output": "CONSTRUCTION_VERIFICATION.txt",
+  "construction_tests": "PATCHED PYTHON SOURCES COMPILE; TWO EXECUTION-SNAPSHOT POLICY TESTS WERE ADDED. THE COMPLETE 354-TEST WINDOWS SUITE, ALL REAL LOCAL-MODEL/PROTOCOL GATES, AN EXACT PRODUCTION-SHAPED ECHO SNAPSHOT REPLAY THAT PROVES THE GRADLE WRAPPER JAR IS COPIED BYTE-EXACT, AND A TRANSACTIONAL CURRENT-TASK SNAPSHOT REBUILD REMAIN MANDATORY OWNER-MACHINE GATES BEFORE RESUME.",
+  "continuity_documentation": {
+    "echo_all_1271_file_draft_map": true,
+    "echo_phase_1_10_detailed_mirror": true,
+    "echo_repository_write_deferred_until_clean_baseline": true,
+    "machine_readable_context": true,
+    "workspace_file_map": true,
+    "workspace_gate_1_8_detailed": true
+  },
+  "contract_rejection": {
+    "durable_state_contract_hash_guarded": true,
+    "exact_rejected_sha256": "a529ebf33e5315e882517beccc0616f6be7325401332d1fd862f379c4f70d662",
+    "full_semantic_loader_for_all_normal_consumers": true,
+    "git_and_target_hash_guarded": true,
+    "pre_execute_only": true,
+    "preserves_understand_checkpoints_and_facts": true,
+    "rejection_archive_before_removal": true,
+    "reopens_same_task_at_decide": true,
+    "seal_only_loader_for_rejection": true,
+    "task_project_and_project_root_identity_guarded": true,
+    "unapproved_only": true
+  },
+  "contract_semantic_protection": {
+    "contract_validation_requires_manual_observation": true,
+    "controller_owned_grouped_device_obligation": true,
+    "empty_replacement_only": true,
+    "exact_diagnostic_line_controller_derived": true,
+    "exact_start_end_line_enum": true,
+    "expected_safe_mainactivity_after_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "final_goal_copied_from_task_request": true,
+    "owner_success_criteria_exact_enum": true,
+    "structural_adjacent_line_widening_rejected": true
+  },
+  "controller_owned_goal_criteria": {
+    "exact_ordered_schema_values_stamped_before_validation": true,
+    "final_exact_task_validation": true,
+    "normalization_receipt": "controller-normalization.json",
+    "raw_model_output_preserved": true,
+    "repair_hint_max_chars": 512,
+    "schema_owned_values_repeated_in_retry_prompt": false
+  },
+  "controller_owned_verification_plan": {
+    "exact_build_wrapper_and_tasks": true,
+    "exact_rollback_on_closure_failure": true,
+    "four_sealed_target_scope_and_hashes": true,
+    "fresh_artifact_integrity_sha_size_freshness_metadata": true,
+    "grouped_device_plan_sent_to_reviewer": true,
+    "owner_repository_locked_before_approval": true,
+    "preexisting_apk_can_prove_build_success": false,
+    "preexisting_artifacts_removed_before_build": true
+  },
+  "current_durable_retry_signature": {
+    "attempt_field_present": false,
+    "max_request_bytes": 14336,
+    "owner_evidence": "LATEST_WORKSPACE_OUTPUT.txt created 2026-08-03T19:11:55.956544+05:30",
+    "request_bytes": 15550,
+    "request_sha256": "7095139b328684257ef9022eec74c0e79f1d0ad3b077c08ebcc56b2424400044",
+    "signature_id": "durable-owner-checklist-retry-v2"
+  },
+  "decision_limits": {
+    "boundary_raised": false,
+    "corrected_request_bytes": 13471,
+    "corrected_request_sha256": "f5b61faa2ce0e358ac160e8a76b829df5a0cef069938a5d65fb53af4208e8f9d",
+    "format_schema_duplicated_in_prompt": false,
+    "latest_failed_retry_bytes": 15550,
+    "latest_failed_retry_excess_bytes": 1214,
+    "latest_failed_retry_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "max_request_bytes": 14336,
+    "max_selected_facts": 24,
+    "model_visible_fact_fields": [
+      "fact_id",
+      "path",
+      "claim"
+    ],
+    "num_ctx": 8192,
+    "num_predict": 1024,
+    "owner_success_criteria_closed_schema_copy": true,
+    "owner_success_criteria_controller_stamped": true,
+    "owner_success_criteria_duplicated_in_user_payload": false,
+    "owner_success_criteria_exact_once_in_response_schema": true,
+    "owner_success_criteria_user_payload_copy": false,
+    "real_failed_request_bytes": 14851,
+    "real_failed_request_sha256": "6f770b96fd2801d795dcb770ab9f875b30f9ab1ce5f0b1d5d01e386b41759cf6",
+    "remaining_margin_bytes": 865,
+    "required_target_count": 4,
+    "required_target_fact_count": 4,
+    "think": false
+  },
+  "decision_protocol": {
+    "all_owner_required_targets_mandatory": true,
+    "blocked_requires_nonempty_blockers": true,
+    "bounded_repair_hints": true,
+    "exact_complete_owner_success_set": true,
+    "exact_fact_id_enum": true,
+    "exact_status_enum": true,
+    "exact_target_path_enum": true,
+    "one_required_fact_per_mandatory_target": true,
+    "owner_goal_criteria_controller_owned": true,
+    "owner_goal_criteria_model_authored": false,
+    "raw_model_goal_copy_preserved_for_evidence": true,
+    "ready_requires_empty_blockers": true,
+    "single_exact_error_protocol_repair": true,
+    "typed_nested_arrays": true
+  },
+  "documentation_target_normalization": {
+    "current_discarded_path": "PROJECT_STATE.md",
+    "current_recovery_reuses_exact_decision_response_without_repeating_planner": true,
+    "documents_inside_target_paths_require_explicit_documentation_targets": true,
+    "non_target_configured_document_suggestions_are_discarded": true,
+    "raw_provider_response_preserved": true,
+    "reason": "The model did not include PROJECT_STATE.md in target_paths or approved_paths and cited no PROJECT_STATE.md fact; therefore it was not an authorized write target.",
+    "unknown_document_paths_still_block": true
+  },
+  "execution_snapshot_build_support": {
+    "current_owner_jar_sha256": "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13",
+    "current_task_recovery": "Archive the exact failed execution/build evidence, rebuild the execution snapshot through patched Workspace code, reapply the sealed candidate, verify only the approved MainActivity change remains, clear only the active failed build envelope, then resume BUILD_AND_VERIFY without a new approval.",
+    "evidence_exclusions_remain_unchanged": true,
+    "execution_policy_scope": "Gradle wrapper projects only",
+    "manual_jar_copy_forbidden": true,
+    "owner_repository_mutation_during_recovery": false,
+    "preserved_exclusions": [
+      "**/build/**",
+      ".gradle/**",
+      "**/.gradle/**",
+      "all other project-profile exclusions"
+    ],
+    "production_replay_required_before_install": true,
+    "removed_from_execution_only": [
+      "*.jar",
+      "**/*.jar"
+    ],
+    "required_runtime_path": "gradle/wrapper/gradle-wrapper.jar"
+  },
+  "fact_chunk_limits": {
+    "records": 80,
+    "source_bytes": 4096
+  },
+  "fact_output_limits": {
+    "max_claim_chars": 360,
+    "max_items_per_chunk": 6,
+    "num_predict": 1024
+  },
+  "failed_decide_recovery": {
+    "approval_and_side_effects_forbidden": true,
+    "canonical_state_and_failure_receipt_match_required": true,
+    "exact_attempt": 2,
+    "exact_max_request_bytes": 14336,
+    "exact_request_bytes": 15550,
+    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "exact_state_signature_fallback_when_absent": true,
+    "git_and_guarded_target_bytes_reverified": true,
+    "legacy_per_attempt_files_hashed_when_present": true,
+    "preserves_understand": true,
+    "wrong_signature_blocks_without_state_change": true
+  },
+  "false_review_recovery": {
+    "canonical_state_failure_match_required": true,
+    "exact_candidate_mainactivity_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "exact_evidence_replay": "GATE4_FALSE_ADOPT_AUTHORIZATION_REVIEW_REAL_EVIDENCE_REPLAY.json",
+    "exact_failure_sha256": "5bfb17b313d27bdfa2d7b77889ff7edc225ffb77c18d2c8ca65a1447ce41019e",
+    "exact_review_provider_sha256": "addd6a41637c40b9968c28f5d80d3e3d2b76126a02afe2a8261ab315d2aa5df3",
+    "exact_review_request_sha256": "3d534ab52e4fa4245fb133749f987971004a528cae5866dcbf29c64b078e86d9",
+    "exact_review_response_sha256": "36596a69528bb410f39e2c55257146daf6fc6c850f4e4aecccdde889cef97f7e",
+    "exact_review_sha256": "dee7105f6f039bb86b1407c5f141ba04b1c11ce399a1037a7b7013a8df09dee5",
+    "git_and_four_target_hash_guards_required": true,
+    "no_contract_approval_or_side_effects_required": true,
+    "preserves_understand_checkpoints_and_facts": true
+  },
+  "full_suite_regression_caught": {
+    "actual_bytes": 13471,
+    "actual_sha256": "f5b61faa2ce0e358ac160e8a76b829df5a0cef069938a5d65fb53af4208e8f9d",
+    "boundary_bytes": 14336,
+    "issue": "decision request byte seal test still expected the pre-normalization prompt size",
+    "old_expected_bytes": 13295,
+    "remaining_margin_bytes": 865,
+    "resolution": "updated exact deterministic replay seal; no transport boundary increase",
+    "source": "previous documentation-target small update"
+  },
+  "gate3": "CLOSED_OWNER_ACCEPTANCE_PASS",
+  "gate4": "APPROVED_BUILD_VERIFY_WINDOWS_BATCH_CALL_TOKEN_SMALL_UPDATE_PENDING_OWNER_FULL_GATE",
+  "gate4_echo_mutation": false,
+  "gate4_root_cause": "The Workspace packed the complete quoted gradlew.bat command into one final cmd.exe /d /s /c argument. Python's Windows CreateProcess serialization escaped the embedded executable quotes as backslash-quote text, so cmd.exe attempted to execute a literal quoted token and returned code 1 before Gradle started.",
+  "gate4_status": "APPROVED_BUILD_VERIFY_WINDOWS_BATCH_CALL_TOKEN_SMALL_UPDATE_PENDING_OWNER_FULL_GATE",
+  "goal_achieved_for_release": false,
+  "implementation_protocol": {
+    "bounded_numbered_source_excerpts": true,
+    "closed_change_object_keys": true,
+    "controller_materialized_owner_adopt": true,
+    "controller_sealed_region_hashes": true,
+    "create_capability_preserved": true,
+    "exact_per_target_path_enum": true,
+    "exact_target_local_fact_id_enum": true,
+    "length_exhaustion_retryable": false,
+    "line_edit_only_existing_modify": true,
+    "num_ctx": 8192,
+    "num_predict": 768,
+    "request_max_bytes": 24576,
+    "schema_duplicated_in_prompt": false
+  },
+  "independent_review_protocol": {
+    "adopt_authorization_and_hashes_controller_owned": true,
+    "adopt_context": "CONTROLLER_VERIFIED_HASH_ONLY_NO_UNIFIED_DIFF",
+    "all_other_candidates_still_require_model_independent_review": true,
+    "closed_finding_paths_to_candidate_changes": true,
+    "concrete_candidate_findings_block": true,
+    "controller_verification_plan_reviewed": true,
+    "exact_guarded_baseline_policy_id": "G4_EXACT_MAINACTIVITY_DIAGNOSTIC_REMOVAL_V1",
+    "exact_guarded_candidate_preinstall_validation": "SEPARATE_CONTROLLER_DETERMINISTIC_REPLAY",
+    "exact_guarded_review_bypasses_stochastic_model_only_for_the_single_sealed_one_line_candidate": true,
+    "exact_guarded_review_is_task_and_hash_specific": true,
+    "exact_guarded_review_requires_complete_build_device_rollback_and_finish_plan": true,
+    "false_empty_diff_claim_rejected_against_sealed_diff": true,
+    "normal_non_guarded_candidates_still_require_model_review": true,
+    "preinstall_model_probe_scope": "GENERIC_NON_GUARDED_CANDIDATE_ONLY",
+    "review_facts_candidate_target_only": true,
+    "root_fact_ids_derivable_only_from_finding_fact_ids": true,
+    "semantic_finding_surface": "NON_ADOPT_CANDIDATE_TARGETS_ONLY",
+    "single_bounded_semantic_retry": true,
+    "speculative_candidate_findings_protocol_invalid": true,
+    "stochastic_model_approval_required_for_exact_guarded_candidate": false
+  },
+  "isolated_snapshot_long_path": {
+    "bootstrap_command": [
+      "git",
+      "-c",
+      "core.longpaths=true",
+      "init",
+      "-q"
+    ],
+    "disposable_snapshot_only": true,
+    "exact_windows_regression_required_before_install": true,
+    "first_index_write_guarded": true,
+    "global_git_config_changed": false,
+    "init_template_creation_guarded": true,
+    "local_persistence_after_init": [
+      "git",
+      "config",
+      "core.longpaths",
+      "true"
+    ],
+    "owner_full_gate_result": "PASS_V2_INSTALLED",
+    "owner_repository_config_changed": false
+  },
+  "latest_blocker": {
+    "code": "DESKTOP_VERIFICATION",
+    "error": "Error: Unable to access jarfile ...\\execution\\project\\gradle\\wrapper\\gradle-wrapper.jar",
+    "execution_wrapper_jar": {
+      "exists": false
+    },
+    "failed_policy": "The Echo project profile excludes **/*.jar for evidence collection, and EXECUTE reused that evidence exclusion unchanged for the buildable snapshot.",
+    "owner_wrapper_jar": {
+      "exists": true,
+      "sha256": "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13",
+      "size_bytes": 46175
+    },
+    "phase": "BUILD_AND_VERIFY",
+    "resolution": "For Gradle wrappers only, execution-snapshot exclusions retain all existing build/cache exclusions but remove only the evidence-only *.jar and **/*.jar patterns, so gradle/wrapper/gradle-wrapper.jar and other repository JAR build inputs are copied."
+  },
+  "latest_owner_result": {
+    "apk_produced": false,
+    "approval_preserved": true,
+    "batch_wrapper_started": true,
+    "checkpoints": 49,
+    "echo_owner_mutation": false,
+    "exact_blocker": "gradle/wrapper/gradle-wrapper.jar was excluded from the buildable execution snapshot",
+    "facts": 207,
+    "full_offline_suite": "352/352 PASS",
+    "gradle_runtime_started": false,
+    "installed_release": "AI-ENGINEERING-WORKSPACE-V7-GATE4-WINDOWS-BATCH-CALL-TOKEN-SMALL-UPDATE-20260805",
+    "local_model_route_protocol_gates": "PASS",
+    "package": "G4_WINDOWS_BATCH_CALL_TOKEN_FULL_GATE_SMALL_UPDATE_PRECHECK_FIXED",
+    "production_windows_batch_probe": "PASS",
+    "resume_result": "FAILED_DESKTOP_VERIFICATION",
+    "task_build_attempt": 2,
+    "task_phase": "BUILD_AND_VERIFY",
+    "windows_batch_call_token_fix_installed": true
+  },
+  "live_workbench": {
+    "full_technical_session_log": true,
+    "hidden_reasoning_exposed": false,
+    "jsonl_log_under_runtime_live": true,
+    "launcher_enabled": true,
+    "model_names_and_event_counts_primary": false,
+    "primary_view": "PLAIN_LANGUAGE_CONSTRUCTION_SITE",
+    "progress_failure_changes_verdict": false,
+    "raw_test_names_primary": false,
+    "shows_physical_project_actions": true,
+    "truthful_heartbeat_without_fake_percentage": true
+  },
+  "local_acceptance_launcher_redirection": "POWERSHELL_COMPATIBLE_2>&1_WITHOUT_CMD_CARETS",
+  "local_acceptance_probe_order": [
+    "qwen2.5 basic decision",
+    "qwen2.5 production decision",
+    "qwen2.5 production facts",
+    "qwen2.5 generic non-guarded review route",
+    "qwen3.5 implementation",
+    "separate controller deterministic replay of the exact Gate-4 production candidate"
+  ],
+  "local_acceptance_progress": "STREAMED_AND_LOGGED_WITH_EXACT_EXIT_CODE",
+  "manifest_verification": "SEALED_AND_VERIFIED_BY_RELEASE_MANIFEST",
+  "module_count": 23,
+  "next_authorized_action": "RUN THE SEALED EXECUTION-SNAPSHOT BUILD-SUPPORT FULL-GATE SMALL UPDATE. INSTALLATION, CURRENT-TASK SNAPSHOT RECOVERY, AND SAME-TASK BUILD_AND_VERIFY RESUME ARE FORBIDDEN UNLESS THE COMPLETE 354-TEST WINDOWS SUITE, ALL REAL LOCAL-MODEL/PROTOCOL CHECKS, THE EXACT PRODUCTION-SHAPED ECHO SNAPSHOT REPLAY, CURRENT TASK/APPROVAL/ECHO GUARDS, AND THE TRANSACTIONAL RECOVERY DRY-RUN ALL PASS.",
+  "next_gate": "GATE4_OWNER_FULL_GATE_ACCEPTANCE_OF_WINDOWS_BATCH_CALL_TOKEN_FIX",
+  "offline_acceptance": "PENDING_OWNER_WINDOWS_FULL_GATE",
+  "offline_test_count": 354,
+  "owner_windows_acceptance": "PENDING",
+  "phase8_gate": "BLOCKED_UNTIL_VERIFIED_ECHO_BASELINE_CLOSURE",
+  "post_failure_decide_recovery": {
+    "approval_forbidden": true,
+    "exact_first_protocol_error_required": true,
+    "exact_retry_boundary_record_required": true,
+    "failed_decide_archived": true,
+    "git_and_target_bytes_reverified": true,
+    "side_effects_forbidden": true,
+    "understand_preserved": true
+  },
+  "post_rejection_recovery": {
+    "archived_contract_hash_required": true,
+    "exact_rejection_receipt_required": true,
+    "facts_preserved": 207,
+    "git_and_target_bytes_reverified": true,
+    "idempotent_when_clean": true,
+    "stale_decide_transaction_quarantined": true,
+    "understand_checkpoints_preserved": 49
+  },
+  "pre_execution_full_gate": {
+    "all_real_local_model_route_and_protocol_checks_required_before_install": true,
+    "exact_deterministic_guarded_review_policy_probe_required": true,
+    "exact_installed_task_evidence_replay_required": true,
+    "exact_production_candidate_stochastic_model_approval_required": false,
+    "execution_forbidden_if_any_full_suite_model_route_or_exact_replay_gate_fails": true,
+    "full_offline_suite_required_before_install": true,
+    "full_suite_runs_in_staged_exact_release": true,
+    "generic_non_guarded_review_route_probe_required": true,
+    "installed_workspace_unchanged_on_any_preinstall_failure": true,
+    "normal_non_guarded_candidates_still_require_independent_model_review": true,
+    "post_install_exact_hash_verification_required": true,
+    "task_execution_allowed_only_after_all_preinstall_gates_pass": true
+  },
+  "progress_reporting": "PLAIN_LANGUAGE_CONSTRUCTION_SITE_WITH_EXACT_STAGE_FAILURE_REASON_PROTECTED_STATE_TECHNICAL_CODE_AND_SEPARATE_RAW_EVIDENCE",
+  "provider_deadlines": {
+    "connect_seconds": 30,
+    "first_byte_seconds": 900,
+    "idle_seconds": 400,
+    "wall_seconds": 1200
+  },
+  "provider_protocol_evidence": {
+    "attempt_summary_preserves_prior_protocol_errors": true,
+    "retry_boundary_record_appended_not_overwritten": true
+  },
+  "real_evidence_replay": "GATE4_REPEATED_SPECULATIVE_REVIEW_PROTOCOL_REAL_EVIDENCE_REPLAY.json",
+  "real_local_model_acceptance": "PENDING_OWNER_FULL_GATE_RERUN",
+  "reason": "Correct the proven Windows cmd.exe batch invocation serialization defect; V2 long-path installation and orphan recovery remain installed and verified, while Echo Music owner bytes remain unchanged.",
+  "release_file_count": 181,
+  "release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXECUTION-SNAPSHOT-BUILD-SUPPORT-SMALL-UPDATE-20260805",
+  "release_manifest": {
+    "file_count": 181,
+    "total_bytes": 10136704,
+    "verified": true
+  },
+  "release_status": "SMALL_TRANSACTIONAL_UPDATE_CANDIDATE_PENDING_OWNER_FULL_GATE",
+  "repeated_speculative_review_recovery": {
+    "candidate_mainactivity_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "checkpoints": 49,
+    "decide_attempt": 11,
+    "facts": 207,
+    "facts_sha256": "764d9ed17fdc66358de4cc9564d1f24098dab4b6a055349f8ee9c97c2dc68687",
+    "final_code": "UNSAFE_STATE_CHANGE",
+    "final_markers": [
+      "may"
+    ],
+    "final_path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+    "manifest_sha256": "38b80ea1bcc2243026f29f58f3bec17c8d635d34dcdd17d5645722a5bcee62ad",
+    "recovery_basis": "exact-repeated-speculative-review-protocol-signature",
+    "requires_both_provider_transactions": true,
+    "requires_canonical_failure_state": true,
+    "requires_exact_git_and_four_target_hashes": true,
+    "requires_no_contract_approval_side_effects": true,
+    "task_id": "echo-baseline-reconciliation-20260801-production-facts",
+    "understand_attempt": 1,
+    "unknown_or_tampered_transaction_blocks": true
+  },
+  "runtime_preservation": {
+    "mismatch_restores_previous_installation": true,
+    "relative_path_size_sha256_fingerprint": true,
+    "transactional_backup_copy": true
+  },
+  "schema": "workspace-v7-status-2",
+  "speculative_review_recovery": {
+    "canonical_state_failure_match_required": true,
+    "controller_authorization_matrix_required": true,
+    "exact_candidate_mainactivity_sha256": "3fa562336c8bc0fb6a6a0952fdb9b9a67fc13e131f759283083b8efb91d76818",
+    "exact_code": "UNSAFE_STATE_CHANGE",
+    "exact_evidence_replay": "GATE4_SPECULATIVE_REVIEW_FINDING_REAL_EVIDENCE_REPLAY.json",
+    "exact_fact_id": "82fac14678daeedc6ef5",
+    "exact_path": "app/src/main/kotlin/com/music/echo/utils/EmbeddedArtworkFetcher.kt",
+    "git_and_four_target_hash_guards_required": true,
+    "no_contract_approval_or_side_effects_required": true,
+    "preserves_understand_checkpoints_and_facts": true,
+    "recovery_basis": "exact-speculative-owner-adopt-review-signature"
+  },
+  "stage5_recovery": {
+    "approval_side_effect_git_target_guards_preserved": true,
+    "canonical_state_failure_identity_required": true,
+    "current_explicit_attempt_shape": true,
+    "exact_max_request_bytes": 14336,
+    "exact_message": "Provider request exceeds the configured byte boundary.",
+    "exact_request_bytes": 15550,
+    "exact_request_sha256": "3ff87d1bb2d687f5a8100db96a10dad4f1d153088ddde1fed0065b68c345737b",
+    "legacy_missing_attempt_shape": true,
+    "legacy_recovery_basis": "exact-legacy-state-boundary-signature",
+    "legacy_writer_omitted_field": "attempt",
+    "legacy_writer_release": "G4_FOUR_PIECE_FIX"
+  },
+  "structured_thinking": "DISABLED_TOP_LEVEL_OLLAMA_API_FIELD",
+  "windows_batch_invocation": {
+    "batch_extensions": [
+      ".bat",
+      ".cmd"
+    ],
+    "command_prefix": [
+      "cmd.exe",
+      "/d",
+      "/s",
+      "/c",
+      "call"
+    ],
+    "exact_process_runner_execution_test_required_on_windows": true,
+    "fixed_gradle_flags": [
+      "--no-daemon",
+      "--stacktrace"
+    ],
+    "packed_single_command_argument": false,
+    "process_runner_shell": false,
+    "production_path_with_spaces_probe_required_before_install": true,
+    "untrusted_gradle_tasks_rejected_by_existing_task_regex": true
+  },
+  "windows_owner_acceptance": "PENDING",
+  "workspace_protocol": "7",
+  "workspace_update_strategy": {
+    "major_milestone": "complete consolidated Workspace rebuild and full acceptance suite",
+    "small_defect": "sealed transactional delta update; complete offline suite, all real local-model/protocol gates, exact production-state replay, then same-session resume only after zero failures"
+  }
+}

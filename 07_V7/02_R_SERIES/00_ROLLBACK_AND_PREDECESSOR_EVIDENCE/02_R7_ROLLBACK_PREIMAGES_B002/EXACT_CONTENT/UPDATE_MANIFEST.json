@@ -1,0 +1,199 @@
+{
+  "automatic_task_resume": false,
+  "automatic_task_resume_reason": "R7 installs and verifies the Gate-5 capability only; the real Echo autonomous replay remains a separate evidence-gathering task so user phone interaction can be explicitly controlled.",
+  "control_files": [
+    {
+      "path": "README-FIRST.md",
+      "sha256": "738f15ac941f3e0568f4023b4cdc0eff083f7619022f673b948572b2609024df",
+      "size_bytes": 1814
+    },
+    {
+      "path": "RUN_PYTHON_GATE.py",
+      "sha256": "8e7c5950e6fa28c09ba403229105c5e3609588fbc8791fcf79f8e09cdb32ce99",
+      "size_bytes": 1866
+    },
+    {
+      "path": "RUN_UPDATE.cmd",
+      "sha256": "acc890e7634d8838b6755a003f5f4c916cfbc48a25af1c82aba7c7c76123ffb6",
+      "size_bytes": 299
+    },
+    {
+      "path": "UPDATE_PLAN.md",
+      "sha256": "7bf12ae99d1ad1eb06bc7c5acaa569aab32c9bfb939ec2576821445f91d88f47",
+      "size_bytes": 2186
+    },
+    {
+      "path": "UPDATE_WORKSPACE_GATE5_VISION.ps1",
+      "sha256": "f140b00571a7fe1f83a26b9ad8bf28be885e812018084889c63d002ee4afd7fe",
+      "size_bytes": 28192
+    },
+    {
+      "path": "VERIFY_UPDATE_PACKAGE.py",
+      "sha256": "fe1d2abfb0cf9e3d66cb2325a1ed45adbced031d58dab040dd93f75f4ed3d0bc",
+      "size_bytes": 6418
+    },
+    {
+      "path": "tools/run_gate5_visual_navigation_probe.py",
+      "sha256": "391e55fad5fb16d593cfd318870ae9d4c4825db5cd3c751ab52cac86a282315e",
+      "size_bytes": 8136
+    },
+    {
+      "path": "tools/run_readonly_device_capture.py",
+      "sha256": "04940feed14099f0fdcc86248a626a90fb00dece4ed69b88c6d6c31a586e68e1",
+      "size_bytes": 2885
+    }
+  ],
+  "echo_music_mutation_allowed": false,
+  "expected_release_id": "AI-ENGINEERING-WORKSPACE-V7-NATIVE-MULTIMODAL-VISUAL-EVIDENCE-RUNTIME-SCOPE-SMALL-UPDATE-20260912-R5",
+  "expected_release_manifest_file_sha256": "e30281870840b350e543d25574791fa91148dd55d9654e91e432f2a82c655929",
+  "expected_release_manifest_seal": "32463f62174f95c0ff3b3780450bcbc6bcb02f9db913beac4a7ca866456dca7e",
+  "expected_test_count": 436,
+  "expected_workspace_folder": "WorkspaceV7",
+  "files": [
+    {
+      "action": "replace",
+      "path": "workspace/constants.py",
+      "post_sha256": "e6367195cd1bf02edead79b70eba444e6048672581360ab617a5c31456991982",
+      "post_size_bytes": 1930,
+      "pre_sha256": "935c79cafcc6c66d8c0d7fe92e0219bcad60c9cd850398a871554779285aeb7e",
+      "pre_size_bytes": 1347
+    },
+    {
+      "action": "replace",
+      "path": "workspace/contracts.py",
+      "post_sha256": "c719bce72346aa70474c7687d4beabb2af421e96826903437612e250b37f720e",
+      "post_size_bytes": 20877,
+      "pre_sha256": "9afbe75f81829081a5e3f336f686ff19005c2fbd6b25bd64ce520496fe9df336",
+      "pre_size_bytes": 18982
+    },
+    {
+      "action": "replace",
+      "path": "workspace/device_verify.py",
+      "post_sha256": "cf88d900430094763241faef4af4ab53b73f81fad8e66d246c4a2a72f7784087",
+      "post_size_bytes": 47026,
+      "pre_sha256": "2b409ca6e2455c8a2a9b77d14ff90b734dc52adeeb1007ad1605ee77e221c10c",
+      "pre_size_bytes": 37577
+    },
+    {
+      "action": "replace",
+      "path": "workspace/evaluator.py",
+      "post_sha256": "7acf0974463fe5fe60b3ddc8395331d39e304ac09917603acef21a316a0a85f3",
+      "post_size_bytes": 5078,
+      "pre_sha256": "d198fdf0b97ef7be1ffd55ba6b7001f7cbc10e3878e2b032be13152beffe12e0",
+      "pre_size_bytes": 4254
+    },
+    {
+      "action": "replace",
+      "path": "workspace/orchestrator.py",
+      "post_sha256": "fd6817304726353d3344230206c994f6e8ff12bc41fbf6265ab958d389f1896c",
+      "post_size_bytes": 196529,
+      "pre_sha256": "63d89f3771f3f73b32a182c36e34a426969f79298156733bef78a0228279dad5",
+      "pre_size_bytes": 194762
+    },
+    {
+      "action": "create",
+      "path": "workspace/android_media_probe.py",
+      "post_sha256": "4d27c9c3682844b7c766d2e4ea98cfdbd2668e5252e82a1cb71d39268c9006ff",
+      "post_size_bytes": 40164,
+      "precondition": "absent"
+    },
+    {
+      "action": "create",
+      "path": "workspace/echo_device_verify.py",
+      "post_sha256": "c6fadbcc63419ef92edfe957088683ec5606db84f374106efc905a1994786490",
+      "post_size_bytes": 165737,
+      "precondition": "absent"
+    },
+    {
+      "action": "replace",
+      "path": "tests/test_build_device.py",
+      "post_sha256": "fbbbcfebba5a3541320ab086d2a1f738d321f8c51a594e75be8a482f7f467d82",
+      "post_size_bytes": 11028,
+      "pre_sha256": "440994f7ac6917d17c2bf08671419c06fd9c8657365d5b06e6dd395a15efd22d",
+      "pre_size_bytes": 10765
+    },
+    {
+      "action": "replace",
+      "path": "tests/test_device_faults.py",
+      "post_sha256": "564a9addf0cf165b180bcd5c93dc2acd181ec09856936816e1de24a1bd2f4756",
+      "post_size_bytes": 28653,
+      "pre_sha256": "2f7638181781af3a37747bf804e7b5a3743661b8d7978ef57852e419b4315927",
+      "pre_size_bytes": 26453
+    },
+    {
+      "action": "create",
+      "path": "tests/test_echo_autonomous_device.py",
+      "post_sha256": "085d89933cd058cccf483934dcd2fce2b74b6f373a872dbd8166447fcbdb4786",
+      "post_size_bytes": 68561,
+      "precondition": "absent"
+    },
+    {
+      "action": "replace",
+      "path": "tests/test_evaluator_bundle.py",
+      "post_sha256": "0972e7c6c4c7bbf200865b62f9d8ed4f40f3f72acef2f465541f89be907af83f",
+      "post_size_bytes": 9044,
+      "pre_sha256": "83db774dc5de38e5852af2e342bead25e28ed4b1e8728feb758895d7df39d883",
+      "pre_size_bytes": 5649
+    },
+    {
+      "action": "replace",
+      "path": "tests/test_gate4_contract_semantics.py",
+      "post_sha256": "a9e59e1a9f7f7943cca9d69b4c43818c7308fad1c9fe39792fc4d1c645a9e9a1",
+      "post_size_bytes": 26431,
+      "pre_sha256": "fa3c57fbeee095e9aa642cdeae445616f1ab2b95d0cdeecf4d14e555104fe1b3",
+      "pre_size_bytes": 26011
+    },
+    {
+      "action": "create",
+      "path": "tests/test_gate5_native_vision.py",
+      "post_sha256": "a822f3f73abceae3557891bb54551ff0a70ba9abe9f07c008fe450f95fc70170",
+      "post_size_bytes": 4831,
+      "precondition": "absent"
+    },
+    {
+      "action": "create",
+      "path": "docs/GATE5_NATIVE_VISION_INTEGRATION.md",
+      "post_sha256": "adc99e2d1d51a40be209645446202e88000311b8306be368bdc89678872420c5",
+      "post_size_bytes": 2548,
+      "precondition": "absent"
+    },
+    {
+      "action": "replace",
+      "path": "workspace/providers.py",
+      "pre_sha256": "2c2578d7e968b2d6aff4b50287d07a117c4904f05f558d26f5c897fd5fcd8de2",
+      "pre_size_bytes": 63123,
+      "post_sha256": "c1be7ac5d7a6d6e68045b639c3789b418e909d323c088d1c777d6d4225b77dff",
+      "post_size_bytes": 64519
+    },
+    {
+      "action": "replace",
+      "path": "workspace/visual_evidence.py",
+      "pre_sha256": "b3f049f5046650bd1a1b514cc736118fbce333331de73922df46bc4d46719b03",
+      "pre_size_bytes": 16700,
+      "post_sha256": "860db3cfde89b57674053038825f5c005294866468ea0641459876f47f1fcf9e",
+      "post_size_bytes": 17486
+    },
+    {
+      "action": "replace",
+      "path": "tests/test_native_vision.py",
+      "pre_sha256": "6e712ce7c72de67fa7527bf8e4ae07dbab1cc0260b29cb762840a68d7f37f632",
+      "pre_size_bytes": 14595,
+      "post_sha256": "fe4bfa85d3ee49c57bf29cb7016cd6680673e03d7017351e57f1876814b7f264",
+      "post_size_bytes": 16061
+    },
+    {
+      "action": "replace",
+      "path": "RELEASE_MANIFEST.json",
+      "post_sha256": "c1d9b03c5f186621858d7eecf050e66659d28510cc80b281b3c2ec8644a5ce1d",
+      "post_size_bytes": 35102,
+      "pre_sha256": "e30281870840b350e543d25574791fa91148dd55d9654e91e432f2a82c655929",
+      "pre_size_bytes": 34238
+    }
+  ],
+  "schema": "workspace-v7-small-transactional-update-1",
+  "target_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE5-NATIVE-VISION-BOUNDED-PROTOCOL-SMALL-UPDATE-20260912-R7",
+  "target_release_manifest_file_sha256": "c1d9b03c5f186621858d7eecf050e66659d28510cc80b281b3c2ec8644a5ce1d",
+  "target_release_manifest_seal": "302c9993ffe593b3f68d8316c8217f03fcebfd635062b92f93885a5578eda68a",
+  "update_id": "WORKSPACEV7-GATE5-NATIVE-VISION-BOUNDED-PROTOCOL-20260912-R7",
+  "manifest_sha256": "20c24dff52da83b0586caec748804c591af3348990f98516c2d7f60dba49bc3c"
+}

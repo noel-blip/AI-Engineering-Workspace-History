@@ -81,3 +81,12 @@ decrease from 30 to **27**.
 The complete R1→R8 package sequence is now browsable:
 R1, R2, R3, R4, R5, R6, R7 and R8 all have exact package artifacts represented, while acceptance
 status remains separate from package existence.
+
+
+## Step 6 rollback/predecessor import completion — 2026-09-23
+
+Exact reconstruction states **B001, B002, B003 and M_PRE_R5** are now represented as browsable GitHub evidence with byte-preserving copies, per-file hashes and provenance.
+
+Materialized/deferred rows not represented as their own browsable state/package tree decrease from **27 to 23**.
+
+This closes the planned rollback/predecessor evidence step. These objects remain explicitly separate from accepted release snapshots.

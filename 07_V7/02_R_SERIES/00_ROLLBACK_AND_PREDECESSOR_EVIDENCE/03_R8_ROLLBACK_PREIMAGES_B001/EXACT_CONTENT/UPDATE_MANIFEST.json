@@ -1,0 +1,89 @@
+{
+  "automatic_task_resume": false,
+  "automatic_task_resume_reason": "Real Echo replay performs visible attended phone control; R8 includes a separately sealed resume launcher so the user can put the Poco down immediately before device mutation begins.",
+  "control_files": [
+    {
+      "path": "README-FIRST.md",
+      "sha256": "b7e0146edbe58992493c581fdbe75ceeeebcf44bc0a24667addbe64b17c86554",
+      "size_bytes": 1641
+    },
+    {
+      "path": "RUN_PYTHON_GATE.py",
+      "sha256": "8e7c5950e6fa28c09ba403229105c5e3609588fbc8791fcf79f8e09cdb32ce99",
+      "size_bytes": 1866
+    },
+    {
+      "path": "RUN_RESUME_AUTONOMOUS_ECHO.cmd",
+      "sha256": "baefa1f9108adbef213c3da2cd1eb6258bd121081833f7b49bd120ba0ce8efac",
+      "size_bytes": 645
+    },
+    {
+      "path": "RUN_UPDATE.cmd",
+      "sha256": "0d28c8d1190e93061659617158f5434fb5098fdedd6ad2ac53f26b7b2adf77e0",
+      "size_bytes": 404
+    },
+    {
+      "path": "UPDATE_PLAN.md",
+      "sha256": "b40a77e1027266b749586e3a1e040a2c8268f14b2a2caf724e43689d0be47b23",
+      "size_bytes": 2115
+    },
+    {
+      "path": "UPDATE_WORKSPACE_R8_ADB_RESILIENCE.ps1",
+      "sha256": "c2632ee27058c2ab20d31925ece03f0f559cef713b3bb66c47e57a6791118c52",
+      "size_bytes": 25697
+    },
+    {
+      "path": "VERIFY_UPDATE_PACKAGE.py",
+      "sha256": "fde1b53c8fc1312f33398dc9a478386413e897495a41489a7e6f86e91d0f43fa",
+      "size_bytes": 6291
+    },
+    {
+      "path": "run_autonomous_echo_r8.py",
+      "sha256": "f7fc53b1d69d9845d456b393f7b25225645973c408395af9e818a1006dd3116c",
+      "size_bytes": 24521
+    },
+    {
+      "path": "tools/run_r8_adb_resilience_probe.py",
+      "sha256": "e1adb965f30fbb04607dcac8589b2e1ba0e57830d5843ef1f3f104f7f2e923bd",
+      "size_bytes": 2378
+    }
+  ],
+  "echo_music_mutation_allowed": false,
+  "expected_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE5-NATIVE-VISION-BOUNDED-PROTOCOL-SMALL-UPDATE-20260912-R7",
+  "expected_release_manifest_file_sha256": "c1d9b03c5f186621858d7eecf050e66659d28510cc80b281b3c2ec8644a5ce1d",
+  "expected_release_manifest_seal": "302c9993ffe593b3f68d8316c8217f03fcebfd635062b92f93885a5578eda68a",
+  "expected_test_count": 439,
+  "expected_workspace_folder": "WorkspaceV7",
+  "files": [
+    {
+      "action": "replace",
+      "path": "workspace/device_verify.py",
+      "post_sha256": "8403d1a0a7e847edfe086dac378f6b28d8f5eed41bc559e45bd4d7c29a7a3a40",
+      "post_size_bytes": 50783,
+      "pre_sha256": "cf88d900430094763241faef4af4ab53b73f81fad8e66d246c4a2a72f7784087",
+      "pre_size_bytes": 47026
+    },
+    {
+      "action": "replace",
+      "path": "tests/test_device_faults.py",
+      "post_sha256": "70ea10905cd831b380ae34df0ba6d72cff2266ded588a16454a0be97cabb36fe",
+      "post_size_bytes": 32372,
+      "pre_sha256": "564a9addf0cf165b180bcd5c93dc2acd181ec09856936816e1de24a1bd2f4756",
+      "pre_size_bytes": 28653
+    },
+    {
+      "action": "replace",
+      "path": "RELEASE_MANIFEST.json",
+      "post_sha256": "31ded7a48c4c2226f0dddccd706885e2206a0d0aa98bea4cf8b5417728acab86",
+      "post_size_bytes": 35101,
+      "pre_sha256": "c1d9b03c5f186621858d7eecf050e66659d28510cc80b281b3c2ec8644a5ce1d",
+      "pre_size_bytes": 35102
+    }
+  ],
+  "manifest_sha256": "b3044bb2949c479a6559a70d80cbc96fe20acf0e7b5eb043b6bff484c29f6304",
+  "schema": "workspace-v7-small-transactional-update-1",
+  "target_release_id": "AI-ENGINEERING-WORKSPACE-V7-ADB-RESILIENCE-EXACT-INSTALLED-SKIP-SMALL-UPDATE-20260913-R8",
+  "target_release_manifest_file_sha256": "31ded7a48c4c2226f0dddccd706885e2206a0d0aa98bea4cf8b5417728acab86",
+  "target_release_manifest_seal": "4f2f4fbecfa100ac759dbce3b74ec717de4d438b3058a2103bac57213644dc34",
+  "update_id": "WORKSPACEV7-ADB-RESILIENCE-EXACT-INSTALLED-SKIP-20260913-R8"
+}

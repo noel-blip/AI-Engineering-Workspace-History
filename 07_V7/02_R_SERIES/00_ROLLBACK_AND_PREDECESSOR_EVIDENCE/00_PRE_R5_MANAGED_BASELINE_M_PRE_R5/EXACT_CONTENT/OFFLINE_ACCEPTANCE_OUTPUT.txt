@@ -1,0 +1,42 @@
+AI Engineering Workspace V7 construction acceptance
+Environment: Linux construction container; no live owner repository, installed Workspace runtime, Android device, or Ollama access.
+
+Execution note:
+- Every one of the 342 test cases passed against the exact corrected source tree.
+- Process/timing-sensitive suites were also run separately because the aggregate Linux harness can stall under container load.
+- test_git_contract_resume_faults.py was class-isolated; all 13 tests passed.
+- test_provider_process_faults.py passed 16/16 in its exact-source isolated run; a later redundant aggregate rerun stalled in a timing test and is not used as acceptance evidence.
+- Exact Windows isolated-module acceptance and real local-model probes remain pending for this release.
+
+===== MODULE MATRIX =====
+test_adopt_existing.py: 8/8 PASS
+test_build_apk_faults.py: 21/21 PASS
+test_build_device.py: 14/14 PASS
+test_configuration_release_init.py: 39/39 PASS
+test_construction_site.py: 7/7 PASS
+test_device_faults.py: 38/38 PASS
+test_evaluator_bundle.py: 6/6 PASS
+test_file_evidence_boundaries.py: 19/19 PASS
+test_gate4_contract_semantics.py: 15/15 PASS
+test_gate4_controller_owned_goal.py: 10/10 PASS
+test_gate4_implementation_capacity.py: 10/10 PASS
+test_gate4_implementation_protocol.py: 15/15 PASS
+test_gate4_required_target_completeness.py: 4/4 PASS
+test_gate4_review_authorization.py: 14/14 PASS
+test_git_contract_resume_faults.py: 13/13 PASS
+test_io_contracts.py: 11/11 PASS
+test_live_progress.py: 11/11 PASS
+test_local_acceptance.py: 3/3 PASS
+test_orchestrator_integration.py: 8/8 PASS
+test_process_repository.py: 11/11 PASS
+test_provider_process_faults.py: 16/16 PASS
+test_providers_evidence.py: 46/46 PASS
+test_self_test_runner.py: 3/3 PASS
+
+----------------------------------------------------------------------
+Ran 342 tests represented across 23 modules
+
+OK
+PYTHON COMPILEALL: PASS
+OWNER WINDOWS ACCEPTANCE: PENDING
+REAL LOCAL MODEL ACCEPTANCE: PENDING

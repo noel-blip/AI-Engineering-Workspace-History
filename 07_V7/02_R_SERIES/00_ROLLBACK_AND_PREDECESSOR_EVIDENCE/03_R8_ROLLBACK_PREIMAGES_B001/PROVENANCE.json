@@ -1,0 +1,15 @@
+{
+  "schema": "workspace-history-rollback-predecessor-import-1",
+  "state_id": "B001",
+  "kind": "ROLLBACK_PREIMAGE_PACKAGE",
+  "classification": "EXACT_SNAPSHOT_ACCEPTANCE_UNRESOLVED",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\B001\\WORKSPACEV7-ADB-RESILIENCE-EXACT-INSTALLED-SKIP-20260913-R8-20260913-141552",
+  "original_source_recorded_by_reconstruction": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\update-backups\\WORKSPACEV7-ADB-RESILIENCE-EXACT-INSTALLED-SKIP-20260913-R8-20260913-141552",
+  "tree_sha256": "4a0d68bb620ac05d0d9b1db214b4f8ef24adf13775a1d02d9b96d8c6c2f4fd25",
+  "file_count": 4,
+  "byte_count": 114518,
+  "copied_bytes_verified": true,
+  "acceptance_claim": false,
+  "preserved_manifest_file_sha256": "c1d9b03c5f186621858d7eecf050e66659d28510cc80b281b3c2ec8644a5ce1d",
+  "preserved_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE5-NATIVE-VISION-BOUNDED-PROTOCOL-SMALL-UPDATE-20260912-R7"
+}

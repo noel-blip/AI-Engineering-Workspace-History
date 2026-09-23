@@ -20,3 +20,8 @@ Older historical branches and all tags remain preserved separately.
 `07_V7/02_R_SERIES/` now preserves the complete exact package sequence R1 through R8. Accepted
 installed snapshots R5/R7/R8 remain separate exact trees; their source update packages are stored
 in sibling `*_ACCEPTED_UPDATE_PACKAGE_*` folders so accepted snapshot tree identities remain unchanged.
+
+
+## Rollback and predecessor evidence
+
+`07_V7/02_R_SERIES/00_ROLLBACK_AND_PREDECESSOR_EVIDENCE/` preserves exact B001/B002/B003 rollback-preimage packages and the exact manifest-controlled `M_PRE_R5` predecessor baseline. These are evidence objects, not additional accepted releases.

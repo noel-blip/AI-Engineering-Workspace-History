@@ -1,0 +1,47 @@
+{
+  "schema": "workspace-history-step6-rollback-predecessor-import-receipt-1",
+  "date": "2026-09-23",
+  "branch": "organized-history-v1",
+  "base_commit": "0cb2df52a795a211e3810508a90d1905120f6b04",
+  "states": {
+    "M_PRE_R5": {
+      "folder": "00_PRE_R5_MANAGED_BASELINE_M_PRE_R5",
+      "kind": "MANIFEST_CONTROLLED_TREE",
+      "classification": "MANIFEST_EXACT_PREIMAGE_ACCEPTANCE_UNRESOLVED",
+      "tree_sha256": "9ac16b0089a4d8798ce1d3ca4d0de31134b921f744a3de2ebcf34ed75cb6aa36",
+      "file_count": 182,
+      "byte_count": 10170068
+    },
+    "B003": {
+      "folder": "01_R5_ROLLBACK_PREIMAGES_B003",
+      "kind": "ROLLBACK_PREIMAGE_PACKAGE",
+      "classification": "EXACT_SNAPSHOT_ACCEPTANCE_UNRESOLVED",
+      "tree_sha256": "7fe8e7c9dd346c48ce0c699a4d6c236474e0440f2e1f3bc4a6d6839face588b5",
+      "file_count": 9,
+      "byte_count": 212189
+    },
+    "B002": {
+      "folder": "02_R7_ROLLBACK_PREIMAGES_B002",
+      "kind": "ROLLBACK_PREIMAGE_PACKAGE",
+      "classification": "EXACT_SNAPSHOT_ACCEPTANCE_UNRESOLVED",
+      "tree_sha256": "ad356421c9aad0063b14c77f9646d44cf31b3be80fbf347bf8ee100f0a07b94b",
+      "file_count": 14,
+      "byte_count": 462492
+    },
+    "B001": {
+      "folder": "03_R8_ROLLBACK_PREIMAGES_B001",
+      "kind": "ROLLBACK_PREIMAGE_PACKAGE",
+      "classification": "EXACT_SNAPSHOT_ACCEPTANCE_UNRESOLVED",
+      "tree_sha256": "4a0d68bb620ac05d0d9b1db214b4f8ef24adf13775a1d02d9b96d8c6c2f4fd25",
+      "file_count": 4,
+      "byte_count": 114518
+    }
+  },
+  "protected_scope": {
+    "WorkspaceV7_runtime": "UNTOUCHED",
+    "EchoMusic": "UNTOUCHED",
+    "Agent_v6_3_0": "UNTOUCHED",
+    "accepted_R5_R7_R8_snapshot_trees": "UNCHANGED",
+    "historical_refs": "UNCHANGED"
+  }
+}

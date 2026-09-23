@@ -1,0 +1,15 @@
+{
+  "schema": "workspace-history-rollback-predecessor-import-1",
+  "state_id": "B002",
+  "kind": "ROLLBACK_PREIMAGE_PACKAGE",
+  "classification": "EXACT_SNAPSHOT_ACCEPTANCE_UNRESOLVED",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\B002\\WORKSPACEV7-GATE5-NATIVE-VISION-BOUNDED-PROTOCOL-20260912-R7-20260913-000047",
+  "original_source_recorded_by_reconstruction": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\update-backups\\WORKSPACEV7-GATE5-NATIVE-VISION-BOUNDED-PROTOCOL-20260912-R7-20260913-000047",
+  "tree_sha256": "ad356421c9aad0063b14c77f9646d44cf31b3be80fbf347bf8ee100f0a07b94b",
+  "file_count": 14,
+  "byte_count": 462492,
+  "copied_bytes_verified": true,
+  "acceptance_claim": false,
+  "preserved_manifest_file_sha256": "e30281870840b350e543d25574791fa91148dd55d9654e91e432f2a82c655929",
+  "preserved_release_id": "AI-ENGINEERING-WORKSPACE-V7-NATIVE-MULTIMODAL-VISUAL-EVIDENCE-RUNTIME-SCOPE-SMALL-UPDATE-20260912-R5"
+}

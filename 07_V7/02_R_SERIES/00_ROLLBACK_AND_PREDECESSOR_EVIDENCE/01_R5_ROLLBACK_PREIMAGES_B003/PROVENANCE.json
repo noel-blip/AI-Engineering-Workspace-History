@@ -1,0 +1,15 @@
+{
+  "schema": "workspace-history-rollback-predecessor-import-1",
+  "state_id": "B003",
+  "kind": "ROLLBACK_PREIMAGE_PACKAGE",
+  "classification": "EXACT_SNAPSHOT_ACCEPTANCE_UNRESOLVED",
+  "materialized_source": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states\\B003\\WORKSPACEV7-NATIVE-MULTIMODAL-VISUAL-EVIDENCE-20260912-R5-20260912-194128",
+  "original_source_recorded_by_reconstruction": "C:\\Users\\91939\\Documents\\Evidence Collection on Agent\\update-backups\\WORKSPACEV7-NATIVE-MULTIMODAL-VISUAL-EVIDENCE-20260912-R5-20260912-194128",
+  "tree_sha256": "7fe8e7c9dd346c48ce0c699a4d6c236474e0440f2e1f3bc4a6d6839face588b5",
+  "file_count": 9,
+  "byte_count": 212189,
+  "copied_bytes_verified": true,
+  "acceptance_claim": false,
+  "preserved_manifest_file_sha256": "8d6013d9d14f56f640c61c78cb8b6214cacfc59fb6ee6d361a3908e05b5418ee",
+  "preserved_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-EXECUTION-SNAPSHOT-BUILD-SUPPORT-SMALL-UPDATE-20260805"
+}

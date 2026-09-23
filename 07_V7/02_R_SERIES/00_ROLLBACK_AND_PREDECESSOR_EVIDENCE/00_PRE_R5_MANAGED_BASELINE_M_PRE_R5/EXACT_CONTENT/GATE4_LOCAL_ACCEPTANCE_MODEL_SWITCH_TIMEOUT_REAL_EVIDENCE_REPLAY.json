@@ -1,0 +1,38 @@
+{
+  "schema": "workspace-v7-gate4-local-acceptance-model-switch-timeout-replay-1",
+  "owner_output_name": "Pasted text(77).txt",
+  "owner_output_sha256": "cc52d6e44ac7844fde0d8f4da5c8693046a09d08bd8b9994626ac10e0b479ee1",
+  "candidate_release_id": "AI-ENGINEERING-WORKSPACE-V7-GATE4-DECISION-CONTEXT-AND-RUNTIME-PRESERVATION-CORRECTION-CANDIDATE-20260802",
+  "offline_acceptance": {
+    "status": "PASS",
+    "tests": 247
+  },
+  "local_model_failure": {
+    "code": "PROVIDER_UNAVAILABLE",
+    "provider_id": "ollama-analysis-review",
+    "requested_model": "qwen2.5-coder:14b",
+    "purpose": "decision",
+    "kind": "first_byte_timeout",
+    "duration_seconds": 900.0309999999881,
+    "request_bytes": 20583,
+    "request_sha256": "c0f0aa834b0cb9a82bf56d46ed358161341de2b84edbef480a629d04007e3c",
+    "partial_response_bytes": 0,
+    "http_status": null
+  },
+  "workflow_boundary": {
+    "installation_started": false,
+    "baseline_reconciliation_started": false,
+    "echo_music_modified": false,
+    "installed_runtime_replaced": false,
+    "existing_49_checkpoints_and_207_facts_remain_in_prior_installed_workspace": true
+  },
+  "proven_acceptance_sequence_before_correction": [
+    "qwen2.5 basic analysis probe",
+    "qwen3.5 implementation probe",
+    "qwen2.5 production decision probe"
+  ],
+  "proven_defect": "Owner acceptance performs an avoidable return switch to qwen2.5 immediately before its largest decision probe.",
+  "unproven_mechanism": "The evidence does not directly measure whether model reload, RAM pressure, swap, queueing, or prompt evaluation caused the 900-second header wait.",
+  "correction": "Group every qwen2.5 acceptance probe together before loading qwen3.5; preserve all real runtime routes and timeout limits.",
+  "success_condition": "Owner acceptance production decision probe returns before the unchanged 900-second first-byte deadline, installation preserves runtime, and baseline resumes directly at DECIDE."
+}
