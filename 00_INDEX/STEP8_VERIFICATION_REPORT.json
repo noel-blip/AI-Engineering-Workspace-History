@@ -1,0 +1,75 @@
+{
+  "schema": "workspace-reconstruction-step8-verification-1",
+  "date": "2026-09-26",
+  "branch": "organized-history-v1",
+  "audited_head": "7e6237bfa9511ea209aa41d4cf66af575d156187",
+  "verdict": "OPEN",
+  "historical_git": {
+    "expected_commits": 49,
+    "actual_commits": 49,
+    "exact_state_id_set_match": true,
+    "missing_state_ids": [],
+    "extra_state_ids": [],
+    "duplicate_state_ids": []
+  },
+  "accepted_tags": {
+    "expected": 31,
+    "actual": 31,
+    "missing": [],
+    "extra": []
+  },
+  "reconstruction_metadata": {
+    "reconstruction_meta_root_tree": "730195f82f6054da2314b5a0f24a33cf96741a2e",
+    "organized_history_embedded_meta_tree": "730195f82f6054da2314b5a0f24a33cf96741a2e",
+    "exact_match": true
+  },
+  "materialization": {
+    "total_rows": 84,
+    "exact_states": 33,
+    "exact_managed_states": 3,
+    "partial_or_unconfirmed": 47,
+    "deferred_expensive": 1,
+    "browsable_state_ids": 80,
+    "non_browsable_state_ids": [
+      "S039",
+      "S040",
+      "S041",
+      "S077"
+    ]
+  },
+  "partial_closure": {
+    "total": 47,
+    "browsable": 44,
+    "remaining": [
+      "S039",
+      "S040",
+      "S041"
+    ]
+  },
+  "unresolved_ledger": {
+    "issue_records": 130,
+    "state_ids": 79,
+    "empty_reason_records": 0
+  },
+  "r8": {
+    "managed_files": 191,
+    "approved_projection_files": 192,
+    "extra_projection_path": "RELEASE_MANIFEST.json",
+    "result": "PASS"
+  },
+  "s077": {
+    "disposition": "DEFERRED_EXPENSIVE_METADATA_ONLY",
+    "missing_managed_release": false
+  },
+  "factory_boundary": {
+    "donor_research_payload_present": false,
+    "round1_payload_present": false,
+    "placeholder_only": true,
+    "result": "PASS"
+  },
+  "remaining_step8": [
+    "S039",
+    "S040",
+    "S041"
+  ]
+}

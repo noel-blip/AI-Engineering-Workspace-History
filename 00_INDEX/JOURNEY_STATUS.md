@@ -21,9 +21,25 @@
 - S042, S043, S045, S053-S056 — exact acceptance-unresolved snapshots preserved.
 - S044 — exact backup of accepted controlled schema-guarded baseline preserved separately from canonical S068.
 - B001-B003 + M_PRE_R5 — exact rollback/predecessor evidence preserved.
+- S077 — explicitly deferred runtime/cache tree; exact managed R8 already preserved.
 
-## Remaining reconstruction gaps
+## Step 8 completeness verification
 
-Only S039, S040, S041 and deliberately deferred S077 remain without their own browsable tree.
+PASS so far:
 
-Factory donor research and Factory Round 1 remain intentionally outside the reconstructed pre-Factory history until the remaining reconstruction coverage audit is closed.
+- 49/49 historical Git commits
+- 31/31 accepted tags
+- exact reconstruction metadata tree preserved
+- 84/84 materialization rows identified
+- 44/47 partial/unconfirmed rows directly browsable
+- R8 exact managed endpoint accounted
+- pre-Factory boundary clean
+- V3 failed/rejected history now catalogued
+
+Remaining pre-Factory reconstruction cleanup:
+
+- S039
+- S040
+- S041
+
+Factory donor research and Factory Round 1 remain intentionally outside the reconstructed pre-Factory history until those three receive their final disposition.
