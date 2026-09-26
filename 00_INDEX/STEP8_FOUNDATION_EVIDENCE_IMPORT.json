@@ -1,0 +1,31 @@
+{
+  "schema": "workspace-step8-foundation-evidence-import-1",
+  "states_root": "C:\\Users\\91939\\WORKSPACE_JOURNEY_RECONSTRUCTION\\MATERIALIZATION_AUDIT_V1\\states",
+  "branch": "organized-history-v1",
+  "states": {
+    "S039": {
+      "source_relative": "S039\\Agent-before-v1.5.3",
+      "destination": "01_V1/FOUNDATION_EVIDENCE/S039_PRE_V1_5_3_BACKUP/CONTENT",
+      "expected_files": 187,
+      "expected_bytes": 2115890,
+      "expected_dirs": 38,
+      "expected_tree_sha256": "3212b4c82aae0c99ba7fa27ba781729371494bdfcdfc595f720613b7904f8434"
+    },
+    "S040": {
+      "source_relative": "S040",
+      "destination": "01_V1/FOUNDATION_EVIDENCE/S040_V1_0_FOUNDATION_PACKAGE/CONTENT",
+      "expected_files": 7,
+      "expected_bytes": 48433,
+      "expected_dirs": 0,
+      "expected_tree_sha256": "fa6b292969c9224f4df3961a4903f3b06962f8b685a73dc5de9b481dacabb275"
+    },
+    "S041": {
+      "source_relative": "S041",
+      "destination": "01_V1/FOUNDATION_EVIDENCE/S041_FOUNDATION_DOCUMENTATION_PACKAGE/CONTENT",
+      "expected_files": 6,
+      "expected_bytes": 44309,
+      "expected_dirs": 0,
+      "expected_tree_sha256": "440c2565b6348d2c888458258a5b6e345845dde90b82f2d3f508295694572b42"
+    }
+  }
+}
