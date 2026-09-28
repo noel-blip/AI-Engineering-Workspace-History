@@ -181,45 +181,79 @@ def identical_file(name: str,expected_sha: str|None=None) -> tuple[Path,dict]:
         "sha256":distinct[0],
     }
 
-def identical_dir(name: str) -> tuple[Path,dict]:
+def classify_extracted_dirs(name: str) -> tuple[list[tuple[Path,dict]],dict]:
     hits=[p for p in find_all(name) if p.is_dir()]
     if not hits:
         fail(name+" extracted directory not found")
 
-    fingerprints=[(p,fingerprint_tree(p)) for p in hits]
-    distinct=sorted({
-        (
+    items=[]
+    for p in hits:
+        fp=fingerprint_tree(p)
+        items.append((p,fp))
+
+    # Full tree identity includes empty-directory topology.
+    full_groups={}
+    for p,fp in items:
+        key=(
             fp["file_count"],
             fp["byte_count"],
             fp["directory_count"],
             fp["tree_sha256"],
         )
-        for _p,fp in fingerprints
-    })
+        full_groups.setdefault(key,[]).append(p)
 
-    if len(distinct)!=1:
-        detail=[
-            {
-                "path_basename":p.name,
-                "file_count":fp["file_count"],
-                "byte_count":fp["byte_count"],
-                "directory_count":fp["directory_count"],
-                "tree_sha256":fp["tree_sha256"],
-            }
-            for p,fp in fingerprints
-        ]
-        fail(name+" has differing preserved extracted trees: "+json.dumps(detail,separators=(",",":")))
+    # File-content identity ignores directory-only topology. This lets us
+    # distinguish a harmless empty-directory extraction difference from a
+    # real file-content divergence, without collapsing the variants.
+    file_maps=[]
+    for p,_fp in items:
+        _dirs,files=tree_records(p)
+        file_payload=json.dumps(files,ensure_ascii=False,separators=(",",":")).encode("utf-8")
+        file_maps.append({
+            "path":p,
+            "file_count":len(files),
+            "byte_count":sum(int(x[2]) for x in files),
+            "file_tree_sha256":hashlib.sha256(file_payload).hexdigest(),
+        })
 
-    chosen=sorted(hits,key=lambda p:str(p).lower())[0]
-    fp=fingerprints[0][1]
-    return chosen,{
+    file_keys={
+        (x["file_count"],x["byte_count"],x["file_tree_sha256"])
+        for x in file_maps
+    }
+
+    variants=[]
+    for index,(key,paths) in enumerate(
+        sorted(full_groups.items(),key=lambda kv:(kv[0][3],str(kv[1][0]).lower())),
+        start=1,
+    ):
+        fp={
+            "file_count":key[0],
+            "byte_count":key[1],
+            "directory_count":key[2],
+            "tree_sha256":key[3],
+        }
+        variants.append({
+            "variant_id":"VARIANT_"+str(index),
+            "preserved_copy_count":len(paths),
+            "fingerprint":fp,
+            "representative":sorted(paths,key=lambda p:str(p).lower())[0],
+        })
+
+    return items,{
         "preserved_copy_count":len(hits),
-        "all_copies_logically_identical":True,
-        "file_count":fp["file_count"],
-        "byte_count":fp["byte_count"],
-        "directory_count":fp["directory_count"],
-        "tree_sha256":fp["tree_sha256"],
-        "selection_rule":"lexicographically_first_identical_tree",
+        "variant_count":len(variants),
+        "all_file_content_identical":len(file_keys)==1,
+        "directory_topology_differs":len(full_groups)>1 and len(file_keys)==1,
+        "file_content_differs":len(file_keys)>1,
+        "variants":[
+            {
+                "variant_id":v["variant_id"],
+                "preserved_copy_count":v["preserved_copy_count"],
+                "fingerprint":v["fingerprint"],
+            }
+            for v in variants
+        ],
+        "_variant_representatives":variants,
     }
 
 def copy_file(src: Path,dst: Path) -> None:
@@ -282,40 +316,70 @@ def main() -> int:
         state_root=DEST/STATE_DIRS[state_id]
         package_expected=discovery["expected_packages"][package_name]["copies"][0]
         package_src,package_dups=identical_file(package_name,package_expected["sha256"])
-        extracted_src,extracted_dups=identical_dir(Path(package_name).stem)
+        extracted_items,extracted_dups=classify_extracted_dirs(Path(package_name).stem)
 
         scan_file(package_src)
-        scan_tree(extracted_src)
+        for extracted_src,_fp in extracted_items:
+            scan_tree(extracted_src)
 
         package_dst=state_root/"PACKAGE"/package_name
         copy_file(package_src,package_dst)
         if sha256_file(package_dst)!=package_expected["sha256"]:
             fail(state_id+" package destination hash mismatch")
 
-        source_tree=fingerprint_tree(extracted_src)
-        nested=nested_git_paths(extracted_src)
-        if nested:
-            archive_dst=state_root/"EXTRACTED_PACKAGE_TREE_ARCHIVE.zip"
-            archive_info=create_tree_archive(extracted_src,archive_dst)
-            extracted_repr={
-                "representation":"EXACT_LOGICAL_TREE_ARCHIVE",
-                "nested_git_paths":nested,
-                "source_tree":source_tree,
-                "archive":archive_info,
-                "duplicate_provenance":extracted_dups,
-            }
+        if extracted_dups["file_content_differs"]:
+            fail(state_id+" preserved extracted package variants differ in file content")
+
+        variant_records=[]
+        variant_reps=extracted_dups.pop("_variant_representatives")
+        if len(variant_reps)==1:
+            extracted_src=variant_reps[0]["representative"]
+            source_tree=fingerprint_tree(extracted_src)
+            nested=nested_git_paths(extracted_src)
+            if nested:
+                archive_dst=state_root/"EXTRACTED_PACKAGE_TREE_ARCHIVE.zip"
+                archive_info=create_tree_archive(extracted_src,archive_dst)
+                variant_records.append({
+                    "variant_id":variant_reps[0]["variant_id"],
+                    "representation":"EXACT_LOGICAL_TREE_ARCHIVE",
+                    "nested_git_paths":nested,
+                    "source_tree":source_tree,
+                    "archive":archive_info,
+                })
+            else:
+                extracted_dst=state_root/"EXTRACTED_PACKAGE"
+                copy_tree(extracted_src,extracted_dst)
+                copied_tree=fingerprint_tree(extracted_dst)
+                if copied_tree!=source_tree:
+                    fail(state_id+" extracted package tree mismatch")
+                variant_records.append({
+                    "variant_id":variant_reps[0]["variant_id"],
+                    "representation":"DIRECT_BROWSABLE_TREE",
+                    "source_tree":source_tree,
+                    "destination_tree":copied_tree,
+                })
         else:
-            extracted_dst=state_root/"EXTRACTED_PACKAGE"
-            copy_tree(extracted_src,extracted_dst)
-            copied_tree=fingerprint_tree(extracted_dst)
-            if copied_tree!=source_tree:
-                fail(state_id+" extracted package tree mismatch")
-            extracted_repr={
-                "representation":"DIRECT_BROWSABLE_TREE",
-                "source_tree":source_tree,
-                "destination_tree":copied_tree,
-                "duplicate_provenance":extracted_dups,
-            }
+            # Divergent directory-only topology must be preserved, not merged.
+            # Each unique logical tree gets its own exact archive.
+            for v in variant_reps:
+                extracted_src=v["representative"]
+                source_tree=fingerprint_tree(extracted_src)
+                nested=nested_git_paths(extracted_src)
+                archive_dst=state_root/"EXTRACTED_PACKAGE_VARIANTS"/(v["variant_id"]+".zip")
+                archive_info=create_tree_archive(extracted_src,archive_dst)
+                variant_records.append({
+                    "variant_id":v["variant_id"],
+                    "representation":"EXACT_LOGICAL_TREE_ARCHIVE",
+                    "nested_git_paths":nested,
+                    "source_tree":source_tree,
+                    "archive":archive_info,
+                })
+
+        extracted_repr={
+            "representation":"MULTI_VARIANT" if len(variant_records)>1 else variant_records[0]["representation"],
+            "provenance":extracted_dups,
+            "variants":variant_records,
+        }
 
         result_name=result_map[state_id]
         if state_id=="R1":
