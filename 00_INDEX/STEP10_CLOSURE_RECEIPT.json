@@ -1,0 +1,30 @@
+{
+  "schema": "workspace-step10-closure-receipt-1",
+  "date": "2026-09-28",
+  "status": "PASS",
+  "goal_achieved": true,
+  "round1_terminal_closure": "R1.5",
+  "round1_production_grade_passed": false,
+  "import_commit": "c414413c211530cc19bf6132cbce7731b93834b9",
+  "import_scope": {
+    "changed_file_count": 326,
+    "unrelated_changed_files": []
+  },
+  "package_states_imported": "6/6",
+  "run_results_imported": "6/6",
+  "baselines_imported": "3/3",
+  "baseline_audit_logical_document_count": 1,
+  "baseline_audit_preserved_copy_count": 7,
+  "historical_invariants": {
+    "heads": {
+      "legacy-v1-v4": "a61b730bb0c6f3e2e12c63db57b337832525445b",
+      "consolidated-v6": "5d5386b41642f98459f0314f0afa7f8cab3b1ba5",
+      "rebuilt-v7": "2c23983e2df178c934978079028cd52b4b95d089",
+      "accepted-v7-r-series": "71b38654d927b850880670a7eb7147e6c4468b24"
+    },
+    "accepted_tag_count": 31
+  },
+  "remaining_round1_gap": "CHEAP_SCOUT has no certified primary",
+  "historical_acceptance_inferred": false,
+  "next_boundary": "Post-Round-1 Factory continuation"
+}

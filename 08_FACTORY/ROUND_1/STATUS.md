@@ -1,9 +1,9 @@
-# Factory Round 1 reconstruction — Step 10
+# Factory Round 1 reconstruction - Step 10
 
-Status: **OUTCOMES + PROVENANCE RESOLVED / EXACT IMPORT READY**
+**CLOSED - GOAL_ACHIEVED**
 
-The original R1 timestamped run result has been verified. R1.1-R1.5 outcomes are evidence-classified. The seven baseline-audit copies are byte-identical.
+Terminal qualification state: **R1.5**.
 
-Step 10D now imports exact package, run-result and baseline artifacts while preserving their provenance classes.
+ROUND1_PRODUCTION_GRADE_PASSED=false is intentionally preserved. The unresolved Cheap Scout primary is a real equipment limitation, not a reconstruction gap.
 
-Important: R1.5 is the terminal Round-1 closure, but `ROUND1_PRODUCTION_GRADE_PASSED=false`. The remaining Cheap Scout gap is preserved rather than hidden.
+See 00_INDEX/STEP10_CLOSURE_REPORT.md.
