@@ -1,0 +1,42 @@
+{
+  "schema": "workspace-final-reconstruction-audit-1",
+  "date": "2026-09-28",
+  "content_reconstruction_status": "PASS",
+  "content_goal_achieved": true,
+  "canonical_branch": "organized-history-v1",
+  "historical_commit_inventory": "49/49",
+  "accepted_tag_count": 31,
+  "historical_heads": {
+    "legacy-v1-v4": "a61b730bb0c6f3e2e12c63db57b337832525445b",
+    "consolidated-v6": "5d5386b41642f98459f0314f0afa7f8cab3b1ba5",
+    "rebuilt-v7": "2c23983e2df178c934978079028cd52b4b95d089",
+    "accepted-v7-r-series": "71b38654d927b850880670a7eb7147e6c4468b24"
+  },
+  "step8": {
+    "status": "PASS",
+    "goal_achieved": true
+  },
+  "step9": {
+    "status": "PASS",
+    "goal_achieved": true,
+    "final_donor_closure": "F013"
+  },
+  "step10": {
+    "status": "PASS",
+    "goal_achieved": true,
+    "terminal_round1_closure": "R1.5",
+    "round1_production_grade_passed": false,
+    "remaining_equipment_limitation": "CHEAP_SCOUT has no certified primary"
+  },
+  "unresolved_reconstruction_objects": [],
+  "documented_historical_limitations": [
+    "Complete accepted trees are not independently proven for every early v0.x/v1.0/v1.4 point.",
+    "S077 is intentionally DEFERRED_EXPENSIVE metadata-only.",
+    "No post-R1 Factory equipment round is inferred beyond preserved evidence."
+  ],
+  "github_presentation": {
+    "observed_default_branch": "accepted-v7-r-series",
+    "required_default_branch": "organized-history-v1",
+    "status": "USER_SETTING_CHANGE_REQUIRED"
+  }
+}

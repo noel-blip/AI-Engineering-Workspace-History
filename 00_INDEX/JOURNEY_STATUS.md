@@ -1,6 +1,21 @@
 # Journey status
 
-## Exact accepted snapshot coverage
+## Final reconstruction status
+
+**REPOSITORY CONTENT RECONSTRUCTION: CLOSED**
+
+The preserved Workspace + Factory journey is reconstructed through the available evidence boundary.
+
+### Historical Git
+
+- historical commits accounted for: **49/49**
+- accepted tags: **31/31**
+- exact reconstruction metadata preserved
+- historical branches remain separate and unchanged
+
+### Workspace V1–V7
+
+Exact accepted snapshot coverage includes:
 
 - v1.5.3 → v1.6.5
 - v2.0.0 → v2.5.1
@@ -10,56 +25,65 @@
 - V7 schema-guarded baseline
 - V7 R5, R7 and R8 accepted managed snapshots
 
-## Exact incremental/update-package coverage
+Exact package/evidence coverage includes:
 
-- V4 S024-S032 — imported and classified as historically accepted incremental packages.
-- V5 S033-S034 — imported and classified as historically accepted incremental packages.
-- V7 R1-R8 — complete exact package sequence imported.
+- V1 foundation evidence S039-S041
+- V4 S024-S032
+- V5 S033-S034
+- complete V7 R1-R8 package sequence
+- V7 backup/candidate snapshots
+- rollback/predecessor evidence B001-B003 + M_PRE_R5
 
-## V1 foundation/documentation evidence
+Materialization accounting:
 
-- S039 — exact pre-v1.5.3 backup preserved as evidence; acceptance/source ancestry unresolved.
-- S040 — exact unfinished v1.0 Foundation package preserved; not a complete accepted state.
-- S041 — exact early documentation package preserved; not a complete implementation snapshot.
+- rows accounted for: **84/84**
+- directly browsable: **83/84**
+- S077: intentional `DEFERRED_EXPENSIVE` metadata-only runtime/cache tree
+- partial/unconfirmed states with browsable representation: **47/47**
+- unexplained reconstruction objects: **0**
 
-All three are intentionally outside `01_V1/ACCEPTED/`.
-
-## V7 backup/candidate coverage
-
-- S042, S043, S045, S053-S056 — exact acceptance-unresolved snapshots preserved.
-- S044 — exact backup of accepted controlled schema-guarded baseline preserved separately from canonical S068.
-- B001-B003 + M_PRE_R5 — exact rollback/predecessor evidence preserved.
-- S077 — explicitly deferred runtime/cache tree; exact managed R8 already preserved.
-
-## Step 8 reconstruction completeness
+### Factory donor-research era — Step 9
 
 **CLOSED — GOAL_ACHIEVED**
 
-Verified:
+- pre-harvest evidence: **3/3**
+- donor/package chain F001-F013: **13/13**
+- final completed donor closure: **F013 / V4.1.7**
+- exact package/result evidence preserved
+- failed/incomplete closure attempts retained without promotion
 
-- 49/49 historical Git commits
-- 31/31 accepted tags
-- exact reconstruction metadata preserved
-- 84/84 materialization rows accounted for
-- 83/84 rows directly browsable
-- S077 is the sole metadata-only row and is intentionally `DEFERRED_EXPENSIVE`
-- 47/47 partial/unconfirmed rows have browsable representation
-- S039/S040/S041 exact source-to-destination fingerprints PASS
-- foundation import changed exactly 201 files with zero unrelated changes
-- accepted historical branches unchanged
-- accepted tags unchanged
-- R8 exact managed endpoint accounted
-- pre-Factory boundary clean
-- no unexplained reconstruction object remains
+### Factory local-brain qualification — Step 10
 
-Historical uncertainty for complete accepted v0.x / v1.0 / v1.4 trees remains explicitly documented and was not filled by inference.
+**CLOSED — GOAL_ACHIEVED**
 
-## Next boundary
+- package states: **6/6**
+- run-result archives: **6/6**
+- baselines: **3/3**
+- terminal qualification state: **R1.5**
 
-Pre-Factory reconstruction cleanup is complete.
+R1.5 intentionally preserves:
 
-Next:
+- `HARNESS_GOAL_ACHIEVED=false`
+- `ROUND1_PRODUCTION_GRADE_PASSED=false`
 
-1. Factory donor-research history.
-2. Factory Round 1 at the post-R8 boundary.
-3. Final repository-wide verification.
+Final proven role coverage:
+
+- Investigator — qwen3.5 9B primary
+- Implementer — qwen3.5 9B primary
+- Reviewer — qwen3.5 9B primary; Gemma 4 12B secondary
+- Visual Runtime — qwen3.5 9B primary
+- Cheap Scout — no certified primary
+
+The Cheap Scout gap is a real qualification limitation, not a reconstruction gap.
+
+## Historical limitations retained
+
+- complete independent accepted trees are not proven for every early v0.x / v1.0 / v1.4 point;
+- S077 remains deliberately metadata-only;
+- no later Factory equipment round is inferred beyond the preserved Round-1 boundary.
+
+## Repository presentation
+
+The completed organized history lives on `organized-history-v1`.
+
+Final GitHub UI action still required: set that branch as the repository default branch so normal repository navigation opens the reconstructed journey instead of the preserved `accepted-v7-r-series` historical branch.
