@@ -3,9 +3,10 @@
   "status": "PASS",
   "uploaded_bundle": {
     "filename": "STEP9_V4_1_RETURN_EVIDENCE.zip",
-    "size_bytes": 266358,
+    "size_bytes": 245235,
     "sha256": "97053fead13d0ed360a02a194146af686a542246b1bbbe09c432c385aae4ffa3",
-    "nested_bundle_count": 8
+    "nested_bundle_count": 8,
+    "nested_archive_bytes_sum": 266358
   },
   "nested_bundles": {
     "F006": {
