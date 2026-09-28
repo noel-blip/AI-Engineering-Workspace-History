@@ -1,0 +1,43 @@
+{
+  "schema": "workspace-step10d-r1-artifact-import-1",
+  "branch": "organized-history-v1",
+  "scope": "EXACT_R1_ARTIFACT_MATERIALIZATION",
+  "package_ids": {
+    "R1": "ECHO_FACTORY_EQUIPMENT_R1_LOCAL_BRAIN_QUALIFIER_WINDOWS.zip",
+    "R1_1": "ECHO_FACTORY_EQUIPMENT_R1_1_PRODUCTION_QUALIFIER_REBUILD_WINDOWS.zip",
+    "R1_2": "ECHO_FACTORY_EQUIPMENT_R1_2_PRODUCTION_QUALIFIER_CLOSURE_WINDOWS.zip",
+    "R1_3": "ECHO_FACTORY_EQUIPMENT_R1_3_PRODUCTION_CERTIFICATION_CLOSURE_WINDOWS.zip",
+    "R1_4": "ECHO_FACTORY_EQUIPMENT_R1_4_FINAL_ROLE_CERTIFICATION_CLOSURE_WINDOWS.zip",
+    "R1_5": "ECHO_FACTORY_EQUIPMENT_R1_5_FINAL_ROLE_CONTRACT_CERTIFICATION_WINDOWS.zip"
+  },
+  "results": {
+    "R1": "20260919_201442.zip",
+    "R1_1": "LATEST_R1_1_RESULT.zip",
+    "R1_2": "LATEST_R1_2_RESULT.zip",
+    "R1_3": "LATEST_R1_3_RESULT.zip",
+    "R1_4": "LATEST_R1_4_RESULT.zip",
+    "R1_5": "LATEST_R1_5_RESULT.zip"
+  },
+  "result_markers": {
+    "R1_1": "LATEST_R1_1_RESULT.txt",
+    "R1_2": "LATEST_R1_2_RESULT.txt",
+    "R1_3": "LATEST_R1_3_RESULT.txt",
+    "R1_4": "LATEST_R1_4_RESULT.txt",
+    "R1_5": "LATEST_R1_5_RESULT.txt"
+  },
+  "baselines": [
+    "baseline_r1_2_20260920_151729.zip",
+    "baseline_r1_3_20260920_220831.zip",
+    "baseline_r1_4_20260921_204145.zip"
+  ],
+  "baseline_audit": "R1_BASELINE_AUDIT.md",
+  "rules": [
+    "Preserve package, run-result and baseline artifacts as separate provenance classes.",
+    "Verify package ZIP hashes against Step-10 discovery.",
+    "Verify R1 original result against Step-10C provenance receipt.",
+    "Verify R1.1-R1.5 result ZIP hashes against Step-10B evidence index.",
+    "Preserve extracted package trees directly unless nested .git metadata requires exact logical-tree archival.",
+    "Never infer acceptance from numbering.",
+    "Do not modify historical pre-Factory branches or tags."
+  ]
+}
