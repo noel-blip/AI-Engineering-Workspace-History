@@ -1,0 +1,3 @@
+# Preserve byte-exact historical donor artifacts without EOL normalization.
+08_FACTORY/00_DONOR_RESEARCH/00_PREHARVEST/** -text
+08_FACTORY/00_DONOR_RESEARCH/01_PACKAGE_CHAIN/** -text
