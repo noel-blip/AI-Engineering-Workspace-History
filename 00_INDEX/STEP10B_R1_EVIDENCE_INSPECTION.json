@@ -1,0 +1,46 @@
+{
+  "schema": "workspace-step10b-r1-evidence-inspection-1",
+  "branch": "organized-history-v1",
+  "scope": "SANITIZED_RESULT_INSPECTION_ONLY_NO_IMPORT",
+  "result_pairs": [
+    [
+      "R1.1",
+      "LATEST_R1_1_RESULT.zip",
+      "LATEST_R1_1_RESULT.txt"
+    ],
+    [
+      "R1.2",
+      "LATEST_R1_2_RESULT.zip",
+      "LATEST_R1_2_RESULT.txt"
+    ],
+    [
+      "R1.3",
+      "LATEST_R1_3_RESULT.zip",
+      "LATEST_R1_3_RESULT.txt"
+    ],
+    [
+      "R1.4",
+      "LATEST_R1_4_RESULT.zip",
+      "LATEST_R1_4_RESULT.txt"
+    ],
+    [
+      "R1.5",
+      "LATEST_R1_5_RESULT.zip",
+      "LATEST_R1_5_RESULT.txt"
+    ]
+  ],
+  "baselines": [
+    "baseline_r1_2_20260920_151729.zip",
+    "baseline_r1_3_20260920_220831.zip",
+    "baseline_r1_4_20260921_204145.zip"
+  ],
+  "baseline_audit": "R1_BASELINE_AUDIT.md",
+  "generic_return_probe": "RETURN_TO_CHATGPT.zip",
+  "rules": [
+    "Do not import Round-1 artifact bytes.",
+    "Do not infer acceptance from version numbering.",
+    "Sanitize absolute local paths, email addresses and user identifiers from public output.",
+    "Record ZIP integrity, entry names, entry hashes and bounded verdict evidence only.",
+    "Keep baseline archives distinct from qualification result archives."
+  ]
+}
