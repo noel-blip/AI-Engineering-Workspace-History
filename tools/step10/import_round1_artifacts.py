@@ -181,11 +181,46 @@ def identical_file(name: str,expected_sha: str|None=None) -> tuple[Path,dict]:
         "sha256":distinct[0],
     }
 
-def unique_dir(name: str) -> Path:
+def identical_dir(name: str) -> tuple[Path,dict]:
     hits=[p for p in find_all(name) if p.is_dir()]
-    if len(hits)!=1:
-        fail(name+" extracted directory expected once, found "+str(len(hits)))
-    return hits[0]
+    if not hits:
+        fail(name+" extracted directory not found")
+
+    fingerprints=[(p,fingerprint_tree(p)) for p in hits]
+    distinct=sorted({
+        (
+            fp["file_count"],
+            fp["byte_count"],
+            fp["directory_count"],
+            fp["tree_sha256"],
+        )
+        for _p,fp in fingerprints
+    })
+
+    if len(distinct)!=1:
+        detail=[
+            {
+                "path_basename":p.name,
+                "file_count":fp["file_count"],
+                "byte_count":fp["byte_count"],
+                "directory_count":fp["directory_count"],
+                "tree_sha256":fp["tree_sha256"],
+            }
+            for p,fp in fingerprints
+        ]
+        fail(name+" has differing preserved extracted trees: "+json.dumps(detail,separators=(",",":")))
+
+    chosen=sorted(hits,key=lambda p:str(p).lower())[0]
+    fp=fingerprints[0][1]
+    return chosen,{
+        "preserved_copy_count":len(hits),
+        "all_copies_logically_identical":True,
+        "file_count":fp["file_count"],
+        "byte_count":fp["byte_count"],
+        "directory_count":fp["directory_count"],
+        "tree_sha256":fp["tree_sha256"],
+        "selection_rule":"lexicographically_first_identical_tree",
+    }
 
 def copy_file(src: Path,dst: Path) -> None:
     dst.parent.mkdir(parents=True,exist_ok=True)
@@ -247,7 +282,7 @@ def main() -> int:
         state_root=DEST/STATE_DIRS[state_id]
         package_expected=discovery["expected_packages"][package_name]["copies"][0]
         package_src,package_dups=identical_file(package_name,package_expected["sha256"])
-        extracted_src=unique_dir(Path(package_name).stem)
+        extracted_src,extracted_dups=identical_dir(Path(package_name).stem)
 
         scan_file(package_src)
         scan_tree(extracted_src)
@@ -267,6 +302,7 @@ def main() -> int:
                 "nested_git_paths":nested,
                 "source_tree":source_tree,
                 "archive":archive_info,
+                "duplicate_provenance":extracted_dups,
             }
         else:
             extracted_dst=state_root/"EXTRACTED_PACKAGE"
@@ -278,6 +314,7 @@ def main() -> int:
                 "representation":"DIRECT_BROWSABLE_TREE",
                 "source_tree":source_tree,
                 "destination_tree":copied_tree,
+                "duplicate_provenance":extracted_dups,
             }
 
         result_name=result_map[state_id]
