@@ -1,8 +1,8 @@
 {
   "schema": "workspace-step10-round1-classification-1",
-  "status": "R1_1_THROUGH_R1_5_RESOLVED_ORIGINAL_R1_PENDING",
+  "status": "OUTCOMES_AND_PROVENANCE_RESOLVED_IMPORT_PENDING",
   "packages": {
-    "R1": "INITIAL_QUALIFIER_PACKAGE_RESULT_ARTIFACT_PENDING",
+    "R1": "INITIAL_PROVISIONAL_QUALIFIER_NOT_FINAL_CERTIFICATION",
     "R1.1": "FAILED_PRODUCTION_QUALIFICATION_INFRA_UNRESOLVED",
     "R1.2": "FAILED_PRODUCTION_QUALIFICATION_INFRA_AND_ROLE_GAPS",
     "R1.3": "FAILED_PRODUCTION_SIGNOFF_ROLE_COVERAGE_GAP",
@@ -39,8 +39,15 @@
     "reopen_exception": "only a material qualifier defect invalidating R1.5 role-contract evidence"
   },
   "remaining": [
-    "Verify seven R1_BASELINE_AUDIT.md copies are byte-identical.",
-    "Locate and inspect original R1 output archive 20260919_201442.zip.",
-    "Import exact artifacts and close Step 10."
-  ]
+    "Run the transactional Step-10 final completion runner.",
+    "Verify import and closure commits."
+  ],
+  "original_r1_result": {
+    "filename": "20260919_201442.zip",
+    "size_bytes": 294023,
+    "sha256": "892b781d9864967b064307607ff8326eb52530c34df62a4dbe618da72c47700a",
+    "zip_integrity": "PASS",
+    "entry_count": 251,
+    "interpretation": "Provisional model-role qualification evidence; final Factory certification explicitly required later evidence review."
+  }
 }
