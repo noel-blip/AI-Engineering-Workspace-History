@@ -1,0 +1,648 @@
+{
+  "schema": "workspace-step9-factory-donor-discovery-receipt-1",
+  "status": "PASS",
+  "branch": "organized-history-v1",
+  "scope": "DISCOVERY_ONLY_NO_IMPORT",
+  "round1_excluded": true,
+  "package_total": 13,
+  "package_ids_with_zip_found": 13,
+  "preharvest_total": 3,
+  "preharvest_ids_found": 3,
+  "packages": {
+    "F001": {
+      "filename": "ECHO_FACTORY_DONOR_HARVEST_V1_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_DONOR_HARVEST_V1_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 14020,
+          "sha256": "e7344cc07a28b97c359339248f05f9c92e8b11cc92d3e3aff642be42fbffbaec"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_DONOR_HARVEST_V1_WINDOWS",
+          "file_count": 3,
+          "byte_count": 46429,
+          "directory_count": 0,
+          "tree_sha256": "826742608d6e4af841b93bfee99d19e51e2bfa8f2fe73c9a2967dfc5556c4d6c",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "donor_harvest_v1"
+    },
+    "F002": {
+      "filename": "ECHO_FACTORY_HYBRID_RUNTIME_V2_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_HYBRID_RUNTIME_V2_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 108252,
+          "sha256": "445bef4c92f3cf3d70ded02a3a95c8d5ea0dfb76bbb4a1c35483b2273141fcd8"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_HYBRID_RUNTIME_V2_WINDOWS",
+          "file_count": 73,
+          "byte_count": 328132,
+          "directory_count": 27,
+          "tree_sha256": "edc2af1bc94a4c6f14ed3711c38dffbf6bd2f8887f8ec69a70d2e5356517263f",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "hybrid_runtime_v2"
+    },
+    "F003": {
+      "filename": "ECHO_FACTORY_HYBRID_RUNTIME_V2_1_VERIFIER_RESUME_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_HYBRID_RUNTIME_V2_1_VERIFIER_RESUME_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 8610,
+          "sha256": "5b2bcf2e7fbbd1d6a50a1c179b2c9146ffbc78bcb94bdd26125bb02c182c498a"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_HYBRID_RUNTIME_V2_1_VERIFIER_RESUME_WINDOWS",
+          "file_count": 4,
+          "byte_count": 26136,
+          "directory_count": 0,
+          "tree_sha256": "1ee990503886ffef35ea6da817b201cc670c30f150015403c6a7151b242c452c",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "v2_1_verifier_resume"
+    },
+    "F004": {
+      "filename": "ECHO_FACTORY_HYBRID_RUNTIME_V3_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_HYBRID_RUNTIME_V3_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 19529,
+          "sha256": "10aa7f1dcbf98f15b217b074909696ea4ca03ff6ccd8803a90401a8ad67778c6"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_HYBRID_RUNTIME_V3_WINDOWS",
+          "file_count": 15,
+          "byte_count": 56949,
+          "directory_count": 8,
+          "tree_sha256": "4345ddf4bac7536bcd311ca4d55b3ada0bcf72eba75b2681e83e5f122d809ff7",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "isolated_delegation_v3"
+    },
+    "F005": {
+      "filename": "ECHO_FACTORY_V4_AGENT_RUNTIME_HARVEST_BAKEOFF_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_V4_AGENT_RUNTIME_HARVEST_BAKEOFF_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 51630,
+          "sha256": "f4655f56f61e6a01c79e7c6397fad71cb78af6bc3ab5995521e5e5d5e46345bf"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_V4_AGENT_RUNTIME_HARVEST_BAKEOFF_WINDOWS",
+          "file_count": 7,
+          "byte_count": 126184,
+          "directory_count": 1,
+          "tree_sha256": "fb154e5b9c98e5c33d0be25dfa08229464a3c247c257ae0bb4d26c28de85233d",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "agent_runtime_bakeoff_v4"
+    },
+    "F006": {
+      "filename": "ECHO_FACTORY_V4_1_TARGETED_CLOSURE_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_V4_1_TARGETED_CLOSURE_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 16621,
+          "sha256": "d12a6ffb8859e4844d039087fb9b2b904eedc3a4647cabc027cc3e4833b989d8"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_V4_1_TARGETED_CLOSURE_WINDOWS",
+          "file_count": 6,
+          "byte_count": 47153,
+          "directory_count": 0,
+          "tree_sha256": "2fd2ec1af41c61a2a0bdc2e297496758f3c6bbf9820664386b147f4adaef1425",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "v4_1_targeted_closure"
+    },
+    "F007": {
+      "filename": "ECHO_FACTORY_V4_1_1_TWO_BUG_CLOSURE_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_V4_1_1_TWO_BUG_CLOSURE_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 26232,
+          "sha256": "96bebedc4296cd1f38333077f3c86d33800dc0958753448550e87270f42a6d97"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_V4_1_1_TWO_BUG_CLOSURE_WINDOWS",
+          "file_count": 11,
+          "byte_count": 82843,
+          "directory_count": 1,
+          "tree_sha256": "3fd71e2f371d93148a7a475f4df9e66dffa36540162c46470efc7d630babac7f",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "v4_1_1_two_bug_closure"
+    },
+    "F008": {
+      "filename": "ECHO_FACTORY_V4_1_2_WORKSPACE_ROOT_RESUME_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_V4_1_2_WORKSPACE_ROOT_RESUME_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 30298,
+          "sha256": "7cc2d98fc7da6a18f9bacbbba8e03bf074f464fe6c48fd2f32de2474f3d8d425"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_V4_1_2_WORKSPACE_ROOT_RESUME_WINDOWS",
+          "file_count": 12,
+          "byte_count": 97900,
+          "directory_count": 1,
+          "tree_sha256": "306f676839cfe0777fff5d80c165956ac224834a5442e0faf83d04e1b68c1c12",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "v4_1_2_workspace_root_resume"
+    },
+    "F009": {
+      "filename": "ECHO_FACTORY_V4_1_3_WORKSPACE_DEPENDENCY_CLOSURE_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_V4_1_3_WORKSPACE_DEPENDENCY_CLOSURE_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 36196,
+          "sha256": "157d0a14a525454a4a4020bfb5ee379f1dba1e094a021135778357818a35a691"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_V4_1_3_WORKSPACE_DEPENDENCY_CLOSURE_WINDOWS",
+          "file_count": 13,
+          "byte_count": 124011,
+          "directory_count": 1,
+          "tree_sha256": "3df2ff9b4815b1e78d5668233084ef720514eb471c0c9233f033c553fe71fa08",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "v4_1_3_workspace_dependency_closure"
+    },
+    "F010": {
+      "filename": "ECHO_FACTORY_V4_1_4_CRLF_EVIDENCE_PARSER_RESUME_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_V4_1_4_CRLF_EVIDENCE_PARSER_RESUME_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 38298,
+          "sha256": "15bf57b75acd64bb4965f703f5630fc9ff1cf2857ee042836a2042fb0a4de118"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_V4_1_4_CRLF_EVIDENCE_PARSER_RESUME_WINDOWS",
+          "file_count": 15,
+          "byte_count": 127999,
+          "directory_count": 1,
+          "tree_sha256": "fc224d3fc605985abb9d68b292cae2092c676eea0b360055b5ed11782479164a",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "v4_1_4_crlf_evidence_parser_resume"
+    },
+    "F011": {
+      "filename": "ECHO_FACTORY_V4_1_5_HERMES_WINDOWS_CLINE_SPAWN_CLOSURE_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_V4_1_5_HERMES_WINDOWS_CLINE_SPAWN_CLOSURE_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 44227,
+          "sha256": "83dda892bdb74f45a4d3ab1c2dcb15dd90787a724ca10e1c14674b06089e4c1d"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_V4_1_5_HERMES_WINDOWS_CLINE_SPAWN_CLOSURE_WINDOWS",
+          "file_count": 16,
+          "byte_count": 153562,
+          "directory_count": 1,
+          "tree_sha256": "b74b922a1144e2438d2ce945007bd2d94a57ce4bf5c25220b0c2ce5d2f134671",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "v4_1_5_runtime_proven_closure"
+    },
+    "F012": {
+      "filename": "ECHO_FACTORY_V4_1_6_HERMES_ADAPTER_SYNTAX_CLOSURE_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_V4_1_6_HERMES_ADAPTER_SYNTAX_CLOSURE_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 47942,
+          "sha256": "9ccf4e998073db4ed252da8dd9f5f5d2f815b880d1856257e0a1a406ffd5af4e"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_V4_1_6_HERMES_ADAPTER_SYNTAX_CLOSURE_WINDOWS",
+          "file_count": 19,
+          "byte_count": 165631,
+          "directory_count": 1,
+          "tree_sha256": "eed6b9758d32b3f603ca49d9fd9d25860027ac941c6be546d61cdf785ba365d4",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "v4_1_6_hermes_adapter_syntax_closure"
+    },
+    "F013": {
+      "filename": "ECHO_FACTORY_V4_1_7_HERMES_OFFLINE_TOKENIZER_CACHE_CLOSURE_WINDOWS.zip",
+      "found_zip_count": 1,
+      "zip_copies": [
+        {
+          "basename": "ECHO_FACTORY_V4_1_7_HERMES_OFFLINE_TOKENIZER_CACHE_CLOSURE_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 55407,
+          "sha256": "ab74b3129d8a377915bba205624ceda36070133462011405a14c61e01b6f6f4a"
+        }
+      ],
+      "found_extracted_count": 1,
+      "extracted_copies": [
+        {
+          "status": "PASS",
+          "name": "ECHO_FACTORY_V4_1_7_HERMES_OFFLINE_TOKENIZER_CACHE_CLOSURE_WINDOWS",
+          "file_count": 22,
+          "byte_count": 193872,
+          "directory_count": 1,
+          "tree_sha256": "4d55b017ea709656dc4561b6b02d6b175369eff7476a4a2a29694fc81157a08b",
+          "source_root": "DOWNLOADS"
+        }
+      ],
+      "historical_role": "v4_1_7_hermes_offline_tokenizer_cache_closure"
+    }
+  },
+  "preharvest": {
+    "TOOL_SMOKE_01": {
+      "found_count": 1,
+      "copies": [
+        {
+          "status": "PASS",
+          "name": "TOOL_SMOKE_01",
+          "file_count": 2,
+          "byte_count": 482,
+          "directory_count": 0,
+          "tree_sha256": "e9e468a88bc5340bc7ace0e2c7e0c25b45a3f766d6a6d4b477a5ba271d5d2203",
+          "source_root": "DOCUMENTS"
+        }
+      ]
+    },
+    "SUPERPOWERS_GATE_01": {
+      "found_count": 1,
+      "copies": [
+        {
+          "status": "PASS",
+          "name": "SUPERPOWERS_GATE_01",
+          "file_count": 9,
+          "byte_count": 2037364,
+          "directory_count": 0,
+          "tree_sha256": "9353af4c1ca861457560490b4af1604dbac2dfaa57dc1ed7cfc358c5b8e683df",
+          "source_root": "DOCUMENTS"
+        }
+      ]
+    },
+    "REAL_BENCH_01": {
+      "found_count": 1,
+      "copies": [
+        {
+          "status": "PASS",
+          "name": "REAL_BENCH_01",
+          "file_count": 353,
+          "byte_count": 2556510,
+          "directory_count": 193,
+          "tree_sha256": "0d1b9f08271e8176593cbcfdb267664a5fca44e21a0328e2209e75a0ece7eaa7",
+          "source_root": "DOCUMENTS"
+        }
+      ]
+    }
+  },
+  "related_candidate_basenames": [
+    {
+      "basename": "ECHO_FACTORY_DONOR_HARVEST_V1_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_DONOR_HARVEST_V1_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "ECHO_FACTORY_HYBRID_RUNTIME_V2_1_VERIFIER_RESUME_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_HYBRID_RUNTIME_V2_1_VERIFIER_RESUME_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "ECHO_FACTORY_HYBRID_RUNTIME_V2_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_HYBRID_RUNTIME_V2_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "ECHO_FACTORY_HYBRID_RUNTIME_V3_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_HYBRID_RUNTIME_V3_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_1_TWO_BUG_CLOSURE_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_1_TWO_BUG_CLOSURE_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_2_WORKSPACE_ROOT_RESUME_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_2_WORKSPACE_ROOT_RESUME_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_3_WORKSPACE_DEPENDENCY_CLOSURE_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_3_WORKSPACE_DEPENDENCY_CLOSURE_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_4_CRLF_EVIDENCE_PARSER_RESUME_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_4_CRLF_EVIDENCE_PARSER_RESUME_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_5_HERMES_WINDOWS_CLINE_SPAWN_CLOSURE_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_5_HERMES_WINDOWS_CLINE_SPAWN_CLOSURE_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_6_HERMES_ADAPTER_SYNTAX_CLOSURE_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_6_HERMES_ADAPTER_SYNTAX_CLOSURE_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_7_HERMES_OFFLINE_TOKENIZER_CACHE_CLOSURE_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_7_HERMES_OFFLINE_TOKENIZER_CACHE_CLOSURE_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_TARGETED_CLOSURE_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_1_TARGETED_CLOSURE_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_AGENT_RUNTIME_HARVEST_BAKEOFF_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_V4_AGENT_RUNTIME_HARVEST_BAKEOFF_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "factory_donor_harvest_v1.py",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    },
+    {
+      "basename": "FACTORY_DONOR_HARVEST_V1_20260918_214252_88226225",
+      "source_root": "DOCUMENTS",
+      "kind": "directory"
+    },
+    {
+      "basename": "PI_FACTORY_TEST",
+      "source_root": "DOCUMENTS",
+      "kind": "directory"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_DONOR_HARVEST.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_HYBRID_V2.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_HYBRID_V2_1.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_HYBRID_V3.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1.zip.sha256",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_1.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_1.zip.sha256",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_2.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_2.zip.sha256",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_3.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_3.zip.sha256",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_4.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_4.zip.sha256",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_5.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_5.zip.sha256",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_6.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_6.zip.sha256",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_7.zip",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_7.zip.sha256",
+      "source_root": "DOCUMENTS",
+      "kind": "file"
+    },
+    {
+      "basename": "RUN_FACTORY_DONOR_HARVEST_V1.cmd",
+      "source_root": "DOWNLOADS",
+      "kind": "file"
+    }
+  ],
+  "absolute_paths_written_to_public_repo": false,
+  "artifact_bytes_imported": false,
+  "historical_branches_modified": false,
+  "accepted_tags_modified": false
+}
