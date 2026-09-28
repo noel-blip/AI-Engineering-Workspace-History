@@ -1,0 +1,62 @@
+{
+  "round": "R1.4",
+  "memory_stabilization": {
+    "max_load_percent": 75,
+    "min_available_gib": 3.5,
+    "stable_samples": 3,
+    "sample_interval_s": 2,
+    "timeout_s": 120
+  },
+  "context_role_minimum": {
+    "INVESTIGATOR": "medium",
+    "GENERAL_FALLBACK": "medium"
+  },
+  "coexistence": {
+    "baseline_samples": 3,
+    "concurrent_samples": 3,
+    "min_median_workload_ratio": 0.5,
+    "max_median_model_latency_ratio": 4.0,
+    "max_memory_load_percent": 95,
+    "max_ratio_cv": 0.35,
+    "window_seconds": 12,
+    "min_model_active_fraction": 0.85,
+    "baseline_model_samples": 3
+  },
+  "role_quality_minimum": 85,
+  "repeatability": {
+    "fresh_repeats": 2,
+    "max_latency_ratio": 3.0,
+    "max_recoveries_per_sample": 1,
+    "max_memory_load_percent": 95
+  },
+  "production_speed": {
+    "tiny_terminal_performance_s": 90,
+    "tool_terminal_performance_s": 300
+  },
+  "required_roles": [
+    "INVESTIGATOR",
+    "IMPLEMENTER",
+    "REVIEWER",
+    "CHEAP_SCOUT",
+    "VISUAL_RUNTIME"
+  ],
+  "mechanism_gates": [
+    "bounded_tool_interface",
+    "model_native_protocol_normalization",
+    "progressive_context",
+    "durable_fresh_handoff",
+    "independent_verification",
+    "claim_receipt_consistency",
+    "adaptive_reasoning_preserved",
+    "fresh_session_subagent_contract",
+    "active_runtime_supervision"
+  ],
+  "advisory_routing_capabilities": [
+    "GENERAL_FALLBACK"
+  ],
+  "stop_rule": {
+    "no_more_round1_qualifier_revision_after_fair_role_closure": true,
+    "exception": "only a material qualifier defect that invalidates final evidence",
+    "fair_model_or_hardware_failure_action": "accept terminal limitation / change equipment roster; do not rewrite benchmark to force a pass"
+  }
+}

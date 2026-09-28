@@ -1,0 +1,12 @@
+{
+  "created_utc": "2026-09-21T16:03:19.524999+00:00",
+  "package": "ECHO_FACTORY_EQUIPMENT_R1_5_FINAL_ROLE_CONTRACT_CERTIFICATION_WINDOWS",
+  "version": "3.1.0-r1.5-final-role-contract-certification",
+  "python_compile": "PASS",
+  "package_self_check_before_manifest": "PASS",
+  "offline_unit_tests": "PASS",
+  "offline_unit_test_count": 73,
+  "baseline_archive": "baseline_r1_4_20260921_204145.zip",
+  "baseline_sha256": "f1db8ceef1866006830fa96866b0800afde9b0b19d672a0bf96f9629068d16fe",
+  "note": "Offline acceptance certifies the qualifier package only. Real Round-1 production certification still requires the Windows/Ollama role-contract run."
+}

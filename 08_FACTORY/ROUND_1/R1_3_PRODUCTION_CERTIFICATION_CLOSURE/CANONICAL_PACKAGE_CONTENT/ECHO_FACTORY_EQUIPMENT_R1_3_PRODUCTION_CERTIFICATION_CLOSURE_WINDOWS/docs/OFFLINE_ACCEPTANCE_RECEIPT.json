@@ -1,0 +1,21 @@
+{
+  "package": "ECHO_FACTORY_EQUIPMENT_R1_3_PRODUCTION_CERTIFICATION_CLOSURE_WINDOWS",
+  "version": "3.0.0-r1.3-production-certification-closure",
+  "created_utc": "2026-09-20T16:31:48.616495+00:00",
+  "source_acceptance": {
+    "python_compile": "PASS",
+    "package_self_check": "PASS",
+    "unit_tests": "PASS",
+    "unit_test_count": 50,
+    "embedded_r1_2_hash_crc_manifest_tested": true
+  },
+  "packaged_extract_acceptance": {
+    "zip_crc": "PASS",
+    "python_compile": "PASS",
+    "package_self_check": "PASS",
+    "unit_tests": "PASS",
+    "unit_test_count": 50,
+    "cmd_crlf": "PASS"
+  },
+  "note": "This receipt qualifies the R1.3 harness offline. The actual local brains are certified only by the real Windows/Ollama run and evidence review."
+}

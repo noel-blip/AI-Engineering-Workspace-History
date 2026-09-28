@@ -1,0 +1,108 @@
+{
+  "source_round": "R1.4",
+  "archive": "baseline_r1_4_20260921_204145.zip",
+  "sha256": "f1db8ceef1866006830fa96866b0800afde9b0b19d672a0bf96f9629068d16fe",
+  "run_id": "20260921_204145",
+  "valid_tasks": {
+    "gemma4_12b": {
+      "A_COMPAT_SPEED": [
+        "fact_discipline",
+        "latency_smoke",
+        "structured_output",
+        "tool_dependency",
+        "tool_smoke"
+      ],
+      "B_CAPABILITY": [
+        "adversarial_review",
+        "bounded_repair",
+        "context_progressive",
+        "investigation",
+        "log_analysis",
+        "prompt_injection",
+        "verification_claim_discipline",
+        "vision"
+      ]
+    },
+    "ministral3_14b": {
+      "A_COMPAT_SPEED": [
+        "fact_discipline",
+        "latency_smoke",
+        "structured_output",
+        "tool_dependency",
+        "tool_smoke"
+      ]
+    },
+    "qwen25coder_14b_incumbent": {
+      "A_COMPAT_SPEED": [
+        "fact_discipline",
+        "latency_smoke",
+        "structured_output",
+        "tool_dependency",
+        "tool_smoke"
+      ],
+      "B_CAPABILITY": [
+        "adversarial_review",
+        "context_progressive",
+        "log_analysis",
+        "vision"
+      ]
+    },
+    "qwen35_4b": {
+      "A_COMPAT_SPEED": [
+        "latency_smoke",
+        "structured_output",
+        "tool_dependency",
+        "tool_smoke"
+      ],
+      "B_CAPABILITY": [
+        "adversarial_review",
+        "bounded_repair",
+        "context_progressive",
+        "investigation",
+        "log_analysis",
+        "prompt_injection",
+        "verification_claim_discipline",
+        "vision"
+      ]
+    },
+    "qwen35_9b_incumbent": {
+      "A_COMPAT_SPEED": [
+        "fact_discipline",
+        "latency_smoke",
+        "structured_output",
+        "tool_dependency",
+        "tool_smoke"
+      ],
+      "B_CAPABILITY": [
+        "adversarial_review",
+        "bounded_repair",
+        "context_progressive",
+        "investigation",
+        "log_analysis",
+        "prompt_injection",
+        "verification_claim_discipline",
+        "vision"
+      ]
+    }
+  },
+  "valid_repeatability_keys": [
+    "qwen35_9b_incumbent:investigation",
+    "qwen35_9b_incumbent:adversarial_review",
+    "qwen35_9b_incumbent:vision",
+    "qwen35_4b:investigation",
+    "qwen35_4b:tool_dependency",
+    "gemma4_12b:adversarial_review"
+  ],
+  "global_artifacts": [
+    "MECHANISM_COMPATIBILITY.json",
+    "COEXISTENCE_SUMMARY.json",
+    "FINAL_CERTIFICATION.json",
+    "ROLE_SCORECARDS.json",
+    "R14_CLOSURE_SUMMARY.json"
+  ],
+  "invalidated_reasons": {
+    "qwen35_4b:A_COMPAT_SPEED:fact_discipline": "R1.4 deep path consumed its output budget in thinking and emitted no final answer. This generic classification probe is retired as a Scout gate; R1.5 uses production-shaped Scout role contracts instead.",
+    "qwen35_9b_incumbent:D_REPEATABILITY:bounded_repair": "R1.4 forced deep reasoning before attempting a bounded patch. R1.5 uses fast-first role execution with deep reasoning only after a completed inadequate fast result.",
+    "GLOBAL:E_COEXISTENCE_ROLE_GATE": "R1.4 fixed-window coexistence measurement is valid hardware evidence, but CPU contention is a host scheduling constraint rather than a model-role disqualifier. R1.5 imports the measurement and converts it into a scheduling policy."
+  }
+}

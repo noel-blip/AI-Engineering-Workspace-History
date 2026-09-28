@@ -1,0 +1,36 @@
+{
+  "package": "ECHO_FACTORY_EQUIPMENT_R1_2_PRODUCTION_QUALIFIER_CLOSURE_WINDOWS",
+  "version": "2.1.0-r1.2-closure",
+  "generated_utc": "2026-09-20T09:38:33.529261+00:00",
+  "offline_only": true,
+  "real_windows_ollama_qualification_performed": false,
+  "unit_test_count": 38,
+  "checks": {
+    "package_self_check_pass": true,
+    "unit_tests_pass": true,
+    "python_compile_pass": true,
+    "local_ollama_endpoint_only_for_qualifier": true,
+    "no_protected_echo_or_workspace_paths": true,
+    "verified_final_unload_present": true,
+    "adaptive_deep_capability_present": true,
+    "fast_profiles_explicit_nonthinking": true,
+    "strict_local_candidate_roster": true,
+    "no_operational_r1_1_result_filter": true,
+    "repeatability_residency_control_present": true,
+    "coexistence_checkpoint_present": true,
+    "resume_provenance_guard_present": true,
+    "windows_cmd_crlf": true
+  },
+  "cmd_crlf": {
+    "RUN_R1_2.cmd": true,
+    "SELF_TEST.cmd": true,
+    "RESUME_R1_2.cmd": true
+  },
+  "observed_source_urls": [
+    "http://127.0.0.1:11434",
+    "http://127.0.0.1:",
+    "http://localhost:",
+    "http://[::1]:"
+  ],
+  "all_checks_pass": true
+}

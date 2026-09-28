@@ -1,0 +1,43 @@
+$ /opt/pyvenv/bin/python tools/package_self_check.py
+PACKAGE_SELF_CHECK: PASS
+
+[exit_code=0]
+
+$ /opt/pyvenv/bin/python -m unittest discover -s tests -v
+22:34:24  HEART    mock:1b        continuous  SLOW  elapsed=00:00  idle=0s  content=0ch think=4ch  RAM 972.0 MiB/5.8 GiB 16.3%
+22:34:24  HEART    mock:1b        continuous  SLOW  elapsed=00:00  idle=0s  content=0ch think=7ch  RAM 972.0 MiB/5.8 GiB 16.3%
+22:34:24  HEART    mock:1b        continuous  SLOW  elapsed=00:00  idle=0s  content=0ch think=10ch  RAM 971.2 MiB/5.8 GiB 16.3%
+22:34:24  HEART    mock:1b        continuous  SLOW  elapsed=00:00  idle=0s  content=0ch think=13ch  RAM 971.2 MiB/5.8 GiB 16.3%
+22:34:24  RECOVER  mock:1b        continuous  reason=HARD_TIMEOUT  action=final safety breaker reached
+22:34:26  HEART    mock:1b        test  SLOW  elapsed=00:00  idle=0s  content=0ch think=0ch  RAM 959.9 MiB/5.8 GiB 16.1%
+22:34:26  HEART    mock:1b        test  SLOW  elapsed=00:00  idle=0s  content=0ch think=0ch  RAM 959.9 MiB/5.8 GiB 16.1%
+22:34:26  HEART    mock:1b        test  SLOW  elapsed=00:00  idle=0s  content=0ch think=0ch  RAM 959.9 MiB/5.8 GiB 16.1%
+22:34:26  RECOVER  mock:1b        test  reason=STALL  action=cancel stalled stream and recover
+22:34:26  RECOVER  mock:1b        test  reason=STALL  action=retry with profile ctx=1024 think=False num_predict=32
+test_hard_breaker_applies_even_with_constant_thinking_chunks (test_continuous_stream_timeout.ContinuousStreamTimeoutTests.test_hard_breaker_applies_even_with_constant_thinking_chunks) ... ok
+test_agent_performance_budget_is_not_model_quality_zero (test_evaluator.EvaluatorTests.test_agent_performance_budget_is_not_model_quality_zero) ... ok
+test_fact_rubric_is_unambiguous (test_evaluator.EvaluatorTests.test_fact_rubric_is_unambiguous) ... ok
+test_infra_failure_is_not_model_zero (test_evaluator.EvaluatorTests.test_infra_failure_is_not_model_zero) ... ok
+test_vision_partial_scoring_keeps_information (test_evaluator.EvaluatorTests.test_vision_partial_scoring_keeps_information) ... ok
+test_complete_run_without_zip_is_resumable_for_packaging_only (test_packaging_resume.PackagingResumeTests.test_complete_run_without_zip_is_resumable_for_packaging_only) ... ok
+test_incomplete_run_is_resumable_even_if_no_zip (test_packaging_resume.PackagingResumeTests.test_incomplete_run_is_resumable_even_if_no_zip) ... ok
+test_fast_profiles_have_bounded_outputs (test_profiles.ProfileTests.test_fast_profiles_have_bounded_outputs) ... ok
+test_simple_profiles_explicitly_disable_thinking (test_profiles.ProfileTests.test_simple_profiles_explicitly_disable_thinking) ... ok
+test_mistral_args (test_protocol.ProtocolTests.test_mistral_args) ... ok
+test_native (test_protocol.ProtocolTests.test_native) ... ok
+test_qwen_bare_json (test_protocol.ProtocolTests.test_qwen_bare_json) ... ok
+test_qwen_xml (test_protocol.ProtocolTests.test_qwen_xml) ... ok
+test_unknown_tool_is_rejected (test_protocol.ProtocolTests.test_unknown_tool_is_rejected) ... ok
+test_nonvision_model_cannot_be_visual_finalist (test_report.ReportTests.test_nonvision_model_cannot_be_visual_finalist) ... ok
+test_canonical_repair_and_clean_diff (test_sandbox.SandboxTests.test_canonical_repair_and_clean_diff) ... ok
+test_path_and_write_confinement (test_sandbox.SandboxTests.test_path_and_write_confinement) ... ok
+test_checkpoint_roundtrip (test_state.StateTests.test_checkpoint_roundtrip) ... ok
+test_soft_supervisor_recovers_before_hard_timeout (test_stream_recovery.StreamRecoveryTests.test_soft_supervisor_recovers_before_hard_timeout) ... ok
+test_engineering_workload_runs (test_workload.WorkloadTests.test_engineering_workload_runs) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 3.643s
+
+OK
+
+[exit_code=0]

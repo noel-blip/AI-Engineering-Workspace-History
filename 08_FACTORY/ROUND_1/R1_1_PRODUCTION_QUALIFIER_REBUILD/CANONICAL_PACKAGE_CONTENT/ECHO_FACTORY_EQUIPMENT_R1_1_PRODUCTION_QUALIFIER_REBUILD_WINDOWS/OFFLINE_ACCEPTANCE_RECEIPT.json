@@ -1,0 +1,16 @@
+{
+  "package": "ECHO_FACTORY_EQUIPMENT_R1_1_PRODUCTION_QUALIFIER_REBUILD_WINDOWS",
+  "version": "2.0.0-rebuild",
+  "captured_utc": "2026-09-19T22:34:28.389564+00:00",
+  "result": "PASS",
+  "package_self_check": "PASS",
+  "unittest_count": 20,
+  "unittest_result": "PASS",
+  "test_output_sha256": "4bbaba1cd44f0f89b2730546b9e753545f88c44464c63a50e55711250fcf2f9b",
+  "build_host": {
+    "system": "Linux",
+    "release": "6.18.44",
+    "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]"
+  },
+  "scope": "offline acceptance only; real Windows/Ollama/model campaign remains to be executed on the user machine"
+}

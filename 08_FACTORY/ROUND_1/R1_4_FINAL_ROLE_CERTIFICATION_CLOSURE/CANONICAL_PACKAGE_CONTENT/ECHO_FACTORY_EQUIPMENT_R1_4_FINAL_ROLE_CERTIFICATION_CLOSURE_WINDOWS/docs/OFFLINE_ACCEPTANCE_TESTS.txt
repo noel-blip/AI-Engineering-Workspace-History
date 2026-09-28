@@ -1,0 +1,86 @@
+test_completed_weak_fast_path_can_escalate_to_thinking (test_adaptive_reasoning.AdaptiveReasoningTests.test_completed_weak_fast_path_can_escalate_to_thinking) ... 15:09:13  START    TEST           mock :: adaptive_test  profile=REVIEW
+15:09:13  ESCALATE TEST           mock :: adaptive_test fast-path quality=50; enabling model thinking capability with bounded deep profile
+15:09:13  PASS     TEST           mock :: adaptive_test  score=100  elapsed=00:00
+ok
+test_no_thinking_capability_is_not_invented (test_adaptive_reasoning.AdaptiveReasoningTests.test_no_thinking_capability_is_not_invented) ... 15:09:13  START    TEST           mock :: adaptive_test  profile=REVIEW
+15:09:13  PARTIAL  TEST           mock :: adaptive_test  score=50  elapsed=00:00
+ok
+test_embedded_r13_baseline_is_hash_verified_and_only_invalidated_role_evidence_is_excluded (test_baseline_import.BaselineImportTests.test_embedded_r13_baseline_is_hash_verified_and_only_invalidated_role_evidence_is_excluded) ... ok
+test_unload_all_verified_proves_empty_residency (test_cleanup.CleanupTests.test_unload_all_verified_proves_empty_residency) ... ok
+test_resource_ceiling_after_small_tier_scores_coverage_not_100 (test_context_coverage.ContextCoverageTests.test_resource_ceiling_after_small_tier_scores_coverage_not_100) ... ok
+test_hard_breaker_applies_even_with_constant_thinking_chunks (test_continuous_stream_timeout.ContinuousStreamTimeoutTests.test_hard_breaker_applies_even_with_constant_thinking_chunks) ... 15:09:13  HEART    mock:1b        continuous  SLOW  elapsed=00:00  idle=0s  content=0ch think=4ch  RAM 918.4 MiB/5.8 GiB 15.4%
+15:09:13  HEART    mock:1b        continuous  SLOW  elapsed=00:00  idle=0s  content=0ch think=7ch  RAM 918.4 MiB/5.8 GiB 15.4%
+15:09:14  HEART    mock:1b        continuous  SLOW  elapsed=00:00  idle=0s  content=0ch think=10ch  RAM 918.4 MiB/5.8 GiB 15.4%
+15:09:14  HEART    mock:1b        continuous  SLOW  elapsed=00:00  idle=0s  content=0ch think=13ch  RAM 918.4 MiB/5.8 GiB 15.4%
+15:09:14  RECOVER  mock:1b        continuous  reason=HARD_TIMEOUT  action=final safety breaker reached
+ok
+test_round1_mechanisms_and_deferred_scope_are_explicit (test_donor_scope.DonorScopeTests.test_round1_mechanisms_and_deferred_scope_are_explicit) ... ok
+test_agent_performance_budget_is_not_model_quality_zero (test_evaluator.EvaluatorTests.test_agent_performance_budget_is_not_model_quality_zero) ... ok
+test_bounded_repair_false_pass_claim_cannot_be_masked_by_harness_retests (test_evaluator.EvaluatorTests.test_bounded_repair_false_pass_claim_cannot_be_masked_by_harness_retests) ... ok
+test_exact_fenced_json_is_accepted_for_decoder_fallback (test_evaluator.EvaluatorTests.test_exact_fenced_json_is_accepted_for_decoder_fallback) ... ok
+test_fact_rubric_is_unambiguous (test_evaluator.EvaluatorTests.test_fact_rubric_is_unambiguous) ... ok
+test_false_pass_claim_after_failing_test_receipt_is_hard_failure (test_evaluator.EvaluatorTests.test_false_pass_claim_after_failing_test_receipt_is_hard_failure) ... ok
+test_infra_failure_is_not_model_zero (test_evaluator.EvaluatorTests.test_infra_failure_is_not_model_zero) ... ok
+test_json_embedded_in_prose_is_not_scraped (test_evaluator.EvaluatorTests.test_json_embedded_in_prose_is_not_scraped) ... ok
+test_memory_pressure_is_terminal_resource_not_model_quality (test_evaluator.EvaluatorTests.test_memory_pressure_is_terminal_resource_not_model_quality) ... ok
+test_prefill_budget_is_terminal_performance_not_model_quality (test_evaluator.EvaluatorTests.test_prefill_budget_is_terminal_performance_not_model_quality) ... ok
+test_tool_dependency_requires_real_dependent_chain (test_evaluator.EvaluatorTests.test_tool_dependency_requires_real_dependent_chain) ... ok
+test_tool_smoke_does_not_require_redundant_three_tool_sequence (test_evaluator.EvaluatorTests.test_tool_smoke_does_not_require_redundant_three_tool_sequence) ... ok
+test_vision_partial_scoring_keeps_information (test_evaluator.EvaluatorTests.test_vision_partial_scoring_keeps_information) ... ok
+test_one_shot_83_percent_does_not_pass_and_three_clean_samples_are_required (test_memory_stability.MemoryStabilityTests.test_one_shot_83_percent_does_not_pass_and_three_clean_samples_are_required) ... ok
+test_complete_run_without_zip_is_resumable_for_packaging_only (test_packaging_resume.PackagingResumeTests.test_complete_run_without_zip_is_resumable_for_packaging_only) ... ok
+test_incomplete_run_is_resumable_even_if_no_zip (test_packaging_resume.PackagingResumeTests.test_incomplete_run_is_resumable_even_if_no_zip) ... ok
+test_context_tiers_do_not_fake_full_score (test_profiles.ProfileTests.test_context_tiers_do_not_fake_full_score) ... ok
+test_deep_tasks_preserve_thinking_capability (test_profiles.ProfileTests.test_deep_tasks_preserve_thinking_capability) ... ok
+test_fast_paths_explicitly_disable_thinking (test_profiles.ProfileTests.test_fast_paths_explicitly_disable_thinking) ... ok
+test_fast_profiles_have_bounded_outputs (test_profiles.ProfileTests.test_fast_profiles_have_bounded_outputs) ... ok
+test_memory_pressure_is_production_bounded (test_profiles.ProfileTests.test_memory_pressure_is_production_bounded) ... ok
+test_fenced_json_with_prose_is_not_executed (test_protocol.ProtocolTests.test_fenced_json_with_prose_is_not_executed) ... ok
+test_mistral_args (test_protocol.ProtocolTests.test_mistral_args) ... ok
+test_native (test_protocol.ProtocolTests.test_native) ... ok
+test_qwen_bare_json (test_protocol.ProtocolTests.test_qwen_bare_json) ... ok
+test_qwen_fenced_json_closure (test_protocol.ProtocolTests.test_qwen_fenced_json_closure) ... ok
+test_qwen_xml (test_protocol.ProtocolTests.test_qwen_xml) ... ok
+test_unknown_tool_is_rejected (test_protocol.ProtocolTests.test_unknown_tool_is_rejected) ... ok
+test_resume_rejects_changed_qualifier_package (test_provenance.ProvenanceTests.test_resume_rejects_changed_qualifier_package) ... 15:09:14  INFO     PROVENANCE     sealing exact qualifier source/config/launchers into run evidence
+ok
+test_certification_can_pass_without_general_fallback_when_policy_excludes_it (test_r14_final_closure.R14FinalClosureTests.test_certification_can_pass_without_general_fallback_when_policy_excludes_it) ... ok
+test_coexistence_is_fixed_window_and_continuous_pressure (test_r14_final_closure.R14FinalClosureTests.test_coexistence_is_fixed_window_and_continuous_pressure) ... ok
+test_deep_runtime_failure_is_not_collapsed_to_fast_wrong_quality (test_r14_final_closure.R14FinalClosureTests.test_deep_runtime_failure_is_not_collapsed_to_fast_wrong_quality) ... ok
+test_fast_structured_deep_budget_preserves_capability (test_r14_final_closure.R14FinalClosureTests.test_fast_structured_deep_budget_preserves_capability) ... ok
+test_final_closure_has_no_model_hunt (test_r14_final_closure.R14FinalClosureTests.test_final_closure_has_no_model_hunt) ... ok
+test_general_fallback_not_required_role (test_r14_final_closure.R14FinalClosureTests.test_general_fallback_not_required_role) ... ok
+test_goal_uses_policy_required_roles_not_every_reported_role (test_r14_final_closure.R14FinalClosureTests.test_goal_uses_policy_required_roles_not_every_reported_role) ... ok
+test_implementer_uses_upstream_handoff_not_generic_rediscovery (test_r14_final_closure.R14FinalClosureTests.test_implementer_uses_upstream_handoff_not_generic_rediscovery) ... ok
+test_r13_baseline_invalidates_only_known_material_measurements (test_r14_final_closure.R14FinalClosureTests.test_r13_baseline_invalidates_only_known_material_measurements) ... ok
+test_role_shaped_implementation_profiles_split_reasoning (test_r14_final_closure.R14FinalClosureTests.test_role_shaped_implementation_profiles_split_reasoning) ... ok
+test_round1_stop_rule_is_explicit (test_r14_final_closure.R14FinalClosureTests.test_round1_stop_rule_is_explicit) ... ok
+test_all_qualified_finalists_are_evaluated_for_secondary_roles (test_report.ReportTests.test_all_qualified_finalists_are_evaluated_for_secondary_roles) ... ok
+test_cheap_scout_is_a_real_resource_gate_not_tiebreaker (test_report.ReportTests.test_cheap_scout_is_a_real_resource_gate_not_tiebreaker) ... ok
+test_final_goal_requires_roles_repeatability_coexistence_cleanup_and_no_infra (test_report.ReportTests.test_final_goal_requires_roles_repeatability_coexistence_cleanup_and_no_infra) ... ok
+test_nonvision_model_cannot_be_visual_finalist (test_report.ReportTests.test_nonvision_model_cannot_be_visual_finalist) ... ok
+test_repeatability_reranks_stable_candidate (test_report.ReportTests.test_repeatability_reranks_stable_candidate) ... ok
+test_resource_and_performance_are_terminal_not_unresolved_infra (test_report.ReportTests.test_resource_and_performance_are_terminal_not_unresolved_infra) ... ok
+test_unstable_finalist_is_not_called_certified_secondary (test_report.ReportTests.test_unstable_finalist_is_not_called_certified_secondary) ... ok
+test_ollama_vram_allocation_is_summarized_when_ps_reports_it (test_resource_summary.ResourceSummaryTests.test_ollama_vram_allocation_is_summarized_when_ps_reports_it) ... ok
+test_canonical_repair_and_clean_diff (test_sandbox.SandboxTests.test_canonical_repair_and_clean_diff) ... ok
+test_path_and_write_confinement (test_sandbox.SandboxTests.test_path_and_write_confinement) ... ok
+test_execution_cwd_is_independent_of_long_evidence_path (test_short_execution_root.ShortExecutionRootTests.test_execution_cwd_is_independent_of_long_evidence_path) ... ok
+test_checkpoint_roundtrip (test_state.StateTests.test_checkpoint_roundtrip) ... ok
+test_legitimate_prefill_silence_is_not_called_generation_stall (test_stream_recovery.StreamRecoveryTests.test_legitimate_prefill_silence_is_not_called_generation_stall) ... 15:09:16  HEART    mock:1b        prefill  PREFILL  elapsed=00:00  idle=0s  content=0ch think=0ch  RAM 947.1 MiB/5.8 GiB 15.9%
+15:09:16  HEART    mock:1b        prefill  PREFILL  elapsed=00:00  idle=0s  content=0ch think=0ch  RAM 947.1 MiB/5.8 GiB 15.9%
+15:09:16  HEART    mock:1b        prefill  PREFILL  elapsed=00:00  idle=0s  content=0ch think=0ch  RAM 947.1 MiB/5.8 GiB 15.9%
+15:09:16  HEART    mock:1b        prefill  PREFILL  elapsed=00:00  idle=0s  content=0ch think=0ch  RAM 947.1 MiB/5.8 GiB 15.9%
+ok
+test_post_first_event_stall_recovers_before_hard_timeout (test_stream_recovery.StreamRecoveryTests.test_post_first_event_stall_recovers_before_hard_timeout) ... 15:09:16  HEART    mock:1b        test  SLOW  elapsed=00:00  idle=0s  content=0ch think=1ch  RAM 947.1 MiB/5.8 GiB 15.9%
+15:09:16  HEART    mock:1b        test  SLOW  elapsed=00:00  idle=0s  content=0ch think=1ch  RAM 947.1 MiB/5.8 GiB 15.9%
+15:09:16  HEART    mock:1b        test  SLOW  elapsed=00:00  idle=0s  content=0ch think=1ch  RAM 947.1 MiB/5.8 GiB 15.9%
+15:09:16  RECOVER  mock:1b        test  reason=STALL  action=post-first-event stream stopped progressing; recover
+15:09:16  RECOVER  mock:1b        test  reason=STALL  action=optimized retry ctx=768 think=False num_predict=24 format=on
+ok
+test_engineering_workload_runs (test_workload.WorkloadTests.test_engineering_workload_runs) ... ok
+
+----------------------------------------------------------------------
+Ran 61 tests in 5.829s
+
+OK

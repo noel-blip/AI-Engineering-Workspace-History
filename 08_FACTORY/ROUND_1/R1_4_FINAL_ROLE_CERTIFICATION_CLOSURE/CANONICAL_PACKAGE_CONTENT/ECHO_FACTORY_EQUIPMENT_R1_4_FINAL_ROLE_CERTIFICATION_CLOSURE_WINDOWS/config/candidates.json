@@ -1,0 +1,41 @@
+{
+  "primary_candidates": [
+    {
+      "id": "qwen35_9b_incumbent",
+      "selector": "qwen3.5:9b",
+      "pull": null,
+      "incumbent": true
+    },
+    {
+      "id": "qwen25coder_14b_incumbent",
+      "selector": "qwen2.5-coder:14b",
+      "pull": null,
+      "incumbent": true
+    },
+    {
+      "id": "qwen35_4b",
+      "selector": "qwen3.5:4b",
+      "pull": "qwen3.5:4b",
+      "incumbent": false
+    },
+    {
+      "id": "gemma4_12b",
+      "selector": "gemma4:12b",
+      "pull": "gemma4:12b",
+      "incumbent": false
+    },
+    {
+      "id": "ministral3_14b",
+      "selector": "ministral-3:14b",
+      "pull": "ministral-3:14b",
+      "incumbent": false
+    }
+  ],
+  "heavy_candidate": {
+    "id": "gptoss_20b",
+    "selector": "gpt-oss:20b",
+    "pull": "gpt-oss:20b",
+    "minimum_ram_gib": 24,
+    "enabled_by_default": false
+  }
+}

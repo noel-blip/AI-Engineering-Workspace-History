@@ -1,0 +1,11 @@
+{
+  "generated_utc": "2026-09-21T15:09:38.739002+00:00",
+  "round": "R1.4",
+  "package_self_check": "PASS",
+  "python_compile": "PASS",
+  "offline_tests": "PASS",
+  "tests_run": 61,
+  "test_output_sha256": "053d23bd8a19207ec0cf51374857b3bfe55b36c0cec7ec6791fe2a468d745d81",
+  "embedded_r1_3_sha256": "2966cbb1bff6a00cf6bae4d22ab4952f8760dcbbc46136ad8318cdbb864f8557",
+  "scope": "offline qualifier acceptance only; real Windows/Ollama role certification remains to be run by the user"
+}

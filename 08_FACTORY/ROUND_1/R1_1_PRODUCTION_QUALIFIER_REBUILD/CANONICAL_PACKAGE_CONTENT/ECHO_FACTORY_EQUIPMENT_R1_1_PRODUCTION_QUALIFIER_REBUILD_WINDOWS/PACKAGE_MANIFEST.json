@@ -1,0 +1,208 @@
+{
+  "package": "ECHO_FACTORY_EQUIPMENT_R1_1_PRODUCTION_QUALIFIER_REBUILD_WINDOWS",
+  "version": "2.0.0-rebuild",
+  "created_utc": "2026-09-19T22:34:44.131445+00:00",
+  "manifest_rule": "All package files except PACKAGE_MANIFEST.json itself are size/SHA-256 sealed.",
+  "files": [
+    {
+      "path": "OFFLINE_ACCEPTANCE_RECEIPT.json",
+      "bytes": 619,
+      "sha256": "155ff3242269d5b6c7fd2f740c0f2bdf100d12c2f1af37cdbe43defea5fccb60"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2248,
+      "sha256": "34eae7550fe3e0407217bdb9a49328fa19d02f7fa87b055e73174bf49a67ed5f"
+    },
+    {
+      "path": "RESUME_R1_1.cmd",
+      "bytes": 1107,
+      "sha256": "79dd9ca6a50f8b8e085426ee52105970f265b137ff8de1dba552e8102babfd52"
+    },
+    {
+      "path": "RUN_R1_1.cmd",
+      "bytes": 2134,
+      "sha256": "11b32eb20d07aa3e58105cf2cddff020a818082ce4093712a5d171700fe05fb2"
+    },
+    {
+      "path": "SELF_TEST.cmd",
+      "bytes": 312,
+      "sha256": "681c2666424ade58903a13d840553f8b94dfcac555e08eea1cd2098c11ffe492"
+    },
+    {
+      "path": "VERSION",
+      "bytes": 14,
+      "sha256": "eefd473cc2b68e42530e7013b7985db38dedf1e65256a7026229bb4ac6613e88"
+    },
+    {
+      "path": "assets/vision_sync_failed.png",
+      "bytes": 5783,
+      "sha256": "9e3a6704bac0229644623828153bd8e32d63683a576234106665c9a32b006c0e"
+    },
+    {
+      "path": "config/candidates.json",
+      "bytes": 848,
+      "sha256": "617ee8c48147e8327f4957326725eeb92b68b07c2835fdf241eeea5693141cc1"
+    },
+    {
+      "path": "config/profiles.json",
+      "bytes": 5605,
+      "sha256": "d749f707c0be3a652bc50e139368e0635fe2d5e8c0242af99d895ad4c62e92d7"
+    },
+    {
+      "path": "docs/ACCEPTANCE.md",
+      "bytes": 1677,
+      "sha256": "70951f440207c602133644b89a132e39e6d03f78f195da89f43dd35a38d6867c"
+    },
+    {
+      "path": "docs/CHANGELOG.md",
+      "bytes": 1379,
+      "sha256": "2c05868cee8e6e1ddf4ffa3dae4306bce955ec336996c3ea6df5292cfbb021d1"
+    },
+    {
+      "path": "docs/CMD_OPERATOR_OUTPUT.md",
+      "bytes": 1372,
+      "sha256": "6b61440ac61c2d91f217a1748208d369c54e9c4a90e81c53b73d698853571493"
+    },
+    {
+      "path": "docs/METHOD.md",
+      "bytes": 4438,
+      "sha256": "94d00470cdb035199921fd9563d36d2c04b13ef9fcfc74685352f10952508c06"
+    },
+    {
+      "path": "docs/OFFLINE_ACCEPTANCE_TESTS.txt",
+      "bytes": 3756,
+      "sha256": "4bbaba1cd44f0f89b2730546b9e753545f88c44464c63a50e55711250fcf2f9b"
+    },
+    {
+      "path": "docs/R1_BASELINE_AUDIT.md",
+      "bytes": 3815,
+      "sha256": "137220240799e57a516196b75b60c38d5e4ce6f458000d885dc7bc2fed681213"
+    },
+    {
+      "path": "qualifier/__init__.py",
+      "bytes": 13,
+      "sha256": "75ad4f4c2943325f88064ad2beae890b59674be2bf0404b30afc5584dc4de4bb"
+    },
+    {
+      "path": "qualifier/console.py",
+      "bytes": 3071,
+      "sha256": "8f36b6c9cbd162f30bd4c12cad9d8525062792eed8321882ab455016018954e8"
+    },
+    {
+      "path": "qualifier/engine.py",
+      "bytes": 45011,
+      "sha256": "8264592a8b37079dd0357fc932870fb962a98074869b957a3102bafbc3c3a423"
+    },
+    {
+      "path": "qualifier/evaluator.py",
+      "bytes": 8455,
+      "sha256": "9fe1792607cc812ef64ad10aaed05a46ae438c634d853f315415f509e5c5ea81"
+    },
+    {
+      "path": "qualifier/ollama.py",
+      "bytes": 26469,
+      "sha256": "09fa1aa9508693c5fe6981cd229402cc094776b8e0212e02c05cf90ffe8c7fff"
+    },
+    {
+      "path": "qualifier/protocol.py",
+      "bytes": 5268,
+      "sha256": "2ecdc424b47a1e743a00e62ecc989a59ec8a6d8e89f9d72f3d88fa9dc77fd0b7"
+    },
+    {
+      "path": "qualifier/report.py",
+      "bytes": 8754,
+      "sha256": "f1c6aa328d484466af0f92e5b427785cd97275a6ee827eab0aa820719146ebee"
+    },
+    {
+      "path": "qualifier/resources.py",
+      "bytes": 8305,
+      "sha256": "44c9d23512fd91a0da9abab1bb8a627f79bc06d03e82e1028ba80af40a1a15f0"
+    },
+    {
+      "path": "qualifier/sandbox.py",
+      "bytes": 8137,
+      "sha256": "8f02fb6f5f419b0920d213037316e1fb829da6350f59588be18b5da034d7465b"
+    },
+    {
+      "path": "qualifier/state.py",
+      "bytes": 3243,
+      "sha256": "00fb4431e471d3308d891dfe430c427ff56088f8c347cb4c7c2fbe5f6fa484dd"
+    },
+    {
+      "path": "qualifier/tasks.py",
+      "bytes": 10321,
+      "sha256": "cbd308a3e89f70a17c0064aac595efe37edec227889457ac864f8cddc21230c4"
+    },
+    {
+      "path": "qualifier/util.py",
+      "bytes": 4744,
+      "sha256": "b2f8db62c0a227912c6c271eee5867beb2331a378483c1397fd1a3466ea33d4a"
+    },
+    {
+      "path": "run_r1_1.py",
+      "bytes": 114,
+      "sha256": "dd0b82c2de74bace2839d6949d19e00ee8346641d1be3dd4c4758bb1cf7b4e21"
+    },
+    {
+      "path": "tests/test_continuous_stream_timeout.py",
+      "bytes": 3184,
+      "sha256": "cc8c2cf69c3380c29a9a3f56059b7489c591185f1ae2379d038230ef044d7a73"
+    },
+    {
+      "path": "tests/test_evaluator.py",
+      "bytes": 1660,
+      "sha256": "b34764bb7c9f34e0696b3dc46739810fc533273ffe0ed95ee322f295b91bad3a"
+    },
+    {
+      "path": "tests/test_packaging_resume.py",
+      "bytes": 1326,
+      "sha256": "d8b9b7a5021e4a5231b9deb64ea95e2e7f501eba93f9ddce8859441e91269edf"
+    },
+    {
+      "path": "tests/test_profiles.py",
+      "bytes": 930,
+      "sha256": "8c1104ce18d0c917d7443f1148162b34cdbf543a8754ffa8ac14805880dbe791"
+    },
+    {
+      "path": "tests/test_protocol.py",
+      "bytes": 1686,
+      "sha256": "e23c5191ccf68a6cc66295674b9b44a5475e900e6e36ecd615ada5a61b07996b"
+    },
+    {
+      "path": "tests/test_report.py",
+      "bytes": 1592,
+      "sha256": "5bd10c9510131fc632b5982fae694ba1427746ef653f638ef1f3b505e955a81f"
+    },
+    {
+      "path": "tests/test_sandbox.py",
+      "bytes": 1560,
+      "sha256": "74ce58c557b08b499d6166b41d2a97a7145f215ba91a6d07b67cfa136a25fa73"
+    },
+    {
+      "path": "tests/test_state.py",
+      "bytes": 685,
+      "sha256": "48d15b676a2e5b098aa69efda7e2bdbfe95c3def179e85e8cab49962352a8f3f"
+    },
+    {
+      "path": "tests/test_stream_recovery.py",
+      "bytes": 4472,
+      "sha256": "50d9286c4b4ba45f5ddaf82351f24db74244b2f96d9ea0b072b5dfc794077d02"
+    },
+    {
+      "path": "tests/test_workload.py",
+      "bytes": 651,
+      "sha256": "69672e2479f5b327ea4e6254f4ce2ef2b850728802c83d128b6d63ad0ba90ecd"
+    },
+    {
+      "path": "tools/engineering_workload.py",
+      "bytes": 1841,
+      "sha256": "a13aaf62b59511e3c8b1aea4c037d841b3075c2a512becbfac830ae814b13f9f"
+    },
+    {
+      "path": "tools/package_self_check.py",
+      "bytes": 5026,
+      "sha256": "72fb699717422fff8a1c9acde48a3c18d1f623e998ea3a8b8241b855610e0559"
+    }
+  ]
+}

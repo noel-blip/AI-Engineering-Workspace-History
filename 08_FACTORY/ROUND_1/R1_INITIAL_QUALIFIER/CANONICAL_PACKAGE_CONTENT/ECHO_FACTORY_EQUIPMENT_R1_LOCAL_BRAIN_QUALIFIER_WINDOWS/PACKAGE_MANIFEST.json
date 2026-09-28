@@ -1,0 +1,62 @@
+{
+  "package": "ECHO_FACTORY_EQUIPMENT_R1_LOCAL_BRAIN_QUALIFIER_WINDOWS",
+  "version": "1.0.2",
+  "self_test": "ROUND1_HARNESS_SELF_TEST: PASS",
+  "files": [
+    {
+      "path": "RUN_ROUND1.cmd",
+      "bytes": 919,
+      "sha256": "90e42082550515485d301e844bd0d43b1ccf5611bd0e1e18df4e1d96f1ef4099"
+    },
+    {
+      "path": "RUN_HEAVY_STRESS_OPTIONAL.cmd",
+      "bytes": 391,
+      "sha256": "595f6d00fe5f0b7b5191a1aaa22b3e2b99da0b2d9cd440f0632bd3a4c41a007c"
+    },
+    {
+      "path": "run_round1.py",
+      "bytes": 36286,
+      "sha256": "681db7fe9985b7be2aab18502dc571ebe5b4ea7a324b8f18a0a2b0e0769ddbc5"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1955,
+      "sha256": "d3c9f02a8509e0ac757f7a44e9dc4844d37821c1c785e1d346daad58fe8e4da5"
+    },
+    {
+      "path": "self_test.py",
+      "bytes": 1473,
+      "sha256": "49e81c37e798f3b09d49e8a10097f158acbad42c176a78b71bdd03b1e19be2b1"
+    },
+    {
+      "path": "qualification/workload.py",
+      "bytes": 483,
+      "sha256": "8e83a8dfdb105a04360f0c31d9e2b2fa8df52d64bc85e9159c951dfcc168eb47"
+    },
+    {
+      "path": "assets/vision_sync_failed.png",
+      "bytes": 5783,
+      "sha256": "9e3a6704bac0229644623828153bd8e32d63683a576234106665c9a32b006c0e"
+    },
+    {
+      "path": "docs/METHOD.md",
+      "bytes": 685,
+      "sha256": "143c533ced85e60ebb5d4c79a64273a2512008f60eea68a9a70c27e664f55ccd"
+    },
+    {
+      "path": "__pycache__/run_round1.cpython-313.pyc",
+      "bytes": 56541,
+      "sha256": "6ba26462b08b918f92916882647458b999c6a53f1d26eae8ecf099921ca599fe"
+    },
+    {
+      "path": "__pycache__/self_test.cpython-313.pyc",
+      "bytes": 2444,
+      "sha256": "c8ca9aab7e50dc82106aaa284031553519420c0cb499e79d235cb5dd471b8773"
+    },
+    {
+      "path": "qualification/__pycache__/workload.cpython-313.pyc",
+      "bytes": 1366,
+      "sha256": "cd6c9db673a72ca3adc8006fd3c101f20e1385c14076d660d620228d56fa7a49"
+    }
+  ]
+}

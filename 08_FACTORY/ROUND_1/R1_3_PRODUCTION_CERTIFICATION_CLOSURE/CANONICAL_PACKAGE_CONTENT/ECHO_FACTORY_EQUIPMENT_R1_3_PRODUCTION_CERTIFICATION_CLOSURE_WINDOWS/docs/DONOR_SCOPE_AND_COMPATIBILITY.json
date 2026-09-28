@@ -1,0 +1,72 @@
+{
+  "round1_scope": {
+    "bounded_tool_interface": {
+      "donor": "SWE-agent ACI principle",
+      "status": "IN_R1_3",
+      "runtime_gate": "tool_smoke/tool_dependency + write confinement"
+    },
+    "model_native_protocol_normalization": {
+      "donor": "Cline/Pi lessons",
+      "status": "IN_R1_3",
+      "runtime_gate": "strict native/Qwen/Mistral adapters"
+    },
+    "progressive_context": {
+      "donor": "Aider context discipline",
+      "status": "IN_R1_3",
+      "runtime_gate": "progressive context coverage with prefill-aware supervision"
+    },
+    "durable_fresh_handoff": {
+      "donor": "Pi/Cline/V3 handoff lessons",
+      "status": "IN_R1_3",
+      "runtime_gate": "fresh isolated handoff compatibility probe"
+    },
+    "independent_verification": {
+      "donor": "Workspace/Claude-Code-style verification",
+      "status": "IN_R1_3",
+      "runtime_gate": "fresh verifier checks handoff against source evidence"
+    },
+    "active_runtime_supervision": {
+      "donor": "Clawd-style runtime loop",
+      "status": "IN_R1_3",
+      "runtime_gate": "heartbeats + prefill/generation distinction + recovery"
+    },
+    "spec_evidence_discipline": {
+      "donor": "Superpowers + WorkspaceV7",
+      "status": "IN_R1_3",
+      "runtime_gate": "explicit requirements + claim/receipt consistency"
+    }
+  },
+  "previously_runtime_proven_not_retested_as_brain_quality": {
+    "isolated_child_process_spawn": "Pi/Cline Factory V3/V4 evidence; R1.3 checks the fresh-session handoff contract rather than rebuilding orchestration",
+    "fresh worker handoff storage": "Factory V3/Cline evidence",
+    "capability/path restrictions": "Cline evidence",
+    "context_compaction": "Clawd multi-turn/microcompact Factory evidence"
+  },
+  "deferred_by_scope": {
+    "repo_map": "Round 2 code-sense equipment (Aider mechanism)",
+    "android_ui_automation": "Round 2/eyes-hands equipment (uiautomator2)",
+    "semantic_memory": "later memory equipment (embedding/vector index)",
+    "sandbox_worktrees": "later execution isolation equipment",
+    "browser_automation": "not core Round 1 brain qualification",
+    "full lifecycle_controller": "after equipment freeze; not Round 1"
+  },
+  "r1_3_live_compatibility": [
+    "bounded_action_interface",
+    "model_native_tool_protocols",
+    "progressive_context",
+    "durable_fresh_handoff",
+    "independent_verifier",
+    "claim_receipt_discipline",
+    "adaptive_reasoning",
+    "fresh_session_subagent_contract",
+    "active_runtime_supervision"
+  ],
+  "deferred_round2_or_later": [
+    "aider_repo_map",
+    "uiautomator2_android_ui",
+    "semantic_memory_embeddings",
+    "sandbox_worktrees",
+    "browser_control",
+    "full_factory_controller"
+  ]
+}

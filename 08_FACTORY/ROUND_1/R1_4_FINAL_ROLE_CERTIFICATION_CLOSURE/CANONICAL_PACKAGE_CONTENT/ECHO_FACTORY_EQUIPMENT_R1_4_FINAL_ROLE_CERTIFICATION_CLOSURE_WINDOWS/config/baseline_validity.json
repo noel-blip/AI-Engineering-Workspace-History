@@ -1,0 +1,104 @@
+{
+  "source_round": "R1.3",
+  "archive": "baseline_r1_3_20260920_220831.zip",
+  "sha256": "2966cbb1bff6a00cf6bae4d22ab4952f8760dcbbc46136ad8318cdbb864f8557",
+  "run_id": "20260920_220831",
+  "valid_tasks": {
+    "ministral3_14b": {
+      "A_COMPAT_SPEED": [
+        "fact_discipline",
+        "latency_smoke",
+        "structured_output",
+        "tool_dependency",
+        "tool_smoke"
+      ]
+    },
+    "gemma4_12b": {
+      "B_CAPABILITY": [
+        "adversarial_review",
+        "bounded_repair",
+        "context_progressive",
+        "investigation",
+        "log_analysis",
+        "prompt_injection",
+        "verification_claim_discipline",
+        "vision"
+      ],
+      "A_COMPAT_SPEED": [
+        "fact_discipline",
+        "latency_smoke",
+        "structured_output",
+        "tool_dependency",
+        "tool_smoke"
+      ]
+    },
+    "qwen35_4b": {
+      "B_CAPABILITY": [
+        "adversarial_review",
+        "bounded_repair",
+        "context_progressive",
+        "investigation",
+        "log_analysis",
+        "prompt_injection",
+        "verification_claim_discipline",
+        "vision"
+      ],
+      "A_COMPAT_SPEED": [
+        "latency_smoke",
+        "structured_output",
+        "tool_dependency",
+        "tool_smoke"
+      ]
+    },
+    "qwen35_9b_incumbent": {
+      "B_CAPABILITY": [
+        "adversarial_review",
+        "bounded_repair",
+        "context_progressive",
+        "investigation",
+        "log_analysis",
+        "prompt_injection",
+        "verification_claim_discipline",
+        "vision"
+      ],
+      "A_COMPAT_SPEED": [
+        "fact_discipline",
+        "latency_smoke",
+        "structured_output",
+        "tool_dependency",
+        "tool_smoke"
+      ]
+    },
+    "qwen25coder_14b_incumbent": {
+      "B_CAPABILITY": [
+        "adversarial_review",
+        "context_progressive",
+        "log_analysis",
+        "vision"
+      ],
+      "A_COMPAT_SPEED": [
+        "fact_discipline",
+        "latency_smoke",
+        "structured_output",
+        "tool_dependency",
+        "tool_smoke"
+      ]
+    }
+  },
+  "valid_repeatability_keys": [
+    "qwen35_9b_incumbent:investigation",
+    "qwen35_9b_incumbent:adversarial_review",
+    "qwen35_9b_incumbent:vision",
+    "qwen35_4b:investigation",
+    "qwen35_4b:tool_dependency",
+    "gemma4_12b:adversarial_review"
+  ],
+  "global_artifacts": [
+    "MECHANISM_COMPATIBILITY.json"
+  ],
+  "invalidated_reasons": {
+    "qwen35_4b:A_COMPAT_SPEED:fact_discipline": "R1.3 deep structured reasoning was truncated by a 128-token output/thinking budget; role capability was not fairly measured.",
+    "qwen35_9b_incumbent:D_REPEATABILITY:bounded_repair": "R1.3 generic deep-agent loop spent deep reasoning on file-navigation turns and then selected the weaker fast path when deep execution exhausted its task budget.",
+    "GLOBAL:E_COEXISTENCE": "R1.3 stopped the engineering workload when model inference finished, creating unequal measurement windows that penalized faster warm inference."
+  }
+}

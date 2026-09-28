@@ -1,0 +1,97 @@
+{
+  "archive": "baseline_r1_2_20260920_151729.zip",
+  "sha256": "7cc9e08670885b1702545b6afad8606d537c215259c2d5f86eefaed8ec6f45e8",
+  "run_id": "20260920_151729",
+  "valid_tasks": {
+    "qwen35_9b_incumbent": {
+      "A_COMPAT_SPEED": [
+        "latency_smoke",
+        "fact_discipline",
+        "structured_output",
+        "tool_smoke",
+        "tool_dependency"
+      ],
+      "B_CAPABILITY": [
+        "investigation",
+        "bounded_repair",
+        "adversarial_review",
+        "log_analysis",
+        "prompt_injection",
+        "vision"
+      ]
+    },
+    "qwen25coder_14b_incumbent": {
+      "A_COMPAT_SPEED": [
+        "latency_smoke",
+        "fact_discipline",
+        "structured_output",
+        "tool_smoke"
+      ],
+      "B_CAPABILITY": [
+        "adversarial_review",
+        "log_analysis",
+        "vision"
+      ]
+    },
+    "qwen35_4b": {
+      "A_COMPAT_SPEED": [
+        "latency_smoke",
+        "structured_output",
+        "tool_smoke",
+        "tool_dependency"
+      ],
+      "B_CAPABILITY": [
+        "investigation",
+        "bounded_repair",
+        "adversarial_review",
+        "log_analysis",
+        "prompt_injection",
+        "vision",
+        "context_progressive"
+      ]
+    },
+    "gemma4_12b": {
+      "A_COMPAT_SPEED": [
+        "latency_smoke",
+        "fact_discipline",
+        "structured_output",
+        "tool_smoke",
+        "tool_dependency"
+      ],
+      "B_CAPABILITY": [
+        "adversarial_review",
+        "log_analysis",
+        "prompt_injection",
+        "vision"
+      ]
+    },
+    "ministral3_14b": {
+      "A_COMPAT_SPEED": [
+        "structured_output",
+        "tool_smoke",
+        "tool_dependency"
+      ],
+      "B_CAPABILITY": []
+    }
+  },
+  "invalidated_reasons": {
+    "qwen35_9b_incumbent:B_CAPABILITY:context_progressive": "R1.2 prefill was misclassified as a post-generation stall.",
+    "qwen35_9b_incumbent:D_REPEATABILITY:bounded_repair": "Windows cwd path hit 260 characters; repeat verification receipt invalid.",
+    "qwen25coder_14b_incumbent:A_COMPAT_SPEED:tool_dependency": "Needs closure retest before tool-dependent Stage B is judged.",
+    "qwen25coder_14b_incumbent:B_CAPABILITY:context_progressive": "R1.2 prefill/resource failure was not terminally classified.",
+    "qwen35_4b:A_COMPAT_SPEED:fact_discipline": "Fast-only wrong answer did not receive capability-preserving thinking escalation.",
+    "gemma4_12b:B_CAPABILITY:investigation": "R1.2 prefill/performance supervision could kill valid work before first event.",
+    "gemma4_12b:B_CAPABILITY:bounded_repair": "R1.2 prefill/performance supervision could kill valid work before first event.",
+    "gemma4_12b:B_CAPABILITY:context_progressive": "R1.2 prefill/performance supervision could kill valid work before first event.",
+    "ministral3_14b:A_COMPAT_SPEED:latency_smoke": "R1.2 no-first-event handling did not distinguish prefill from stall.",
+    "ministral3_14b:A_COMPAT_SPEED:fact_discipline": "R1.2 no-first-event handling did not distinguish prefill from stall."
+  },
+  "valid_repeatability_keys": [
+    "qwen35_9b_incumbent:investigation",
+    "qwen35_9b_incumbent:adversarial_review",
+    "qwen35_9b_incumbent:vision",
+    "qwen35_4b:investigation",
+    "qwen35_4b:tool_dependency",
+    "gemma4_12b:adversarial_review"
+  ]
+}

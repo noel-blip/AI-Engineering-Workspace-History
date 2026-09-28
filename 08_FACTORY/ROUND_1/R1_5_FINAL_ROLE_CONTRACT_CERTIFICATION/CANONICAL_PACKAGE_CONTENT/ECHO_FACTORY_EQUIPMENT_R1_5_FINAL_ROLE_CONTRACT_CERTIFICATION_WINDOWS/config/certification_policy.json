@@ -1,0 +1,43 @@
+{
+  "round": "R1.5",
+  "memory_stabilization": {
+    "max_load_percent": 75,
+    "min_available_gib": 3.5,
+    "stable_samples": 3,
+    "sample_interval_s": 2,
+    "timeout_s": 120
+  },
+  "required_roles": [
+    "INVESTIGATOR",
+    "IMPLEMENTER",
+    "REVIEWER",
+    "CHEAP_SCOUT",
+    "VISUAL_RUNTIME"
+  ],
+  "role_contracts": {
+    "CHEAP_SCOUT": {
+      "model_id": "qwen35_4b",
+      "tasks": 3,
+      "max_median_elapsed_s": 75,
+      "max_single_elapsed_s": 180,
+      "max_memory_load_percent": 90
+    },
+    "IMPLEMENTER": {
+      "model_id": "qwen35_9b_incumbent",
+      "tasks": 3,
+      "max_median_elapsed_s": 180,
+      "max_single_elapsed_s": 360,
+      "max_memory_load_percent": 95
+    }
+  },
+  "scheduler_policy": {
+    "contention_ratio_threshold": 0.5,
+    "action_if_below_threshold": "SERIALIZE_CPU_HEAVY_MODEL_INFERENCE_AND_BUILD_TEST",
+    "coexistence_is_role_gate": false
+  },
+  "stop_rule": {
+    "round1_ends_after_fair_role_contract_closure": true,
+    "fair_model_failure_action": "accept limitation/freeze best viable roster; do not rewrite benchmark",
+    "qualifier_reopen_exception": "only a material qualifier defect that invalidates the R1.5 role-contract evidence"
+  }
+}

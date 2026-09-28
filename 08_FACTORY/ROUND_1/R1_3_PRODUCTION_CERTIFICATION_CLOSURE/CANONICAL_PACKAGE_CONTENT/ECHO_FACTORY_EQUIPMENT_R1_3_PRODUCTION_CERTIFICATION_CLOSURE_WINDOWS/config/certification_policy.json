@@ -1,0 +1,52 @@
+{
+  "round": "R1.3",
+  "memory_stabilization": {
+    "max_load_percent": 75,
+    "min_available_gib": 3.5,
+    "stable_samples": 3,
+    "sample_interval_s": 2,
+    "timeout_s": 120
+  },
+  "context_role_minimum": {
+    "INVESTIGATOR": "medium",
+    "GENERAL_FALLBACK": "medium"
+  },
+  "coexistence": {
+    "baseline_samples": 3,
+    "concurrent_samples": 3,
+    "min_median_workload_ratio": 0.5,
+    "max_median_model_latency_ratio": 4.0,
+    "max_memory_load_percent": 95,
+    "max_ratio_cv": 0.35
+  },
+  "role_quality_minimum": 85,
+  "repeatability": {
+    "fresh_repeats": 2,
+    "max_latency_ratio": 3.0,
+    "max_recoveries_per_sample": 1,
+    "max_memory_load_percent": 95
+  },
+  "production_speed": {
+    "tiny_terminal_performance_s": 90,
+    "tool_terminal_performance_s": 300
+  },
+  "required_roles": [
+    "INVESTIGATOR",
+    "IMPLEMENTER",
+    "REVIEWER",
+    "CHEAP_SCOUT",
+    "VISUAL_RUNTIME",
+    "GENERAL_FALLBACK"
+  ],
+  "mechanism_gates": [
+    "bounded_tool_interface",
+    "model_native_protocol_normalization",
+    "progressive_context",
+    "durable_fresh_handoff",
+    "independent_verification",
+    "claim_receipt_consistency",
+    "adaptive_reasoning_preserved",
+    "fresh_session_subagent_contract",
+    "active_runtime_supervision"
+  ]
+}
