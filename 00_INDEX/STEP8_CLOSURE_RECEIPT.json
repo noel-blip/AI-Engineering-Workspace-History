@@ -1,0 +1,38 @@
+{
+  "schema": "workspace-step8-closure-receipt-1",
+  "date": "2026-09-28",
+  "status": "PASS",
+  "goal_achieved": true,
+  "audited_branch": "organized-history-v1",
+  "foundation_import_commit": "c713c22aea8b32bf216740a6d32c7480ba7eb5d9",
+  "foundation_import_scope": {
+    "total_changed_files": 201,
+    "S039_content_files": 187,
+    "S040_content_files": 7,
+    "S041_content_files": 6,
+    "receipt_files": 1,
+    "unrelated_files": 0
+  },
+  "fingerprints_match": {
+    "S039": true,
+    "S040": true,
+    "S041": true
+  },
+  "historical_branches_unchanged": {
+    "legacy-v1-v4": "a61b730bb0c6f3e2e12c63db57b337832525445b",
+    "consolidated-v6": "5d5386b41642f98459f0314f0afa7f8cab3b1ba5",
+    "rebuilt-v7": "2c23983e2df178c934978079028cd52b4b95d089",
+    "accepted-v7-r-series": "71b38654d927b850880670a7eb7147e6c4468b24"
+  },
+  "accepted_tag_count": 31,
+  "materialization_rows": 84,
+  "directly_browsable_rows": 83,
+  "partial_or_unconfirmed_rows": 47,
+  "partial_or_unconfirmed_browsable_rows": 47,
+  "deferred_metadata_only": [
+    "S077"
+  ],
+  "unexplained_reconstruction_objects": [],
+  "factory_boundary_clean": true,
+  "next_boundary": "Factory donor-research history, then Factory Round 1"
+}

@@ -1,61 +1,65 @@
 {
-  "schema": "workspace-reconstruction-step8-verification-1",
-  "date": "2026-09-26",
+  "schema": "workspace-reconstruction-step8-verification-2",
+  "date": "2026-09-28",
   "branch": "organized-history-v1",
-  "audited_head": "7e6237bfa9511ea209aa41d4cf66af575d156187",
-  "verdict": "OPEN",
+  "audited_content_head": "c713c22aea8b32bf216740a6d32c7480ba7eb5d9",
+  "verdict": "CLOSED",
+  "goal_achieved": true,
   "historical_git": {
     "expected_commits": 49,
     "actual_commits": 49,
     "exact_state_id_set_match": true,
-    "missing_state_ids": [],
-    "extra_state_ids": [],
-    "duplicate_state_ids": []
+    "historical_branches_modified_by_foundation_import": false
   },
   "accepted_tags": {
     "expected": 31,
     "actual": 31,
     "missing": [],
-    "extra": []
-  },
-  "reconstruction_metadata": {
-    "reconstruction_meta_root_tree": "730195f82f6054da2314b5a0f24a33cf96741a2e",
-    "organized_history_embedded_meta_tree": "730195f82f6054da2314b5a0f24a33cf96741a2e",
-    "exact_match": true
+    "extra": [],
+    "modified_by_foundation_import": false
   },
   "materialization": {
     "total_rows": 84,
-    "exact_states": 33,
-    "exact_managed_states": 3,
-    "partial_or_unconfirmed": 47,
-    "deferred_expensive": 1,
-    "browsable_state_ids": 80,
-    "non_browsable_state_ids": [
-      "S039",
-      "S040",
-      "S041",
+    "directly_browsable_rows": 83,
+    "deferred_metadata_only_rows": 1,
+    "deferred_state_ids": [
       "S077"
-    ]
+    ],
+    "unexplained_non_browsable_state_ids": []
   },
   "partial_closure": {
-    "total": 47,
-    "browsable": 44,
-    "remaining": [
-      "S039",
-      "S040",
-      "S041"
-    ]
+    "total_partial_or_unconfirmed": 47,
+    "browsable": 47,
+    "remaining_unrepresented": []
   },
-  "unresolved_ledger": {
-    "issue_records": 130,
-    "state_ids": 79,
-    "empty_reason_records": 0
-  },
-  "r8": {
-    "managed_files": 191,
-    "approved_projection_files": 192,
-    "extra_projection_path": "RELEASE_MANIFEST.json",
-    "result": "PASS"
+  "foundation_import": {
+    "commit": "c713c22aea8b32bf216740a6d32c7480ba7eb5d9",
+    "changed_files": 201,
+    "unrelated_changed_files": 0,
+    "receipt": "00_INDEX/STEP8_FOUNDATION_EVIDENCE_IMPORT_RECEIPT.json",
+    "states": {
+      "S039": {
+        "files": 187,
+        "bytes": 2115890,
+        "directories": 38,
+        "tree_sha256": "3212b4c82aae0c99ba7fa27ba781729371494bdfcdfc595f720613b7904f8434",
+        "classification": "EXACT_SNAPSHOT_ACCEPTANCE_UNRESOLVED"
+      },
+      "S040": {
+        "files": 7,
+        "bytes": 48433,
+        "directories": 0,
+        "tree_sha256": "fa6b292969c9224f4df3961a4903f3b06962f8b685a73dc5de9b481dacabb275",
+        "classification": "EXACT_PACKAGE_NOT_COMPLETE_STATE"
+      },
+      "S041": {
+        "files": 6,
+        "bytes": 44309,
+        "directories": 0,
+        "tree_sha256": "440c2565b6348d2c888458258a5b6e345845dde90b82f2d3f508295694572b42",
+        "classification": "EXACT_PACKAGE_NOT_COMPLETE_STATE"
+      }
+    }
   },
   "s077": {
     "disposition": "DEFERRED_EXPENSIVE_METADATA_ONLY",
@@ -67,9 +71,8 @@
     "placeholder_only": true,
     "result": "PASS"
   },
-  "remaining_step8": [
-    "S039",
-    "S040",
-    "S041"
-  ]
+  "historical_limitations": [
+    "Independent complete accepted source trees are not established for every early v0.x / v1.0 / v1.4 point; exact surviving evidence is preserved without synthesizing releases."
+  ],
+  "remaining_step8": []
 }

@@ -1,12 +1,34 @@
-# Known gaps requiring evidence-grounded import
+# Known gaps and historical limitations
 
-1. **Early foundations** — v0.x / v1.0 / v1.4 are historically documented, but complete accepted source trees are not established.
-2. **Foundation/documentation states** — S039-S041 still require their final evidence-grounded repository disposition.
-3. **Factory donor-research journey** — not yet imported.
-4. **Factory Round 1** — frozen/pass evidence exists but has not yet been archived at the correct post-R8 boundary.
+## Historical limitations — preserved, not synthesized
 
-## Closed gaps
+### Early foundations
 
+Complete independent accepted source trees are not established for every v0.x / v1.0 / v1.4 point.
+
+This limitation is now explicitly preserved rather than treated as missing repository content:
+
+- S039 exact pre-v1.5.3 backup is archived as evidence.
+- S040 exact unfinished v1.0 Foundation package is archived as evidence.
+- S041 exact early documentation package is archived as evidence.
+
+No accepted release tree may be invented from these artifacts.
+
+### S077 runtime/cache filesystem
+
+The full current WorkspaceV7 runtime/cache tree remains `DEFERRED_EXPENSIVE`.
+
+This is intentional. Exact managed R8 is already preserved and S077 is not another release.
+
+## Remaining journey work
+
+1. **Factory donor-research journey** — not yet imported.
+2. **Factory Round 1** — frozen/pass evidence exists but has not yet been archived at the correct post-R8 boundary.
+3. **Final repository-wide verification** — perform after Factory history is imported.
+
+## Closed reconstruction gaps
+
+- S039-S041 foundation/documentation evidence — **CLOSED**
 - V3 failed/rejected candidate narrative catalog — **CLOSED**
 - S077 runtime/cache disposition — **CLOSED as DEFERRED_EXPENSIVE / metadata-only**
 - V4/V5 exact package artifacts S024-S034 — **CLOSED**
@@ -15,21 +37,6 @@
 - R5/R7/R8 accepted snapshot/package linkage — **CLOSED**
 - B001/B002/B003 rollback preimages — **CLOSED**
 - M_PRE_R5 predecessor baseline — **CLOSED**
+- Step 8 reconstruction completeness — **CLOSED / GOAL_ACHIEVED**
 
-## Step-8 verification
-
-The current completeness audit found:
-
-- historical commits: 49/49
-- accepted tags: 31/31
-- reconstruction metadata tree: exact match
-- materialization rows: 84/84 identified
-- directly browsable state IDs: 80/84
-- partial/unconfirmed rows with browsable representation: 44/47
-- only remaining non-browsable foundation rows: S039/S040/S041
-- S077 intentionally deferred
-- Factory boundary clean
-
-See `STEP8_VERIFICATION_REPORT.md`.
-
-No gap should be filled from filenames, semver order, timestamps or memory alone.
+No gap should be filled from filenames, semver order, timestamps, or memory alone.

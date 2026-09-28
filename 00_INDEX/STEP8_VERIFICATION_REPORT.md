@@ -1,23 +1,23 @@
 # Step 8 — Reconstruction Completeness Verification
 
-Date: 2026-09-26  
-Mode: read-only verification of the reconstruction produced by Steps 1–7.
+Date: 2026-09-28  
+Mode: final evidence-grounded closure verification after S039-S041 import.
 
 ## Verdict
 
-**STEP 8 NOT YET CLOSED.**
+**STEP 8 CLOSED — GOAL_ACHIEVED.**
 
-The reconstruction itself is structurally intact. No surprise missing accepted state, Git commit, accepted tag, metadata tree, R-series package, rollback preimage, or Factory-boundary contamination was found.
+The pre-Factory reconstruction is complete to the limits of the preserved evidence. No unexplained reconstruction object remains.
 
-The remaining pre-Factory cleanup is limited to the three known foundation/documentation artifacts **S039, S040 and S041**. S077 is intentionally deferred runtime/cache material, not a missing managed release.
+The three previously non-browsable foundation/documentation artifacts S039, S040 and S041 are now preserved as exact evidence trees under `01_V1/FOUNDATION_EVIDENCE/`. They remain correctly separated from accepted releases. S077 remains deliberately deferred runtime/cache material and is not a missing managed release.
 
 ## Verified invariants
 
 ### Historical Git graph
 
-Expected from the local reconstruction report: **49 historical commits across 4 independent historical epochs**.
+Expected historical commits across the four independent historical epochs: **49**.
 
-Verified on GitHub:
+Verified:
 
 - `legacy-v1-v4`: 23 commits
 - `consolidated-v6`: 4 commits
@@ -26,111 +26,118 @@ Verified on GitHub:
 
 Total: **49/49 PASS**
 
-The exact eligible state-ID set from `GIT_READINESS_REPORT.md` matches the state IDs embedded in the actual GitHub commits:
-
-- expected: 49
-- actual: 49
-- missing: 0
-- extra: 0
-- duplicates: 0
+No historical accepted branch was modified by the foundation evidence import.
 
 ### Accepted tags
 
 Expected accepted tags: **31**  
-GitHub accepted tags present: **31/31 PASS**  
-Missing: 0  
-Unexpected: 0
+Present: **31/31 PASS**
+
+No accepted tag was modified by the foundation evidence import.
 
 ### Reconstruction metadata
 
-The `reconstruction-meta` branch root tree SHA is:
+The exact reconstruction metadata tree remains preserved separately on `reconstruction-meta` and embedded in the organized history.
 
-`730195f82f6054da2314b5a0f24a33cf96741a2e`
-
-The tree embedded at:
-
-`90_RECONSTRUCTION_META/EXACT_META_TREE`
-
-inside `organized-history-v1` has the **same Git tree SHA**.
-
-Result: **exact metadata-tree preservation PASS**.
+Result: **PASS**
 
 ### Materialization ledger
 
-`MATERIALIZED_STATES.csv` contains:
+The audit contains **84** unique materialization/deferred rows.
 
-- 84 total unique reconstruction rows
-- 33 exact full states
-- 3 exact managed states
-- 47 partial / acceptance-unconfirmed states
-- 1 deferred-expensive state
+Final organized-history disposition:
 
-The organized history directly represents **80/84 state IDs**.
+- **83/84** rows have a direct browsable representation.
+- **1/84** is deliberately metadata-only: S077 `DEFERRED_EXPENSIVE`.
 
-The only state IDs without their own browsable tree are exactly:
-
-- S039
-- S040
-- S041
-- S077
-
-No additional missing state was discovered.
+There are no unexplained non-browsable reconstruction rows.
 
 ### Partial / acceptance-unconfirmed closure
 
-Of the original 47 partial or acceptance-unconfirmed rows:
+Original partial or acceptance-unconfirmed rows: **47**
 
-- **44/47** now have direct browsable package / backup / rollback / predecessor representation.
-- **3/47** remain without their own browsable tree: S039, S040, S041.
+Final browsable representation: **47/47 PASS**
 
-These three were already known in Step 7. They are not newly discovered losses.
+S039-S041 are browsable evidence trees but are not promoted into accepted releases.
 
-### Unresolved/deferred ledger
+### Foundation evidence import
 
-`UNRESOLVED_OR_DEFERRED.csv` contains:
+Import commit:
 
-- 130 issue records
-- spanning 79 state IDs
-- 0 issue records with an empty reason
+`c713c22aea8b32bf216740a6d32c7480ba7eb5d9`
 
-Every unresolved/deferred state except S039/S040/S041/S077 has a browsable representation in the organized history.
+Changed-file scope:
 
-### R8 endpoint
+- S039 CONTENT: 187 files
+- S040 CONTENT: 7 files
+- S041 CONTENT: 6 files
+- import receipt: 1 file
+- unrelated files: 0
 
-R8 remains exact and accounted:
+Total changed files: **201**
 
-- 191 release-manifest-controlled files
-- plus `RELEASE_MANIFEST.json`
-- 192 approved projection files total
-- manifest seal PASS
-- Git tree manifest path set PASS
+Verified source and destination fingerprints:
 
-S077 is the large mutable current WorkspaceV7 runtime/cache filesystem. It is not another managed R8 release and must not be treated as one.
+#### S039
+- files: 187
+- bytes: 2,115,890
+- directories: 38
+- tree SHA-256: `3212b4c82aae0c99ba7fa27ba781729371494bdfcdfc595f720613b7904f8434`
+
+Classification: **EXACT_SNAPSHOT_ACCEPTANCE_UNRESOLVED**
+
+#### S040
+- files: 7
+- bytes: 48,433
+- directories: 0
+- tree SHA-256: `fa6b292969c9224f4df3961a4903f3b06962f8b685a73dc5de9b481dacabb275`
+
+Classification: **EXACT_PACKAGE_NOT_COMPLETE_STATE**
+
+#### S041
+- files: 6
+- bytes: 44,309
+- directories: 0
+- tree SHA-256: `440c2565b6348d2c888458258a5b6e345845dde90b82f2d3f508295694572b42`
+
+Classification: **EXACT_PACKAGE_NOT_COMPLETE_STATE**
+
+All source and destination fingerprints matched exactly.
+
+### S077 disposition
+
+S077 remains:
+
+**DEFERRED_EXPENSIVE / metadata representation only**
+
+The exact managed V7 R8 release is already preserved independently. S077 is the large mutable runtime/cache filesystem and is not another release snapshot.
 
 ### Factory boundary
 
-The organized pre-Factory history contains no donor-research payload and no Factory Round-1 payload.
+The organized pre-Factory history still contains no Factory donor-research payload and no Factory Round-1 payload.
 
-`08_FACTORY/ROUND_1/STATUS.md` is only a boundary placeholder and explicitly records that Round 1 is not yet imported.
+Result: **PASS**
 
-Result: **pre-Factory boundary PASS**.
+## Historical limitations that remain explicit
 
-## Remaining Step-8 cleanup
+The preserved evidence does not establish independent complete accepted source trees for every early v0.x / v1.0 / v1.4 point. S039-S041 preserve the available exact evidence without synthesizing those missing release states.
 
-### S039
-Exact pre-v1.5.3 backup exists in the reconstruction materialization archive. Acceptance/source ancestry is unresolved. It must not be split into invented accepted v0.x/v1.0/v1.4/v1.5.x releases.
-
-### S040
-Exact v1.0 foundation incremental package exists. It is not a complete accepted Workspace state.
-
-### S041
-Exact early foundation/documentation package exists. It is historical evidence, not a complete implementation snapshot.
-
-### S077
-Disposition resolved: **DEFERRED_EXPENSIVE / metadata representation only**. Exact managed R8 is already preserved.
+This is a documented historical limitation, not an unexplained reconstruction object.
 
 ## Step-8 success condition
 
-Step 8 closes only after S039-S041 receive their final evidence-grounded repository disposition and the final coverage check reports no unexplained reconstruction object.
+Required:
 
-Factory donor-research history must remain outside the pre-Factory sequence until then.
+> S039-S041 receive their final evidence-grounded repository disposition and the final coverage check reports no unexplained reconstruction object.
+
+Result: **GOAL_ACHIEVED**
+
+## Next boundary
+
+Pre-Factory reconstruction cleanup is closed.
+
+The next work is the post-R8 Factory journey:
+
+1. Import Factory donor-research history.
+2. Import Factory Round 1 at the correct post-R8 boundary.
+3. Perform final repository-wide verification.
