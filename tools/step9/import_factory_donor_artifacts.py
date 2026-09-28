@@ -103,10 +103,9 @@ def sha256_file(path: Path) -> str:
             h.update(chunk)
     return h.hexdigest()
 
-def fingerprint_tree(root: Path) -> dict:
-    dirs = []
-    files = []
-    total = 0
+def tree_records(root: Path) -> tuple[list[list[object]], list[list[object]]]:
+    dirs: list[list[object]] = []
+    files: list[list[object]] = []
     for base, dirnames, filenames in os.walk(root):
         dirnames.sort()
         filenames.sort()
@@ -120,18 +119,30 @@ def fingerprint_tree(root: Path) -> dict:
             p = basep / n
             if p.is_symlink():
                 fail("symlink file not supported in exact import: " + str(p))
-            size = p.stat().st_size
-            total += size
-            files.append(["F", p.relative_to(root).as_posix(), size, sha256_file(p)])
-    dirs.sort(key=lambda x: x[1])
-    files.sort(key=lambda x: x[1])
+            files.append(["F", p.relative_to(root).as_posix(), p.stat().st_size, sha256_file(p)])
+    dirs.sort(key=lambda x: str(x[1]))
+    files.sort(key=lambda x: str(x[1]))
+    return dirs, files
+
+def fingerprint_from_records(dirs: list[list[object]], files: list[list[object]]) -> dict:
     payload = json.dumps(dirs + files, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     return {
         "file_count": len(files),
-        "byte_count": total,
+        "byte_count": sum(int(item[2]) for item in files),
         "directory_count": len(dirs),
         "tree_sha256": hashlib.sha256(payload).hexdigest(),
     }
+
+def fingerprint_tree(root: Path) -> dict:
+    dirs, files = tree_records(root)
+    return fingerprint_from_records(dirs, files)
+
+def nested_git_paths(root: Path) -> list[str]:
+    found = []
+    for base, dirnames, _filenames in os.walk(root):
+        if ".git" in dirnames:
+            found.append((Path(base) / ".git").relative_to(root).as_posix())
+    return sorted(found)
 
 def scan_bytes(data: bytes, label: str) -> None:
     for pat in SECRET_PATTERNS:
@@ -154,11 +165,44 @@ def scan_file(path: Path) -> None:
                 scan_bytes(zf.read(info.filename), path.name + "::" + info.filename)
 
 def scan_tree(root: Path) -> None:
-    for base, dirnames, filenames in os.walk(root):
-        if ".git" in dirnames:
-            fail("nested .git directory requires separate archival handling: " + str(Path(base) / ".git"))
+    for base, _dirnames, filenames in os.walk(root):
         for n in filenames:
             scan_file(Path(base) / n)
+
+def create_exact_tree_archive(src: Path, archive: Path) -> None:
+    if archive.exists():
+        fail("destination already exists: " + str(archive))
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    dirs, files = tree_records(src)
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as zf:
+        for _kind, rel in dirs:
+            info = zipfile.ZipInfo(str(rel).rstrip("/") + "/", (1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = (0o40755 << 16) | 0x10
+            zf.writestr(info, b"")
+        for _kind, rel, _size, _sha in files:
+            p = src / Path(str(rel))
+            info = zipfile.ZipInfo(str(rel), (1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            zf.writestr(info, p.read_bytes())
+
+def fingerprint_tree_archive(archive: Path) -> dict:
+    dirs: list[list[object]] = []
+    files: list[list[object]] = []
+    with zipfile.ZipFile(archive, "r") as zf:
+        bad = zf.testzip()
+        if bad is not None:
+            fail("generated exact-tree archive failed ZIP integrity: " + bad)
+        for info in zf.infolist():
+            if info.is_dir():
+                dirs.append(["D", info.filename.rstrip("/")])
+            else:
+                data = zf.read(info.filename)
+                files.append(["F", info.filename, len(data), hashlib.sha256(data).hexdigest()])
+    dirs.sort(key=lambda x: str(x[1]))
+    files.sort(key=lambda x: str(x[1]))
+    return fingerprint_from_records(dirs, files)
 
 def find_unique(paths: list[str], basename: str) -> Path:
     hits = [Path(p) for p in paths if Path(p).name == basename and Path(p).exists()]
@@ -224,12 +268,12 @@ def main() -> int:
         fail("Step-9 discovery receipt is not PASS")
     if classification.get("final_donor_closure") != "F013":
         fail("classification does not identify F013 as final donor closure")
-    if not v41.get("status") == "PASS":
+    if v41.get("status") != "PASS":
         fail("V4.1 return-evidence audit is not PASS")
 
     related = local.get("related_candidates", [])
     receipt = {
-        "schema": "workspace-step9-factory-donor-import-receipt-1",
+        "schema": "workspace-step9-factory-donor-import-receipt-2",
         "status": "IN_PROGRESS",
         "round1_excluded": True,
         "preharvest": {},
@@ -246,23 +290,67 @@ def main() -> int:
         paths = [Path(p) for p in local.get("preharvest", {}).get(name, []) if Path(p).exists()]
         if len(paths) != 1:
             fail(name + " expected exactly once, found " + str(len(paths)))
+
         src = paths[0]
         expected = public["preharvest"][name]["copies"][0]
         actual = fingerprint_tree(src)
-        if actual != {
+        expected_core = {
             "file_count": expected["file_count"],
             "byte_count": expected["byte_count"],
             "directory_count": expected["directory_count"],
             "tree_sha256": expected["tree_sha256"],
-        }:
+        }
+        if actual != expected_core:
             fail(name + " source fingerprint changed since discovery")
+
         scan_tree(src)
-        dst = pre_root / name / "CONTENT"
-        copy_tree_exact(src, dst)
-        copied = fingerprint_tree(dst)
-        if copied != actual:
-            fail(name + " destination fingerprint mismatch")
-        receipt["preharvest"][name] = {"source": actual, "destination": copied}
+        git_dirs = nested_git_paths(src)
+        state_root = pre_root / name
+
+        if git_dirs:
+            archive = state_root / "EXACT_TREE_ARCHIVE.zip"
+            create_exact_tree_archive(src, archive)
+            logical = fingerprint_tree_archive(archive)
+            if logical != actual:
+                fail(name + " archived logical tree fingerprint mismatch")
+            note = {
+                "schema": "workspace-step9-nested-git-archive-note-1",
+                "source_tree": name,
+                "representation": "EXACT_LOGICAL_TREE_ARCHIVE",
+                "reason": "Nested .git metadata cannot be represented as ordinary files inside the outer reconstruction Git repository without altering Git semantics.",
+                "nested_git_paths": git_dirs,
+                "original_tree_fingerprint": actual,
+                "archive": {
+                    "filename": archive.name,
+                    "size_bytes": archive.stat().st_size,
+                    "sha256": sha256_file(archive),
+                    "logical_tree_fingerprint": logical,
+                    "compression": "ZIP_STORED",
+                    "timestamps": "fixed_1980_01_01_for_deterministic_container_only",
+                },
+                "original_structure_changed_inside_archive": False,
+            }
+            (state_root / "ARCHIVAL_NOTE.json").write_text(
+                json.dumps(note, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            receipt["preharvest"][name] = {
+                "representation": "EXACT_LOGICAL_TREE_ARCHIVE",
+                "nested_git_paths": git_dirs,
+                "source": actual,
+                "archive": note["archive"],
+            }
+        else:
+            dst = state_root / "CONTENT"
+            copy_tree_exact(src, dst)
+            copied = fingerprint_tree(dst)
+            if copied != actual:
+                fail(name + " destination fingerprint mismatch")
+            receipt["preharvest"][name] = {
+                "representation": "DIRECT_BROWSABLE_TREE",
+                "source": actual,
+                "destination": copied,
+            }
 
     for state_id in sorted(PACKAGE_NAMES):
         local_state = local["packages"][state_id]
@@ -301,6 +389,9 @@ def main() -> int:
         scan_file(package_src)
         scan_tree(extracted_src)
         scan_file(return_src)
+
+        if nested_git_paths(extracted_src):
+            fail(state_id + " extracted package unexpectedly contains nested .git; classify separately before import")
 
         state_root = chain_root / DIR_NAMES[state_id]
         original_dst = state_root / "ORIGINAL_PACKAGE" / PACKAGE_NAMES[state_id]
@@ -375,6 +466,7 @@ def main() -> int:
     print("STEP9C_DONOR_IMPORT=PASS")
     print("PREHARVEST_IMPORTED=3/3")
     print("PACKAGE_CHAIN_IMPORTED=13/13")
+    print("NESTED_GIT_ARCHIVED=REAL_BENCH_01")
     print("FINAL_DONOR_CLOSURE=F013")
     print("ROUND1_EXCLUDED=TRUE")
     print("IMPORT_COMMIT=" + commit)
