@@ -1,0 +1,25 @@
+{
+  "schema": "workspace-step9-closure-1",
+  "date": "2026-09-28",
+  "status": "PASS",
+  "goal_achieved": true,
+  "import_commit": "d829ba9c8af2f0564fc1e6b9c71b082036450960",
+  "import_changed_files": 264,
+  "unrelated_changed_files": 0,
+  "preharvest_preserved": "3/3",
+  "package_chain_preserved": "13/13",
+  "final_donor_closure": "F013",
+  "final_donor_closure_name": "V4.1.7 Hermes Offline Tokenizer Cache Closure",
+  "round1_touched": false,
+  "nested_git_preservation": {
+    "state": "REAL_BENCH_01",
+    "representation": "EXACT_LOGICAL_TREE_ARCHIVE",
+    "file_count": 353,
+    "byte_count": 2556510,
+    "directory_count": 193,
+    "tree_sha256": "0d1b9f08271e8176593cbcfdb267664a5fca44e21a0328e2209e75a0ece7eaa7"
+  },
+  "historical_heads_unchanged": true,
+  "accepted_tag_count": 31,
+  "next": "Step 10 Factory Round-1 lineage reconstruction"
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "workspace-step10-r1-discovery-1",
+  "branch": "organized-history-v1",
+  "scope": "DISCOVERY_ONLY_NO_IMPORT",
+  "expected_packages": [
+    "ECHO_FACTORY_EQUIPMENT_R1_LOCAL_BRAIN_QUALIFIER_WINDOWS.zip",
+    "ECHO_FACTORY_EQUIPMENT_R1_1_PRODUCTION_QUALIFIER_REBUILD_WINDOWS.zip",
+    "ECHO_FACTORY_EQUIPMENT_R1_2_PRODUCTION_QUALIFIER_CLOSURE_WINDOWS.zip",
+    "ECHO_FACTORY_EQUIPMENT_R1_3_PRODUCTION_CERTIFICATION_CLOSURE_WINDOWS.zip",
+    "ECHO_FACTORY_EQUIPMENT_R1_4_FINAL_ROLE_CERTIFICATION_CLOSURE_WINDOWS.zip",
+    "ECHO_FACTORY_EQUIPMENT_R1_5_FINAL_ROLE_CONTRACT_CERTIFICATION_WINDOWS.zip"
+  ],
+  "known_related_artifact_patterns": [
+    "baseline_r1_4_*.zip",
+    "RETURN_TO_CHATGPT*R1*",
+    "LATEST_R1*",
+    "*R1*RESULT*",
+    "*R1*EVIDENCE*"
+  ],
+  "rules": [
+    "Do not import Round-1 bytes during discovery.",
+    "Do not treat later numbering as acceptance evidence.",
+    "Keep baseline/rollback archives distinct from accepted package lineage.",
+    "Record hashes and source-root labels publicly; absolute paths remain local."
+  ]
+}

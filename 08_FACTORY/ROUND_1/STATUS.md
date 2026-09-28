@@ -1,7 +1,11 @@
-# Factory Round 1 archival status
+# Factory Round 1 reconstruction — Step 10
 
-Status: **NOT YET IMPORTED INTO THIS ORGANIZED HISTORY VIEW**
+Status: **DISCOVERY PENDING**
 
-The mistaken attempt to append Round-1 material to the old Agent v6.3.0 six-document set was fully rolled back. Agent v6.3.0 is sealed again.
+Step 9 closed the donor-research boundary at F013 / V4.1.7.
 
-Round 1 itself remains evidence-backed PASS/FROZEN. Its correct archival import will occur after the R-series gaps are imported and the post-R8 Factory boundary is represented explicitly.
+Step 10 reconstructs the local-brain/equipment qualification lineage beginning with the original R1 package and continuing through R1.5.
+
+Known package names are preserved as evidence, not assumed acceptance states.
+
+The first action is read-only local discovery and hashing. No Round-1 bytes are imported until package/result/baseline roles are classified.
