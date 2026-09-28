@@ -1,23 +1,33 @@
-# Workspace History
+# AI Engineering Workspace
 
-This folder contains the AI Engineering Workspace timeline in chronological order.
+The Workspace is the first major timeline in this repository.
 
-## Read it in this order
+It began as a local AI engineering environment and gradually became a six-phase evidence-driven system:
 
-1. **V1** — first structured Workspace generation.
-2. **V2** — continued runtime and engineering-system maturation.
-3. **V3** — accepted states plus failed/rejected evidence.
-4. **V4** — strict stabilization, including the important Echo Music Collector Mode / Online Home crash work.
-5. **V5** — preserved update-package history. Do not assume a complete installed V5 state where the evidence does not prove one.
-6. **V6** — mature consolidated Workspace era.
-7. **V7** — mature six-phase Workspace: UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN.
+**UNDERSTAND → DECIDE → EXECUTE → BUILD & VERIFY → EVALUATE → LEARN**
 
-### Important numbering rule
+## Reading order
 
-The **V7 Gates are validation/certification stages, not later Workspace versions**.
+1. `ORIGINS.md`
+2. `V1/`
+3. `V2/`
+4. `V3/`
+5. `V4/`
+6. `V5/`
+7. `V6/`
+8. `V7/`
 
-The **V7 R-series (R1–R8)** is also separate from **Factory Round 1 (R1–R1.5)**.
+Each version folder keeps its natural technical structure. The README at the top of each version explains what the subfolders mean before you enter the raw snapshots, packages, tests and evidence.
 
-## Preservation rule
+## Important numbering rule
 
-The folders below reuse the exact historical Git trees that were already present on `main`. Their internal historical artifacts have not been rewritten for presentation.
+- **V1–V7** = Workspace generations.
+- **Gates** = validation/certification campaigns inside the mature Workspace era.
+- **V7 R1–R8** = Workspace correction/qualification sequence.
+- **Factory R1–R1.5** = a completely different later qualification sequence.
+
+## Why Echo Music appears inside Workspace history
+
+Echo Music was a real engineering target used to test the Workspace. Therefore some exact Echo source, crash evidence and device/runtime material correctly lives inside the Workspace state or package that produced it. It is not pulled out merely for presentation.
+
+For the human-facing Echo story, see `../ECHO_MUSIC/`.

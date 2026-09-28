@@ -1,40 +1,52 @@
-# AI Engineering Workspace — Reconstructed Journey
+# AI Engineering Journey
 
-This branch is the canonical human/AI-readable reconstruction of the AI Engineering Workspace journey.
+This repository is the readable history and evidence archive of a long engineering project that grew through three connected systems:
 
-It preserves the original historical Git branches/tags separately and does **not** rewrite them into one fabricated linear history.
+1. **AI Engineering Workspace** — the evidence-driven engineering system.
+2. **Echo Music** — the Android product used as a real proving ground.
+3. **AI Engineering Factory** — the later local-agent system built from the Workspace plus harvested mechanisms from other engineering/agent systems.
+
+It is designed to work like a book: start with the chapter introductions, follow the timeline, and open the deep technical folders only when you need the exact evidence.
 
 ## Start here
 
-1. `00_INDEX/REPOSITORY_MAP.md` — where each era lives.
-2. `00_INDEX/JOURNEY_STATUS.md` — reconstruction coverage and final status.
-3. `00_INDEX/FINAL_REPOSITORY_AUDIT.md` — final repository-wide verification.
-4. `90_RECONSTRUCTION_META/` — exact provenance and reconstruction metadata.
+| If you want to understand... | Open |
+|---|---|
+| The overall journey | `ROADMAP.md` |
+| Terms such as Gate, R-series, S-state, donor, baseline | `GLOSSARY.md` |
+| How the Workspace evolved | `WORKSPACE/README.md` |
+| Why Echo Music mattered | `ECHO_MUSIC/README.md` |
+| How the Factory was built | `FACTORY/README.md` |
+| Research that influenced the Factory | `RESEARCH/README.md` |
+| How the major timelines connect | `CONNECTIONS/` |
+| Exact reconstruction proof, receipts and provenance | `PROOF/README.md` |
+| Reconstruction/verification scripts | `TOOLS/README.md` |
 
-## Major reconstructed eras
+## How to read the repository
 
-- V1 → V4 historical evolution and accepted states
-- V5 package evidence
-- V6 consolidated era
-- V7 schema baseline, Gate-4 chain, R-series, rollback/predecessor evidence and R8 endpoint
-- Factory donor-research / mechanism-harvest journey
-- Factory local-brain qualification Round 1 through terminal R1.5 closure
+**Human layer:** README files, timeline summaries, case studies and connection documents explain what happened and why.
 
-## Status vocabulary
+**Technical layer:** version folders, Gate folders, R-series folders, packages, runtime evidence, source snapshots and tests remain grouped in their original engineering context.
 
-- **ACCEPTED** — direct historical evidence supports installation/acceptance.
-- **CANDIDATE / EVIDENCE** — exact artifact preserved without claiming acceptance.
-- **PARTIAL_PACKAGE** — exact update package exists but is not a complete installed state.
-- **FAILED / ROLLED_BACK / BLOCKED / INCOMPLETE** — historically important attempt that did not become the accepted endpoint.
-- **TERMINAL_CLOSURE** — campaign closed with its real limitations preserved; does not imply every certification gate passed.
-- **DEFERRED_EXPENSIVE** — intentionally metadata-only large runtime/cache material where the managed release is already preserved separately.
+**Proof layer:** reconstruction indexes, hashes, receipts, provenance and historical reconstruction records live under `PROOF/`.
 
-## Important non-fabrication rules
+Nothing is pulled out of a natural technical folder merely to make the tree look simpler. The goal is a balance: readable from the top, exact when you go deeper.
 
-- Gates are certification stages, not Workspace versions.
-- V7 R1–R8 must not be confused with Factory equipment Round 1.
-- Failed/rollback states are not promoted to accepted releases.
-- Package/result/baseline provenance remains separate.
-- Historical uncertainty is documented rather than filled from filenames, timestamps, semver order or memory.
+## Current evidence boundary
 
-The reconstruction content is complete to the preserved evidence boundary. See the final audit for the remaining GitHub UI setting: the repository default branch must point to `organized-history-v1`.
+The reconstructed history is complete through:
+
+- Workspace V1 → V7
+- V7 Gate and R-series evidence
+- Factory donor/hybrid sequence F001 → F013
+- Factory Round 1 qualification R1 → R1.5
+
+R1.5 is a **terminal closure**, not a production-grade pass: the Cheap Scout role remained uncertified.
+
+Post-Round-1 Factory work (OpenCode/Qwen, Hermes Desktop, JEV, observability, local memory and later Factory construction) belongs after this boundary and must be added only from recovered evidence.
+
+## Branch policy
+
+`main` is the human-facing branch being organized.
+
+Historical branches are preserved as evidence bookmarks. They are **not deleted or rewritten** during this cleanup.
