@@ -1,9 +1,13 @@
 # Factory Round 1 reconstruction — Step 10
 
-Status: **DISCOVERY PASS / RESULT EVIDENCE INSPECTION PENDING**
+Status: **R1.1-R1.5 CLASSIFIED / PROVENANCE RESOLUTION PENDING**
 
-Step-10 discovery found all six expected R1→R1.5 package ZIPs, five R1.1→R1.5 result ZIP/TXT pairs, three preserved baseline archives, and the baseline audit.
+The exact R1.1-R1.5 result archives prove that none of those runs achieved an all-green Round-1 production-grade pass.
 
-No Round-1 artifact bytes have been imported.
+R1.5 is nevertheless the explicit terminal Round-1 closure after production-shaped role-contract testing. The remaining Cheap Scout gap is preserved as a real equipment limitation rather than hidden by weakening the benchmark.
 
-Next: Step 10B inspects the exact result archives and baseline metadata to determine real qualification outcomes before any artifact placement.
+Remaining provenance work:
+
+1. prove the seven preserved R1 baseline-audit copies are byte-identical;
+2. verify the original timestamped R1 output archive;
+3. import exact artifacts with package/result/baseline roles kept distinct.

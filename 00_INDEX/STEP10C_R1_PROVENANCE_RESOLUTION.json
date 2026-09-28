@@ -1,0 +1,14 @@
+{
+  "schema": "workspace-step10c-r1-provenance-resolution-1",
+  "branch": "organized-history-v1",
+  "scope": "READ_ONLY_PROVENANCE_RESOLUTION_NO_IMPORT",
+  "baseline_audit": "R1_BASELINE_AUDIT.md",
+  "original_r1_result_archive": "20260919_201442.zip",
+  "rules": [
+    "Allow duplicate baseline-audit files only if all distinct copies are byte-identical.",
+    "Do not delete duplicate historical files.",
+    "Inspect original R1 result archive only if its exact filename is found.",
+    "No Round-1 artifact bytes are imported in Step 10C.",
+    "Public output contains hashes and sanitized evidence only, never absolute paths."
+  ]
+}

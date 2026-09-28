@@ -1,0 +1,46 @@
+{
+  "schema": "workspace-step10-round1-classification-1",
+  "status": "R1_1_THROUGH_R1_5_RESOLVED_ORIGINAL_R1_PENDING",
+  "packages": {
+    "R1": "INITIAL_QUALIFIER_PACKAGE_RESULT_ARTIFACT_PENDING",
+    "R1.1": "FAILED_PRODUCTION_QUALIFICATION_INFRA_UNRESOLVED",
+    "R1.2": "FAILED_PRODUCTION_QUALIFICATION_INFRA_AND_ROLE_GAPS",
+    "R1.3": "FAILED_PRODUCTION_SIGNOFF_ROLE_COVERAGE_GAP",
+    "R1.4": "TERMINAL_ROLE_CERTIFICATION_ATTEMPT_NOT_PRODUCTION_PASS",
+    "R1.5": "ROUND1_TERMINAL_CLOSURE_WITH_KNOWN_ROLE_LIMITATION"
+  },
+  "r1_5": {
+    "harness_goal_achieved": false,
+    "round1_production_grade_passed": false,
+    "role_contracts": {
+      "INVESTIGATOR": {
+        "primary": "qwen35_9b_incumbent",
+        "pass": true
+      },
+      "IMPLEMENTER": {
+        "primary": "qwen35_9b_incumbent",
+        "pass": true
+      },
+      "REVIEWER": {
+        "primary": "qwen35_9b_incumbent",
+        "secondary": "gemma4_12b",
+        "pass": true
+      },
+      "VISUAL_RUNTIME": {
+        "primary": "qwen35_9b_incumbent",
+        "pass": true
+      },
+      "CHEAP_SCOUT": {
+        "primary": null,
+        "pass": false
+      }
+    },
+    "terminal_policy": "accept/freeze best viable roster; do not rewrite benchmark to force a pass",
+    "reopen_exception": "only a material qualifier defect invalidating R1.5 role-contract evidence"
+  },
+  "remaining": [
+    "Verify seven R1_BASELINE_AUDIT.md copies are byte-identical.",
+    "Locate and inspect original R1 output archive 20260919_201442.zip.",
+    "Import exact artifacts and close Step 10."
+  ]
+}
