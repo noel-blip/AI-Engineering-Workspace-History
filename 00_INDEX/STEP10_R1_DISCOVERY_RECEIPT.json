@@ -1,0 +1,260 @@
+{
+  "schema": "workspace-step10-r1-discovery-receipt-1",
+  "status": "PASS",
+  "branch": "organized-history-v1",
+  "artifact_bytes_imported": false,
+  "expected_packages": {
+    "ECHO_FACTORY_EQUIPMENT_R1_LOCAL_BRAIN_QUALIFIER_WINDOWS.zip": {
+      "found_count": 1,
+      "copies": [
+        {
+          "basename": "ECHO_FACTORY_EQUIPMENT_R1_LOCAL_BRAIN_QUALIFIER_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 52705,
+          "sha256": "4fa8b6b5ec9d6d66c3a6890de03d7575b70fa8792ee93bdedfa3994d8642fdfd"
+        }
+      ]
+    },
+    "ECHO_FACTORY_EQUIPMENT_R1_1_PRODUCTION_QUALIFIER_REBUILD_WINDOWS.zip": {
+      "found_count": 1,
+      "copies": [
+        {
+          "basename": "ECHO_FACTORY_EQUIPMENT_R1_1_PRODUCTION_QUALIFIER_REBUILD_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 73753,
+          "sha256": "db3bad269f79bccba5e7693037148d685d3db4a43680f22aca3de5232dcda91b"
+        }
+      ]
+    },
+    "ECHO_FACTORY_EQUIPMENT_R1_2_PRODUCTION_QUALIFIER_CLOSURE_WINDOWS.zip": {
+      "found_count": 1,
+      "copies": [
+        {
+          "basename": "ECHO_FACTORY_EQUIPMENT_R1_2_PRODUCTION_QUALIFIER_CLOSURE_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 92125,
+          "sha256": "3bec470725ea12e42ce615d50b0e8827761aaa585784f9a9d1d56d2f3187cf04"
+        }
+      ]
+    },
+    "ECHO_FACTORY_EQUIPMENT_R1_3_PRODUCTION_CERTIFICATION_CLOSURE_WINDOWS.zip": {
+      "found_count": 1,
+      "copies": [
+        {
+          "basename": "ECHO_FACTORY_EQUIPMENT_R1_3_PRODUCTION_CERTIFICATION_CLOSURE_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 1802463,
+          "sha256": "397fae4622ee60d8e83679c9a3d10c0669bdcf3d89d08e661a92c68df4301a12"
+        }
+      ]
+    },
+    "ECHO_FACTORY_EQUIPMENT_R1_4_FINAL_ROLE_CERTIFICATION_CLOSURE_WINDOWS.zip": {
+      "found_count": 1,
+      "copies": [
+        {
+          "basename": "ECHO_FACTORY_EQUIPMENT_R1_4_FINAL_ROLE_CERTIFICATION_CLOSURE_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 3075234,
+          "sha256": "025f4bdfe449d4b4d72b206354f9fd2bd8c373a9fd748937f5a485ffd709b631"
+        }
+      ]
+    },
+    "ECHO_FACTORY_EQUIPMENT_R1_5_FINAL_ROLE_CONTRACT_CERTIFICATION_WINDOWS.zip": {
+      "found_count": 1,
+      "copies": [
+        {
+          "basename": "ECHO_FACTORY_EQUIPMENT_R1_5_FINAL_ROLE_CONTRACT_CERTIFICATION_WINDOWS.zip",
+          "source_root": "DOWNLOADS",
+          "size_bytes": 3639954,
+          "sha256": "6b152449e7bf352a7a7d1ae341e5d04c36d74870f25fc30e2c9c5cb2b5b57938"
+        }
+      ]
+    }
+  },
+  "related_candidates": [
+    {
+      "basename": "baseline_r1_2_20260920_151729.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 2052327,
+      "sha256": "7cc9e08670885b1702545b6afad8606d537c215259c2d5f86eefaed8ec6f45e8"
+    },
+    {
+      "basename": "baseline_r1_3_20260920_220831.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 3155893,
+      "sha256": "2966cbb1bff6a00cf6bae4d22ab4952f8760dcbbc46136ad8318cdbb864f8557"
+    },
+    {
+      "basename": "baseline_r1_4_20260921_204145.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 3618421,
+      "sha256": "f1db8ceef1866006830fa96866b0800afde9b0b19d672a0bf96f9629068d16fe"
+    },
+    {
+      "basename": "ECHO_FACTORY_EQUIPMENT_R1_1_PRODUCTION_QUALIFIER_REBUILD_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_EQUIPMENT_R1_1_PRODUCTION_QUALIFIER_REBUILD_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 73753,
+      "sha256": "db3bad269f79bccba5e7693037148d685d3db4a43680f22aca3de5232dcda91b"
+    },
+    {
+      "basename": "ECHO_FACTORY_EQUIPMENT_R1_2_PRODUCTION_QUALIFIER_CLOSURE_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_EQUIPMENT_R1_2_PRODUCTION_QUALIFIER_CLOSURE_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 92125,
+      "sha256": "3bec470725ea12e42ce615d50b0e8827761aaa585784f9a9d1d56d2f3187cf04"
+    },
+    {
+      "basename": "ECHO_FACTORY_EQUIPMENT_R1_3_PRODUCTION_CERTIFICATION_CLOSURE_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_EQUIPMENT_R1_3_PRODUCTION_CERTIFICATION_CLOSURE_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 1802463,
+      "sha256": "397fae4622ee60d8e83679c9a3d10c0669bdcf3d89d08e661a92c68df4301a12"
+    },
+    {
+      "basename": "ECHO_FACTORY_EQUIPMENT_R1_4_FINAL_ROLE_CERTIFICATION_CLOSURE_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_EQUIPMENT_R1_4_FINAL_ROLE_CERTIFICATION_CLOSURE_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 3075234,
+      "sha256": "025f4bdfe449d4b4d72b206354f9fd2bd8c373a9fd748937f5a485ffd709b631"
+    },
+    {
+      "basename": "ECHO_FACTORY_EQUIPMENT_R1_5_FINAL_ROLE_CONTRACT_CERTIFICATION_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_EQUIPMENT_R1_5_FINAL_ROLE_CONTRACT_CERTIFICATION_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 3639954,
+      "sha256": "6b152449e7bf352a7a7d1ae341e5d04c36d74870f25fc30e2c9c5cb2b5b57938"
+    },
+    {
+      "basename": "ECHO_FACTORY_EQUIPMENT_R1_LOCAL_BRAIN_QUALIFIER_WINDOWS",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "ECHO_FACTORY_EQUIPMENT_R1_LOCAL_BRAIN_QUALIFIER_WINDOWS.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 52705,
+      "sha256": "4fa8b6b5ec9d6d66c3a6890de03d7575b70fa8792ee93bdedfa3994d8642fdfd"
+    },
+    {
+      "basename": "LATEST_R1_1_RESULT.txt",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 181,
+      "sha256": "7f8ec3d1bedef751e714d8a879fad524926b8ec4d98bfa5e3f8f8b35dd5132af"
+    },
+    {
+      "basename": "LATEST_R1_1_RESULT.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 1763344,
+      "sha256": "2ee72cbf583d62b4676bba81c96a8bb44779ef9af73c779c391361e43e9b0ad8"
+    },
+    {
+      "basename": "LATEST_R1_2_RESULT.txt",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 181,
+      "sha256": "dff34d210de118f62061203ba31e6b79d53d431b1b7d4bc7a523174d00c5f081"
+    },
+    {
+      "basename": "LATEST_R1_2_RESULT.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 2052327,
+      "sha256": "7cc9e08670885b1702545b6afad8606d537c215259c2d5f86eefaed8ec6f45e8"
+    },
+    {
+      "basename": "LATEST_R1_3_RESULT.txt",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 71,
+      "sha256": "3b0d16bbc3419637c4faf3416861d639937ee0bd1197845dfe5ee34907d3bb9b"
+    },
+    {
+      "basename": "LATEST_R1_3_RESULT.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 3155893,
+      "sha256": "2966cbb1bff6a00cf6bae4d22ab4952f8760dcbbc46136ad8318cdbb864f8557"
+    },
+    {
+      "basename": "LATEST_R1_4_RESULT.txt",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 71,
+      "sha256": "dba73fe5e43faf51cd294a704ab5e4d5db3f686be916d97c7a86092f25b71146"
+    },
+    {
+      "basename": "LATEST_R1_4_RESULT.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 3618421,
+      "sha256": "f1db8ceef1866006830fa96866b0800afde9b0b19d672a0bf96f9629068d16fe"
+    },
+    {
+      "basename": "LATEST_R1_5_RESULT.txt",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 71,
+      "sha256": "2ff8bbfc17b38289b13f248bb0f26d8ca016cb6a20b231e8de55d799dcc0fc34"
+    },
+    {
+      "basename": "LATEST_R1_5_RESULT.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 4008430,
+      "sha256": "e3bf9e8540d38680d5530dc35d0543fd0618d85b48dc1871422e49da0fca95df"
+    },
+    {
+      "basename": "R1_BASELINE_AUDIT.md",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 3815,
+      "sha256": "137220240799e57a516196b75b60c38d5e4ce6f458000d885dc7bc2fed681213"
+    },
+    {
+      "basename": "WORKSPACEV7_NATIVE_MULTIMODAL_VISUAL_EVIDENCE_UPDATE_20260912_R1",
+      "source_root": "DOWNLOADS",
+      "kind": "directory"
+    },
+    {
+      "basename": "WORKSPACEV7_NATIVE_MULTIMODAL_VISUAL_EVIDENCE_UPDATE_20260912_R1.zip",
+      "source_root": "DOWNLOADS",
+      "kind": "file",
+      "size_bytes": 52455,
+      "sha256": "d37a14a0fef8cdf47f182e04d6e142acf5251fb2e4305acf4c0a5962b04b7427"
+    }
+  ],
+  "expected_package_count": 6,
+  "expected_package_names_found": 6
+}
