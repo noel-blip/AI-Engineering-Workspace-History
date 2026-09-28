@@ -1,61 +1,74 @@
 # Master Roadmap
 
-This file is the table of contents and forward plan. It is intentionally short. The old exhaustive 8,000+ file roadmap is preserved unchanged under `PROOF/RECONSTRUCTION/ORIGINAL_EXHAUSTIVE_ROADMAP.md`.
+This is the table of contents and forward plan.
 
-## Part I — Workspace
+The old 8,000+ line exhaustive roadmap is preserved unchanged at:
 
-Read `WORKSPACE/` in order:
+`06_PROOF/RECONSTRUCTION/ORIGINAL_EXHAUSTIVE_ROADMAP.md`
 
-`ORIGINS.md → V1 → V2 → V3 → V4 → V5 → V6 → V7`
+## Chapter 1 — Workspace
 
-V7 then branches into its certification Gates, R-series, accepted endpoint, backups and deferred runtime evidence.
+Read:
 
-## Part II — Echo Music
+`01_WORKSPACE/00_ORIGINS.md → V1 → V2 → V3 → V4 → V5 → V6 → V7`
 
-`ECHO_MUSIC/` explains how real Echo Music failures forced the Workspace to become more evidence-driven. Exact source/evidence remains inside the Workspace state where it historically belonged.
+V7 then contains its schema baseline, Gate-4 chain, R-series, classified R8 view, backups and deferred runtime evidence.
 
-## Part III — Factory
+## Chapter 2 — Echo Music
 
-`FACTORY/` continues the story:
+`02_ECHO_MUSIC/` explains how real Echo Music failures forced the Workspace to become more evidence-driven.
 
-1. donor/pre-harvest experiments;
-2. F001 → F013 donor/hybrid runtime sequence;
-3. Round 1 local-brain qualification R1 → R1.5;
-4. post-Round-1 work, to be added only when evidence is recovered.
+Exact Echo source/evidence remains inside the Workspace state/package where it historically belonged.
 
-## Part IV — Research
+## Chapter 3 — Factory
 
-`RESEARCH/` is the human index for external mechanisms and later research threads that influenced Factory architecture. Evidence that is historically part of a Factory package stays in that Factory package instead of being duplicated.
+Read:
 
-## Part V — Proof and tools
+1. `03_FACTORY/01_DONOR_RESEARCH/`
+2. `03_FACTORY/02_ROUND_1/`
+3. `03_FACTORY/03_AFTER_ROUND_1.md`
 
-`PROOF/` contains reconstruction evidence, receipts, original historical indexes and provenance.
+The third item marks the boundary that still needs evidence-backed reconstruction.
 
-`TOOLS/` contains the scripts used to reconstruct and verify the repository.
+## Chapter 4 — Research
+
+`04_RESEARCH/` indexes external mechanisms and later research threads. Evidence that belongs to a Factory experiment remains inside that Factory experiment instead of being duplicated.
+
+## Chapter 5 — Connections
+
+`05_CONNECTIONS/` provides the short bridge documents between Workspace, Echo Music, Factory and Research.
+
+## Chapter 6 — Proof
+
+`06_PROOF/` keeps reconstruction indexes, original forensic documents, hashes, receipts and migration proof.
+
+## Chapter 7 — Tools
+
+`07_TOOLS/` contains reconstruction/verification scripts, separate from the engineering history they inspect.
 
 ## Repository rules
 
 1. Preserve historical artifact contents.
 2. Keep technical files inside the engineering context that gives them meaning.
-3. Add human-readable README/index documents rather than flattening technical structure.
+3. Add readable guides instead of flattening Agent/Gate/package structures.
 4. Never mix Workspace V7 R1–R8 with Factory Round 1 R1–R1.5.
-5. Never promote failed/rolled-back/candidate states to accepted states.
-6. Avoid duplicate evidence; use links and evidence maps instead.
+5. Never promote failed/rolled-back/candidate states to accepted.
+6. Avoid duplicate evidence; use maps and links.
 7. Do not delete historical branches during this phase.
-8. Add missing local material only after all reusable GitHub content has been exhausted.
-9. Every presentation move must keep provenance verifiable.
-10. `main` should explain itself without requiring prior chat context.
+8. Exhaust reusable GitHub content before importing missing local material.
+9. Verify presentation moves by Git identity/provenance.
+10. `main` must explain itself without prior chat context.
 
-## Current cleanup sequence
+## Current status
 
-- [x] Reconstruction sealed.
-- [x] Existing branches checked for branch-exclusive blobs; none were missing from the reconstructed content.
-- [x] Workspace chapter introduced.
-- [ ] Finish human-readable Workspace guides without disturbing technical grouping.
-- [ ] Make Echo Music a first-class readable chapter.
-- [ ] Make Factory a first-class readable chapter.
-- [ ] Add Research and Connections indexes.
-- [ ] Move reconstruction-only material behind `PROOF/`.
-- [ ] Move reconstruction scripts behind `TOOLS/`.
-- [ ] Verify that every pre-cleanup blob remains reachable.
+- [x] Historical reconstruction sealed.
+- [x] Existing branches checked for missing branch-exclusive historical blobs.
+- [x] Workspace given a readable chapter structure without flattening technical evidence.
+- [x] Echo Music given a first-class readable chapter.
+- [x] Factory given a first-class readable chapter.
+- [x] Research and timeline-connection indexes added.
+- [x] Reconstruction-only material moved behind the Proof chapter.
+- [x] Reconstruction utilities moved behind the Tools chapter.
+- [ ] Final current-`main` preservation audit and self-reference check.
 - [ ] Recover genuinely missing post-Round-1 material from local evidence.
+- [ ] Make `main` the GitHub default branch after the human-facing structure is verified.

@@ -4,49 +4,50 @@ This repository is the readable history and evidence archive of a long engineeri
 
 1. **AI Engineering Workspace** — the evidence-driven engineering system.
 2. **Echo Music** — the Android product used as a real proving ground.
-3. **AI Engineering Factory** — the later local-agent system built from the Workspace plus harvested mechanisms from other engineering/agent systems.
+3. **AI Engineering Factory** — the later local-agent system built from the Workspace plus selected mechanisms from other engineering/agent systems.
 
-It is designed to work like a book: start with the chapter introductions, follow the timeline, and open the deep technical folders only when you need the exact evidence.
+It is organized like a book: numbered chapters at the repository root, readable introductions at chapter boundaries, and deep technical evidence only when you deliberately open it.
 
-## Start here
+## Read in this order
 
-| If you want to understand... | Open |
-|---|---|
-| The overall journey | `ROADMAP.md` |
-| Terms such as Gate, R-series, S-state, donor, baseline | `GLOSSARY.md` |
-| How the Workspace evolved | `WORKSPACE/README.md` |
-| Why Echo Music mattered | `ECHO_MUSIC/README.md` |
-| How the Factory was built | `FACTORY/README.md` |
-| Research that influenced the Factory | `RESEARCH/README.md` |
-| How the major timelines connect | `CONNECTIONS/` |
-| Exact reconstruction proof, receipts and provenance | `PROOF/README.md` |
-| Reconstruction/verification scripts | `TOOLS/README.md` |
+1. `01_WORKSPACE/` — how the engineering system evolved from its foundations through V7.
+2. `02_ECHO_MUSIC/` — how real product failures hardened the Workspace.
+3. `03_FACTORY/` — donor research, hybrid runtimes and local-brain qualification.
+4. `04_RESEARCH/` — research threads that influenced Factory architecture.
+5. `05_CONNECTIONS/` — short documents showing how the timelines connect.
+6. `06_PROOF/` — reconstruction proof, receipts, provenance and original forensic records.
+7. `07_TOOLS/` — reconstruction and verification utilities.
 
-## How to read the repository
+Also read:
 
-**Human layer:** README files, timeline summaries, case studies and connection documents explain what happened and why.
+- `ROADMAP.md` — current table of contents and what remains to be reconstructed.
+- `GLOSSARY.md` — plain-language definitions for Gate, R-series, S-state, donor, baseline and similar terms.
 
-**Technical layer:** version folders, Gate folders, R-series folders, packages, runtime evidence, source snapshots and tests remain grouped in their original engineering context.
+## Three layers
 
-**Proof layer:** reconstruction indexes, hashes, receipts, provenance and historical reconstruction records live under `PROOF/`.
+**Human layer** — README files, summaries, case studies and connection documents explain what happened and why.
 
-Nothing is pulled out of a natural technical folder merely to make the tree look simpler. The goal is a balance: readable from the top, exact when you go deeper.
+**Technical layer** — accepted snapshots, packages, Agent folders, Gates, R-series, tests, runtime evidence and source trees stay grouped in the engineering context that gives them meaning.
+
+**Proof layer** — hashes, receipts, reconstruction indexes and provenance live under `06_PROOF/`.
+
+Nothing is pulled out of a natural Agent/Gate/package/evidence folder merely to make the tree look simpler.
 
 ## Current evidence boundary
 
 The reconstructed history is complete through:
 
-- Workspace V1 → V7
-- V7 Gate and R-series evidence
-- Factory donor/hybrid sequence F001 → F013
-- Factory Round 1 qualification R1 → R1.5
+- Workspace V1 → V7;
+- V7 Gate and R-series evidence;
+- Factory donor/hybrid sequence F001 → F013;
+- Factory Round 1 qualification R1 → R1.5.
 
-R1.5 is a **terminal closure**, not a production-grade pass: the Cheap Scout role remained uncertified.
+R1.5 is a **terminal closure**, not a production-grade pass: Cheap Scout had no certified primary.
 
-Post-Round-1 Factory work (OpenCode/Qwen, Hermes Desktop, JEV, observability, local memory and later Factory construction) belongs after this boundary and must be added only from recovered evidence.
+Post-Round-1 Factory work must be added later only from recovered evidence.
 
 ## Branch policy
 
 `main` is the human-facing branch being organized.
 
-Historical branches are preserved as evidence bookmarks. They are **not deleted or rewritten** during this cleanup.
+Historical branches remain preserved as evidence bookmarks. They are not deleted or rewritten during this cleanup.

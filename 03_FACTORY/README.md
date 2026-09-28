@@ -1,4 +1,4 @@
-# AI Engineering Factory
+# Chapter 3 — AI Engineering Factory
 
 The Factory is the next stage after the Workspace.
 
@@ -6,9 +6,9 @@ The strategy changed from "keep adding Workspace versions" to: preserve the prov
 
 ## Reading order
 
-1. `DONOR_RESEARCH/` — pre-harvest experiments and F001 → F013 donor/hybrid sequence.
-2. `ROUND_1/` — local-brain/equipment qualification R1 → R1.5.
-3. `AFTER_ROUND_1.md` — the known post-R1 continuation that still needs evidence-backed reconstruction.
+1. `01_DONOR_RESEARCH/` — pre-harvest experiments and F001 → F013.
+2. `02_ROUND_1/` — local-brain/equipment qualification R1 → R1.5.
+3. `03_AFTER_ROUND_1.md` — known continuation that still needs evidence-backed reconstruction.
 
 ## Important distinction
 

@@ -6,6 +6,6 @@ It kept the mature Workspace principles — evidence before reasoning, bounded c
 
 Read:
 
-1. `../WORKSPACE/V7/`
-2. `../FACTORY/DONOR_RESEARCH/`
-3. `../FACTORY/ROUND_1/`
+1. `../01_WORKSPACE/V7/`
+2. `../03_FACTORY/01_DONOR_RESEARCH/`
+3. `../03_FACTORY/02_ROUND_1/`

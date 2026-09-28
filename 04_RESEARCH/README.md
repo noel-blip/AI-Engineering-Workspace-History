@@ -1,16 +1,16 @@
-# Research
+# Chapter 4 — Research
 
 This chapter explains research that influenced Factory architecture without duplicating evidence already stored in its historical technical context.
 
-## Research already represented in the preserved Factory era
+## Evidence already represented in the Factory era
 
 The donor/hybrid work includes mechanisms or evidence related to systems such as Pi, Superpowers, ECC, Cline and Hermes.
 
 Start at:
 
-`../FACTORY/DONOR_RESEARCH/`
+`../03_FACTORY/01_DONOR_RESEARCH/`
 
-## Later research that still needs evidence-backed reconstruction
+## Later research awaiting evidence-backed reconstruction
 
 - OpenCode + Qwen
 - Hermes Desktop
@@ -24,4 +24,4 @@ See `POST_ROUND1_RESEARCH.md`.
 
 ## Rule
 
-If research directly belongs to a Factory experiment/package, its exact files remain there. This folder provides the readable index and interpretation layer.
+If research directly belongs to a Factory experiment/package, its exact files stay there. This chapter is the readable index.
