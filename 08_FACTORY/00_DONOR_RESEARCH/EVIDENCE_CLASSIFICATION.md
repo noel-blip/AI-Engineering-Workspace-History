@@ -1,255 +1,175 @@
 # Factory donor research — evidence classification
 
-Status: **STEP 9 IN PROGRESS**
+Status: **OUTCOMES RESOLVED / ARTIFACT IMPORT PENDING**
 
-This ledger separates three different things:
+Step 9 reconstructs the pre-Round-1 Factory donor-research journey. This ledger separates exact artifacts, observed runtime evidence, and historical classification.
 
-1. exact artifacts that still exist,
-2. observed runtime/benchmark results,
-3. historical classification.
+## Discovery
 
-A later filename is not automatically an accepted milestone.
+Verified locally:
 
-## Artifact discovery
-
-The Step-9 discovery run passed:
-
-- pre-R1 Factory packages: **13/13 found**
-- pre-harvest benchmark trees: **3/3 found**
-- related donor/result candidates: **52**
+- pre-R1 Factory packages: **13/13**
+- extracted package trees: **13/13**
+- pre-harvest benchmark trees: **3/3**
+- V4.1-series return bundles: **8/8**
 - Round 1: explicitly excluded
-
-The package ZIPs and extracted trees remain outside the organized-history content until their historical role is proven.
 
 ## Pre-harvest qualification
 
 ### TOOL_SMOKE_01
+**FAILED_COMPATIBILITY_PROBE**
 
-**Classification: FAILED_COMPATIBILITY_PROBE**
-
-Observed:
-
-- intentional arithmetic baseline failed;
-- Pi + qwen2.5-coder emitted tool-call JSON as ordinary text instead of invoking the tool;
-- production code remained unchanged;
-- independent final test remained failing;
-- direct Ollama comparison showed qwen2.5-coder did not produce native tool_calls while qwen3.5 did produce a native read_file call.
-
-Historical meaning:
-
-This was not a Factory capability pass. It exposed a model/protocol compatibility problem and motivated the move toward qwen3.5 for real tool-use experiments.
+Pi + qwen2.5-coder did not establish reliable native tool invocation. The probe remained failing and motivated the move to qwen3.5 for real tool-use experiments.
 
 ### SUPERPOWERS_GATE_01
+**FAILED_BEHAVIORAL_GATE**
 
-**Classification: FAILED_BEHAVIORAL_GATE**
+The model read Superpowers material but did not prove the complete required workflow; task grounding drifted. Reading a skill file was not accepted as capability proof.
 
-Observed:
+### REAL_BENCH_01 / A_NAKED
+**RUNTIME_BENCHMARK_PASS**
 
-- target production/test files remained unchanged;
-- qwen3.5 read the Superpowers skill material;
-- the run then lost task grounding and drifted into a different job;
-- therefore the approval/skill workflow was not proven.
+A pristine 1/3-pass, 2/3-fail checkout benchmark was repaired by naked Pi + qwen3.5 with one production-line correction. Independent final suite: **3/3 PASS**. Protected test/business-rule files were unchanged.
 
-Historical meaning:
+### REAL_BENCH_01 / B_SYSTEMATIC_DEBUGGING
+**RUNTIME_BENCHMARK_PASS**
 
-Reading a skill file was not sufficient evidence that the model could obey the complete workflow.
+The same pristine benchmark was repaired with the explicit Superpowers systematic-debugging skill. Independent final suite: **3/3 PASS**. Protected files were unchanged.
 
-### REAL_BENCH_01 — A_NAKED
+## Donor / hybrid sequence
 
-**Classification: RUNTIME_BENCHMARK_PASS**
+### F001 — Donor Harvest V1
+**EXACT_DONOR_HARVEST_EVIDENCE**
 
-Observed:
+268 donor files were harvested from pinned Pi, Superpowers, ECC, Clawd-Code and Claude Code sources. This is donor-source evidence, not an accepted Factory release.
 
-- pristine baseline: 1/3 tests passed and 2/3 failed;
-- naked Pi + qwen3.5 investigated repository/rules/tests;
-- one production line changed from tax-on-subtotal to tax-on-taxable amount;
-- independent final suite: **3/3 PASS**;
-- protected test and business-rule files remained unchanged;
-- stderr was empty.
+### F002 — Hybrid Runtime V2
+**RUNTIME_MECHANISM_PASS_WITH_VERIFIER_DEFECT**
 
-This proved a real local inspect → diagnose → edit → test loop without an injected debugging skill.
+The real local Qwen/Pi repair loop passed its functional work, including the production repair and **4/4 tests**, but the surrounding verifier produced a Windows CRLF/LF evidence-integrity false failure.
 
-### REAL_BENCH_01 — B_SYSTEMATIC_DEBUGGING
+### F003 — V2.1 Verifier Resume
+**VERIFIER_HARDENING_EVIDENCE**
 
-**Classification: RUNTIME_BENCHMARK_PASS**
+Corrective verifier/rollback/tamper-detection work following F002. It remains a corrective evidence package rather than a separately promoted Factory release.
 
-Observed:
+### F004 — Hybrid Runtime V3
+**RUNTIME_MULTI_AGENT_MECHANISM_PASS**
 
-- same pristine failing baseline;
-- Pi + qwen3.5 with the explicit Superpowers systematic-debugging skill found the same root cause;
-- the same bounded production correction was applied;
-- independent final suite: **3/3 PASS**;
-- protected files remained unchanged;
-- stderr was empty.
+Isolated Investigator → Implementer → Reviewer roles operated through disk handoffs. The reviewer correctly rejected an unrelated modification despite green tests.
 
-### REAL_BENCH_01 — later variants
+### F005 — V4 Agent Runtime Harvest/Bakeoff
+**FAILED_BAKEOFF_WITH_POSITIVE_SUBRESULTS**
 
-**Classification: UNRESOLVED_FROM_CURRENT_EVIDENCE**
+The Pi child chain itself reached PASS, but the parent runtime did not terminate correctly after terminal child success. Additional donor probes exposed scanner, invocation and RAM-lifecycle defects. V4 was not accepted.
 
-The preserved REAL_BENCH_01 tree is exact, but no later variant is promoted from memory alone.
+## V4.1 closure chain — exact terminal outcomes
 
-## F001 — Donor Harvest V1
+The eight uploaded return bundles were inspected directly. Their internal `RESULT.json`, `SUMMARY.txt`, certification records, regression records and evidence manifests establish the following sequence.
 
-Artifact:
-`ECHO_FACTORY_DONOR_HARVEST_V1_WINDOWS.zip`
+### F006 — V4.1 Targeted Closure
+**INCOMPLETE / GOAL_ACHIEVED=false**
 
-**Classification: EXACT_DONOR_HARVEST_EVIDENCE**
+- Pi preserved child chain: runtime pass from sealed evidence.
+- Claude corrected audit: source-mechanism pass.
+- Clawd corrected audit: source-mechanism pass.
+- Hermes official repository probe: **OFFLINE_PROBE_FAIL**.
+- Cline structured-tool canary: **RUNTIME_FAIL**.
+- Cline agents-squad child/handoff: skipped because the prerequisite canary failed.
+- Protected Echo/Workspace state remained unchanged.
 
-Directly recovered historical facts:
+### F007 — V4.1.1 Two-Bug Closure
+**BLOCKED_WORKSPACE_REGRESSION / GOAL_ACHIEVED=false**
 
-- 268 donor files were harvested;
-- Echo Music and Workspace V7 remained unchanged;
-- pinned donor sources included:
-  - Pi: `e4ce7b449f4d91589c8760d6fbfa6eaaf82b05fe`
-  - Superpowers: `b36e0829c6d0140e93cfef2ca599b1b07d4a7797`
-  - ECC: `dd6ee538aee0f548d4a6b520118f875431fd749e`
-  - Clawd-Code: `9cde4754bacbc071dae6895a9503adc6fa3a7251`
-  - Claude Code: `611aee9d37e4d068bf798aaef46e2f80301ac592`
-- stale Claude-path assumptions were corrected to the actual FileReadTool/FileEditTool locations.
+- Package self-test: **58 tests PASS**.
+- Installed Workspace regression: blocked because the expected Workspace test/runtime root was not resolved correctly (`main.py/tests missing`).
 
-This is donor-source evidence, not an accepted Factory release.
+### F008 — V4.1.2 Workspace-Root Resume
+**BLOCKED_WORKSPACE_REGRESSION / GOAL_ACHIEVED=false**
 
-## F002 — Hybrid Runtime V2
+- Package self-test: **70 tests PASS**.
+- Workspace root resolution: PASS.
+- Installed Workspace suite executed **378 tests** but the regression gate still failed.
 
-Artifact:
-`ECHO_FACTORY_HYBRID_RUNTIME_V2_WINDOWS.zip`
+### F009 — V4.1.3 Workspace-Dependency Closure
+**BLOCKED_V412_EVIDENCE / GOAL_ACHIEVED=false**
 
-**Classification: RUNTIME_MECHANISM_PASS_WITH_VERIFIER_DEFECT**
+- Package self-test: **94 tests PASS**.
+- Workspace root resolution: PASS.
+- Preserved V4.1.2 failure certification failed because the evidence shape did not satisfy the expected one-failed-module contract.
 
-Observed:
+### F010 — V4.1.4 CRLF/Evidence-Parser Resume
+**INCOMPLETE / GOAL_ACHIEVED=false**
 
-- 10 real Pi tools were available;
-- a real local Qwen engineering loop repaired one production line in `src/refund.js`;
-- functional/semantic verification reached **4/4 PASS**;
-- the surrounding verifier then falsely failed because Windows CRLF/LF normalization changed the protected-file hash representation.
+- Package self-test: **100 tests PASS**.
+- V4.1.2 dependency-gap evidence: certified.
+- Isolated dependency overlay: PASS.
+- Installed Workspace complete regression: **439/439 PASS**.
+- Cline result-shape source contract: PASS.
+- Cline agents-squad child/handoff: **RUNTIME_FAIL**.
+- Hermes official delegation-schema probe: **OFFLINE_PROBE_FAIL**.
+- Protected Echo/Workspace state remained unchanged.
 
-Meaning:
+### F011 — V4.1.5 Hermes Windows / Cline Built-In Spawn Closure
+**INCOMPLETE / GOAL_ACHIEVED=false**
 
-The engineering mechanism worked; the verification harness still had a Windows evidence-integrity defect.
+This was previously over-promoted in the reconstruction. The return evidence proves it was not the final donor closure.
 
-## F003 — V2.1 Verifier Resume
+- Package self-test: **116 tests PASS**.
+- Installed Workspace complete regression: **439/439 PASS**.
+- Cline built-in `createSpawnAgentTool`: **RUNTIME_PASS_BUILTIN_SPAWN**.
+- Earlier agents-squad background result remained only partial and was not promoted.
+- Hermes official offline delegation probe: **OFFLINE_PROBE_FAIL**.
+- Protected Echo/Workspace state remained unchanged.
 
-Artifact:
-`ECHO_FACTORY_HYBRID_RUNTIME_V2_1_VERIFIER_RESUME_WINDOWS.zip`
+### F012 — V4.1.6 Hermes Adapter Syntax Closure
+**INCOMPLETE / GOAL_ACHIEVED=false**
 
-**Classification: VERIFIER_HARDENING_EVIDENCE**
+This package was actually executed.
 
-Recovered role:
+- Package self-test: **133 tests PASS**.
+- Installed Workspace complete regression: **439/439 PASS**.
+- Cline built-in spawn: preserved runtime-pass evidence.
+- Hermes generated Windows adapter: **PY_COMPILE_PASS**.
+- Hermes Windows asyncio preflight: PASS.
+- Hermes official offline delegation-schema probe: **OFFLINE_PROBE_FAIL**.
+- Certified remaining blocker: tokenizer cache/network dependency.
+- Protected Echo/Workspace state remained unchanged.
 
-- hardened Git-aware protected-file verification;
-- added tamper detection;
-- strengthened rollback/fingerprint behavior around the V2 failure.
+### F013 — V4.1.7 Hermes Offline Tokenizer-Cache Closure
+**COMPLETE / GOAL_ACHIEVED=true**
 
-It is a corrective evidence package, not automatically an accepted Factory release.
+This is the evidence-proven final donor-closure state before Round 1.
 
-## F004 — Hybrid Runtime V3
+- Package self-test: **163 tests PASS**.
+- Installed Workspace complete regression: **439/439 PASS**.
+- V4.1.6 remaining blocker: certified.
+- Cline built-in spawn: preserved runtime-pass evidence.
+- Hermes tokenizer offline cache: **TOKENIZER_OFFLINE_CACHE_PASS**.
+- Hermes generated adapter: **PY_COMPILE_PASS**.
+- Hermes Windows asyncio preflight: PASS.
+- Hermes official offline delegation-schema probe: **OFFLINE_PROBE_PASS_WINDOWS_ADAPTER**.
+- Protected Echo/Workspace state remained unchanged.
+- Important limitation: Hermes proof remained an **offline schema/tool-assembly probe**; this run did not claim live Hermes child inference.
 
-Artifact:
-`ECHO_FACTORY_HYBRID_RUNTIME_V3_WINDOWS.zip`
+## Corrected donor-closure boundary
 
-**Classification: RUNTIME_MULTI_AGENT_MECHANISM_PASS**
+The evidence-proven sequence is:
 
-Observed:
+`pre-harvest probes → F001 → F002 → F003 → F004 → F005 failed → F006 incomplete → F007 blocked → F008 blocked → F009 blocked → F010 incomplete → F011 incomplete → F012 incomplete → F013 COMPLETE`
 
-- fresh disk-handoff roles: Investigator → Implementer → Reviewer;
-- available tool counts: **9 / 7 / 8**;
-- production defect in `src/order.js` was repaired;
-- independent Reviewer rejected an unrelated `src/banner.js` modification even though tests were green.
+Therefore:
 
-Meaning:
+**F013 / V4.1.7 is the final completed donor-research closure immediately before Round 1.**
 
-The important result was not merely “tests pass”; the isolated reviewer demonstrated scope/independence behavior.
+## Remaining Step-9 work
 
-## F005 — V4 Agent Runtime Harvest/Bakeoff
+The semantic classification is now resolved.
 
-Artifact:
-`ECHO_FACTORY_V4_AGENT_RUNTIME_HARVEST_BAKEOFF_WINDOWS.zip`
+Still required before Step 9 can close:
 
-**Classification: FAILED_BAKEOFF_WITH_PRESERVED_POSITIVE_SUBRESULTS**
-
-Observed:
-
-- Pi scout→verifier child chain itself reached PASS;
-- parent runtime failed to terminate deterministically after the child terminal success;
-- Claude and Clawd source-audit failures were scanner false negatives;
-- Hermes probe was invoked with missing required arguments;
-- Cline was skipped by the RAM guard because Ollama had not been unloaded and memory recovery had not been awaited;
-- protected Echo Music / Workspace fingerprints remained intact.
-
-Historical verdict:
-
-**V4 was not accepted.**
-
-It established the exact closure work required for V4.1.
-
-## F006–F010 — V4.1 through V4.1.4 closure sequence
-
-Artifacts:
-
-- F006 `ECHO_FACTORY_V4_1_TARGETED_CLOSURE_WINDOWS.zip`
-- F007 `ECHO_FACTORY_V4_1_1_TWO_BUG_CLOSURE_WINDOWS.zip`
-- F008 `ECHO_FACTORY_V4_1_2_WORKSPACE_ROOT_RESUME_WINDOWS.zip`
-- F009 `ECHO_FACTORY_V4_1_3_WORKSPACE_DEPENDENCY_CLOSURE_WINDOWS.zip`
-- F010 `ECHO_FACTORY_V4_1_4_CRLF_EVIDENCE_PARSER_RESUME_WINDOWS.zip`
-
-**Classification: EXACT_PACKAGES_OUTCOME_PENDING**
-
-Their exact ZIPs and extracted trees are verified locally, and their chronology is proven by the preserved package chain.
-
-Their individual terminal outcomes are **not yet promoted** because the exact result evidence for each package has not yet been independently recovered in this reconstruction.
-
-The filenames may describe intended fixes; they are not acceptance evidence.
-
-## F011 — V4.1.5 Hermes Windows / Cline Spawn Closure
-
-Artifact:
-`ECHO_FACTORY_V4_1_5_HERMES_WINDOWS_CLINE_SPAWN_CLOSURE_WINDOWS.zip`
-
-**Classification: RUNTIME_PROVEN_DONOR_CLOSURE**
-
-Recovered canonical completed state:
-
-Runtime-proven mechanisms included:
-
-- Pi child/scout→verifier behavior;
-- Cline structured tool/runtime behavior, spawning/restriction and handoff/traversal controls;
-- Clawd multi-turn runtime behavior;
-- Hermes `delegate_task` offline behavior.
-
-Additional donor mechanisms at this point had source-level evidence, including Claude team/AgentTool, Qwen task/team concepts, Goose delegation and Superpowers behavior.
-
-Cline Agents Squad remained deferred/non-blocking.
-
-Important boundary:
-
-V4.1.5 closed the donor-mechanism proving work. It did **not** mean a finished integrated production Factory/controller existed.
-
-## F012 — V4.1.6 Hermes Adapter Syntax Closure
-
-**Classification: PACKAGED_ATTEMPT_RUNTIME_RESULT_UNPROVEN**
-
-The package exists exactly, but current reconstruction evidence does not establish a completed runtime result.
-
-Do not promote it above V4.1.5.
-
-## F013 — V4.1.7 Hermes Offline Tokenizer Cache Closure
-
-**Classification: PACKAGED_ATTEMPT_RUNTIME_RESULT_UNPROVEN**
-
-The package exists exactly, but current reconstruction evidence does not establish a completed runtime result.
-
-Do not promote it above V4.1.5.
-
-## Current Step-9 frontier
-
-Proven chronology now reaches:
-
-`pre-harvest failures/passes → F001 → F002 → F003 → F004 → F005 failure → F006…F010 unresolved closure attempts → F011 runtime-proven donor closure → F012/F013 unproven packaged attempts`
-
-The next evidence task is narrowly defined:
-
-**recover the exact terminal result evidence for F006–F010 and confirm whether any F012/F013 run actually occurred.**
-
-Only after that classification is closed should the exact donor artifacts be placed in the organized Git history.
-
-Round 1 remains untouched.
+1. import the exact pre-harvest evidence trees and F001–F013 donor/package evidence into the organized history without changing their internal structure;
+2. preserve failed/incomplete/complete distinctions in placement;
+3. verify imported hashes against the Step-9 discovery fingerprints;
+4. rerun a donor-boundary completeness audit;
+5. stop before Round 1.

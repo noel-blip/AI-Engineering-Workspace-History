@@ -1,0 +1,88 @@
+{
+  "schema": "workspace-step9-v4-1-return-evidence-audit-1",
+  "status": "PASS",
+  "uploaded_bundle": {
+    "filename": "STEP9_V4_1_RETURN_EVIDENCE.zip",
+    "size_bytes": 266358,
+    "sha256": "97053fead13d0ed360a02a194146af686a542246b1bbbe09c432c385aae4ffa3",
+    "nested_bundle_count": 8
+  },
+  "nested_bundles": {
+    "F006": {
+      "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1.zip",
+      "size_bytes": 10726,
+      "sha256": "def5367cb03a0591905030ab762ed377dfd6c37c6caca656d81175cb32348fb5",
+      "status": "INCOMPLETE",
+      "goal_achieved": false,
+      "classification": "FAILED_CLOSURE_ATTEMPT"
+    },
+    "F007": {
+      "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_1.zip",
+      "size_bytes": 3837,
+      "sha256": "2dd722314fbaf812dd28f45ea02a0f66f77b58960c7920b26d22466da8a9a487",
+      "status": "BLOCKED_WORKSPACE_REGRESSION",
+      "goal_achieved": false,
+      "classification": "FAILED_CLOSURE_ATTEMPT"
+    },
+    "F008": {
+      "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_2.zip",
+      "size_bytes": 18866,
+      "sha256": "ea3e0317a6f44e30b774fdadadcd18ff6be71486199884f99d2b2d2e54f43352",
+      "status": "BLOCKED_WORKSPACE_REGRESSION",
+      "goal_achieved": false,
+      "classification": "FAILED_CLOSURE_ATTEMPT"
+    },
+    "F009": {
+      "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_3.zip",
+      "size_bytes": 7217,
+      "sha256": "367b070a38163365ec754d724d6bd66418dc62640c877b9fdd716e803988d38b",
+      "status": "BLOCKED_V412_EVIDENCE",
+      "goal_achieved": false,
+      "classification": "FAILED_CLOSURE_ATTEMPT"
+    },
+    "F010": {
+      "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_4.zip",
+      "size_bytes": 53522,
+      "sha256": "afdbc0efb2a20d44dacd0f833386b5a29c6987f5a38dd9dc2e80e89489b39588",
+      "status": "INCOMPLETE",
+      "goal_achieved": false,
+      "classification": "FAILED_CLOSURE_ATTEMPT"
+    },
+    "F011": {
+      "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_5.zip",
+      "size_bytes": 56555,
+      "sha256": "0d271555a968228ef51aec8ff2289fa601789ba4bf5c74b8bbdd0cfbb212612f",
+      "status": "INCOMPLETE",
+      "goal_achieved": false,
+      "classification": "FAILED_CLOSURE_ATTEMPT_WITH_RUNTIME_SUBRESULTS"
+    },
+    "F012": {
+      "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_6.zip",
+      "size_bytes": 55007,
+      "sha256": "5ad3385b6cd246d5d578232c11965583e678cfe40c95664ba01ee76dbabb6396",
+      "status": "INCOMPLETE",
+      "goal_achieved": false,
+      "classification": "FAILED_CLOSURE_ATTEMPT_TOKENIZER_BLOCKER"
+    },
+    "F013": {
+      "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_7.zip",
+      "size_bytes": 63254,
+      "sha256": "fd784d016e1c1ec335b65238e69d4295aa7fbaef2decbe3dac997c00d2c2ac6e",
+      "status": "COMPLETE",
+      "goal_achieved": true,
+      "classification": "FINAL_DONOR_CLOSURE"
+    }
+  },
+  "verified_runtime_facts": {
+    "F010_workspace_regression": "439/439 PASS with isolated dependency overlay",
+    "F011_cline_builtin_spawn": "RUNTIME_PASS_BUILTIN_SPAWN",
+    "F012_remaining_blocker": "Hermes tokenizer cache/network",
+    "F013_workspace_regression": "439/439 PASS",
+    "F013_hermes_offline_probe": "OFFLINE_PROBE_PASS_WINDOWS_ADAPTER",
+    "F013_tokenizer_cache": "TOKENIZER_OFFLINE_CACHE_PASS",
+    "protected_echo_workspace_unchanged": true
+  },
+  "corrected_boundary": "F013 / V4.1.7 is the final completed donor-research closure before Round 1",
+  "round1_inspected": false,
+  "artifact_import_performed": false
+}
