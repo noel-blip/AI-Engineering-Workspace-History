@@ -1,0 +1,290 @@
+# AI Engineering Workspace — Project State
+
+**Version:** v1.0 Foundation  
+**Status:** Active Development  
+**Primary target:** Echo Music  
+**Current milestone:** Engine Integration  
+**Last updated:** July 2026
+
+## Workspace Manifest
+
+### Identity
+
+The project has evolved from an Evidence Collection Agent into an AI Engineering Workspace.
+
+Its purpose is to automate evidence-based software engineering across all Engineering Artifacts while preserving human ownership of goals, constraints, approval, and final acceptance.
+
+### Current Priority
+
+Complete the workspace before resuming active Echo Music feature and bug-fix work.
+
+### Current Objective
+
+Integrate the implemented decision engines into the active workflow, then implement engineering execution, build, verification, evaluation, learning, and documentation synchronization.
+
+---
+
+## Current Repository
+
+```text
+Agent/
+├── main.py
+├── config.json
+├── last_project.txt
+├── project_loader.py
+├── source_finder.py
+├── investigation_engine.py
+├── orchestrator.py
+├── engineering_analysis.py
+├── planning_engine.py
+├── review_engine.py
+└── documentation/
+    ├── VISION.md
+    ├── WORKSPACE_SPECIFICATION.md
+    ├── PROJECT_STATE.md
+    ├── CHANGELOG.md
+    ├── KNOWLEDGE_BASE.md
+    └── INVESTIGATION_LOG.md
+```
+
+---
+
+## Integrated and Working
+
+- Open WebUI authentication
+- Local Qwen communication
+- SSE streaming
+- Clean streamed-response reconstruction
+- Session conversation memory
+- Project selection
+- Last-project persistence
+- Recursive documentation discovery
+- Documentation loading
+- Recursive source discovery
+- Source-file reading
+- Basic filename-based evidence collection
+- Structured evidence prompts
+- Multi-line requests using `END`
+
+---
+
+## Implemented but Not Integrated
+
+### `orchestrator.py`
+
+Stores the engineering brief, phase, evidence, analysis, plan, review requirement, approval state, completion state, and reports.
+
+Current limitation: It does not yet call engines automatically.
+
+### `engineering_analysis.py`
+
+Provides the `EngineeringAnalysis` data model and report generation for:
+
+- Root cause
+- Risks
+- Trade-offs
+- Strategy
+- Assumptions
+- Unknowns
+- Confidence
+- Planning readiness
+
+Current limitation: Fields are not yet populated automatically from AI reasoning.
+
+### `planning_engine.py`
+
+Provides the `ImplementationPlan` data model and report generation for:
+
+- Target files
+- Tasks
+- Expected outcome
+- Verification
+- Rollback
+- Risks
+- Impact
+- Review readiness
+
+Current limitation: Fields are not yet populated automatically from analysis.
+
+### `review_engine.py`
+
+Provides risk calculation, plan validation, review requirement, findings, recommendations, and blocking reasons.
+
+Current limitation: The risk model is preliminary.
+
+---
+
+## Designed but Not Implemented
+
+- Generic `EngineeringArtifact` model
+- Artifact Discovery Engine
+- Persistent Evidence Repository
+- Change Engine
+- Build Engine
+- Verification Engine
+- Evaluation Engine
+- Learning Engine
+- Documentation synchronization
+- Automatic build/log/test collection
+- Autonomous iteration loop
+- Resume interrupted cycles
+- Multi-model collaboration
+
+---
+
+## Current Capabilities
+
+The workspace can currently:
+
+- Load project documentation
+- Remember the selected project
+- Search project files
+- Read relevant source evidence
+- Send evidence and project context to Qwen
+- Maintain a multi-turn session
+- Produce evidence-aware engineering responses
+- Represent analysis, plans, review state, and workflow state through independent modules
+
+---
+
+## Current Limitations
+
+The workspace cannot yet:
+
+- Execute the full lifecycle automatically
+- Discover every artifact type generically
+- Expand evidence through dependency traversal
+- Populate analysis and plans automatically
+- Modify artifacts safely
+- Build Echo Music
+- Install and launch APKs
+- Collect runtime logs automatically
+- Run smoke or regression tests
+- Evaluate evidence improvement
+- Update workspace and Echo Music documentation automatically
+- Continue autonomously until success criteria are met
+
+---
+
+## Current Milestone — v1.0 Foundation
+
+### Goal
+
+Connect:
+
+```text
+main.py
+    ↓
+Project Orchestrator
+    ↓
+Investigation Engine
+    ↓
+Engineering Analysis Engine
+    ↓
+Planning Engine
+    ↓
+Review Engine
+    ↓
+Approval / Stop
+```
+
+### Completion Criteria
+
+- Orchestrator runs the Understand and Decide phases.
+- Investigation output enters structured analysis.
+- Analysis enters structured planning.
+- Plan enters risk review.
+- The workspace produces one structured pre-execution report.
+- No source or documentation artifacts are modified yet.
+- The current v0.9 chat workflow remains recoverable.
+
+---
+
+## Next Engineering Order
+
+1. Verify all existing Python modules.
+2. Integrate Orchestrator with Investigation Engine.
+3. Add AI-to-structured-analysis parsing.
+4. Add analysis-to-plan generation.
+5. Integrate Review Engine.
+6. Test the complete Understand → Decide workflow.
+7. Design the generic `EngineeringArtifact` model.
+8. Implement Artifact Discovery.
+9. Implement Change Engine.
+10. Implement Build, Verification, Evaluation, and Learning.
+11. Add documentation synchronization.
+12. Resume Echo Music engineering using the workspace.
+
+---
+
+## Documentation Policy
+
+### Every significant engineering session
+
+Update `INVESTIGATION_LOG.md`.
+
+### Every completed milestone
+
+Update:
+
+- `PROJECT_STATE.md`
+- `CHANGELOG.md`
+- `KNOWLEDGE_BASE.md`
+
+### Only when permanent architecture changes
+
+Update:
+
+- `VISION.md`
+- `WORKSPACE_SPECIFICATION.md`
+
+Workspace and target-project documentation must remain separate.
+
+---
+
+## Definition of Success
+
+The Project Owner provides:
+
+- Goal
+- Rules
+- Constraints
+- Success criteria
+- Approval
+
+The workspace performs:
+
+- Artifact discovery
+- Investigation
+- Analysis
+- Planning
+- Review
+- Change execution
+- Build
+- Verification
+- Evaluation
+- Learning
+- Documentation synchronization
+- Iteration
+
+until the goal is achieved or evidence proves that progress should stop.
+
+<!-- AI_WORKSPACE_MANAGED_START:CURRENT_PROJECT_STATE -->
+# Current Verified State — AI Engineering Workspace v1.4 — Six-Phase Lifecycle Integrated
+
+As of 2026-07-15 UTC, the workspace recorded the `AI Engineering Workspace v1.4 — Six-Phase Lifecycle Integrated` cycle as `GOAL_ACHIEVED`.
+
+Cycle `CYCLE_20260715_211552_UTC` completed with Evaluation verdict `GOAL_ACHIEVED`. The first five lifecycle phases are integrated and verified. The Learning Engine is now being tested against an isolated copy of all permanent documentation.
+
+Verified completed work:
+- P1 / UNDERSTAND: Completed UNDERSTAND. Evidence: Investigation and evidence collection verified.
+- P2 / DECIDE: Completed DECIDE. Evidence: Analysis, planning, review, and approval verified.
+- P3 / EXECUTE: Completed EXECUTE. Evidence: Git checkpoint and atomic modification verified.
+- P4 / BUILD_VERIFY: Completed BUILD_VERIFY. Evidence: Source hash, Gradle build, APK hash, archive integrity, manifest, and dex verified.
+- P5 / EVALUATE: Completed EVALUATE. Evidence: Qwen evaluation returned GOAL_ACHIEVED in one validated attempt.
+
+Scope and limitations:
+- Phone and runtime behavior were not verified by this desktop-only evidence set.
+
+Current lifecycle status: UNDERSTAND, DECIDE, EXECUTE, BUILD & VERIFY, EVALUATE, and LEARN are connected for the verified engineering scope. The next milestone is to run new real engineering goals through the complete cycle and expand runtime/device automation only when the approved goal requires it.
+<!-- AI_WORKSPACE_MANAGED_END:CURRENT_PROJECT_STATE -->

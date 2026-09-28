@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "branch": "organized-history-v1",
+  "source_verification": {
+    "S039": {
+      "file_count": 187,
+      "byte_count": 2115890,
+      "directory_count": 38,
+      "tree_sha256": "3212b4c82aae0c99ba7fa27ba781729371494bdfcdfc595f720613b7904f8434"
+    },
+    "S040": {
+      "file_count": 7,
+      "byte_count": 48433,
+      "directory_count": 0,
+      "tree_sha256": "fa6b292969c9224f4df3961a4903f3b06962f8b685a73dc5de9b481dacabb275"
+    },
+    "S041": {
+      "file_count": 6,
+      "byte_count": 44309,
+      "directory_count": 0,
+      "tree_sha256": "440c2565b6348d2c888458258a5b6e345845dde90b82f2d3f508295694572b42"
+    }
+  },
+  "destination_verification": {
+    "S039": {
+      "file_count": 187,
+      "byte_count": 2115890,
+      "directory_count": 38,
+      "tree_sha256": "3212b4c82aae0c99ba7fa27ba781729371494bdfcdfc595f720613b7904f8434"
+    },
+    "S040": {
+      "file_count": 7,
+      "byte_count": 48433,
+      "directory_count": 0,
+      "tree_sha256": "fa6b292969c9224f4df3961a4903f3b06962f8b685a73dc5de9b481dacabb275"
+    },
+    "S041": {
+      "file_count": 6,
+      "byte_count": 44309,
+      "directory_count": 0,
+      "tree_sha256": "440c2565b6348d2c888458258a5b6e345845dde90b82f2d3f508295694572b42"
+    }
+  },
+  "historical_branches_modified": false,
+  "accepted_tags_modified": false
+}

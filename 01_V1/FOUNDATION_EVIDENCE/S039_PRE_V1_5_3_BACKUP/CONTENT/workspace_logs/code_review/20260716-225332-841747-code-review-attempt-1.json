@@ -1,0 +1,10 @@
+{
+  "attempt": 1,
+  "model": "fake-model",
+  "response": {
+    "status": "APPROVED",
+    "summary": "The actual applied patch satisfies the goal.",
+    "findings": []
+  },
+  "validation_errors": []
+}

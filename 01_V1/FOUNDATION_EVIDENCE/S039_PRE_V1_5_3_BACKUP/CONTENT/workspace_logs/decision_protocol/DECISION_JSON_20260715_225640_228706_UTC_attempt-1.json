@@ -1,0 +1,18 @@
+{
+  "timestamp_utc": "2026-07-15T22:56:40.229303+00:00",
+  "model": "qwen3.5:9b-q4_K_M",
+  "protocol_attempt": 1,
+  "error": "The model response did not contain a valid JSON object.",
+  "raw_response_length": 107,
+  "raw_response_sha256": "E602DA115C8A1C5556428640640DB59D4FABA4E256305C8909D68C3BD95CD8B7",
+  "ollama_metadata": {
+    "model": "qwen3.5:9b-q4_K_M",
+    "done": true,
+    "done_reason": "length",
+    "prompt_eval_count": 4065,
+    "eval_count": 31,
+    "total_duration": 308903659100,
+    "load_duration": 10774853500
+  },
+  "raw_response": "{\n  \"analysis\": {\n    \"evidence_summary\": \"The source file E1 (EmbeddedArtworkFetcher.kt) contains a custom"
+}

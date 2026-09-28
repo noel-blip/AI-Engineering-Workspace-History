@@ -1,0 +1,5 @@
+COMMAND: cmd.exe /d /s /c C:\Users\91939\AppData\Local\Temp\tmp5r051pl2\project\gradlew.bat assembleArm64FossDebug
+WORKING_DIRECTORY: C:\Users\91939\AppData\Local\Temp\tmp5r051pl2\project
+PLATFORM: Windows-11-10.0.26200-SP0
+
+BUILD SUCCESSFUL

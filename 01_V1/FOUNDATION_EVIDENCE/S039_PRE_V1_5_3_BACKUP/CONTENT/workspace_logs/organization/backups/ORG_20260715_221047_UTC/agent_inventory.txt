@@ -1,0 +1,175 @@
+﻿=== AGENT INVENTORY ===
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\ai_collaboration.py | 24230 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\ai_collaboration_before_qwen35_fix.py | 14153 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\build_engine.py | 15588 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\build_task_resolver.py | 5526 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\change_engine.py | 5923 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\config.json | 124 bytes
+[DIR]  C:\Users\91939\Documents\Evidence Collection on Agent\Agent\documentation
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\documentation\CHANGELOG.md | 5729 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\documentation\INVESTIGATION_LOG.md | 10551 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\documentation\KNOWLEDGE_BASE.md | 6416 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\documentation\PROJECT_STATE.md | 7654 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\documentation\VISION.md | 11253 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\documentation\WORKSPACE_SPECIFICATION.md | 12408 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\engineering_analysis.py | 4544 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\evaluation_engine.py | 26697 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\execution_engine.py | 27741 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\git_engine.py | 10530 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\implementation_engine.py | 23099 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\investigation_engine.py | 3101 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\last_project.txt | 53 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py | 77755 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\main.py | 13580 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\model_router.py | 5055 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\models.json | 1488 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\openwebui_client.py | 9966 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\openwebui_client_before_qwen35_fix.py | 4676 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\orchestrator.py | 15298 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\planning_engine.py | 4592 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py | 2005 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\review_engine.py | 7692 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\source_finder.py | 3105 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\verification_engine.py | 17150 bytes
+[FILE] C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py | 40845 bytes
+=== PATH REFERENCES ===
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\ai_collaboration.py:121: + "\n\n[Project documentation context truncated by the workspace.]"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\ai_collaboration.py:227: - Use only supplied project documentation and source evidence.
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\ai_collaboration_before_qwen35_fix.py:115: + "\n\n[Project documentation context truncated by the workspace.]"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\ai_collaboration_before_qwen35_fix.py:221: - Use only supplied project documentation and source evidence.
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\build_engine.py:99: else (Path.cwd() / "workspace_logs" / "builds").resolve()
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\build_task_resolver.py:203: source="project_documentation",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\evaluation_engine.py:75: / "workspace_logs"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\evaluation_engine.py:759: with open("config.json", "r", encoding="utf-8") as file:
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\execution_engine.py:677: "workspace_logs\\builds."
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\implementation_engine.py:47: / "workspace_logs"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\implementation_engine.py:473: - Do not add build, Git, ADB, verification, or documentation work.
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:35: class DocumentationRecord:
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:44: class DocumentationUpdate:
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:70: """Preserves verified engineering knowledge in permanent documentation.
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:73: - Reads every Markdown document in the documentation directory before
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:76: - Uses the documentation policy to select which documents may change.
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:91: documentation_root: str = "documentation",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:97: self.documentation_root = Path(
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:98: documentation_root
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:106: / "workspace_logs"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:183: def load_documentation(
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:185: documentation_root: Optional[str] = None,
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:186: ) -> Dict[str, DocumentationRecord]:
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:188: Path(documentation_root).resolve()
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:189: if documentation_root
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:190: else self.documentation_root
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:195: f"Documentation directory does not exist: {root}"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:198: records: Dict[str, DocumentationRecord] = {}
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:215: f"Documentation symlinks are not allowed: {path}"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:223: f"Documentation file is too large: {path}"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:229: "Documentation directory exceeds the safe context limit."
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:236: f"Documentation is not UTF-8: {path}"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:244: f"Duplicate documentation identity: {key}"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:247: records[key] = DocumentationRecord(
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:262: "Required permanent documentation is missing: "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:473: def _documentation_context(
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:474: records: Dict[str, DocumentationRecord],
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:500: records: Dict[str, DocumentationRecord],
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:516: The workspace already loaded every Markdown file from the documentation
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:517: directory before this instruction was created. The complete documentation
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:520: DOCUMENTATION POLICY
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:526: - Never create a seventh permanent documentation file.
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:532: - Documentation must remain understandable without conversation history.
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:574: COMPLETE DOCUMENTATION SNAPSHOT
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:575: {self._documentation_context(records)}
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:661: errors.append("body exceeds the safe documentation limit.")
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:858: f"Documentation contradicts verified completed "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:876: "Documentation contradicts the verified "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1006: "Required documentation updates are missing: "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1012: "Unauthorized documentation updates were returned: "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1198: "verified cycle in permanent documentation after "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1209: "Verified Learning and Documentation Principles",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1213: "documentation text or unsupported model claims. A "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1231: "Problem: the documentation snapshot contained stale "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1232: "implementation status, and the documentation model "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1240: "Decision: keep model-generated documentation as the "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1242: "deterministic evidence-derived documentation plan when "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1262: "Language models remain collaborators for documentation "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1284: "2. Load every Markdown document in the documentation "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1325: "evidence-derived documentation plan after model-generated "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1333: "transactional documentation updates, backups, hash "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1343: "preserved in permanent documentation."
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1500: records: Dict[str, DocumentationRecord],
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1501: updates: Sequence[DocumentationUpdate],
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1754: documentation_root: Optional[str] = None,
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1782: records = self.load_documentation(
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1783: documentation_root
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1821: "documentation",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1824: print(f"\nSelected documentation model: {model}")
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1826: "Documentation loaded before update instruction: "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:1937: DocumentationUpdate(
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2139: "an isolated copy of all permanent documentation."
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2162: "config.json",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2178: def _copy_documentation(
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2191: def _live_smoke_test(documentation_root: str) -> int:
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2192: source_root = Path(documentation_root).resolve()
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2196: f"Documentation directory does not exist: {source_root}"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2203: / "workspace_logs"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2212: / "documentation"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2214: _copy_documentation(
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2222: documentation_root=str(isolated_docs),
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2224: before = engine.load_documentation()
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2239: after = engine.load_documentation()
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2279: "All real documentation was loaded before the model "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2296: "source_documentation_root": str(
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2322: documentation_root: str,
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2326: / "workspace_logs"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2334: "the milestone to real documentation."
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2363: documentation_root=documentation_root,
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2369: "the Learning Engine, deterministic documentation policy, "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2386: print("REAL WORKSPACE DOCUMENTATION UPDATE: COMPLETE")
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2398: "--documentation",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2399: default="documentation",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2400: help="Permanent documentation directory.",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2406: "Load the real documentation, copy it to an isolated "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2415: "workspace documentation with the verified six-phase milestone."
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2430: return _live_smoke_test(args.documentation)
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\learning_engine.py:2433: args.documentation
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\main.py:18: from project_loader import load_project_context, print_documentation_summary
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\main.py:23: LAST_PROJECT_FILE = "last_project.txt"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\main.py:27: with open("config.json", "r", encoding="utf-8") as file:
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\main.py:35: "config.json is missing: " + ", ".join(sorted(missing))
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\main.py:195: documentation_root="documentation",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\main.py:420: print_documentation_summary(project_path)
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\model_router.py:29: config_path: str = "models.json",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\model_router.py:53: raise ValueError("models.json must define a non-empty 'models' object.")
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\model_router.py:56: raise ValueError("models.json must define a non-empty 'routes' object.")
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\orchestrator.py:355: "Permanent documentation and the engineering learning report "
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:3: DOCUMENTATION_FILES = [
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:9: def find_documentation(project_path):
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:11: Recursively searches the project folder for documentation files.
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:23: for filename in DOCUMENTATION_FILES:
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:49: found = find_documentation(project_path)
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:57: context.append("\nNo documentation files found.")
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:60: for filename in DOCUMENTATION_FILES:
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:74: def print_documentation_summary(project_path):
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:76: Prints discovered documentation.
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:79: found = find_documentation(project_path)
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:81: print("\nSearching for project documentation...")
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:84: print("\n⚠ No documentation files found.")
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\project_loader.py:87: for filename in DOCUMENTATION_FILES:
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:53: "config.json",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:54: "models.json",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:67: "config.json",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:68: "models.json",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:73: "documentation",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:74: "workspace_logs",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:136: / "workspace_logs"
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:572: "config.json",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:573: "models.json",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:683: self.root / "config.json",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:684: self.root / "models.json",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:832: "├── config.json",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:833: "├── models.json",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:839: "├── documentation/",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:840: "└── workspace_logs/",
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:1278: print("├── config.json")
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:1279: print("├── models.json")
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:1285: print("├── documentation/")
+C:\Users\91939\Documents\Evidence Collection on Agent\Agent\workspace_organizer.py:1286: print("└── workspace_logs/")

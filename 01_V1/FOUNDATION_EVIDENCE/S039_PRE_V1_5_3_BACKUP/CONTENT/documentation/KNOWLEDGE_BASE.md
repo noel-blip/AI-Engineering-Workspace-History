@@ -1,0 +1,235 @@
+# AI Engineering Workspace — Knowledge Base
+
+## Purpose
+
+This document stores stable, verified engineering knowledge.
+
+It is not chronological. Temporary ideas and unverified claims do not belong here.
+
+---
+
+## Workspace Identity
+
+The AI Engineering Workspace exists to perform evidence-based software engineering, not merely to generate code.
+
+Its first target is Echo Music, but its architecture must remain reusable.
+
+---
+
+## Verified Technical Knowledge
+
+### Open WebUI API
+
+- Open WebUI provides REST APIs.
+- Browser automation is unnecessary for core communication.
+- Authentication uses `POST /api/v1/auths/signin`.
+- Successful authentication returns a JWT Bearer token.
+- Chat requests can use `POST /api/v1/chat/completions`.
+- Streaming responses use Server-Sent Events.
+- Assistant text is available in `choices[0].delta.content`.
+
+### Current Runtime
+
+- Python can authenticate with Open WebUI.
+- Python can communicate with the local Qwen model.
+- Session message history supports multi-turn conversation.
+- The workspace can remember a previously selected project.
+- Project documentation can be located recursively.
+- Source files can be scanned and read recursively.
+- Evidence can be included in prompts sent to Qwen.
+- Multi-line terminal requests work reliably using an `END` terminator.
+
+### Current Investigation Limitation
+
+Filename keyword matching is insufficient for deep engineering investigation.
+
+The final workspace needs artifact relationships, dependency traversal, content search, and iterative evidence expansion.
+
+---
+
+## Permanent Engineering Principles
+
+### Evidence Before Assumptions
+
+No important engineering decision should be made without verified evidence.
+
+Unknown is an acceptable result.
+
+### Human Ownership
+
+The Project Owner controls vision, priorities, rules, constraints, success criteria, approval, and final acceptance.
+
+### Small Verified Changes
+
+Changes should be focused, reversible, and verified immediately.
+
+### Safety Before Speed
+
+Unsafe automation is worse than slower verified work.
+
+### Continuous Learning
+
+Every cycle should reduce future repeated investigation.
+
+---
+
+## Engineering Artifact Principle
+
+An Engineering Artifact is any item created, modified, investigated, verified, evaluated, or maintained during software engineering.
+
+Examples include:
+
+- Source code
+- Documentation
+- Configuration
+- Build scripts
+- Build outputs
+- APKs
+- Logs
+- Stack traces
+- Tests
+- Screenshots
+- Reports
+- Project state
+- Knowledge
+
+Every engine should operate on generic artifacts through a common workflow.
+
+Artifact-specific handling may exist internally, but the lifecycle must remain artifact-based.
+
+Source code is only one engineering artifact.
+
+---
+
+## Locked Lifecycle
+
+The workspace lifecycle is:
+
+```text
+UNDERSTAND
+    ↓
+DECIDE
+    ↓
+EXECUTE
+    ↓
+BUILD & VERIFY
+    ↓
+EVALUATE
+    ↓
+LEARN
+```
+
+The Project Orchestrator coordinates the lifecycle. Specialized engines perform the work.
+
+---
+
+## Engine Separation
+
+Investigation discovers evidence.
+
+Engineering Analysis interprets evidence.
+
+Planning decides what should change.
+
+Review determines risk and policy compliance.
+
+Change Engine applies controlled artifact changes.
+
+Build and Verification produce new evidence.
+
+Evaluation decides whether progress occurred.
+
+Learning preserves knowledge and synchronizes documentation.
+
+These responsibilities should not be merged casually.
+
+---
+
+## Risk Policy
+
+### Low Risk
+
+Approval required. Engineering review may be skipped.
+
+### Medium Risk
+
+Engineering review and approval required.
+
+### High Risk
+
+Engineering review, architecture validation, and approval required.
+
+Risk must consider more than file count. It should eventually include architecture sensitivity, playback, database, security, dependencies, irreversibility, and blast radius.
+
+---
+
+## Change Engine Policy
+
+The workspace manages engineering changes, not isolated text patches.
+
+A change may modify, create, rename, delete, or update multiple artifacts.
+
+The Change Engine must provide:
+
+- Change graph
+- Dependency order
+- Validation
+- Backups
+- Integrity checks
+- Rollback
+- Change report
+
+AI models propose changes. The workspace validates and applies them.
+
+---
+
+## Documentation Policy
+
+Documentation is part of engineering, not an afterthought.
+
+The workspace maintains two separate documentation domains:
+
+1. Workspace documentation
+2. Target-project documentation
+
+At the end of each cycle, the Learning Engine decides which documents need updates and why.
+
+Documentation changes must be evidence-based and verified.
+
+---
+
+## Documentation Set
+
+The workspace maintains six permanent documents:
+
+- `VISION.md`
+- `WORKSPACE_SPECIFICATION.md`
+- `PROJECT_STATE.md`
+- `CHANGELOG.md`
+- `KNOWLEDGE_BASE.md`
+- `INVESTIGATION_LOG.md`
+
+A new permanent document should be created only when it has:
+
+- A unique purpose
+- A different update cadence
+- Clear separation from existing documents
+
+---
+
+## Definition of Success
+
+The workspace succeeds when the Project Owner defines direction and approval while the workspace performs the rest of the engineering cycle with minimal manual coordination.
+
+<!-- AI_WORKSPACE_MANAGED_START:CYCLE_20260715_211552_UTC_KNOWLEDGE_BASE -->
+# Verified Learning and Documentation Principles
+
+Permanent workspace knowledge must follow verified execution and evaluation evidence rather than stale documentation text or unsupported model claims. A completed capability must never be documented as missing or pending. The Learning Engine must load all permanent documents before generating updates, reject unknown evidence references, enforce the document maintenance policy, create backups, apply updates transactionally, verify resulting hashes, and preserve a final engineering report.
+
+Evidence basis for this principle:
+- P1 / UNDERSTAND: Completed UNDERSTAND. Evidence: Investigation and evidence collection verified.
+- P2 / DECIDE: Completed DECIDE. Evidence: Analysis, planning, review, and approval verified.
+- P3 / EXECUTE: Completed EXECUTE. Evidence: Git checkpoint and atomic modification verified.
+- P4 / BUILD_VERIFY: Completed BUILD_VERIFY. Evidence: Source hash, Gradle build, APK hash, archive integrity, manifest, and dex verified.
+- P5 / EVALUATE: Completed EVALUATE. Evidence: Qwen evaluation returned GOAL_ACHIEVED in one validated attempt.
+<!-- AI_WORKSPACE_MANAGED_END:CYCLE_20260715_211552_UTC_KNOWLEDGE_BASE -->

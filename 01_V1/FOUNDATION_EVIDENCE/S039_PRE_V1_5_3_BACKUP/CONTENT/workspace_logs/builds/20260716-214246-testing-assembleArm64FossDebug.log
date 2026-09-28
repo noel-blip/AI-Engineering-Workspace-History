@@ -1,0 +1,26 @@
+COMMAND: cmd.exe /d /s /c C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main\gradlew.bat testing assembleArm64FossDebug
+WORKING_DIRECTORY: C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main
+PLATFORM: Windows-11-10.0.26200-SP0
+
+
+> Configure project :app
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+
+[Incubating] Problems report is available at: file:///C:/Users/91939/Downloads/Echo-Music-main/Echo-Music-main/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Task 'testing' not found in root project 'echomusic' and its subprojects. Some candidates are: 'test'.
+
+* Try:
+> Run gradlew tasks to get a list of available tasks.
+> For more on name expansion, please refer to https://docs.gradle.org/9.3.1/userguide/command_line_interface.html#sec:name_abbreviation in the Gradle documentation.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 8s
