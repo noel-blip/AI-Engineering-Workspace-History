@@ -1,0 +1,85 @@
+{
+  "schema": "workspace-step9-factory-donor-discovery-1",
+  "branch": "organized-history-v1",
+  "scope": "DISCOVERY_ONLY_NO_IMPORT",
+  "round1_boundary": "ECHO_FACTORY_EQUIPMENT_R1_LOCAL_BRAIN_QUALIFIER_WINDOWS.zip",
+  "preharvest_directory_names": [
+    "TOOL_SMOKE_01",
+    "SUPERPOWERS_GATE_01",
+    "REAL_BENCH_01"
+  ],
+  "package_chain": [
+    {
+      "id": "F001",
+      "filename": "ECHO_FACTORY_DONOR_HARVEST_V1_WINDOWS.zip",
+      "historical_role": "donor_harvest_v1"
+    },
+    {
+      "id": "F002",
+      "filename": "ECHO_FACTORY_HYBRID_RUNTIME_V2_WINDOWS.zip",
+      "historical_role": "hybrid_runtime_v2"
+    },
+    {
+      "id": "F003",
+      "filename": "ECHO_FACTORY_HYBRID_RUNTIME_V2_1_VERIFIER_RESUME_WINDOWS.zip",
+      "historical_role": "v2_1_verifier_resume"
+    },
+    {
+      "id": "F004",
+      "filename": "ECHO_FACTORY_HYBRID_RUNTIME_V3_WINDOWS.zip",
+      "historical_role": "isolated_delegation_v3"
+    },
+    {
+      "id": "F005",
+      "filename": "ECHO_FACTORY_V4_AGENT_RUNTIME_HARVEST_BAKEOFF_WINDOWS.zip",
+      "historical_role": "agent_runtime_bakeoff_v4"
+    },
+    {
+      "id": "F006",
+      "filename": "ECHO_FACTORY_V4_1_TARGETED_CLOSURE_WINDOWS.zip",
+      "historical_role": "v4_1_targeted_closure"
+    },
+    {
+      "id": "F007",
+      "filename": "ECHO_FACTORY_V4_1_1_TWO_BUG_CLOSURE_WINDOWS.zip",
+      "historical_role": "v4_1_1_two_bug_closure"
+    },
+    {
+      "id": "F008",
+      "filename": "ECHO_FACTORY_V4_1_2_WORKSPACE_ROOT_RESUME_WINDOWS.zip",
+      "historical_role": "v4_1_2_workspace_root_resume"
+    },
+    {
+      "id": "F009",
+      "filename": "ECHO_FACTORY_V4_1_3_WORKSPACE_DEPENDENCY_CLOSURE_WINDOWS.zip",
+      "historical_role": "v4_1_3_workspace_dependency_closure"
+    },
+    {
+      "id": "F010",
+      "filename": "ECHO_FACTORY_V4_1_4_CRLF_EVIDENCE_PARSER_RESUME_WINDOWS.zip",
+      "historical_role": "v4_1_4_crlf_evidence_parser_resume"
+    },
+    {
+      "id": "F011",
+      "filename": "ECHO_FACTORY_V4_1_5_HERMES_WINDOWS_CLINE_SPAWN_CLOSURE_WINDOWS.zip",
+      "historical_role": "v4_1_5_runtime_proven_closure"
+    },
+    {
+      "id": "F012",
+      "filename": "ECHO_FACTORY_V4_1_6_HERMES_ADAPTER_SYNTAX_CLOSURE_WINDOWS.zip",
+      "historical_role": "v4_1_6_hermes_adapter_syntax_closure"
+    },
+    {
+      "id": "F013",
+      "filename": "ECHO_FACTORY_V4_1_7_HERMES_OFFLINE_TOKENIZER_CACHE_CLOSURE_WINDOWS.zip",
+      "historical_role": "v4_1_7_hermes_offline_tokenizer_cache_closure"
+    }
+  ],
+  "safety_rules": [
+    "Do not import or modify Round 1 in Step 9.",
+    "Do not classify a package as accepted solely from its filename or version number.",
+    "Do not fabricate parentage between donor packages.",
+    "Preserve exact artifact bytes and extracted internal structure when import is later authorized by evidence.",
+    "Discovery receipt must not publish absolute local paths."
+  ]
+}
