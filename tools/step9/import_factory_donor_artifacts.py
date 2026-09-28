@@ -204,11 +204,45 @@ def fingerprint_tree_archive(archive: Path) -> dict:
     files.sort(key=lambda x: str(x[1]))
     return fingerprint_from_records(dirs, files)
 
-def find_unique(paths: list[str], basename: str) -> Path:
-    hits = [Path(p) for p in paths if Path(p).name == basename and Path(p).exists()]
-    if len(hits) != 1:
-        fail(basename + " expected exactly once, found " + str(len(hits)))
-    return hits[0]
+def find_verified_identical(paths: list[str], basename: str) -> tuple[Path, dict]:
+    raw_hits = [Path(p) for p in paths if Path(p).name == basename and Path(p).exists()]
+
+    unique_by_resolved: dict[str, Path] = {}
+    for p in raw_hits:
+        try:
+            key = str(p.resolve()).lower()
+        except OSError:
+            key = str(p.absolute()).lower()
+        unique_by_resolved[key] = p
+
+    hits = sorted(unique_by_resolved.values(), key=lambda p: str(p).lower())
+    if not hits:
+        fail(basename + " was not found")
+
+    hashes = [(p, sha256_file(p)) for p in hits]
+    distinct_hashes = sorted({h for _p, h in hashes})
+    if len(distinct_hashes) != 1:
+        fail(basename + " has " + str(len(hits)) + " preserved copies with DIFFERENT SHA-256 values; manual provenance classification is required")
+
+    common_sha = distinct_hashes[0]
+    sidecar_verified = 0
+    sidecar_candidates: list[Path] = []
+    for p, h in hashes:
+        sc = sidecar(p)
+        if sc is not None:
+            verify_sidecar(p, h)
+            sidecar_verified += 1
+            sidecar_candidates.append(p)
+
+    chosen = sorted(sidecar_candidates, key=lambda p: str(p).lower())[0] if sidecar_candidates else hits[0]
+
+    return chosen, {
+        "preserved_copy_count": len(hits),
+        "all_copies_byte_identical": True,
+        "sha256": common_sha,
+        "sidecars_verified": sidecar_verified,
+        "selection_rule": "first_identical_copy_with_valid_sidecar" if sidecar_candidates else "first_identical_copy",
+    }
 
 def sidecar(path: Path) -> Path | None:
     for candidate in [path.with_name(path.name + ".sha256"), path.with_suffix(".sha256")]:
@@ -379,7 +413,7 @@ def main() -> int:
         if actual_tree != expected_tree_core:
             fail(state_id + " extracted tree changed since discovery")
 
-        return_src = find_unique(related, RETURN_NAMES[state_id])
+        return_src, duplicate_record = find_verified_identical(related, RETURN_NAMES[state_id])
         return_sha = sha256_file(return_src)
 
         if state_id in v41["nested_bundles"]:
@@ -429,6 +463,7 @@ def main() -> int:
                 "size_bytes": return_src.stat().st_size,
                 "sha256": return_sha,
                 "sidecar": sidecar_record,
+                "duplicate_provenance": duplicate_record,
             },
         }
 
