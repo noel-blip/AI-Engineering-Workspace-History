@@ -1,0 +1,24 @@
+{
+  "live_runtime_not_claimed": [
+    "Cline agents-squad child/handoff",
+    "Hermes official delegation schema probe",
+    "installed Workspace full regression gate"
+  ],
+  "package_self_test_status": "PASS",
+  "package_self_tests": 58,
+  "powershell_launcher_present": false,
+  "preserved_v4_1_evidence_certification": "PASS",
+  "preserved_v4_1_manifest_entries_verified": 17,
+  "preserved_v4_1_zip_sha256": "def5367cb03a0591905030ab762ed377dfd6c37c6caca656d81175cb32348fb5",
+  "py_compile": "PASS",
+  "runtime_model_reruns_intentionally_omitted": [
+    "Pi",
+    "Claude Code",
+    "Clawd-Code",
+    "Cline basic structured-tool canary"
+  ],
+  "schema": "factory-v4.1.1-package-validation-1",
+  "shell_true_present": false,
+  "windows_cmd_failure_behavior": "Explorer opens output location and CMD pauses",
+  "windows_cmd_success_behavior": "Explorer selects return ZIP, visible 3-second success delay, CMD closes"
+}

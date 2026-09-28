@@ -1,0 +1,19 @@
+{
+  "classification": "V416_TOKENIZER_CACHE_BLOCKER_CERTIFIED",
+  "cline_builtin_spawn": "RUNTIME_PASS_PRESERVED_EVIDENCE",
+  "hermes_adapter_compile": "PY_COMPILE_PASS",
+  "hermes_preserved_blocker": "tiktoken_o200k_base_cache_miss_after_offline_network_boundary",
+  "model_calls": 0,
+  "protected_unchanged": true,
+  "runtime_rerun": false,
+  "schema": "factory-v4.1.7-construction-v416-replay-1",
+  "source_zip_sha256": "5ad3385b6cd246d5d578232c11965583e678cfe40c95664ba01ee76dbabb6396",
+  "tiktoken": {
+    "cache_key_sha1_url": "fb374d419588a4632f3f557e76b4b70aebbca790",
+    "expected_sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d",
+    "url": "https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken",
+    "version": "0.14.0"
+  },
+  "windows_env_preflight_pass": true,
+  "workspace_tests": 439
+}

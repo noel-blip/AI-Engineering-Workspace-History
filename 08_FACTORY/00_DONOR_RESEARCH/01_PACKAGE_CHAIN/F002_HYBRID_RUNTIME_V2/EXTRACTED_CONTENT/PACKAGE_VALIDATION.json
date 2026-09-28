@@ -1,0 +1,21 @@
+{
+  "ascii_control_files": {
+    "README.txt": true,
+    "RUN_FACTORY_HYBRID_V2.cmd": true,
+    "VENDOR_MANIFEST.json": true,
+    "factory_hybrid_runtime_v2.py": true
+  },
+  "clawd_mechanical_gate": "PASS",
+  "ecc_eval_harness": "PASS",
+  "exact_donor_file_count": 50,
+  "exact_donor_files_byte_identical": true,
+  "fixture_baseline_failure_verified": true,
+  "git_rollback": "PASS",
+  "note": "Full model execution is intentionally deferred to the user Windows/Ollama environment.",
+  "package_self_test": "PASS",
+  "powershell_executable_invocation_present": false,
+  "py_compile": "PASS",
+  "reward_hack_rejection": "PASS",
+  "schema": "echo-factory-hybrid-v2-package-validation",
+  "shell_true_present": false
+}

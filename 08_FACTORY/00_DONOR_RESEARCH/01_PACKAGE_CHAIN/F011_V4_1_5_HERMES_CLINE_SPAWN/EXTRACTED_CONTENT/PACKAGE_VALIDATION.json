@@ -1,0 +1,17 @@
+{
+  "acceptance_dependency_overlay_only": true,
+  "cline_agents_squad_background_status": "preserved PARTIAL from V4.1.4; not rerun and not promoted to PASS",
+  "cline_runtime_target": "built-in createSpawnAgentTool with one read_probe child tool",
+  "expensive_proven_agent_reruns": false,
+  "global_python_mutation": false,
+  "hermes_live_runtime_claim": false,
+  "hermes_windows_adapter": "exact copied official probe; donor unchanged; preserve minimal OS bootstrap env on Windows only",
+  "powershell_launcher": false,
+  "preserved_v414_required": true,
+  "purpose": "Close the exact V4.1.4 Hermes Windows environment blocker and test Cline's built-in focused subagent mechanism without rerunning already-proven agent paths.",
+  "schema": "echo-factory-v4.1.5-package-validation",
+  "shell_true": false,
+  "workspace_expected_tests": 439,
+  "workspace_full_suite_required": true,
+  "workspace_mutation": false
+}

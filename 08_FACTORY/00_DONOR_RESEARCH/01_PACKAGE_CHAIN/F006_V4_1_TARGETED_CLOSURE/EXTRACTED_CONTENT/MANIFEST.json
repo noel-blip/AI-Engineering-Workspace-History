@@ -1,0 +1,25 @@
+{
+  "files": {
+    "PROVENANCE.json": {
+      "bytes": 917,
+      "sha256": "d6475cf26edeaec266fb7d9c65545c4e53065bf5a07ea1b68d0572488c4bf5cc"
+    },
+    "README.txt": {
+      "bytes": 2387,
+      "sha256": "9010fd9cb062dc8c6895b947d2bc025b1f5454b70b66f453127d70b9c0c1068f"
+    },
+    "RUN_FACTORY_V4_1.cmd": {
+      "bytes": 576,
+      "sha256": "470ae265626e7069380669588bbb3979b8f56b8f6b389f6b6629d275a11cd780"
+    },
+    "SELFTEST.py": {
+      "bytes": 996,
+      "sha256": "b39e1cd239a799bbc5a218be141b07fe9786ab356ecbece85da73e0dc72d4ebf"
+    },
+    "factory_v4_1_closure.py": {
+      "bytes": 41526,
+      "sha256": "11d1a1911430634d2c122b6eb330ef116bff16fa4ec123a8969629e8bd6a473e"
+    }
+  },
+  "schema": "echo-factory-v4.1-package-manifest"
+}

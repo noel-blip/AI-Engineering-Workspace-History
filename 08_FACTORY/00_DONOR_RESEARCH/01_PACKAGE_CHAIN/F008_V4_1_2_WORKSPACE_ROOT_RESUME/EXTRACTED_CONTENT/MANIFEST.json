@@ -1,0 +1,62 @@
+{
+  "files": [
+    {
+      "path": "PACKAGE_VALIDATION.json",
+      "sha256": "a0b4e5c49bb871d1580f4227b9613d8bffbaed670aaf02c629e9e531faa05f1b",
+      "size_bytes": 542
+    },
+    {
+      "path": "README.txt",
+      "sha256": "151aef5a34376e3dc0ac91fd7a4bf29d977689c4e2e10f7407b3a24700a85708",
+      "size_bytes": 3293
+    },
+    {
+      "path": "RUN_FACTORY_V4_1_2.cmd",
+      "sha256": "f7c2c8dbaacedc1d08df12da547e2ec452e0f293df681d12eb007a86be1bb3f9",
+      "size_bytes": 1873
+    },
+    {
+      "path": "SELFTEST.py",
+      "sha256": "b7d2029c324701e97a31219d2821e2af39f62e3d88db9ad353659895d723eb41",
+      "size_bytes": 4344
+    },
+    {
+      "path": "factory_v4_1_2_resume.py",
+      "sha256": "58425c06864317372c1f117bfb926669cfc9e31f13462ac95b1a7cf52ca11d44",
+      "size_bytes": 68541
+    },
+    {
+      "path": "tests/test_cline.py",
+      "sha256": "370cd864275f0249a9134d5b3c1721d384b2b78364aedd997d28c504b36d03b6",
+      "size_bytes": 3442
+    },
+    {
+      "path": "tests/test_evidence.py",
+      "sha256": "493947590d260a22f5049ef8fddf87edee0064b96a85edfdf104c658f40e0a07",
+      "size_bytes": 3137
+    },
+    {
+      "path": "tests/test_hermes.py",
+      "sha256": "2f4a5ec5998e9b519476a344216d4d83f1fdfacf95ca99b114205f819e4cc45c",
+      "size_bytes": 2036
+    },
+    {
+      "path": "tests/test_protection_and_scope.py",
+      "sha256": "645b96dc149ae1b090b823436481a04747cd890c52fc87ef0130dfd3fba65065",
+      "size_bytes": 1821
+    },
+    {
+      "path": "tests/test_runner_contracts.py",
+      "sha256": "325bfd014316a04623e5c39db19408e65106c172d2f1346331ebc175e0105a69",
+      "size_bytes": 2130
+    },
+    {
+      "path": "tests/test_workspace_resolution.py",
+      "sha256": "552edffcdc43f4c63e0b4197530bb0ec6cd0991eda36d9c2d139c599e1897d2c",
+      "size_bytes": 4725
+    }
+  ],
+  "manifest_sha256": "1e4557d7c17f91fc42bdec07cf5dc6fbd39689edae083a4197752a3c62896363",
+  "release_id": "ECHO_FACTORY_V4_1_2_WORKSPACE_ROOT_RESUME_WINDOWS",
+  "schema": "factory-v4.1.2-package-manifest-1"
+}

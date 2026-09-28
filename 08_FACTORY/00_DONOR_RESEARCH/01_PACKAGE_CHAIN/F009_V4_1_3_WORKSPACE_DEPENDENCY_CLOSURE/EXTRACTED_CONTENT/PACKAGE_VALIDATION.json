@@ -1,0 +1,13 @@
+{
+  "schema": "echo-factory-v4.1.3-package-validation",
+  "purpose": "Resume exact V4.1.2 Workspace dependency-gap blocker without mutating Workspace/global Python, then continue Hermes/Cline agent-runtime closure.",
+  "preserved_v412_required": true,
+  "workspace_full_suite_required": true,
+  "expected_exact_suite_count_derived_from_preserved_failure": true,
+  "acceptance_dependency_overlay_only": true,
+  "global_python_mutation": false,
+  "workspace_mutation": false,
+  "powershell_launcher": false,
+  "shell_true": false,
+  "expensive_proven_agent_reruns": false
+}

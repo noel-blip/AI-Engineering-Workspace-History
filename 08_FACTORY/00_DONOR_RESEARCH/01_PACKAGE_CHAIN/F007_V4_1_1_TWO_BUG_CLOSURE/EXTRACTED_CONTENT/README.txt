@@ -1,0 +1,57 @@
+ECHO FACTORY V4.1.1 - TARGETED TWO-BUG CLOSURE
+================================================
+
+Purpose
+-------
+Close only the two V4.1 harness defects without rerunning already-proven expensive work:
+
+1. Cline evaluator bug
+   - V4.1 used result.text after standalone Agent.run().
+   - Exact pinned Cline source defines AgentRunResult.outputText.
+   - V4.1.1 certifies the preserved real read_probe tool execution from the sealed V4.1 return.
+   - It does NOT rerun the basic Cline canary.
+   - It then runs the actual Cline agents-squad child session + handoff mechanism.
+
+2. Hermes sparse-checkout bug
+   - V4.1 reused an exact-SHA checkout that was too sparse for Hermes' own probe.
+   - V4.1.1 never modifies that old checkout.
+   - It creates a fresh capability-shaped sparse checkout at the exact Hermes pin and verifies all required paths before execution.
+   - It runs Hermes' own evals/delegation_group_schema/probe.py with the required arguments.
+
+Regression strategy copied from the accepted AI Engineering Workspace
+---------------------------------------------------------------------
+Before live donor work, V4.1.1:
+- verifies this package's sealed file manifest;
+- runs every V4.1.1 unit-test module in a fresh Python process;
+- runs the CURRENT installed Workspace release verifier;
+- runs the CURRENT installed Workspace COMPLETE isolated self-test suite (whatever its current test count is);
+- requires the Workspace fingerprint to remain unchanged during that suite;
+- uses Windows Job Objects/process-tree termination for long subprocesses;
+- keeps Echo Music and Workspace read-only and compares exact before/after fingerprints;
+- fails closed on any gate failure.
+
+Already-proven work intentionally NOT rerun
+-------------------------------------------
+- Pi subagent runtime
+- Claude Code source audit
+- Clawd runtime/source audit
+- basic Cline structured-tool canary
+
+Run
+---
+Double-click:
+  RUN_FACTORY_V4_1_1.cmd
+
+Success behavior:
+- live CMD progress/heartbeat is visible;
+- return ZIP + sidecar are created;
+- Windows Explorer opens with the return ZIP selected;
+- CMD closes after a short visible success delay.
+
+Failure behavior:
+- Explorer opens the Factory output folder / available return ZIP;
+- CMD remains open with PAUSE so the failure cannot silently disappear.
+
+Expected return:
+  %USERPROFILE%\Documents\PI_FACTORY_TEST\RETURN_TO_CHATGPT_FACTORY_V4_1_1.zip
+  %USERPROFILE%\Documents\PI_FACTORY_TEST\RETURN_TO_CHATGPT_FACTORY_V4_1_1.zip.sha256

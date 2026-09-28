@@ -1,0 +1,19 @@
+{
+  "cline_npm": "0.0.83",
+  "donors": {
+    "claude_code": "611aee9d37e4d068bf798aaef46e2f80301ac592",
+    "clawd": "9cde4754bacbc071dae6895a9503adc6fa3a7251",
+    "cline": "f3281953f801f4c904c6fd321aec23c30c58b5e5",
+    "goose": "86d6eb99f3d57e89f7c0ca7a1dbb55187d01e52a",
+    "hermes": "1e4952ddba1bc585416ad43438d60183380035cd",
+    "pi": "e4ce7b449f4d91589c8760d6fbfa6eaaf82b05fe",
+    "qwen_code": "537311b8a5d85fd12ab2cff84b418e3a908ca830",
+    "superpowers": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797"
+  },
+  "model": "qwen3.5:9b-q4_K_M",
+  "notes": [
+    "Package contains orchestration only; donor source is fetched sparsely at exact pins during the run.",
+    "Claude Code is the primary/deepest source mechanism audit in V4."
+  ],
+  "schema": "echo-factory-v4-package-provenance"
+}

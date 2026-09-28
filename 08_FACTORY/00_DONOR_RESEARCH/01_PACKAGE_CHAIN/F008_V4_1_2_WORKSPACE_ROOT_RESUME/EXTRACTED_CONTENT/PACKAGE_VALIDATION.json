@@ -1,0 +1,9 @@
+{
+  "schema": "echo-factory-v4.1.2-package-validation",
+  "purpose": "Resume exact V4.1.1 block by resolving the executable Workspace root without weakening any previous gate.",
+  "known_v411_block": "WORKSPACE_REGRESSION_BLOCKED: main.py/tests missing at hardcoded parent container",
+  "workspace_regression_policy": "Resolve exact release root -> verify-release -> complete current self-test suite -> require protected container unchanged.",
+  "powershell_launcher": false,
+  "shell_true": false,
+  "expensive_proven_agent_reruns": false
+}

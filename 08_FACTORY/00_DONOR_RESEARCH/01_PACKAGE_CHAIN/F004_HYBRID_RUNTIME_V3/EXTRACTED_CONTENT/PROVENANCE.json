@@ -1,0 +1,30 @@
+{
+  "schema": "echo-factory-hybrid-v3-package-provenance",
+  "donors": {
+    "superpowers": {
+      "repo": "obra/superpowers",
+      "commit": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797",
+      "delivery": "resolved from exact local checkout; exact pinned clone fallback"
+    },
+    "ecc": {
+      "repo": "affaan-m/ECC",
+      "commit": "dd6ee538aee0f548d4a6b520118f875431fd749e",
+      "verification_loop": "vendored extracted skill",
+      "strategic_compact": "targeted adapted excerpt for phase-boundary persistence behavior"
+    },
+    "clawd": {
+      "repo": "GPT-AGI/Clawd-Code",
+      "commit": "9cde4754bacbc071dae6895a9503adc6fa3a7251",
+      "files": [
+        "src/context_system/microcompact.py",
+        "src/token_estimation.py"
+      ],
+      "delivery": "vendored donor source; runtime adapter patch is created in isolated run output, original remains unchanged"
+    }
+  },
+  "accepted_predecessor": {
+    "artifact": "RETURN_TO_CHATGPT_FACTORY_HYBRID_V2_1.zip",
+    "sha256": "499413f79e58739671ab83cef59f81ae63b40c792e436acd6848d0c5a7d01261",
+    "goal_achieved": true
+  }
+}

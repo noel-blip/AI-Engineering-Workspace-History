@@ -1,0 +1,22 @@
+{
+  "package": "ECHO_FACTORY_V4_1_TARGETED_CLOSURE_WINDOWS",
+  "purpose": "Close V4 evaluator/orchestration defects without rerunning the already-proven Pi subagent chain.",
+  "model": "qwen3.5:9b-q4_K_M",
+  "previous_v4_return_expected_name": "RETURN_TO_CHATGPT_FACTORY_V4.zip",
+  "previous_v4_return_uploaded_sha256": "c5103b6515b68c80193a362bb436c666049ec390d3edddc9d9a0ff5023650547",
+  "pins": {
+    "claude_code": "611aee9d37e4d068bf798aaef46e2f80301ac592",
+    "clawd_code": "9cde4754bacbc071dae6895a9503adc6fa3a7251",
+    "hermes_agent": "1e4952ddba1bc585416ad43438d60183380035cd",
+    "cline": "f3281953f801f4c904c6fd321aec23c30c58b5e5",
+    "cline_sdk_npm": "0.0.83"
+  },
+  "policy": {
+    "pi_model_rerun": false,
+    "powershell": false,
+    "subprocess_shell": false,
+    "heavy_model_concurrency": 1,
+    "protected_echo_workspace_modification": false,
+    "return_zip_self_hash_inside_zip": false
+  }
+}

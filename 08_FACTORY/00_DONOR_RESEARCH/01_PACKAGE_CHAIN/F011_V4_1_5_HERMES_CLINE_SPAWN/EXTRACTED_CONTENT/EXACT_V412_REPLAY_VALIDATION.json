@@ -1,0 +1,31 @@
+{
+  "all_certification_checks": {
+    "goal_false": true,
+    "no_timeout": true,
+    "one_failed_module": true,
+    "pil_missing": true,
+    "protected_exact": true,
+    "regression_failed": true,
+    "release_verified": true,
+    "root_resolved": true,
+    "schema": true,
+    "status": true,
+    "suite_exit_one": true,
+    "tests_378": true,
+    "workspace_unchanged": true
+  },
+  "classification": "V412_WORKSPACE_DEPENDENCY_GAP_CERTIFIED",
+  "failed_modules": [
+    {
+      "name": "test_echo_autonomous_device.py",
+      "returncode": 1,
+      "tests": 1,
+      "timed_out": false
+    }
+  ],
+  "module_receipts_parsed": 26,
+  "preserved_v412_zip_sha256": "ea3e0317a6f44e30b774fdadadcd18ff6be71486199884f99d2b2d2e54f43352",
+  "runtime_rerun": false,
+  "schema": "factory-v4.1.4-exact-v412-replay-1",
+  "tests_reported": 378
+}

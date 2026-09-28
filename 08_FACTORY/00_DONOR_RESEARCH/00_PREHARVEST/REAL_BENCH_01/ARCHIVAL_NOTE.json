@@ -1,0 +1,34 @@
+{
+  "schema": "workspace-step9-nested-git-archive-note-1",
+  "source_tree": "REAL_BENCH_01",
+  "representation": "EXACT_LOGICAL_TREE_ARCHIVE",
+  "reason": "Nested .git metadata cannot be represented as ordinary files inside the outer reconstruction Git repository without altering Git semantics.",
+  "nested_git_paths": [
+    "FACTORY_FIXTURE_BASE/.git",
+    "FACTORY_ROUND_CD_20260916_221951/C_PI_TARGETED_SKILLS/.git",
+    "FACTORY_ROUND_CD_20260916_221951/D_QWEN_NAKED/.git",
+    "FACTORY_ROUND_CD_20260916_230228_87037d26/C_PI_TARGETED_SKILLS/.git",
+    "FACTORY_ROUND_CD_20260916_230228_87037d26/D_QWEN_NAKED/.git",
+    "FACTORY_ROUND_CD_20260916_230228_87037d26/FIXTURE_BASE/.git"
+  ],
+  "original_tree_fingerprint": {
+    "file_count": 353,
+    "byte_count": 2556510,
+    "directory_count": 193,
+    "tree_sha256": "0d1b9f08271e8176593cbcfdb267664a5fca44e21a0328e2209e75a0ece7eaa7"
+  },
+  "archive": {
+    "filename": "EXACT_TREE_ARCHIVE.zip",
+    "size_bytes": 2674968,
+    "sha256": "c8dbadc05a75c37fa232c871bc684a4c7e5ae1ee946841a06933786bbfef8e4a",
+    "logical_tree_fingerprint": {
+      "file_count": 353,
+      "byte_count": 2556510,
+      "directory_count": 193,
+      "tree_sha256": "0d1b9f08271e8176593cbcfdb267664a5fca44e21a0328e2209e75a0ece7eaa7"
+    },
+    "compression": "ZIP_STORED",
+    "timestamps": "fixed_1980_01_01_for_deterministic_container_only"
+  },
+  "original_structure_changed_inside_archive": false
+}

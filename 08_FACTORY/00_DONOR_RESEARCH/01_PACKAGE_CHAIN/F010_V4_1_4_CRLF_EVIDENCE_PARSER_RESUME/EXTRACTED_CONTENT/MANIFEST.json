@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "path": "EXACT_V412_REPLAY_VALIDATION.json",
+      "sha256": "ebc50e8af898de23e33aca20ebeec73942d2b51b5a21ce3eb13b41fa2e749f67",
+      "size_bytes": 832
+    },
+    {
+      "path": "PACKAGE_VALIDATION.json",
+      "sha256": "3817a3f11a84d6f88e731b0033206ab6a33a21e4f44677f8fef6cc8a43e1e013",
+      "size_bytes": 725
+    },
+    {
+      "path": "README.txt",
+      "sha256": "f18dfefbde747f92382f4a0d7e7d14618bc96335a4f366b6ae4dae3c9c461303",
+      "size_bytes": 5415
+    },
+    {
+      "path": "RUN_FACTORY_V4_1_4.cmd",
+      "sha256": "406ce7a7e7053df12d824433deb4b4ce20d1eeb699acf351901651e8970af747",
+      "size_bytes": 1900
+    },
+    {
+      "path": "SELFTEST.py",
+      "sha256": "97d8b3dd35f2996976b321fcea45f7d1add9f5ad0e3a725e1b42a9b1c27ddf63",
+      "size_bytes": 4344
+    },
+    {
+      "path": "factory_v4_1_4_resume.py",
+      "sha256": "0696481705f5538395ca544ca397e0c8d9ee698548de6240bcbad4c116508d8a",
+      "size_bytes": 89454
+    },
+    {
+      "path": "tests/test_cline.py",
+      "sha256": "de926a01105b4e0d2ae0221587b9dd15c538c2e867e854da1c037c194041ed8a",
+      "size_bytes": 3442
+    },
+    {
+      "path": "tests/test_evidence.py",
+      "sha256": "8f57186c43170bb874cffcb9ca2dcab62f9267b8908f79eac06a72ae3a753890",
+      "size_bytes": 3137
+    },
+    {
+      "path": "tests/test_hermes.py",
+      "sha256": "41085ba60e30ae7fc23f6c7f9706f38dbeeadd84a10cfc548d83fcf016978796",
+      "size_bytes": 2036
+    },
+    {
+      "path": "tests/test_protection_and_scope.py",
+      "sha256": "75f9c43af71c0ab7a3580f5edcea3cbe46a1ee98c0bbb31bf90653f165a44a01",
+      "size_bytes": 1835
+    },
+    {
+      "path": "tests/test_runner_contracts.py",
+      "sha256": "a052b5e7dbb382f04192e3459a4a434249761287b264cae8c18a45536e6ad367",
+      "size_bytes": 2130
+    },
+    {
+      "path": "tests/test_windows_module_result_parser.py",
+      "sha256": "60dcba9c8ee6205f6da2665771b4aa5e2749cafe8a0081a7c1b258a3361b6422",
+      "size_bytes": 1392
+    },
+    {
+      "path": "tests/test_workspace_dependency_overlay.py",
+      "sha256": "b2fd3286c6ea1802086176e201bead32ba95fa1e92e0fd274c48a86505a319d2",
+      "size_bytes": 4074
+    },
+    {
+      "path": "tests/test_workspace_resolution.py",
+      "sha256": "fbf7c4dab754ac4f15f5dfe191e1eb1fb5b6b7e92a45716301cd27a7a0c69c56",
+      "size_bytes": 4725
+    }
+  ],
+  "manifest_sha256": "d9aa5782498794d1d1b716558ea9b6dd2a5eae04b592715822ee75be28a1757f",
+  "release_id": "ECHO_FACTORY_V4_1_4_CRLF_EVIDENCE_PARSER_RESUME_WINDOWS",
+  "schema": "factory-v4.1.4-package-manifest-1"
+}

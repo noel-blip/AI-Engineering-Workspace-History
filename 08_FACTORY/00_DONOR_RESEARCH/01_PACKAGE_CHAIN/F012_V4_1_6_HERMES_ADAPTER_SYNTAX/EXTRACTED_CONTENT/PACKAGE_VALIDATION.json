@@ -1,0 +1,17 @@
+{
+  "schema": "echo-factory-v4.1.6-package-validation",
+  "purpose": "Close only the V4.1.5 Hermes Windows adapter syntax defect while preserving the proven Cline runtime from sealed evidence.",
+  "workspace_full_regression_required": 439,
+  "cline_runtime_rerun": false,
+  "hermes_live_model_calls": false,
+  "hermes_adapter_preexecution_gates": [
+    "exact-anchor",
+    "donor-unchanged",
+    "no-literal-backslash-n-in-inserted-block",
+    "ast-parse",
+    "py-compile",
+    "windows-asyncio-preflight"
+  ],
+  "powershell_launcher": false,
+  "shell_true": false
+}

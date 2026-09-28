@@ -1,0 +1,21 @@
+{
+  "cline_runtime_rerun": false,
+  "fix": "Hash-verified run-local tiktoken cache preseed + network-denied tokenizer preflight + fresh Windows USERPROFILE/AppData adapter.",
+  "hermes_adapter_preexecution_gates": [
+    "exact-anchor",
+    "donor-unchanged",
+    "no-literal-backslash-n-in-inserted-block",
+    "ast-parse",
+    "py-compile",
+    "windows-asyncio-preflight"
+  ],
+  "hermes_live_model_calls": false,
+  "package_regression_tests_expected_minimum": 163,
+  "powershell_launcher": false,
+  "previous_blocker": "Official Hermes probe denied network before tiktoken o200k_base encoding asset was available in cache.",
+  "purpose": "Close the preserved V4.1.6 Hermes offline tiktoken cache blocker without rerunning proven Cline/Pi/Claude/Clawd mechanisms.",
+  "schema": "echo-factory-v4.1.7-package-validation",
+  "shell_true": false,
+  "v416_source_zip_sha256": "5ad3385b6cd246d5d578232c11965583e678cfe40c95664ba01ee76dbabb6396",
+  "workspace_full_regression_required": 439
+}

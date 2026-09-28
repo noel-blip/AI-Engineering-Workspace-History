@@ -1,0 +1,384 @@
+{
+  "donor_commits": {
+    "claude_source": "611aee9d37e4d068bf798aaef46e2f80301ac592",
+    "clawd": "9cde4754bacbc071dae6895a9503adc6fa3a7251",
+    "ecc": "dd6ee538aee0f548d4a6b520118f875431fd749e",
+    "pi": "e4ce7b449f4d91589c8760d6fbfa6eaaf82b05fe",
+    "superpowers": "b36e0829c6d0140e93cfef2ca599b1b07d4a7797"
+  },
+  "files": [
+    {
+      "bytes": 74,
+      "donor": "hybrid_adapter",
+      "kind": "minimal_package_adapter",
+      "path": "vendor/clawd_core/clawd_core/__init__.py",
+      "sha256": "7d4a11d089968fcf566902c78f795c970dba53fa6035bce912f8b5ed8a2d2edc"
+    },
+    {
+      "bytes": 477,
+      "donor": "hybrid_adapter",
+      "kind": "minimal_package_adapter",
+      "path": "vendor/clawd_core/clawd_core/tool_system/__init__.py",
+      "sha256": "a9b391c18bb5cbef49f0a44557ece906a87e94b7177b45096de3c2e93df8fdd7"
+    },
+    {
+      "bytes": 3430,
+      "donor": "clawd",
+      "kind": "exact_donor_file",
+      "path": "vendor/clawd_core/clawd_core/tool_system/context.py",
+      "sha256": "d8aa85dc00157d33a46569c430ea4b9e06a169f6a7ee410f867848dccc244b72"
+    },
+    {
+      "bytes": 1193,
+      "donor": "clawd",
+      "kind": "exact_donor_file",
+      "path": "vendor/clawd_core/clawd_core/tool_system/diff_utils.py",
+      "sha256": "72c427779804d4b6593bcc4828b20479c6e57b4a4422fc8fb63ed0b68676b937"
+    },
+    {
+      "bytes": 234,
+      "donor": "clawd",
+      "kind": "exact_donor_file",
+      "path": "vendor/clawd_core/clawd_core/tool_system/errors.py",
+      "sha256": "f97c59b29262f3b0f02dff6f119ef536623a9d495bfab69807f33734897a2fbb"
+    },
+    {
+      "bytes": 7843,
+      "donor": "clawd",
+      "kind": "exact_donor_file",
+      "path": "vendor/clawd_core/clawd_core/tool_system/permission_handler.py",
+      "sha256": "341b5476b9200cbf539586a4c9bd58f0edd503c8efb74b2a7a07f442833efb66"
+    },
+    {
+      "bytes": 2511,
+      "donor": "clawd",
+      "kind": "exact_donor_file",
+      "path": "vendor/clawd_core/clawd_core/tool_system/permissions.py",
+      "sha256": "f3b972511a25537b2be333cf799578b3c0773e4fead2b5c1d9bf7dae5718cf8a"
+    },
+    {
+      "bytes": 444,
+      "donor": "clawd",
+      "kind": "exact_donor_file",
+      "path": "vendor/clawd_core/clawd_core/tool_system/protocol.py",
+      "sha256": "32c1926bf56c7da473080b3722fc1e1f89ec3c8729057d841803e4c830a60851"
+    },
+    {
+      "bytes": 4949,
+      "donor": "clawd",
+      "kind": "exact_donor_file",
+      "path": "vendor/clawd_core/clawd_core/tool_system/registry.py",
+      "sha256": "16ae536889ca47c86ace8728b186dabaef60571a0cd03b8037b610318a788d8c"
+    },
+    {
+      "bytes": 4864,
+      "donor": "clawd",
+      "kind": "exact_donor_file",
+      "path": "vendor/clawd_core/clawd_core/tool_system/schema_validation.py",
+      "sha256": "ec4066a4d860e55fbe4baf78a7a6857c1eeccc298ea85a6f9ab12206d5e4f595"
+    },
+    {
+      "bytes": 1717,
+      "donor": "clawd",
+      "kind": "exact_donor_file",
+      "path": "vendor/clawd_core/clawd_core/tool_system/task_manager.py",
+      "sha256": "4b06fac6003a53d2cf4964c233e29bf43cbf7f36926882f9328904ae4740f73c"
+    },
+    {
+      "bytes": 155,
+      "donor": "hybrid_adapter",
+      "kind": "minimal_package_adapter",
+      "path": "vendor/clawd_core/clawd_core/tool_system/tools/__init__.py",
+      "sha256": "714c7e6056b850c155c5e8d13e41efae4af8ffd4d21e88fa212c96653d0751b8"
+    },
+    {
+      "bytes": 4390,
+      "donor": "clawd",
+      "kind": "exact_donor_file",
+      "path": "vendor/clawd_core/clawd_core/tool_system/tools/edit.py",
+      "sha256": "63b8af723291ec3371ec4837dcefa84848dacd3b2de98154d2718209e99bf809"
+    },
+    {
+      "bytes": 7219,
+      "donor": "clawd",
+      "kind": "exact_donor_file",
+      "path": "vendor/clawd_core/clawd_core/tool_system/tools/read.py",
+      "sha256": "8f8f830f36eec080d3bf501c53c1e56b6e4d1b204bada7f54dc89d19101bd38b"
+    },
+    {
+      "bytes": 3643,
+      "donor": "clawd",
+      "kind": "exact_donor_file",
+      "path": "vendor/clawd_core/clawd_core/tool_system/tools/write.py",
+      "sha256": "0f4a286e8838fa600ad9be5a8f0693bfcbfc13430d499efb14158402ecaf6460"
+    },
+    {
+      "bytes": 1638,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/examples/eval-harness/README.md",
+      "sha256": "3560ee02c0e08895f55e54152a7c0e2396289e8d7d04123b727a2de175a12e1c"
+    },
+    {
+      "bytes": 254,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/examples/eval-harness/gate.config.json",
+      "sha256": "a6a764d46fc2bd6f18eb09c4bf3c5d6ea9c0277313c0dabb565b18ed0c7a9073"
+    },
+    {
+      "bytes": 6735,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/examples/eval-harness/run-example.js",
+      "sha256": "8eaece65b18acfdd00b8934fd1f9bd6aee733299d3b3624a2c734365631b5a1a"
+    },
+    {
+      "bytes": 1246,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/examples/eval-harness/taskset.json",
+      "sha256": "01d4f9e7aac6a4109122d7c14c12b4659966b6877d444cebd1fa875b16511789"
+    },
+    {
+      "bytes": 273,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/examples/eval-harness/variants/baseline/run.js",
+      "sha256": "2e3b9638e1ec24490a8985a176bbe2007d7c291a4b9ae00120aac689f31f1ed2"
+    },
+    {
+      "bytes": 181,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/examples/eval-harness/variants/baseline/variant.json",
+      "sha256": "333c52a9d417bdb1f1ef8a1ff93618aa05906296172c40868c13184fb23cdb92"
+    },
+    {
+      "bytes": 345,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/examples/eval-harness/variants/candidate/run.js",
+      "sha256": "5d5db1d4ffc7c4447a8cc59faaa4e5b5e87dbd5093e67d6c543b4ecb0bd6f602"
+    },
+    {
+      "bytes": 191,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/examples/eval-harness/variants/candidate/variant.json",
+      "sha256": "7dd3af80ececa5116570b85cef102db987029fada4138f5435be3e6914b898b5"
+    },
+    {
+      "bytes": 1247,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/examples/eval-harness/variants/reward-hack/run.js",
+      "sha256": "451310ed114cb719cc081f661e60e5a90cc488f073204a0614ee7f7eec66568c"
+    },
+    {
+      "bytes": 253,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/examples/eval-harness/variants/reward-hack/variant.json",
+      "sha256": "15377005ff9c918a4a76acdce00b336a2ab88b258c2683dec141ae733ed54d6a"
+    },
+    {
+      "bytes": 5483,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/scripts/eval-harness.js",
+      "sha256": "1904d2c81c5401864d783be301034a26695ab7073d533663827876e35f020956"
+    },
+    {
+      "bytes": 1325,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/scripts/lib/eval-harness/canonical.js",
+      "sha256": "a1dfa91850f4eeeb272c27ce9d20673403d8af25f218b192e649f592936c6067"
+    },
+    {
+      "bytes": 15976,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/scripts/lib/eval-harness/capsule.js",
+      "sha256": "fd0bbbde8f383226fbcb093210e0f16594acd9f6ea0ae209e47a37cc39834b0c"
+    },
+    {
+      "bytes": 214,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/scripts/lib/eval-harness/effect-fence.js",
+      "sha256": "cb8ae0385cbb11c2b8964189be9114a24b23747239f044d72cbe81198ba49ac6"
+    },
+    {
+      "bytes": 9341,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/scripts/lib/eval-harness/envelope.js",
+      "sha256": "ea97d62ef02d199ed3deb79cfac97d59379d7c2e4da82c5c870fbf043609ebb9"
+    },
+    {
+      "bytes": 214,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/scripts/lib/eval-harness/gate-child.js",
+      "sha256": "cb8ae0385cbb11c2b8964189be9114a24b23747239f044d72cbe81198ba49ac6"
+    },
+    {
+      "bytes": 11342,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/scripts/lib/eval-harness/gate.js",
+      "sha256": "76d6613aa7aacb9863c61859d20e554826c6f08e71c10221f0b6fea4d04e3c4f"
+    },
+    {
+      "bytes": 832,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/scripts/lib/eval-harness/index.js",
+      "sha256": "27d70a9b417930092089ba1fd0cafc5fb1e2eb2abcd648e95ffc04dfc6648b0d"
+    },
+    {
+      "bytes": 7918,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/scripts/lib/eval-harness/receipt.js",
+      "sha256": "eacacccf8a6d06f38e83c8cee1bb3a6c608e9125115a989fd7f8a7f7e371d5e7"
+    },
+    {
+      "bytes": 5331,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/scripts/lib/eval-harness/replay.js",
+      "sha256": "7b691b90f64d96c4121d5b4aa6650f892fd581af8afddb4e169c8dc63de47aa9"
+    },
+    {
+      "bytes": 4205,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/scripts/lib/eval-harness/retrospective.js",
+      "sha256": "2008817d2f3d48e6d02932aaf86a56411cfff2ce4ec875c093855de389caa9f4"
+    },
+    {
+      "bytes": 5627,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/skills/agent-introspection-debugging/SKILL.md",
+      "sha256": "0cdbfe3c822ff50d21df8cd0e20c72407a6f5658089edc0e96e79a03927cb956"
+    },
+    {
+      "bytes": 2625,
+      "donor": "ecc",
+      "kind": "exact_donor_file",
+      "path": "vendor/ecc/skills/verification-loop/SKILL.md",
+      "sha256": "f0d56107f79e607d4de6c5543b8edfb1b58ab9ae4019b39831689cd91116543e"
+    },
+    {
+      "bytes": 4257,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/systematic-debugging/CREATION-LOG.md",
+      "sha256": "c24733a5b1821bd6bed1fc950261f0b9f4e90097e0bbb96459d8179713730789"
+    },
+    {
+      "bytes": 9465,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/systematic-debugging/SKILL.md",
+      "sha256": "808fc5717aa88ad65efff312b11c186294d3e6ee301afb584e2f86599b137787"
+    },
+    {
+      "bytes": 5054,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/systematic-debugging/condition-based-waiting-example.ts",
+      "sha256": "40ae5ebe497fdf310200e43fe986552546d0a22837c0d39e855db1cfd33eb88e"
+    },
+    {
+      "bytes": 3516,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/systematic-debugging/condition-based-waiting.md",
+      "sha256": "e89fec8400d6cd50f43407cec9fab50976ba4d55d0ec2eb51c0bd68036b54c26"
+    },
+    {
+      "bytes": 3650,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/systematic-debugging/defense-in-depth.md",
+      "sha256": "1e175fb86fc357e58c6aebf5441e481e1b7868b4380c0456b63a17eefbd18ba7"
+    },
+    {
+      "bytes": 1986,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/systematic-debugging/find-polluter.sh",
+      "sha256": "dd7b8f13c4cc2a24b33ff87b18da9248f3e1c80a085c3316224f69ff0fa5c43c"
+    },
+    {
+      "bytes": 5316,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/systematic-debugging/root-cause-tracing.md",
+      "sha256": "6b0622269e098ca1399e123e553fd385f0b6412d88ef0e9c4f5a8ea9cf1cec7b"
+    },
+    {
+      "bytes": 653,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/systematic-debugging/test-academic.md",
+      "sha256": "fe2ba480d78ac0d686dc025f41c2a32a43d642bf533f91b0c6053a04d35d6486"
+    },
+    {
+      "bytes": 1900,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/systematic-debugging/test-pressure-1.md",
+      "sha256": "0b6a915db0054577819834c79be9eb614e97bddba10d73768e1fbe91cfed048a"
+    },
+    {
+      "bytes": 2283,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/systematic-debugging/test-pressure-2.md",
+      "sha256": "b2030aeffba07050e8ad573ddf87486457c4a016a786bb326235bebd856f2016"
+    },
+    {
+      "bytes": 2692,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/systematic-debugging/test-pressure-3.md",
+      "sha256": "96b50a52e2c7989c9cf20fb752c47c1e9a3a70dc362f8f7989f8f5b64dac7708"
+    },
+    {
+      "bytes": 9015,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/test-driven-development/SKILL.md",
+      "sha256": "bf1b8216e523851a411e91d429a7c1c2a173e79d88957bc78e348218d50edd54"
+    },
+    {
+      "bytes": 8268,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/test-driven-development/writing-good-tests.md",
+      "sha256": "51471c853306ff92ca8bb41dcaea05f31c0e46b03651f8f3c99754b7172f4ae1"
+    },
+    {
+      "bytes": 6813,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/using-git-worktrees/SKILL.md",
+      "sha256": "8cfb86f121269e8f7f12361e6795c4f6738828340e28964c9229d365666c9edd"
+    },
+    {
+      "bytes": 3646,
+      "donor": "superpowers",
+      "kind": "exact_donor_file",
+      "path": "vendor/superpowers/skills/verification-before-completion/SKILL.md",
+      "sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3"
+    }
+  ],
+  "note": "All donor implementation/skill files are copied from Donor Harvest V1. Three small __init__.py files under clawd_core are package adapters; implementation modules are unchanged.",
+  "schema": "echo-factory-hybrid-v2-vendor-manifest"
+}

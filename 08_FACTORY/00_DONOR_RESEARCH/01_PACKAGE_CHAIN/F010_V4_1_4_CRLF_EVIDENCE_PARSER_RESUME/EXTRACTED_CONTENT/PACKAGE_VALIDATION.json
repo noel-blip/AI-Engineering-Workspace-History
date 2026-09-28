@@ -1,0 +1,15 @@
+{
+  "acceptance_dependency_overlay_only": true,
+  "capability_policy": "No proven agent/runtime capability removed or rerun before preserved evidence certification.",
+  "expected_exact_suite_count_derived_from_preserved_failure": true,
+  "expensive_proven_agent_reruns": false,
+  "global_python_mutation": false,
+  "known_v413_block": "V4.1.3 recovered zero module rows from preserved V4.1.2 CRLF output.",
+  "powershell_launcher": false,
+  "preserved_v412_required": true,
+  "purpose": "Resume exact V4.1.3 false negative by correcting Windows CRLF MODULE RESULT parsing.",
+  "schema": "echo-factory-v4.1.4-package-validation",
+  "shell_true": false,
+  "workspace_full_suite_required": true,
+  "workspace_mutation": false
+}

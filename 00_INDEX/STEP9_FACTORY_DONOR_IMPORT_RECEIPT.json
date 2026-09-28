@@ -1,0 +1,471 @@
+{
+  "schema": "workspace-step9-factory-donor-import-receipt-2",
+  "status": "PASS",
+  "round1_excluded": true,
+  "preharvest": {
+    "TOOL_SMOKE_01": {
+      "representation": "DIRECT_BROWSABLE_TREE",
+      "source": {
+        "file_count": 2,
+        "byte_count": 482,
+        "directory_count": 0,
+        "tree_sha256": "e9e468a88bc5340bc7ace0e2c7e0c25b45a3f766d6a6d4b477a5ba271d5d2203"
+      },
+      "destination": {
+        "file_count": 2,
+        "byte_count": 482,
+        "directory_count": 0,
+        "tree_sha256": "e9e468a88bc5340bc7ace0e2c7e0c25b45a3f766d6a6d4b477a5ba271d5d2203"
+      }
+    },
+    "SUPERPOWERS_GATE_01": {
+      "representation": "DIRECT_BROWSABLE_TREE",
+      "source": {
+        "file_count": 9,
+        "byte_count": 2037364,
+        "directory_count": 0,
+        "tree_sha256": "9353af4c1ca861457560490b4af1604dbac2dfaa57dc1ed7cfc358c5b8e683df"
+      },
+      "destination": {
+        "file_count": 9,
+        "byte_count": 2037364,
+        "directory_count": 0,
+        "tree_sha256": "9353af4c1ca861457560490b4af1604dbac2dfaa57dc1ed7cfc358c5b8e683df"
+      }
+    },
+    "REAL_BENCH_01": {
+      "representation": "EXACT_LOGICAL_TREE_ARCHIVE",
+      "nested_git_paths": [
+        "FACTORY_FIXTURE_BASE/.git",
+        "FACTORY_ROUND_CD_20260916_221951/C_PI_TARGETED_SKILLS/.git",
+        "FACTORY_ROUND_CD_20260916_221951/D_QWEN_NAKED/.git",
+        "FACTORY_ROUND_CD_20260916_230228_87037d26/C_PI_TARGETED_SKILLS/.git",
+        "FACTORY_ROUND_CD_20260916_230228_87037d26/D_QWEN_NAKED/.git",
+        "FACTORY_ROUND_CD_20260916_230228_87037d26/FIXTURE_BASE/.git"
+      ],
+      "source": {
+        "file_count": 353,
+        "byte_count": 2556510,
+        "directory_count": 193,
+        "tree_sha256": "0d1b9f08271e8176593cbcfdb267664a5fca44e21a0328e2209e75a0ece7eaa7"
+      },
+      "archive": {
+        "filename": "EXACT_TREE_ARCHIVE.zip",
+        "size_bytes": 2674968,
+        "sha256": "c8dbadc05a75c37fa232c871bc684a4c7e5ae1ee946841a06933786bbfef8e4a",
+        "logical_tree_fingerprint": {
+          "file_count": 353,
+          "byte_count": 2556510,
+          "directory_count": 193,
+          "tree_sha256": "0d1b9f08271e8176593cbcfdb267664a5fca44e21a0328e2209e75a0ece7eaa7"
+        },
+        "compression": "ZIP_STORED",
+        "timestamps": "fixed_1980_01_01_for_deterministic_container_only"
+      }
+    }
+  },
+  "packages": {
+    "F001": {
+      "classification": "EXACT_DONOR_HARVEST_EVIDENCE",
+      "package": {
+        "filename": "ECHO_FACTORY_DONOR_HARVEST_V1_WINDOWS.zip",
+        "size_bytes": 14020,
+        "sha256": "e7344cc07a28b97c359339248f05f9c92e8b11cc92d3e3aff642be42fbffbaec"
+      },
+      "extracted_tree": {
+        "file_count": 3,
+        "byte_count": 46429,
+        "directory_count": 0,
+        "tree_sha256": "826742608d6e4af841b93bfee99d19e51e2bfa8f2fe73c9a2967dfc5556c4d6c"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_DONOR_HARVEST.zip",
+        "size_bytes": 1192471,
+        "sha256": "ad432d65356794879674b0a35de365dc3b8deb360ecee7eac1d19cf1e4119ea8",
+        "sidecar": {
+          "present": false
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 2,
+          "all_copies_byte_identical": true,
+          "sha256": "ad432d65356794879674b0a35de365dc3b8deb360ecee7eac1d19cf1e4119ea8",
+          "sidecars_verified": 0,
+          "selection_rule": "first_identical_copy"
+        }
+      }
+    },
+    "F002": {
+      "classification": "RUNTIME_MECHANISM_PASS_WITH_VERIFIER_DEFECT",
+      "package": {
+        "filename": "ECHO_FACTORY_HYBRID_RUNTIME_V2_WINDOWS.zip",
+        "size_bytes": 108252,
+        "sha256": "445bef4c92f3cf3d70ded02a3a95c8d5ea0dfb76bbb4a1c35483b2273141fcd8"
+      },
+      "extracted_tree": {
+        "file_count": 73,
+        "byte_count": 328132,
+        "directory_count": 27,
+        "tree_sha256": "edc2af1bc94a4c6f14ed3711c38dffbf6bd2f8887f8ec69a70d2e5356517263f"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_FACTORY_HYBRID_V2.zip",
+        "size_bytes": 35260,
+        "sha256": "0e4f6ddfe32b99096f4cb02e3cf9f0cee6659b44e54f6d609564d6b3011e0635",
+        "sidecar": {
+          "present": false
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 2,
+          "all_copies_byte_identical": true,
+          "sha256": "0e4f6ddfe32b99096f4cb02e3cf9f0cee6659b44e54f6d609564d6b3011e0635",
+          "sidecars_verified": 0,
+          "selection_rule": "first_identical_copy"
+        }
+      }
+    },
+    "F003": {
+      "classification": "VERIFIER_HARDENING_EVIDENCE",
+      "package": {
+        "filename": "ECHO_FACTORY_HYBRID_RUNTIME_V2_1_VERIFIER_RESUME_WINDOWS.zip",
+        "size_bytes": 8610,
+        "sha256": "5b2bcf2e7fbbd1d6a50a1c179b2c9146ffbc78bcb94bdd26125bb02c182c498a"
+      },
+      "extracted_tree": {
+        "file_count": 4,
+        "byte_count": 26136,
+        "directory_count": 0,
+        "tree_sha256": "1ee990503886ffef35ea6da817b201cc670c30f150015403c6a7151b242c452c"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_FACTORY_HYBRID_V2_1.zip",
+        "size_bytes": 7379,
+        "sha256": "499413f79e58739671ab83cef59f81ae63b40c792e436acd6848d0c5a7d01261",
+        "sidecar": {
+          "present": false
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 2,
+          "all_copies_byte_identical": true,
+          "sha256": "499413f79e58739671ab83cef59f81ae63b40c792e436acd6848d0c5a7d01261",
+          "sidecars_verified": 0,
+          "selection_rule": "first_identical_copy"
+        }
+      }
+    },
+    "F004": {
+      "classification": "RUNTIME_MULTI_AGENT_MECHANISM_PASS",
+      "package": {
+        "filename": "ECHO_FACTORY_HYBRID_RUNTIME_V3_WINDOWS.zip",
+        "size_bytes": 19529,
+        "sha256": "10aa7f1dcbf98f15b217b074909696ea4ca03ff6ccd8803a90401a8ad67778c6"
+      },
+      "extracted_tree": {
+        "file_count": 15,
+        "byte_count": 56949,
+        "directory_count": 8,
+        "tree_sha256": "4345ddf4bac7536bcd311ca4d55b3ada0bcf72eba75b2681e83e5f122d809ff7"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_FACTORY_HYBRID_V3.zip",
+        "size_bytes": 96154,
+        "sha256": "e94fcf4bdcb9c3294ad020b9feeca65b75e7533e6c4ea0b0f3de9be29416fc0d",
+        "sidecar": {
+          "present": false
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 1,
+          "all_copies_byte_identical": true,
+          "sha256": "e94fcf4bdcb9c3294ad020b9feeca65b75e7533e6c4ea0b0f3de9be29416fc0d",
+          "sidecars_verified": 0,
+          "selection_rule": "first_identical_copy"
+        }
+      }
+    },
+    "F005": {
+      "classification": "FAILED_BAKEOFF_WITH_POSITIVE_SUBRESULTS",
+      "package": {
+        "filename": "ECHO_FACTORY_V4_AGENT_RUNTIME_HARVEST_BAKEOFF_WINDOWS.zip",
+        "size_bytes": 51630,
+        "sha256": "f4655f56f61e6a01c79e7c6397fad71cb78af6bc3ab5995521e5e5d5e46345bf"
+      },
+      "extracted_tree": {
+        "file_count": 7,
+        "byte_count": 126184,
+        "directory_count": 1,
+        "tree_sha256": "fb154e5b9c98e5c33d0be25dfa08229464a3c247c257ae0bb4d26c28de85233d"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_FACTORY_V4.zip",
+        "size_bytes": 31013,
+        "sha256": "c5103b6515b68c80193a362bb436c666049ec390d3edddc9d9a0ff5023650547",
+        "sidecar": {
+          "present": false
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 1,
+          "all_copies_byte_identical": true,
+          "sha256": "c5103b6515b68c80193a362bb436c666049ec390d3edddc9d9a0ff5023650547",
+          "sidecars_verified": 0,
+          "selection_rule": "first_identical_copy"
+        }
+      }
+    },
+    "F006": {
+      "classification": "INCOMPLETE_GOAL_FALSE",
+      "package": {
+        "filename": "ECHO_FACTORY_V4_1_TARGETED_CLOSURE_WINDOWS.zip",
+        "size_bytes": 16621,
+        "sha256": "d12a6ffb8859e4844d039087fb9b2b904eedc3a4647cabc027cc3e4833b989d8"
+      },
+      "extracted_tree": {
+        "file_count": 6,
+        "byte_count": 47153,
+        "directory_count": 0,
+        "tree_sha256": "2fd2ec1af41c61a2a0bdc2e297496758f3c6bbf9820664386b147f4adaef1425"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1.zip",
+        "size_bytes": 10726,
+        "sha256": "def5367cb03a0591905030ab762ed377dfd6c37c6caca656d81175cb32348fb5",
+        "sidecar": {
+          "present": true,
+          "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1.zip.sha256",
+          "sha256": "331c2388f9a500f2b47af9b8ae854d260e84d0c4abaf1ad79d00502502e4406f",
+          "verified": true
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 1,
+          "all_copies_byte_identical": true,
+          "sha256": "def5367cb03a0591905030ab762ed377dfd6c37c6caca656d81175cb32348fb5",
+          "sidecars_verified": 1,
+          "selection_rule": "first_identical_copy_with_valid_sidecar"
+        }
+      }
+    },
+    "F007": {
+      "classification": "BLOCKED_WORKSPACE_REGRESSION_GOAL_FALSE",
+      "package": {
+        "filename": "ECHO_FACTORY_V4_1_1_TWO_BUG_CLOSURE_WINDOWS.zip",
+        "size_bytes": 26232,
+        "sha256": "96bebedc4296cd1f38333077f3c86d33800dc0958753448550e87270f42a6d97"
+      },
+      "extracted_tree": {
+        "file_count": 11,
+        "byte_count": 82843,
+        "directory_count": 1,
+        "tree_sha256": "3fd71e2f371d93148a7a475f4df9e66dffa36540162c46470efc7d630babac7f"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_1.zip",
+        "size_bytes": 3837,
+        "sha256": "2dd722314fbaf812dd28f45ea02a0f66f77b58960c7920b26d22466da8a9a487",
+        "sidecar": {
+          "present": true,
+          "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_1.zip.sha256",
+          "sha256": "1b284475af624d4d0acaddb307dbd9b3401b6cb9d700768fe3d11d16231b7f4d",
+          "verified": true
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 1,
+          "all_copies_byte_identical": true,
+          "sha256": "2dd722314fbaf812dd28f45ea02a0f66f77b58960c7920b26d22466da8a9a487",
+          "sidecars_verified": 1,
+          "selection_rule": "first_identical_copy_with_valid_sidecar"
+        }
+      }
+    },
+    "F008": {
+      "classification": "BLOCKED_WORKSPACE_REGRESSION_GOAL_FALSE",
+      "package": {
+        "filename": "ECHO_FACTORY_V4_1_2_WORKSPACE_ROOT_RESUME_WINDOWS.zip",
+        "size_bytes": 30298,
+        "sha256": "7cc2d98fc7da6a18f9bacbbba8e03bf074f464fe6c48fd2f32de2474f3d8d425"
+      },
+      "extracted_tree": {
+        "file_count": 12,
+        "byte_count": 97900,
+        "directory_count": 1,
+        "tree_sha256": "306f676839cfe0777fff5d80c165956ac224834a5442e0faf83d04e1b68c1c12"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_2.zip",
+        "size_bytes": 18866,
+        "sha256": "ea3e0317a6f44e30b774fdadadcd18ff6be71486199884f99d2b2d2e54f43352",
+        "sidecar": {
+          "present": true,
+          "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_2.zip.sha256",
+          "sha256": "e3660e78517a08272059317b3c5722306dcffa054cd1b0f8bb35a7b583cbfb80",
+          "verified": true
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 1,
+          "all_copies_byte_identical": true,
+          "sha256": "ea3e0317a6f44e30b774fdadadcd18ff6be71486199884f99d2b2d2e54f43352",
+          "sidecars_verified": 1,
+          "selection_rule": "first_identical_copy_with_valid_sidecar"
+        }
+      }
+    },
+    "F009": {
+      "classification": "BLOCKED_V412_EVIDENCE_GOAL_FALSE",
+      "package": {
+        "filename": "ECHO_FACTORY_V4_1_3_WORKSPACE_DEPENDENCY_CLOSURE_WINDOWS.zip",
+        "size_bytes": 36196,
+        "sha256": "157d0a14a525454a4a4020bfb5ee379f1dba1e094a021135778357818a35a691"
+      },
+      "extracted_tree": {
+        "file_count": 13,
+        "byte_count": 124011,
+        "directory_count": 1,
+        "tree_sha256": "3df2ff9b4815b1e78d5668233084ef720514eb471c0c9233f033c553fe71fa08"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_3.zip",
+        "size_bytes": 7217,
+        "sha256": "367b070a38163365ec754d724d6bd66418dc62640c877b9fdd716e803988d38b",
+        "sidecar": {
+          "present": true,
+          "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_3.zip.sha256",
+          "sha256": "86cf08d97c35a566c55aab7e63ba8162ba955f6e4c696aa1b614371b7043d95a",
+          "verified": true
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 1,
+          "all_copies_byte_identical": true,
+          "sha256": "367b070a38163365ec754d724d6bd66418dc62640c877b9fdd716e803988d38b",
+          "sidecars_verified": 1,
+          "selection_rule": "first_identical_copy_with_valid_sidecar"
+        }
+      }
+    },
+    "F010": {
+      "classification": "INCOMPLETE_GOAL_FALSE",
+      "package": {
+        "filename": "ECHO_FACTORY_V4_1_4_CRLF_EVIDENCE_PARSER_RESUME_WINDOWS.zip",
+        "size_bytes": 38298,
+        "sha256": "15bf57b75acd64bb4965f703f5630fc9ff1cf2857ee042836a2042fb0a4de118"
+      },
+      "extracted_tree": {
+        "file_count": 15,
+        "byte_count": 127999,
+        "directory_count": 1,
+        "tree_sha256": "fc224d3fc605985abb9d68b292cae2092c676eea0b360055b5ed11782479164a"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_4.zip",
+        "size_bytes": 53522,
+        "sha256": "afdbc0efb2a20d44dacd0f833386b5a29c6987f5a38dd9dc2e80e89489b39588",
+        "sidecar": {
+          "present": true,
+          "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_4.zip.sha256",
+          "sha256": "63a32f6023ca8450fd60b8de37c7415c5c7dd052994fbbcf61e5f755654538b6",
+          "verified": true
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 1,
+          "all_copies_byte_identical": true,
+          "sha256": "afdbc0efb2a20d44dacd0f833386b5a29c6987f5a38dd9dc2e80e89489b39588",
+          "sidecars_verified": 1,
+          "selection_rule": "first_identical_copy_with_valid_sidecar"
+        }
+      }
+    },
+    "F011": {
+      "classification": "INCOMPLETE_GOAL_FALSE_CLINE_BUILTIN_SPAWN_PASS",
+      "package": {
+        "filename": "ECHO_FACTORY_V4_1_5_HERMES_WINDOWS_CLINE_SPAWN_CLOSURE_WINDOWS.zip",
+        "size_bytes": 44227,
+        "sha256": "83dda892bdb74f45a4d3ab1c2dcb15dd90787a724ca10e1c14674b06089e4c1d"
+      },
+      "extracted_tree": {
+        "file_count": 16,
+        "byte_count": 153562,
+        "directory_count": 1,
+        "tree_sha256": "b74b922a1144e2438d2ce945007bd2d94a57ce4bf5c25220b0c2ce5d2f134671"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_5.zip",
+        "size_bytes": 56555,
+        "sha256": "0d271555a968228ef51aec8ff2289fa601789ba4bf5c74b8bbdd0cfbb212612f",
+        "sidecar": {
+          "present": true,
+          "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_5.zip.sha256",
+          "sha256": "f1e4639c59dd56f54dc2e154ecaf0d331e6bcefdc38630cb8c3b44e84a125b48",
+          "verified": true
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 1,
+          "all_copies_byte_identical": true,
+          "sha256": "0d271555a968228ef51aec8ff2289fa601789ba4bf5c74b8bbdd0cfbb212612f",
+          "sidecars_verified": 1,
+          "selection_rule": "first_identical_copy_with_valid_sidecar"
+        }
+      }
+    },
+    "F012": {
+      "classification": "INCOMPLETE_GOAL_FALSE_TOKENIZER_CACHE_BLOCKER",
+      "package": {
+        "filename": "ECHO_FACTORY_V4_1_6_HERMES_ADAPTER_SYNTAX_CLOSURE_WINDOWS.zip",
+        "size_bytes": 47942,
+        "sha256": "9ccf4e998073db4ed252da8dd9f5f5d2f815b880d1856257e0a1a406ffd5af4e"
+      },
+      "extracted_tree": {
+        "file_count": 19,
+        "byte_count": 165631,
+        "directory_count": 1,
+        "tree_sha256": "eed6b9758d32b3f603ca49d9fd9d25860027ac941c6be546d61cdf785ba365d4"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_6.zip",
+        "size_bytes": 55007,
+        "sha256": "5ad3385b6cd246d5d578232c11965583e678cfe40c95664ba01ee76dbabb6396",
+        "sidecar": {
+          "present": true,
+          "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_6.zip.sha256",
+          "sha256": "69457c179563c47e2093796686c23e29b7ae198835381b2573fe90c89f9318c9",
+          "verified": true
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 1,
+          "all_copies_byte_identical": true,
+          "sha256": "5ad3385b6cd246d5d578232c11965583e678cfe40c95664ba01ee76dbabb6396",
+          "sidecars_verified": 1,
+          "selection_rule": "first_identical_copy_with_valid_sidecar"
+        }
+      }
+    },
+    "F013": {
+      "classification": "COMPLETE_GOAL_TRUE_FINAL_DONOR_CLOSURE",
+      "package": {
+        "filename": "ECHO_FACTORY_V4_1_7_HERMES_OFFLINE_TOKENIZER_CACHE_CLOSURE_WINDOWS.zip",
+        "size_bytes": 55407,
+        "sha256": "ab74b3129d8a377915bba205624ceda36070133462011405a14c61e01b6f6f4a"
+      },
+      "extracted_tree": {
+        "file_count": 22,
+        "byte_count": 193872,
+        "directory_count": 1,
+        "tree_sha256": "4d55b017ea709656dc4561b6b02d6b175369eff7476a4a2a29694fc81157a08b"
+      },
+      "return_evidence": {
+        "filename": "RETURN_TO_CHATGPT_FACTORY_V4_1_7.zip",
+        "size_bytes": 63254,
+        "sha256": "fd784d016e1c1ec335b65238e69d4295aa7fbaef2decbe3dac997c00d2c2ac6e",
+        "sidecar": {
+          "present": true,
+          "basename": "RETURN_TO_CHATGPT_FACTORY_V4_1_7.zip.sha256",
+          "sha256": "c483cc51d607f1f811a6db11b9c421331489d44c2b76b44d0ecc6bc1daa8785e",
+          "verified": true
+        },
+        "duplicate_provenance": {
+          "preserved_copy_count": 1,
+          "all_copies_byte_identical": true,
+          "sha256": "fd784d016e1c1ec335b65238e69d4295aa7fbaef2decbe3dac997c00d2c2ac6e",
+          "sidecars_verified": 1,
+          "selection_rule": "first_identical_copy_with_valid_sidecar"
+        }
+      }
+    }
+  },
+  "final_donor_closure": "F013"
+}

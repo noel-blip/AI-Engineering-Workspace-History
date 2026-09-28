@@ -1,0 +1,67 @@
+{
+  "files": [
+    {
+      "path": "PACKAGE_VALIDATION.json",
+      "sha256": "6c7c8dcb502e479557daf62077e67832cb208a16c20fc4c6abe5530c916bd7df",
+      "size_bytes": 572
+    },
+    {
+      "path": "README.txt",
+      "sha256": "6bd45eb188328a744d666b12b17d2304f5d40844653918674e6cdd90d6faee89",
+      "size_bytes": 4687
+    },
+    {
+      "path": "RUN_FACTORY_V4_1_3.cmd",
+      "sha256": "de860ff6bf7f829eb92b9b59e04ce1217bd67243e20f69ba083bf3e6017dc869",
+      "size_bytes": 1900
+    },
+    {
+      "path": "SELFTEST.py",
+      "sha256": "6aeefc20552e41932efc90865f4e667ee925af10256a95f135e1c2e5a406890b",
+      "size_bytes": 4344
+    },
+    {
+      "path": "factory_v4_1_3_resume.py",
+      "sha256": "00a06ec7fcd905467fced33add2b08fc98cd3012f88293d1616497c04aaf2b77",
+      "size_bytes": 88924
+    },
+    {
+      "path": "tests/test_cline.py",
+      "sha256": "42c259cd2dca2a3fa9d021c5815905f2e6c0045b9a6f46ae9f3d49380225e073",
+      "size_bytes": 3442
+    },
+    {
+      "path": "tests/test_evidence.py",
+      "sha256": "ab779bd9c95804183be59ab65164d466109d177ffbc83aeaa455967a98c96eec",
+      "size_bytes": 3137
+    },
+    {
+      "path": "tests/test_hermes.py",
+      "sha256": "59d8388af5f2f0f03ad6ea4d3251c96a66b9aa8f9683c33a6964ab8d34c49ad6",
+      "size_bytes": 2036
+    },
+    {
+      "path": "tests/test_protection_and_scope.py",
+      "sha256": "e274e3748522af955a2fa8a6c773a9b7053322287124ede2787d6cca01ed6605",
+      "size_bytes": 1835
+    },
+    {
+      "path": "tests/test_runner_contracts.py",
+      "sha256": "0b0feb7c47ab04c296361799f18c0c0ebcbb871baad4494b8e9f31d449ef0a4d",
+      "size_bytes": 2130
+    },
+    {
+      "path": "tests/test_workspace_dependency_overlay.py",
+      "sha256": "bf325df2dcf02a7a8ba1ace30a8c8328850d0824fe09dc6df7f755dd9fa4f0ed",
+      "size_bytes": 4074
+    },
+    {
+      "path": "tests/test_workspace_resolution.py",
+      "sha256": "7e6f674768060d588fdb5a67e575868fd6a9f0eb3538555ce1543b5df7c1a660",
+      "size_bytes": 4725
+    }
+  ],
+  "manifest_sha256": "32cab7f6978261f531f5bc4164d0e811ba2c3f0511c4bfa10b3281aa84798c73",
+  "release_id": "ECHO_FACTORY_V4_1_3_WORKSPACE_DEPENDENCY_CLOSURE_WINDOWS",
+  "schema": "factory-v4.1.3-package-manifest-1"
+}

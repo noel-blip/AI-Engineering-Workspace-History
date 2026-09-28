@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "path": "PACKAGE_VALIDATION.json",
+      "sha256": "2a1814e80a409f42b10095002647f4a4507c3a24d4b52a3d9d1f874e11640d9c",
+      "size_bytes": 920
+    },
+    {
+      "path": "README.txt",
+      "sha256": "ed815f0199afe274d94a20b4cc57540c8c6c8820df722150849fae9864e9de67",
+      "size_bytes": 2483
+    },
+    {
+      "path": "RUN_FACTORY_V4_1_1.cmd",
+      "sha256": "416b9968cc8d05c17e0e63eb12b5152d35a40a364c8d01165306fb75bb587434",
+      "size_bytes": 1873
+    },
+    {
+      "path": "SELFTEST.py",
+      "sha256": "b36b07700a6200301eb382b95c6c556a5090abbaa086525a3704f37a71130352",
+      "size_bytes": 4344
+    },
+    {
+      "path": "factory_v4_1_1_hotfix.py",
+      "sha256": "05804f2cca48b0e4f55a9dc54012ac2b22b77582ae5245ae9d5fa65afead3c09",
+      "size_bytes": 58966
+    },
+    {
+      "path": "tests/test_cline.py",
+      "sha256": "866bc1e717fc2511968af85bddff70ac084509829131219c29e8109231c22141",
+      "size_bytes": 3442
+    },
+    {
+      "path": "tests/test_evidence.py",
+      "sha256": "880f92e2d82cd5484ce8a301e3b9f52eb1c13502b9d3131e27e9b14aeadc718a",
+      "size_bytes": 3137
+    },
+    {
+      "path": "tests/test_hermes.py",
+      "sha256": "d53e4de5c6c984c2721c50725ac1a5db1a16dc014b6199be60723cdfd27250a4",
+      "size_bytes": 2036
+    },
+    {
+      "path": "tests/test_protection_and_scope.py",
+      "sha256": "25c12a443ae87eebd1b5cee2489f58c0af3c217334ecec4dca8c31e8d808ed3d",
+      "size_bytes": 1684
+    },
+    {
+      "path": "tests/test_runner_contracts.py",
+      "sha256": "0c2d4aac0cc089cf3aabcdc7c3a87abf5268634e89fda09b83dff9d5f1207442",
+      "size_bytes": 2130
+    }
+  ],
+  "manifest_sha256": "517d3f3f8c283cafd03922fd30fe1b1ee2f4b824f79f96048b84ed6992f01cb7",
+  "release_id": "ECHO_FACTORY_V4_1_1_TARGETED_CLOSURE",
+  "schema": "factory-v4.1.1-package-manifest-1"
+}

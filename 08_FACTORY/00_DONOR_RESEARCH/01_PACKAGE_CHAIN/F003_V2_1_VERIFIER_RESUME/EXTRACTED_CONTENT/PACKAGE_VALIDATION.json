@@ -1,0 +1,12 @@
+{
+  "fix": "replace cross-worktree byte-hash protected checks with Git baseline-diff invariants; rollback compares same-worktree pre/post bytes",
+  "model_rerun_required": false,
+  "offline_reward_hack_rejection": "PASS",
+  "offline_same_worktree_rollback": "PASS",
+  "offline_synthetic_preserved_primary_acceptance": "PASS",
+  "package_self_test": "PASS",
+  "powershell_executable_invocation_present": false,
+  "py_compile": "PASS",
+  "schema": "echo-factory-hybrid-v2.1-package-validation",
+  "shell_true_present": false
+}

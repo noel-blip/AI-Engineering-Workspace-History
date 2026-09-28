@@ -1,0 +1,19 @@
+{
+  "classification": "V415_CLINE_RUNTIME_AND_HERMES_ADAPTER_BLOCKER_CERTIFIED",
+  "cline_builtin_spawn": "RUNTIME_PASS_PRESERVED_EVIDENCE",
+  "construction_adapter": {
+    "adapted_sha256": "06aafb89cb3e02c0d6463f93920616cb9e8afc71a67dfcac5198deb87e895fd0",
+    "ast_parse_pass": true,
+    "donor_unchanged": true,
+    "literal_backslash_n_in_inserted_block": false,
+    "py_compile_pass": true
+  },
+  "evidence_manifest_entries": 50,
+  "exact_pinned_hermes_probe_sha256": "266996b81dcf3c63bb8b4c52b5fdfca169cbd7528f9a4cbcfa95cb425f245ba7",
+  "hermes_preserved_blocker": "generated_adapter_IndentationError_after_windows_env_preflight_pass",
+  "protected_unchanged": true,
+  "runtime_rerun": false,
+  "schema": "factory-v4.1.6-construction-v415-replay-1",
+  "source_zip_sha256": "0d271555a968228ef51aec8ff2289fa601789ba4bf5c74b8bbdd0cfbb212612f",
+  "workspace_tests": 439
+}

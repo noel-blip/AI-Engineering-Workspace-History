@@ -1,0 +1,97 @@
+{
+  "files": [
+    {
+      "path": "EXACT_V412_REPLAY_VALIDATION.json",
+      "sha256": "c6b88dbda3c36d5ad2d6492c18cc2a30a749a5074025c54debc769cae6ba87ab",
+      "size_bytes": 864
+    },
+    {
+      "path": "EXACT_V415_REPLAY_VALIDATION.json",
+      "sha256": "df73a5c12d244620277837d706afb233c64c130a614d139efc3148c09e1e29f3",
+      "size_bytes": 875
+    },
+    {
+      "path": "PACKAGE_VALIDATION.json",
+      "sha256": "4a78420b296a177a10e4981a2bf636212ec7d8b60dcdc9dd49b7a30ffce2cb4a",
+      "size_bytes": 568
+    },
+    {
+      "path": "README.txt",
+      "sha256": "c60a69d1310122ed75431e5b3a7dd86ec18b5224c946cdf3bf27dc051f6ebf13",
+      "size_bytes": 8267
+    },
+    {
+      "path": "RUN_FACTORY_V4_1_6.cmd",
+      "sha256": "0629ffffda78e32c4b280b695de883903082ebb6e0d802d2a92031dfc63b8e61",
+      "size_bytes": 1906
+    },
+    {
+      "path": "SELFTEST.py",
+      "sha256": "ef39b69108e67da0fd0787166927ea943c388508aacf4a53bc6345c38db91bd8",
+      "size_bytes": 4344
+    },
+    {
+      "path": "factory_v4_1_6_closure.py",
+      "sha256": "b51c8fa25f3d24ec56aed562830eb930bf6c799ad2723b2a56f12e18d850fd85",
+      "size_bytes": 105831
+    },
+    {
+      "path": "tests/test_cline.py",
+      "sha256": "8ed8f5a5d10bddbb963c336ba2154844bb08499ee31e7066a21f647adfaa3e3a",
+      "size_bytes": 6763
+    },
+    {
+      "path": "tests/test_evidence.py",
+      "sha256": "a2ae7ce8cc5561d8fb5f7b87f3e48c999b47acace7da3daa78dfdcb19ddb0c37",
+      "size_bytes": 3138
+    },
+    {
+      "path": "tests/test_hermes.py",
+      "sha256": "53204b4d41a345912d500c800463de9d5d0d27b9bf4320839053dc783947c3c2",
+      "size_bytes": 7748
+    },
+    {
+      "path": "tests/test_protection_and_scope.py",
+      "sha256": "05ca89f03de4ec283e6666fdcca5b3da13db4fff31b03187f4c0b02dc82b5d4f",
+      "size_bytes": 2065
+    },
+    {
+      "path": "tests/test_runner_contracts.py",
+      "sha256": "1684f6d807da98bc20d567f4bb091df6bb3189c15f2b5389b1eaa8f505833c75",
+      "size_bytes": 2463
+    },
+    {
+      "path": "tests/test_v414_evidence.py",
+      "sha256": "50fd99b2513dd0918c07ba0bfee0fe3bd22d62a4373ff047efd677602c6bbe89",
+      "size_bytes": 4016
+    },
+    {
+      "path": "tests/test_v415_construction_receipt.py",
+      "sha256": "2c3c956dcb6d0f3f92729f2271506131deaae29a736658c45561c8cd37e0d42f",
+      "size_bytes": 1049
+    },
+    {
+      "path": "tests/test_v415_evidence.py",
+      "sha256": "3ff3a4ba8e2643787503ba888038e0c1229d896cf91f119eef6d07b85a8eb706",
+      "size_bytes": 2293
+    },
+    {
+      "path": "tests/test_windows_module_result_parser.py",
+      "sha256": "bb3df852a56fb359669b89456bc84a6033239597c44e77855bf33770761c1094",
+      "size_bytes": 1393
+    },
+    {
+      "path": "tests/test_workspace_dependency_overlay.py",
+      "sha256": "9f0850e5b80386330be21759e1e41d530d4fcd26ab85f5657ea422c53ab7851d",
+      "size_bytes": 4075
+    },
+    {
+      "path": "tests/test_workspace_resolution.py",
+      "sha256": "6000b06b419160be653503f2e168a58cb36ed20d7392d6559cf8f6b58ff4c918",
+      "size_bytes": 4726
+    }
+  ],
+  "manifest_sha256": "7dc2aa17a101fcb38b273ad413a2be5ba3cd874be554040d82b13ef546242eb6",
+  "release_id": "ECHO_FACTORY_V4_1_6_HERMES_ADAPTER_SYNTAX_CLOSURE_WINDOWS",
+  "schema": "factory-v4.1.6-package-manifest-1"
+}

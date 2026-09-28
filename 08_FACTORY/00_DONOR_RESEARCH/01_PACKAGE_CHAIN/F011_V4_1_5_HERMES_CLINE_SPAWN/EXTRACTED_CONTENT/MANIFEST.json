@@ -1,0 +1,82 @@
+{
+  "files": [
+    {
+      "path": "EXACT_V412_REPLAY_VALIDATION.json",
+      "sha256": "ebc50e8af898de23e33aca20ebeec73942d2b51b5a21ce3eb13b41fa2e749f67",
+      "size_bytes": 832
+    },
+    {
+      "path": "PACKAGE_VALIDATION.json",
+      "sha256": "b989b3f00434a25b7d1204a141991fc854ed0d69df4105ac84763794d83b6fdf",
+      "size_bytes": 916
+    },
+    {
+      "path": "README.txt",
+      "sha256": "17fcf97dfa4c47e14879bd89dae88bbdc855af47df8e21cac4cef8959ae190df",
+      "size_bytes": 7201
+    },
+    {
+      "path": "RUN_FACTORY_V4_1_5.cmd",
+      "sha256": "7f771fdf596e3a96b299620f787d2a0341da7b9a73cd639a797d88d459acc77f",
+      "size_bytes": 1902
+    },
+    {
+      "path": "SELFTEST.py",
+      "sha256": "95231b9659ac16bb2281708b175ddc2fe8d7567c0d3c0dc2a62fc43a2ff568fc",
+      "size_bytes": 4344
+    },
+    {
+      "path": "factory_v4_1_5_closure.py",
+      "sha256": "34547f1f198017d8ca81af18ca9df289627441cd996f07cf2a82f1be951a2e29",
+      "size_bytes": 102019
+    },
+    {
+      "path": "tests/test_cline.py",
+      "sha256": "9c72724c0bef1aae4f21777ef45eb7e78b40aff19596978b8240f4cb0bed1fcf",
+      "size_bytes": 6576
+    },
+    {
+      "path": "tests/test_evidence.py",
+      "sha256": "03c58b8fa6a7325c047d0697659c0d6794df01e272b65c07bbaac7468df14d58",
+      "size_bytes": 3138
+    },
+    {
+      "path": "tests/test_hermes.py",
+      "sha256": "c908b2cc9ff8a78c2686e3beba1ae3798ae0aa28212fdcde64442720da04d107",
+      "size_bytes": 5606
+    },
+    {
+      "path": "tests/test_protection_and_scope.py",
+      "sha256": "a326e960369d1a4786987df2ecc191eb0ef1b98b214825f155e430aa96a8caf6",
+      "size_bytes": 1838
+    },
+    {
+      "path": "tests/test_runner_contracts.py",
+      "sha256": "91233fe7026de7427c97be87f688e80de35746413090c6a63b85339e85a4499e",
+      "size_bytes": 2246
+    },
+    {
+      "path": "tests/test_v414_evidence.py",
+      "sha256": "264f14103d55085443acc94fb4be9b634497196e4098e25f8311ac2ddefb0e88",
+      "size_bytes": 4016
+    },
+    {
+      "path": "tests/test_windows_module_result_parser.py",
+      "sha256": "aa98f13182ee852ed27d76cb56d1c8947800b285e68c49b11be9670a6a3966f2",
+      "size_bytes": 1393
+    },
+    {
+      "path": "tests/test_workspace_dependency_overlay.py",
+      "sha256": "4efad9e50451a8c3925298c69011dbc07ef370cdcad440420927871dc82590a1",
+      "size_bytes": 4075
+    },
+    {
+      "path": "tests/test_workspace_resolution.py",
+      "sha256": "84a2fb1e2878015c12f5a620782695fda7128313ac9d576a266371be79eb3672",
+      "size_bytes": 4726
+    }
+  ],
+  "manifest_sha256": "5a504c94ec4d27ff59fbbf9911b03c1d21b42b8cc71731b935ba2b69a93cb338",
+  "release_id": "ECHO_FACTORY_V4_1_5_HERMES_WINDOWS_CLINE_SPAWN_CLOSURE_WINDOWS",
+  "schema": "factory-v4.1.5-package-manifest-1"
+}

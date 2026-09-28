@@ -1,0 +1,1449 @@
+from __future__ import annotations
+
+import ctypes
+import datetime as dt
+import difflib
+import hashlib
+import json
+import os
+import queue
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.request
+import uuid
+import zipfile
+from pathlib import Path
+from typing import Any, Iterable
+
+SCHEMA = "echo-factory-v4.1.1-two-bug-closure"
+MODEL = "qwen3.5:9b-q4_K_M"
+ROOT = Path.home() / "Documents" / "PI_FACTORY_TEST"
+WORKSPACE = Path(r"C:\Users\91939\Documents\Evidence Collection on Agent\Agent")
+ECHO = Path(r"C:\Users\91939\Downloads\Echo-Music-main\Echo-Music-main")
+V41_RETURN_NAME = "RETURN_TO_CHATGPT_FACTORY_V4_1.zip"
+V411_RETURN_NAME = "RETURN_TO_CHATGPT_FACTORY_V4_1_1.zip"
+CLINE_NPM_VERSION = "0.0.83"
+
+PINS = {
+    "cline": (
+        "https://github.com/cline/cline.git",
+        "f3281953f801f4c904c6fd321aec23c30c58b5e5",
+    ),
+    "hermes": (
+        "https://github.com/NousResearch/hermes-agent.git",
+        "1e4952ddba1bc585416ad43438d60183380035cd",
+    ),
+}
+
+CLINE_REQUIRED_PATHS = [
+    "sdk/examples/plugins/agents-squad/index.ts",
+    "sdk/packages/shared/src/agent.ts",
+]
+
+# Dedicated Hermes probe checkout. This is intentionally broader than the V4 sparse
+# source-audit checkout but still excludes huge website/skills/assets trees.
+HERMES_SPARSE_PATTERNS = [
+    "/*.py",
+    "/agent/**",
+    "/hermes_cli/**",
+    "/tools/**",
+    "/plugins/**",
+    "/providers/**",
+    "/gateway/**",
+    "/cron/**",
+    "/native/**",
+    "/hermes/**",
+    "/acp_adapter/**",
+    "/tui_gateway/**",
+    "/locales/**",
+    "/evals/delegation_group_schema/**",
+    "/pyproject.toml",
+]
+
+HERMES_REQUIRED_PATHS = [
+    "model_tools.py",
+    "toolsets.py",
+    "utils.py",
+    "tools/registry.py",
+    "tools/delegate_tool.py",
+    "tools/delegate_tool_toolsets.py",
+    "agent/delegation_context.py",
+    "hermes_cli/config.py",
+    "evals/delegation_group_schema/probe.py",
+]
+
+# Only these import errors are eligible for isolated dependency repair. We never pip
+# install an arbitrary name parsed from an exception.
+HERMES_DEPENDENCY_ALLOWLIST = {
+    "tiktoken": "tiktoken",
+    "yaml": "pyyaml==6.0.3",
+    "psutil": "psutil==7.2.2",
+    "dotenv": "python-dotenv==1.2.2",
+    "requests": "requests==2.33.0",
+    "httpx": "httpx==0.28.1",
+    "rich": "rich==14.3.3",
+    "tenacity": "tenacity==9.1.4",
+    "jinja2": "jinja2==3.1.6",
+    "pydantic": "pydantic==2.13.4",
+    "packaging": "packaging==26.0",
+    "croniter": "croniter==6.0.0",
+    "snowballstemmer": "snowballstemmer==3.1.1",
+    "ruamel": "ruamel.yaml==0.18.17",
+    "fire": "fire==0.7.1",
+    "openai": "openai==2.24.0",
+    "pathspec": "pathspec==1.1.1",
+    "websockets": "websockets==15.0.1",
+}
+
+
+def now() -> str:
+    return dt.datetime.now().strftime("%H:%M:%S")
+
+
+def log(msg: str) -> None:
+    print(f"[{now()}] {msg}", flush=True)
+
+
+def write_json(path: Path, obj: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2, sort_keys=True), encoding="utf-8")
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+class MemoryStatusEx(ctypes.Structure):
+    _fields_ = [
+        ("dwLength", ctypes.c_ulong),
+        ("dwMemoryLoad", ctypes.c_ulong),
+        ("ullTotalPhys", ctypes.c_ulonglong),
+        ("ullAvailPhys", ctypes.c_ulonglong),
+        ("ullTotalPageFile", ctypes.c_ulonglong),
+        ("ullAvailPageFile", ctypes.c_ulonglong),
+        ("ullTotalVirtual", ctypes.c_ulonglong),
+        ("ullAvailVirtual", ctypes.c_ulonglong),
+        ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+    ]
+
+
+def memory_snapshot() -> dict[str, Any]:
+    if os.name != "nt":
+        return {}
+    stat = MemoryStatusEx()
+    stat.dwLength = ctypes.sizeof(MemoryStatusEx)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):
+        return {}
+    gib = 1024**3
+    return {
+        "load_percent": int(stat.dwMemoryLoad),
+        "total_gib": round(stat.ullTotalPhys / gib, 2),
+        "available_gib": round(stat.ullAvailPhys / gib, 2),
+        "used_gib": round((stat.ullTotalPhys - stat.ullAvailPhys) / gib, 2),
+    }
+
+
+class _WindowsKillOnCloseJob:
+    """Contain a subprocess and every descendant in a Windows Job Object.
+
+    This is intentionally copied from the Workspace's proven isolated test runner
+    pattern: a timeout must not leave child Node/Python/model helper processes alive.
+    """
+
+    JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
+    JOB_OBJECT_EXTENDED_LIMIT_INFORMATION_CLASS = 9
+
+    def __init__(self, process: subprocess.Popen[Any]):
+        if os.name != "nt":
+            raise RuntimeError("Windows Job Objects are only available on Windows")
+        import ctypes as _ctypes
+        from ctypes import wintypes
+
+        ULONG_PTR = wintypes.WPARAM
+
+        class JOBOBJECT_BASIC_LIMIT_INFORMATION(_ctypes.Structure):
+            _fields_ = [
+                ("PerProcessUserTimeLimit", _ctypes.c_longlong),
+                ("PerJobUserTimeLimit", _ctypes.c_longlong),
+                ("LimitFlags", wintypes.DWORD),
+                ("MinimumWorkingSetSize", _ctypes.c_size_t),
+                ("MaximumWorkingSetSize", _ctypes.c_size_t),
+                ("ActiveProcessLimit", wintypes.DWORD),
+                ("Affinity", ULONG_PTR),
+                ("PriorityClass", wintypes.DWORD),
+                ("SchedulingClass", wintypes.DWORD),
+            ]
+
+        class IO_COUNTERS(_ctypes.Structure):
+            _fields_ = [
+                ("ReadOperationCount", _ctypes.c_ulonglong),
+                ("WriteOperationCount", _ctypes.c_ulonglong),
+                ("OtherOperationCount", _ctypes.c_ulonglong),
+                ("ReadTransferCount", _ctypes.c_ulonglong),
+                ("WriteTransferCount", _ctypes.c_ulonglong),
+                ("OtherTransferCount", _ctypes.c_ulonglong),
+            ]
+
+        class JOBOBJECT_EXTENDED_LIMIT_INFORMATION(_ctypes.Structure):
+            _fields_ = [
+                ("BasicLimitInformation", JOBOBJECT_BASIC_LIMIT_INFORMATION),
+                ("IoInfo", IO_COUNTERS),
+                ("ProcessMemoryLimit", _ctypes.c_size_t),
+                ("JobMemoryLimit", _ctypes.c_size_t),
+                ("PeakProcessMemoryUsed", _ctypes.c_size_t),
+                ("PeakJobMemoryUsed", _ctypes.c_size_t),
+            ]
+
+        kernel32 = _ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.CreateJobObjectW.argtypes = [_ctypes.c_void_p, wintypes.LPCWSTR]
+        kernel32.CreateJobObjectW.restype = wintypes.HANDLE
+        kernel32.SetInformationJobObject.argtypes = [
+            wintypes.HANDLE,
+            _ctypes.c_int,
+            _ctypes.c_void_p,
+            wintypes.DWORD,
+        ]
+        kernel32.SetInformationJobObject.restype = wintypes.BOOL
+        kernel32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        kernel32.AssignProcessToJobObject.restype = wintypes.BOOL
+        kernel32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+        kernel32.TerminateJobObject.restype = wintypes.BOOL
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel32.CloseHandle.restype = wintypes.BOOL
+
+        handle = kernel32.CreateJobObjectW(None, None)
+        if not handle:
+            raise _ctypes.WinError(_ctypes.get_last_error())
+        self._ctypes = _ctypes
+        self._kernel32 = kernel32
+        self._handle = handle
+        try:
+            info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
+            info.BasicLimitInformation.LimitFlags = self.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if not kernel32.SetInformationJobObject(
+                handle,
+                self.JOB_OBJECT_EXTENDED_LIMIT_INFORMATION_CLASS,
+                _ctypes.byref(info),
+                _ctypes.sizeof(info),
+            ):
+                raise _ctypes.WinError(_ctypes.get_last_error())
+            process_handle = wintypes.HANDLE(int(process._handle))  # type: ignore[attr-defined]
+            if not kernel32.AssignProcessToJobObject(handle, process_handle):
+                raise _ctypes.WinError(_ctypes.get_last_error())
+        except BaseException:
+            kernel32.CloseHandle(handle)
+            self._handle = None
+            raise
+
+    def terminate_and_close(self) -> str:
+        if self._handle is None:
+            return "job_already_closed"
+        handle = self._handle
+        self._handle = None
+        try:
+            terminated = bool(self._kernel32.TerminateJobObject(handle, 1))
+            return f"windows_job:terminated={str(terminated).lower()}"
+        finally:
+            self._kernel32.CloseHandle(handle)
+
+    def close(self) -> str:
+        if self._handle is None:
+            return "job_already_closed"
+        handle = self._handle
+        self._handle = None
+        self._kernel32.CloseHandle(handle)
+        return "windows_job:closed"
+
+
+def _terminate_tree(process: subprocess.Popen[Any]) -> str:
+    if process.poll() is not None:
+        return "already_exited"
+    if os.name == "nt":
+        r = subprocess.run(
+            ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=10)
+        return f"taskkill:{r.returncode}"
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+        process.wait(timeout=5)
+        return "sigterm_process_group"
+    except (ProcessLookupError, subprocess.TimeoutExpired):
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        return "sigkill_process_group"
+
+
+def run_capture(
+    cmd: list[str],
+    *,
+    cwd: Path | None = None,
+    timeout: int = 300,
+    env: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    started = time.time()
+    creationflags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+    kwargs: dict[str, Any] = {}
+    if os.name != "nt":
+        kwargs["start_new_session"] = True
+    p = subprocess.Popen(
+        cmd,
+        cwd=str(cwd) if cwd else None,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+        shell=False,
+        creationflags=creationflags,
+        **kwargs,
+    )
+    job = None
+    if os.name == "nt":
+        try:
+            job = _WindowsKillOnCloseJob(p)
+        except Exception:
+            _terminate_tree(p)
+            raise
+    timed_out = False
+    termination = "normal_exit"
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        termination = job.terminate_and_close() if job else _terminate_tree(p)
+        try:
+            out, err = p.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            out, err = p.communicate()
+    finally:
+        if job and job._handle is not None:
+            # Mirror the Workspace test runner: kill any descendant that outlived
+            # the nominal parent even on an otherwise successful command.
+            job.terminate_and_close()
+    return {
+        "exit_code": p.returncode if p.returncode is not None else 124,
+        "stdout": out,
+        "stderr": err,
+        "timed_out": timed_out,
+        "termination_reason": termination,
+        "duration_seconds": round(time.time() - started, 2),
+    }
+
+
+def run_streamed(
+    cmd: list[str],
+    *,
+    cwd: Path,
+    out_path: Path,
+    err_path: Path,
+    timeout: int,
+    label: str,
+    env: dict[str, str] | None = None,
+    interesting_prefixes: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    started = time.time()
+    q: queue.Queue[tuple[str, str] | None] = queue.Queue()
+    out: list[str] = []
+    err: list[str] = []
+    creationflags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+    kwargs: dict[str, Any] = {}
+    if os.name != "nt":
+        kwargs["start_new_session"] = True
+    p = subprocess.Popen(
+        cmd,
+        cwd=str(cwd),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+        shell=False,
+        bufsize=1,
+        creationflags=creationflags,
+        **kwargs,
+    )
+    job = None
+    if os.name == "nt":
+        try:
+            job = _WindowsKillOnCloseJob(p)
+        except Exception:
+            _terminate_tree(p)
+            raise
+
+    def reader(stream: Any, tag: str) -> None:
+        try:
+            for line in iter(stream.readline, ""):
+                q.put((tag, line))
+        finally:
+            q.put(None)
+
+    for stream, tag in [(p.stdout, "out"), (p.stderr, "err")]:
+        threading.Thread(target=reader, args=(stream, tag), daemon=True).start()
+
+    done = 0
+    last_hb = -30.0
+    timed_out = False
+    termination = "normal_exit"
+    while True:
+        elapsed = time.time() - started
+        if elapsed > timeout:
+            timed_out = True
+            termination = job.terminate_and_close() if job else _terminate_tree(p)
+            log(f"{label}: timeout after {int(elapsed)}s; process tree terminated")
+            break
+        try:
+            item = q.get(timeout=0.5)
+        except queue.Empty:
+            item = "EMPTY"
+        if item is None:
+            done += 1
+        elif item != "EMPTY":
+            tag, line = item
+            (out if tag == "out" else err).append(line)
+            s = line.strip()
+            if interesting_prefixes and s.startswith(interesting_prefixes):
+                log(f"{label}: {s[:260]}")
+        if elapsed - last_hb >= 30:
+            mem = memory_snapshot()
+            if mem:
+                log(
+                    f"{label}: working {int(elapsed)}s | RAM "
+                    f"{mem['used_gib']}/{mem['total_gib']} GiB | free {mem['available_gib']} GiB"
+                )
+            else:
+                log(f"{label}: working {int(elapsed)}s")
+            last_hb = elapsed
+        if p.poll() is not None and done >= 2:
+            break
+
+    if p.poll() is None:
+        try:
+            p.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            termination = job.terminate_and_close() if job else _terminate_tree(p)
+    if job and job._handle is not None:
+        # Kill-on-close prevents a successful parent from leaking descendants.
+        termination = job.terminate_and_close()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("".join(out), encoding="utf-8")
+    err_path.write_text("".join(err), encoding="utf-8")
+    return {
+        "exit_code": p.returncode if p.returncode is not None else 124,
+        "timed_out": timed_out,
+        "termination_reason": termination,
+        "duration_seconds": round(time.time() - started, 2),
+        "stdout": "".join(out),
+        "stderr": "".join(err),
+    }
+
+
+def git_exe() -> str:
+    x = shutil.which("git.exe") or shutil.which("git")
+    if not x:
+        raise RuntimeError("Git not found")
+    return x
+
+
+def git(cwd: Path, *args: str, timeout: int = 180) -> dict[str, Any]:
+    return run_capture([git_exe(), *args], cwd=cwd, timeout=timeout)
+
+
+def verify_repo(path: Path, sha: str) -> bool:
+    if not path.is_dir() or not (path / ".git").exists():
+        return False
+    r = git(path, "rev-parse", "HEAD", timeout=30)
+    return r["exit_code"] == 0 and r["stdout"].strip() == sha
+
+
+def paths_present(root: Path, relpaths: Iterable[str]) -> bool:
+    return all((root / p).is_file() for p in relpaths)
+
+
+def sparse_checkout(
+    name: str,
+    repo: str,
+    sha: str,
+    patterns: list[str],
+    root: Path,
+) -> Path:
+    dest = root / name
+    if dest.exists():
+        raise RuntimeError(f"checkout destination collision: {dest}")
+    dest.mkdir(parents=True)
+    for args in [
+        ["init"],
+        ["remote", "add", "origin", repo],
+        ["config", "core.sparseCheckout", "true"],
+        ["config", "core.sparseCheckoutCone", "false"],
+    ]:
+        r = git(dest, *args)
+        if r["exit_code"] != 0:
+            raise RuntimeError(f"git {' '.join(args)} failed: {r['stderr'][-800:]}")
+    info = dest / ".git" / "info"
+    info.mkdir(parents=True, exist_ok=True)
+    (info / "sparse-checkout").write_text("\n".join(patterns) + "\n", encoding="utf-8")
+    r = git(dest, "fetch", "--depth", "1", "--filter=blob:none", "origin", sha, timeout=1200)
+    if r["exit_code"] != 0:
+        raise RuntimeError(f"git fetch failed: {r['stderr'][-1200:]}")
+    r = git(dest, "checkout", "--detach", "FETCH_HEAD", timeout=600)
+    if r["exit_code"] != 0:
+        raise RuntimeError(f"git checkout failed: {r['stderr'][-1200:]}")
+    if not verify_repo(dest, sha):
+        raise RuntimeError("exact donor SHA verification failed")
+    return dest
+
+
+def ollama_running_models() -> list[str]:
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:11434/api/ps", timeout=5) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        return [str(m.get("name") or m.get("model") or "") for m in data.get("models", [])]
+    except Exception:
+        return []
+
+
+def ollama_installed_models() -> list[str]:
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=5) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        return [str(m.get("name") or "") for m in data.get("models", [])]
+    except Exception:
+        return []
+
+
+def _same_model(name: str) -> bool:
+    return name == MODEL or name.startswith(MODEL + ":") or MODEL.startswith(name + ":")
+
+
+def stop_and_wait_for_ollama_release(
+    label: str,
+    *,
+    min_free_gib: float = 3.0,
+    timeout: int = 240,
+) -> dict[str, Any]:
+    before = memory_snapshot()
+    running_before = ollama_running_models()
+    ollama = shutil.which("ollama.exe") or shutil.which("ollama")
+    stop: dict[str, Any] = {"attempted": False}
+    if ollama:
+        r = run_capture([ollama, "stop", MODEL], timeout=30)
+        stop = {
+            "attempted": True,
+            "exit_code": r["exit_code"],
+            "stderr_tail": r["stderr"][-500:],
+        }
+    started = time.time()
+    samples: list[dict[str, Any]] = []
+    while True:
+        snap = memory_snapshot()
+        running = ollama_running_models()
+        samples.append(
+            {
+                "t": round(time.time() - started, 1),
+                "memory": snap,
+                "running_models": running,
+            }
+        )
+        absent = not any(_same_model(n) for n in running)
+        free_ok = not snap or float(snap.get("available_gib", 999)) >= min_free_gib
+        if absent and free_ok:
+            break
+        if time.time() - started >= timeout:
+            break
+        if len(samples) == 1 or int(samples[-1]["t"]) % 15 < 2:
+            if snap:
+                log(
+                    f"{label}: waiting for model/RAM release | "
+                    f"free {snap['available_gib']} GiB | running={running}"
+                )
+        time.sleep(2)
+    after = memory_snapshot()
+    running_after = ollama_running_models()
+    absent = not any(_same_model(n) for n in running_after)
+    free_ok = not after or float(after.get("available_gib", 999)) >= min_free_gib
+    delta = None
+    if before and after:
+        delta = round(float(after["available_gib"]) - float(before["available_gib"]), 2)
+    return {
+        "classification": "RAM_LIFECYCLE_PASS" if absent and free_ok else "RAM_LIFECYCLE_INCOMPLETE",
+        "stop": stop,
+        "before": before,
+        "after": after,
+        "running_before": running_before,
+        "running_after": running_after,
+        "model_absent": absent,
+        "free_memory_threshold_gib": min_free_gib,
+        "free_memory_threshold_met": free_ok,
+        "available_gib_delta": delta,
+        "wait_seconds": round(time.time() - started, 2),
+        "samples": samples,
+    }
+
+
+def protected_snapshot() -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    if ECHO.exists() and (ECHO / ".git").exists():
+        status = git(ECHO, "status", "--porcelain=v1", "--untracked-files=all")
+        diff = git(ECHO, "diff", "--binary")
+        cached = git(ECHO, "diff", "--cached", "--binary")
+        head = git(ECHO, "rev-parse", "HEAD")
+        out["echo_music"] = {
+            "present": True,
+            "head": head["stdout"].strip(),
+            "status_sha256": sha256_bytes(status["stdout"].encode()),
+            "diff_sha256": sha256_bytes(diff["stdout"].encode()),
+            "cached_sha256": sha256_bytes(cached["stdout"].encode()),
+        }
+    else:
+        out["echo_music"] = {"present": False}
+
+    if WORKSPACE.exists():
+        h = hashlib.sha256()
+        count = 0
+        total = 0
+        for p in sorted((x for x in WORKSPACE.rglob("*") if x.is_file()), key=lambda x: str(x).lower()):
+            try:
+                rel = p.relative_to(WORKSPACE).as_posix().encode("utf-8", "surrogatepass")
+                size = p.stat().st_size
+                h.update(rel + b"\0" + str(size).encode() + b"\0")
+                with p.open("rb") as f:
+                    for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                        h.update(chunk)
+                count += 1
+                total += size
+            except (OSError, PermissionError):
+                h.update(("UNREADABLE:" + str(p)).encode("utf-8", "replace"))
+        out["workspace"] = {
+            "present": True,
+            "file_count": count,
+            "bytes": total,
+            "fingerprint": h.hexdigest(),
+        }
+    else:
+        out["workspace"] = {"present": False}
+    return out
+
+
+def verify_sidecar(zip_path: Path, sidecar: Path) -> dict[str, Any]:
+    if not sidecar.is_file():
+        return {"verified": False, "reason": "sidecar missing"}
+    text = sidecar.read_text(encoding="ascii", errors="replace").strip()
+    m = re.match(r"^([0-9a-fA-F]{64})\s+(.+)$", text)
+    if not m:
+        return {"verified": False, "reason": "sidecar syntax invalid"}
+    expected = m.group(1).lower()
+    actual = sha256_file(zip_path)
+    return {
+        "verified": expected == actual,
+        "expected": expected,
+        "actual": actual,
+        "name_in_sidecar": m.group(2),
+    }
+
+
+def verify_zip_member_manifest(zip_path: Path) -> dict[str, Any]:
+    with zipfile.ZipFile(zip_path) as z:
+        if "EVIDENCE_MANIFEST.json" not in z.namelist():
+            return {"verified": False, "reason": "EVIDENCE_MANIFEST.json missing"}
+        manifest = json.loads(z.read("EVIDENCE_MANIFEST.json").decode("utf-8"))
+        mismatches = []
+        missing = []
+        for name, expected in manifest.items():
+            if name not in z.namelist():
+                missing.append(name)
+                continue
+            actual = hashlib.sha256(z.read(name)).hexdigest()
+            if actual != expected:
+                mismatches.append({"path": name, "expected": expected, "actual": actual})
+        return {
+            "verified": not missing and not mismatches,
+            "entries": len(manifest),
+            "missing": missing,
+            "mismatches": mismatches,
+        }
+
+
+def locate_v41_return() -> tuple[Path, Path]:
+    z = ROOT / V41_RETURN_NAME
+    s = ROOT / (V41_RETURN_NAME + ".sha256")
+    if not z.is_file():
+        raise FileNotFoundError(f"Missing preserved V4.1 return: {z}")
+    if not s.is_file():
+        raise FileNotFoundError(f"Missing V4.1 sidecar: {s}")
+    return z, s
+
+
+def load_v41_baseline(zip_path: Path) -> tuple[dict[str, Any], str, dict[str, Any]]:
+    with zipfile.ZipFile(zip_path) as z:
+        result = json.loads(z.read("RESULT.json").decode("utf-8"))
+        canary_stdout = z.read("EVIDENCE/cline-canary.stdout.txt").decode("utf-8", errors="replace")
+        donor_sources = json.loads(z.read("DONOR_SOURCES.json").decode("utf-8"))
+    return result, canary_stdout, donor_sources
+
+
+def certify_preserved_v41(zip_path: Path, sidecar: Path) -> dict[str, Any]:
+    side = verify_sidecar(zip_path, sidecar)
+    manifest = verify_zip_member_manifest(zip_path)
+    if not side["verified"] or not manifest["verified"]:
+        return {
+            "classification": "PRESERVED_EVIDENCE_FAIL",
+            "sidecar": side,
+            "manifest": manifest,
+        }
+    result, stdout, _ = load_v41_baseline(zip_path)
+    stages = result.get("stages", {})
+    prior_required = {
+        "pi_preserved_evidence": "RUNTIME_PASS_PRESERVED_EVIDENCE",
+        "claude_corrected_audit": "SOURCE_MECHANISM_PASS",
+        "clawd_corrected_audit": "SOURCE_MECHANISM_PASS",
+        "ram_pre_cline": "RAM_LIFECYCLE_PASS",
+        "ram_post_cline": "RAM_LIFECYCLE_PASS",
+    }
+    baseline_checks = {
+        name: stages.get(name, {}).get("classification") == expected
+        for name, expected in prior_required.items()
+    }
+    protected_ok = result.get("protected_unchanged") is True
+    canary = stages.get("cline_canary", {})
+    secret = str(canary.get("secret") or "")
+    real_tool = bool(
+        canary.get("runtime_executed") is True
+        and canary.get("exit_code") == 0
+        and secret
+        and f"TOOL_EXEC:probe.txt:{secret}" in stdout
+    )
+    wrong_field_signature = "RESULT:undefined" in stdout
+    passed = all(baseline_checks.values()) and protected_ok and real_tool and wrong_field_signature
+    return {
+        "classification": "V41_BASELINE_AND_CLINE_CANARY_CERTIFIED" if passed else "PRESERVED_EVIDENCE_FAIL",
+        "sidecar": side,
+        "manifest": manifest,
+        "prior_stage_checks": baseline_checks,
+        "prior_protected_unchanged": protected_ok,
+        "cline_canary": {
+            "runtime_rerun": False,
+            "secret": secret,
+            "real_tool_execution": real_tool,
+            "old_evaluator_result_was_undefined": wrong_field_signature,
+            "old_classification": canary.get("classification"),
+            "corrected_classification": "RUNTIME_PASS_PRESERVED_EVIDENCE" if real_tool else "PRESERVED_EVIDENCE_FAIL",
+        },
+    }
+
+
+def source_path_from_v41(zip_path: Path, donor: str) -> Path | None:
+    _, _, sources = load_v41_baseline(zip_path)
+    raw = sources.get(donor, {}).get("path")
+    return Path(raw) if raw else None
+
+
+def ensure_cline_checkout(v41_zip: Path, donor_root: Path) -> tuple[Path, str]:
+    _, sha = PINS["cline"]
+    old = source_path_from_v41(v41_zip, "cline")
+    if old and verify_repo(old, sha) and paths_present(old, CLINE_REQUIRED_PATHS):
+        return old, "PRESERVED_V4_1_COMPLETE_CHECKOUT"
+    patterns = [
+        "/sdk/examples/plugins/agents-squad/",
+        "/sdk/packages/shared/src/agent.ts",
+        "/sdk/packages/sdk/package.json",
+    ]
+    p = sparse_checkout("cline", PINS["cline"][0], sha, patterns, donor_root)
+    if not paths_present(p, CLINE_REQUIRED_PATHS):
+        raise RuntimeError("fresh Cline checkout is incomplete for required capability paths")
+    return p, "V4_1_1_FRESH_CAPABILITY_CHECKOUT"
+
+
+def cline_result_shape_audit(cline: Path) -> dict[str, Any]:
+    p = cline / "sdk/packages/shared/src/agent.ts"
+    text = p.read_text(encoding="utf-8", errors="replace")
+    start = text.find("export interface AgentRunResult")
+    block = text[start : start + 1800] if start >= 0 else ""
+    has_output_text = "outputText: string" in block
+    has_text_field = re.search(r"\n\s*text\s*:\s*string", block) is not None
+    return {
+        "classification": "SOURCE_CONTRACT_PASS" if start >= 0 and has_output_text and not has_text_field else "SOURCE_CONTRACT_FAIL",
+        "agent_run_result_found": start >= 0,
+        "outputText_field": has_output_text,
+        "text_field_in_agent_run_result": has_text_field,
+        "source_sha256": sha256_file(p),
+        "defect_explanation": "V4.1 used result.text for standalone Agent.run(); exact Cline source defines AgentRunResult.outputText.",
+    }
+
+
+def resolve_npm_cli() -> tuple[str, str]:
+    node = shutil.which("node.exe") or shutil.which("node")
+    if not node:
+        raise RuntimeError("Node.js not found")
+    npm = shutil.which("npm.cmd") or shutil.which("npm")
+    candidates: list[Path] = []
+    if npm:
+        b = Path(npm).parent
+        candidates += [
+            b / "node_modules" / "npm" / "bin" / "npm-cli.js",
+            b.parent / "node_modules" / "npm" / "bin" / "npm-cli.js",
+        ]
+        try:
+            txt = Path(npm).read_text(encoding="utf-8", errors="replace")
+            for m in re.finditer(r'([^"\r\n]+npm-cli\.js)', txt, re.I):
+                raw = m.group(1).replace("%~dp0", str(b) + os.sep).replace("%dp0%", str(b) + os.sep)
+                candidates.append(Path(os.path.expandvars(raw.strip(' "'))))
+        except OSError:
+            pass
+    candidates += [
+        Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "nodejs" / "node_modules" / "npm" / "bin" / "npm-cli.js",
+        Path(os.environ.get("APPDATA", "")) / "npm" / "node_modules" / "npm" / "bin" / "npm-cli.js",
+    ]
+    for c in candidates:
+        try:
+            c = c.resolve()
+        except OSError:
+            continue
+        if c.is_file() and run_capture([node, str(c), "--version"], timeout=30)["exit_code"] == 0:
+            return node, str(c)
+    raise RuntimeError("Could not resolve npm-cli.js without shell shim execution")
+
+
+def patch_cline_plugin(src: Path, dst: Path, evidence_path: Path) -> dict[str, Any]:
+    if dst.exists():
+        raise RuntimeError("plugin destination collision")
+    shutil.copytree(src, dst)
+    original = src / "index.ts"
+    patched_file = dst / "index.ts"
+    before = original.read_text(encoding="utf-8")
+    original_hash = sha256_file(original)
+    needle = """\t\t\t\t\t\t\t\tproviderId,\n\t\t\t\t\t\t\t\tmodelId,\n\t\t\t\t\t\t\t\tcwd,"""
+    replacement = """\t\t\t\t\t\t\t\tproviderId,\n\t\t\t\t\t\t\t\tmodelId,\n\t\t\t\t\t\t\t\tapiKey: process.env.CLINE_SUBAGENT_API_KEY,\n\t\t\t\t\t\t\t\tbaseUrl: process.env.CLINE_SUBAGENT_BASE_URL,\n\t\t\t\t\t\t\t\tcwd,"""
+    count = before.count(needle)
+    if count != 1:
+        raise RuntimeError(f"exact Cline adapter patch anchor count was {count}, expected 1")
+    after = before.replace(needle, replacement, 1)
+    patched_file.write_text(after, encoding="utf-8")
+    diff = "".join(
+        difflib.unified_diff(
+            before.splitlines(True),
+            after.splitlines(True),
+            fromfile="donor/index.ts",
+            tofile="adapter/index.ts",
+        )
+    )
+    evidence_path.write_text(diff, encoding="utf-8")
+    added_non_header = [
+        line[1:].strip()
+        for line in diff.splitlines()
+        if line.startswith("+") and not line.startswith("+++")
+    ]
+    allowed_added = {
+        "apiKey: process.env.CLINE_SUBAGENT_API_KEY,",
+        "baseUrl: process.env.CLINE_SUBAGENT_BASE_URL,",
+    }
+    exact_patch = set(added_non_header) == allowed_added and len(added_non_header) == 2
+    donor_unchanged = sha256_file(original) == original_hash
+    return {
+        "source_sha256": original_hash,
+        "patched_sha256": sha256_file(patched_file),
+        "donor_unchanged": donor_unchanged,
+        "exact_two_line_adapter": exact_patch,
+        "added_lines": added_non_header,
+        "diff_path": str(evidence_path),
+    }
+
+
+def prepare_cline_runtime(run_root: Path) -> tuple[Path, str, str]:
+    node, npm_cli = resolve_npm_cli()
+    root = run_root / "LIVE" / "cline"
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "package.json").write_text(json.dumps({"type": "module", "private": True}, indent=2), encoding="utf-8")
+    log(f"Cline: isolated npm install @cline/sdk@{CLINE_NPM_VERSION}")
+    install = run_capture(
+        [
+            node,
+            npm_cli,
+            "install",
+            f"@cline/sdk@{CLINE_NPM_VERSION}",
+            "yaml@2.8.1",
+            "zod@4.1.5",
+            "--ignore-scripts",
+            "--no-audit",
+            "--no-fund",
+            "--save-exact",
+        ],
+        cwd=root,
+        timeout=1200,
+    )
+    (run_root / "EVIDENCE" / "cline-npm-install.stdout.txt").write_text(install["stdout"], encoding="utf-8")
+    (run_root / "EVIDENCE" / "cline-npm-install.stderr.txt").write_text(install["stderr"], encoding="utf-8")
+    if install["exit_code"] != 0:
+        raise RuntimeError(f"Cline npm install failed: {install['stderr'][-1200:]}")
+    pkg = json.loads((root / "node_modules/@cline/sdk/package.json").read_text(encoding="utf-8"))
+    if pkg.get("version") != CLINE_NPM_VERSION:
+        raise RuntimeError(f"unexpected @cline/sdk version {pkg.get('version')}")
+    return root, node, npm_cli
+
+
+def cline_subagent_probe(run_root: Path, cline_root: Path) -> dict[str, Any]:
+    mem = memory_snapshot()
+    if mem and float(mem.get("available_gib", 999)) < 3.0:
+        return {
+            "classification": "RESOURCE_GUARD_SKIP",
+            "memory": mem,
+            "reason": "less than 3.0 GiB available before loading qwen for Cline child",
+        }
+    runtime_root, node, _ = prepare_cline_runtime(run_root)
+    src = cline_root / "sdk/examples/plugins/agents-squad"
+    if not (src / "index.ts").is_file():
+        return {"classification": "ENV_BLOCKED", "reason": "exact agents-squad source missing"}
+    plugin = runtime_root / "agents-squad-local"
+    patch = patch_cline_plugin(src, plugin, run_root / "EVIDENCE" / "cline-agents-squad-adapter.diff")
+    write_json(run_root / "EVIDENCE" / "cline-agents-squad-adapter.json", patch)
+    if not patch["donor_unchanged"] or not patch["exact_two_line_adapter"]:
+        return {"classification": "ADAPTER_VALIDATION_FAIL", "adapter": patch}
+
+    secret = "SUBAGENT411-" + uuid.uuid4().hex[:14]
+    (runtime_root / "subagent_probe.txt").write_text(secret + "\n", encoding="utf-8")
+    js = r'''import plugin from "./agents-squad-local/index.ts";
+const registered=new Map();
+const api={registerTool:(t)=>registered.set(t.name,t)};
+const setupCtx={logger:{log:(m,o)=>console.log("PLUGIN_LOG:"+m)},telemetry:undefined,session:{sessionId:"parent-v411"},workspaceInfo:{rootPath:process.cwd()}};
+plugin.setup(api,setupCtx);
+const toolCtx={conversationId:"v411conversation",metadata:{sessionId:"parent-v411"}};
+const save=registered.get("save_handoff"), read=registered.get("read_handoff"), start=registered.get("start_subagent"), get=registered.get("get_subagent");
+if(!save||!read||!start||!get){console.error("MISSING_TOOLS");process.exit(3);}
+await save.execute({path:"probe/handshake.txt",content:"HANDOFF_VALUE_411"},toolCtx);
+const hr=await read.execute({path:"probe/handshake.txt"},toolCtx);
+console.log("HANDOFF_READ:"+(hr.content||""));
+let traversalRejected=false;try{await save.execute({path:"../escape.txt",content:"x"},toolCtx);}catch(e){traversalRejected=true;}
+console.log("HANDOFF_TRAVERSAL_REJECTED:"+traversalRejected);
+const s=await start.execute({label:"local-qwen-probe",task:"Read subagent_probe.txt using a real file/read tool. Reply exactly CLINE_SUBAGENT_OK:<contents>.",preset:"local-probe",instructions:"You are a bounded read-only verification subagent. Use a real file reading tool; never guess contents; do not modify files.",providerId:"openai-compatible",modelId:"qwen3.5:9b-q4_K_M",workingDirectory:".",maxIterations:8,notifyParent:false},toolCtx);
+console.log("SUBAGENT_STARTED:"+s.sessionId);
+let final=null;
+for(let i=0;i<180;i++){
+  const g=await get.execute({sessionId:s.sessionId},toolCtx);
+  if(i%3===0) console.log("SUBAGENT_STATUS:"+g.status);
+  if(g.status==="completed"||g.status==="failed"){final=g;break;}
+  await new Promise(r=>setTimeout(r,3000));
+}
+if(!final){console.error("SUBAGENT_TIMEOUT");process.exit(4);}
+console.log("SUBAGENT_FINAL:"+JSON.stringify(final));
+if(final.status!=="completed") process.exit(5);
+if(!(final.text||"").includes("CLINE_SUBAGENT_OK:")) process.exit(6);
+process.exit(0);
+'''
+    script = runtime_root / "cline_subagent_probe.mjs"
+    script.write_text(js, encoding="utf-8")
+    env = os.environ.copy()
+    env.update(
+        {
+            "CLINE_SUBAGENT_PROVIDER_ID": "openai-compatible",
+            "CLINE_SUBAGENT_MODEL_ID": MODEL,
+            "CLINE_SUBAGENT_API_KEY": "ollama-local",
+            "CLINE_SUBAGENT_BASE_URL": "http://127.0.0.1:11434/v1",
+            "CLINE_SUBAGENT_CWD": str(runtime_root),
+            "CLINE_DATA_DIR": str(runtime_root / "cline-data"),
+        }
+    )
+    strip_check = run_capture([node, "--experimental-strip-types", "-e", "console.log('ok')"], timeout=20)
+    cmd = [node] + (["--experimental-strip-types"] if strip_check["exit_code"] == 0 else []) + [str(script)]
+    log("Cline: running actual agents-squad child session + handoff; no parent LLM rerun")
+    r = run_streamed(
+        cmd,
+        cwd=runtime_root,
+        out_path=run_root / "EVIDENCE" / "cline-subagent.stdout.txt",
+        err_path=run_root / "EVIDENCE" / "cline-subagent.stderr.txt",
+        timeout=900,
+        label="CLINE-SUBAGENT",
+        env=env,
+        interesting_prefixes=(
+            "PLUGIN_LOG:",
+            "HANDOFF_",
+            "SUBAGENT_",
+        ),
+    )
+    handoff = "HANDOFF_READ:HANDOFF_VALUE_411" in r["stdout"]
+    traversal = "HANDOFF_TRAVERSAL_REJECTED:true" in r["stdout"]
+    started = "SUBAGENT_STARTED:" in r["stdout"]
+    final_ok = f"CLINE_SUBAGENT_OK:{secret}" in r["stdout"]
+    passed = r["exit_code"] == 0 and not r["timed_out"] and handoff and traversal and started and final_ok
+    return {
+        "classification": "RUNTIME_PASS_WITH_LOCAL_PROVIDER_ADAPTER" if passed else "RUNTIME_FAIL",
+        "runtime_executed": True,
+        "exit_code": r["exit_code"],
+        "timed_out": r["timed_out"],
+        "termination_reason": r["termination_reason"],
+        "duration_seconds": r["duration_seconds"],
+        "handoff_roundtrip": handoff,
+        "handoff_traversal_rejected": traversal,
+        "child_session_started": started,
+        "child_secret_verified": final_ok,
+        "secret": secret,
+        "adapter": patch,
+        "note": "Actual Cline agents-squad lifecycle used. The only donor adaptation forwards apiKey/baseUrl to the child local provider.",
+    }
+
+
+def ensure_hermes_probe_checkout(donor_root: Path) -> tuple[Path, dict[str, Any]]:
+    # Never reuse the known-incomplete V4/V4.1 sparse checkout. Build a dedicated
+    # capability-shaped checkout so exact SHA and required-file completeness are both true.
+    repo, sha = PINS["hermes"]
+    p = sparse_checkout("hermes-probe", repo, sha, HERMES_SPARSE_PATTERNS, donor_root)
+    missing = [rel for rel in HERMES_REQUIRED_PATHS if not (p / rel).is_file()]
+    info = {
+        "origin": "V4_1_1_FRESH_PROBE_CHECKOUT",
+        "sha": sha,
+        "required_paths": HERMES_REQUIRED_PATHS,
+        "missing_required_paths": missing,
+        "sparse_patterns": HERMES_SPARSE_PATTERNS,
+    }
+    if missing:
+        raise RuntimeError("Hermes capability checkout incomplete: " + ", ".join(missing))
+    return p, info
+
+
+def _module_not_found(text: str) -> str | None:
+    matches = re.findall(r"ModuleNotFoundError:\s*No module named ['\"]([^'\"]+)['\"]", text)
+    if not matches:
+        return None
+    return matches[-1].split(".")[0]
+
+
+def _pip_install_target(package: str, target: Path, evidence_dir: Path, index: int) -> dict[str, Any]:
+    r = run_capture(
+        [
+            sys.executable,
+            "-m",
+            "pip",
+            "install",
+            "--disable-pip-version-check",
+            "--no-input",
+            "--target",
+            str(target),
+            package,
+        ],
+        timeout=900,
+    )
+    (evidence_dir / f"hermes-pip-{index}.stdout.txt").write_text(r["stdout"], encoding="utf-8")
+    (evidence_dir / f"hermes-pip-{index}.stderr.txt").write_text(r["stderr"], encoding="utf-8")
+    return {"package": package, "exit_code": r["exit_code"], "duration_seconds": r["duration_seconds"]}
+
+
+def hermes_probe(hermes: Path, run_root: Path) -> dict[str, Any]:
+    probe = hermes / "evals/delegation_group_schema/probe.py"
+    receipt = run_root / "EVIDENCE" / "hermes-delegation-schema-receipt.json"
+    deps = run_root / "PYDEPS"
+    deps.mkdir(exist_ok=True)
+    evidence = run_root / "EVIDENCE"
+    installs: list[dict[str, Any]] = []
+    env = os.environ.copy()
+    env["PYTHONPATH"] = os.pathsep.join([str(deps), str(hermes)] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
+
+    # First ensure delegate_tool itself imports. This turns a missing dependency into
+    # an explicit bounded repair rather than silently losing delegate_task during tool discovery.
+    import_cmd = [
+        sys.executable,
+        "-c",
+        "import sys; sys.path.insert(0, r'%s'); import tools.delegate_tool; print('DELEGATE_IMPORT_OK')" % str(hermes),
+    ]
+    for attempt in range(1, 8):
+        r = run_capture(import_cmd, cwd=hermes, timeout=180, env=env)
+        (evidence / f"hermes-delegate-import-{attempt}.stdout.txt").write_text(r["stdout"], encoding="utf-8")
+        (evidence / f"hermes-delegate-import-{attempt}.stderr.txt").write_text(r["stderr"], encoding="utf-8")
+        if r["exit_code"] == 0 and "DELEGATE_IMPORT_OK" in r["stdout"]:
+            break
+        missing = _module_not_found(r["stderr"] + "\n" + r["stdout"])
+        if not missing or missing not in HERMES_DEPENDENCY_ALLOWLIST:
+            return {
+                "classification": "ENV_BLOCKED_DEPENDENCY",
+                "phase": "delegate_import",
+                "missing_module": missing,
+                "stderr_tail": r["stderr"][-1800:],
+                "isolated_installs": installs,
+            }
+        pkg = HERMES_DEPENDENCY_ALLOWLIST[missing]
+        if any(x["package"] == pkg for x in installs):
+            return {
+                "classification": "ENV_BLOCKED_DEPENDENCY",
+                "phase": "delegate_import_repeat",
+                "missing_module": missing,
+                "isolated_installs": installs,
+            }
+        log(f"Hermes: isolated dependency repair for probe import: {missing} -> {pkg}")
+        ins = _pip_install_target(pkg, deps, evidence, len(installs) + 1)
+        installs.append(ins)
+        if ins["exit_code"] != 0:
+            return {
+                "classification": "ENV_BLOCKED_DEPENDENCY",
+                "phase": "pip_install",
+                "isolated_installs": installs,
+            }
+    else:
+        return {"classification": "ENV_BLOCKED_DEPENDENCY", "phase": "delegate_import_attempt_limit", "isolated_installs": installs}
+
+    # The official probe itself requires tiktoken. Install only if absent in this exact environment.
+    tick = run_capture([sys.executable, "-c", "import tiktoken; print('ok')"], timeout=30, env=env)
+    if tick["exit_code"] != 0 and not any(x["package"] == "tiktoken" for x in installs):
+        log("Hermes: installing isolated tiktoken for official schema probe")
+        ins = _pip_install_target("tiktoken", deps, evidence, len(installs) + 1)
+        installs.append(ins)
+        if ins["exit_code"] != 0:
+            return {"classification": "ENV_BLOCKED_DEPENDENCY", "phase": "tiktoken", "isolated_installs": installs}
+
+    r = run_capture([sys.executable, str(probe), str(hermes), str(receipt)], cwd=hermes, timeout=420, env=env)
+    (evidence / "hermes-probe.stdout.txt").write_text(r["stdout"], encoding="utf-8")
+    (evidence / "hermes-probe.stderr.txt").write_text(r["stderr"], encoding="utf-8")
+    rec = None
+    valid = False
+    if r["exit_code"] == 0 and receipt.is_file():
+        try:
+            rec = json.loads(receipt.read_text(encoding="utf-8"))
+            d = rec.get("delegate") or {}
+            fn = d.get("function", {}) if isinstance(d, dict) else {}
+            valid = bool(
+                rec.get("model_calls") == 0
+                and rec.get("repeated_assembly_byte_stable") is True
+                and fn.get("name") == "delegate_task"
+                and isinstance(fn.get("parameters"), dict)
+            )
+        except Exception:
+            valid = False
+    return {
+        "classification": "OFFLINE_PROBE_PASS" if valid else "OFFLINE_PROBE_FAIL",
+        "exit_code": r["exit_code"],
+        "timed_out": r["timed_out"],
+        "duration_seconds": r["duration_seconds"],
+        "receipt_valid": valid,
+        "receipt": rec,
+        "stderr_tail": r["stderr"][-1800:],
+        "isolated_installs": installs,
+    }
+
+
+def parse_test_count(output: str) -> int:
+    matches = re.findall(r"Ran\s+(\d+)\s+tests?\s+in", output)
+    return int(matches[-1]) if matches else 0
+
+
+def run_workspace_regression(run_root: Path) -> dict[str, Any]:
+    if not (WORKSPACE / "main.py").is_file() or not (WORKSPACE / "tests").is_dir():
+        return {"classification": "WORKSPACE_REGRESSION_BLOCKED", "reason": "main.py/tests missing"}
+    before = protected_snapshot().get("workspace")
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTHONHASHSEED"] = "0"
+    log("Workspace regression gate: release verification")
+    verify = run_capture([sys.executable, "main.py", "verify-release", "--root", str(WORKSPACE)], cwd=WORKSPACE, timeout=300, env=env)
+    (run_root / "EVIDENCE" / "workspace-release-verify.stdout.txt").write_text(verify["stdout"], encoding="utf-8")
+    (run_root / "EVIDENCE" / "workspace-release-verify.stderr.txt").write_text(verify["stderr"], encoding="utf-8")
+    if verify["exit_code"] != 0:
+        return {
+            "classification": "WORKSPACE_REGRESSION_FAIL",
+            "phase": "verify-release",
+            "exit_code": verify["exit_code"],
+            "stderr_tail": verify["stderr"][-1600:],
+        }
+    log("Workspace regression gate: running the installed Workspace's COMPLETE isolated test suite")
+    suite = run_streamed(
+        [sys.executable, "main.py", "self-test", "--start-dir", str(WORKSPACE / "tests")],
+        cwd=WORKSPACE,
+        out_path=run_root / "EVIDENCE" / "workspace-full-regression.stdout.txt",
+        err_path=run_root / "EVIDENCE" / "workspace-full-regression.stderr.txt",
+        timeout=5400,
+        label="WORKSPACE-REGRESSION",
+        env=env,
+        interesting_prefixes=("MODULE RESULT:", "Ran ", "FAILED", "OK"),
+    )
+    tests_run = parse_test_count(suite["stdout"])
+    after = protected_snapshot().get("workspace")
+    unchanged = before == after
+    passed = suite["exit_code"] == 0 and not suite["timed_out"] and tests_run > 0 and unchanged
+    return {
+        "classification": "WORKSPACE_FULL_REGRESSION_PASS" if passed else "WORKSPACE_REGRESSION_FAIL",
+        "release_verify_exit": verify["exit_code"],
+        "tests_run": tests_run,
+        "suite_exit": suite["exit_code"],
+        "timed_out": suite["timed_out"],
+        "duration_seconds": suite["duration_seconds"],
+        "workspace_unchanged_during_suite": unchanged,
+        "workspace_before": before,
+        "workspace_after": after,
+    }
+
+
+def run_package_selftest(package_root: Path, run_root: Path) -> dict[str, Any]:
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    r = run_streamed(
+        [sys.executable, str(package_root / "SELFTEST.py")],
+        cwd=package_root,
+        out_path=run_root / "EVIDENCE" / "package-selftest.stdout.txt",
+        err_path=run_root / "EVIDENCE" / "package-selftest.stderr.txt",
+        timeout=600,
+        label="PACKAGE-SELFTEST",
+        env=env,
+        interesting_prefixes=("MODULE RESULT:", "Ran ", "OK", "FAILED", "PACKAGE MANIFEST"),
+    )
+    tests_run = parse_test_count(r["stdout"])
+    return {
+        "classification": "PACKAGE_SELFTEST_PASS" if r["exit_code"] == 0 and tests_run > 0 else "PACKAGE_SELFTEST_FAIL",
+        "tests_run": tests_run,
+        "exit_code": r["exit_code"],
+        "timed_out": r["timed_out"],
+        "duration_seconds": r["duration_seconds"],
+    }
+
+
+def make_manifest(run_root: Path, files: list[Path]) -> dict[str, str]:
+    return {
+        p.relative_to(run_root).as_posix(): sha256_file(p)
+        for p in sorted(files, key=lambda p: p.as_posix())
+        if p.is_file()
+    }
+
+
+def package_return(run_root: Path) -> tuple[Path, Path]:
+    out = ROOT / V411_RETURN_NAME
+    side = ROOT / (V411_RETURN_NAME + ".sha256")
+    if out.exists():
+        out.unlink()
+    if side.exists():
+        side.unlink()
+    evidence_files = [p for p in (run_root / "EVIDENCE").rglob("*") if p.is_file()]
+    base_names = [
+        "RESULT.json",
+        "SUMMARY.txt",
+        "PROTECTED_BEFORE.json",
+        "PROTECTED_AFTER.json",
+        "BASELINE_CERTIFICATION.json",
+        "DONOR_SOURCES.json",
+        "WORKSPACE_REGRESSION.json",
+    ]
+    files = [run_root / n for n in base_names if (run_root / n).is_file()] + evidence_files
+    manifest = make_manifest(run_root, files)
+    write_json(run_root / "EVIDENCE_MANIFEST.json", manifest)
+    files.append(run_root / "EVIDENCE_MANIFEST.json")
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as z:
+        for p in files:
+            z.write(p, p.relative_to(run_root).as_posix())
+    digest = sha256_file(out)
+    side.write_text(f"{digest}  {out.name}\n", encoding="ascii")
+    return out, side
+
+
+def _write_terminal_result(run_root: Path, result: dict[str, Any], summary_lines: list[str]) -> tuple[Path, Path]:
+    write_json(run_root / "RESULT.json", result)
+    (run_root / "SUMMARY.txt").write_text("\n".join(summary_lines) + "\n", encoding="utf-8")
+    return package_return(run_root)
+
+
+def main() -> int:
+    if os.name != "nt":
+        print("V4.1.1 is Windows-specific and will not execute outside Windows.")
+        return 40
+    ROOT.mkdir(parents=True, exist_ok=True)
+    stamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
+    run_root = ROOT / f"FACTORY_V4_1_1_{stamp}_{uuid.uuid4().hex[:8]}"
+    run_root.mkdir()
+    (run_root / "EVIDENCE").mkdir()
+    (run_root / "DONORS").mkdir()
+    (run_root / "LIVE").mkdir()
+    # Launcher can always find the latest run folder even if packaging fails.
+    (ROOT / "LATEST_FACTORY_V4_1_1_RUN.txt").write_text(str(run_root), encoding="utf-8")
+
+    result: dict[str, Any] = {
+        "schema": SCHEMA,
+        "model": MODEL,
+        "run_root": str(run_root),
+        "started": dt.datetime.now().isoformat(),
+        "stages": {},
+    }
+    log("Factory V4.1.1 targeted two-bug closure started")
+    log("Policy: no Pi rerun, no Cline basic canary rerun, no Claude/Clawd rerun")
+    before = protected_snapshot()
+    write_json(run_root / "PROTECTED_BEFORE.json", before)
+
+    package_root = Path(__file__).resolve().parent
+    log("Stage 1/8: package offline regression suite")
+    pkg_test = run_package_selftest(package_root, run_root)
+    result["stages"]["package_selftest"] = pkg_test
+    log(f"Package self-test: {pkg_test['classification']} ({pkg_test['tests_run']} tests)")
+    if pkg_test["classification"] != "PACKAGE_SELFTEST_PASS":
+        result["status"] = "BLOCKED_PACKAGE_SELFTEST"
+        result["GOAL_ACHIEVED"] = False
+        result["finished"] = dt.datetime.now().isoformat()
+        after = protected_snapshot()
+        write_json(run_root / "PROTECTED_AFTER.json", after)
+        out, side = _write_terminal_result(run_root, result, ["FACTORY V4.1.1", "", "BLOCKED: package self-test failed."])
+        log(f"Return ZIP: {out}")
+        log(f"SHA sidecar: {side}")
+        return 31
+
+    log("Stage 2/8: current installed Workspace full regression gate")
+    workspace_reg = run_workspace_regression(run_root)
+    result["stages"]["workspace_full_regression"] = workspace_reg
+    write_json(run_root / "WORKSPACE_REGRESSION.json", workspace_reg)
+    log(
+        f"Workspace regression: {workspace_reg.get('classification')} "
+        f"({workspace_reg.get('tests_run', 0)} tests)"
+    )
+    if workspace_reg.get("classification") != "WORKSPACE_FULL_REGRESSION_PASS":
+        result["status"] = "BLOCKED_WORKSPACE_REGRESSION"
+        result["GOAL_ACHIEVED"] = False
+        result["finished"] = dt.datetime.now().isoformat()
+        after = protected_snapshot()
+        write_json(run_root / "PROTECTED_AFTER.json", after)
+        out, side = _write_terminal_result(run_root, result, ["FACTORY V4.1.1", "", "BLOCKED: installed Workspace regression gate failed."])
+        log(f"Return ZIP: {out}")
+        log(f"SHA sidecar: {side}")
+        return 32
+
+    log("Stage 3/8: certify preserved V4.1 evidence and Cline real tool execution")
+    try:
+        v41_zip, v41_side = locate_v41_return()
+        baseline = certify_preserved_v41(v41_zip, v41_side)
+    except Exception as e:
+        baseline = {"classification": "PRESERVED_EVIDENCE_FAIL", "error": repr(e)}
+        v41_zip = ROOT / V41_RETURN_NAME
+    result["stages"]["v41_baseline_certification"] = baseline
+    write_json(run_root / "BASELINE_CERTIFICATION.json", baseline)
+    log(f"V4.1 baseline: {baseline.get('classification')}")
+    if baseline.get("classification") != "V41_BASELINE_AND_CLINE_CANARY_CERTIFIED":
+        result["status"] = "BLOCKED_BASELINE_EVIDENCE"
+        result["GOAL_ACHIEVED"] = False
+        result["finished"] = dt.datetime.now().isoformat()
+        after = protected_snapshot()
+        write_json(run_root / "PROTECTED_AFTER.json", after)
+        out, side = _write_terminal_result(run_root, result, ["FACTORY V4.1.1", "", "BLOCKED: preserved V4.1 evidence failed certification."])
+        log(f"Return ZIP: {out}")
+        log(f"SHA sidecar: {side}")
+        return 33
+
+    log("Stage 4/8: exact Cline source contract + capability checkout")
+    sources: dict[str, Any] = {}
+    try:
+        cline, origin = ensure_cline_checkout(v41_zip, run_root / "DONORS")
+        shape = cline_result_shape_audit(cline)
+        sources["cline"] = {"path": str(cline), "origin": origin, "sha": PINS["cline"][1]}
+    except Exception as e:
+        cline = None
+        shape = {"classification": "SOURCE_CONTRACT_FAIL", "error": repr(e)}
+        sources["cline"] = {"error": repr(e), "sha": PINS["cline"][1]}
+    result["stages"]["cline_result_shape_audit"] = shape
+    write_json(run_root / "EVIDENCE" / "cline-result-shape-audit.json", shape)
+    log(f"Cline result shape audit: {shape.get('classification')}")
+
+    log("Stage 5/8: fresh capability-complete Hermes probe checkout + official offline probe")
+    try:
+        hermes, hermes_source = ensure_hermes_probe_checkout(run_root / "DONORS")
+        sources["hermes"] = {"path": str(hermes), **hermes_source}
+        hermes_result = hermes_probe(hermes, run_root)
+    except Exception as e:
+        hermes_result = {"classification": "OFFLINE_PROBE_FAIL", "error": repr(e)}
+        sources["hermes"] = {"error": repr(e), "sha": PINS["hermes"][1]}
+    result["stages"]["hermes_offline_probe"] = hermes_result
+    write_json(run_root / "DONOR_SOURCES.json", sources)
+    log(f"Hermes probe: {hermes_result.get('classification')}")
+
+    log("Stage 6/8: unload qwen and wait for RAM before Cline agents-squad")
+    ram_pre = stop_and_wait_for_ollama_release("RAM-PRE-CLINE", min_free_gib=3.0, timeout=240)
+    result["stages"]["ram_pre_cline"] = ram_pre
+    write_json(run_root / "EVIDENCE" / "ram-pre-cline.json", ram_pre)
+    log(f"RAM pre-Cline: {ram_pre['classification']}")
+
+    log("Stage 7/8: run actual Cline agents-squad child + handoff only")
+    if (
+        shape.get("classification") == "SOURCE_CONTRACT_PASS"
+        and cline is not None
+        and ram_pre.get("classification") == "RAM_LIFECYCLE_PASS"
+    ):
+        try:
+            cline_sub = cline_subagent_probe(run_root, cline)
+        except Exception as e:
+            cline_sub = {"classification": "RUNTIME_ERROR", "error": repr(e)}
+    else:
+        cline_sub = {
+            "classification": "SKIPPED_PREREQUISITE",
+            "reason": "Cline source contract or RAM lifecycle did not pass",
+        }
+    result["stages"]["cline_agents_squad"] = cline_sub
+    log(f"Cline agents-squad: {cline_sub.get('classification')}")
+
+    log("Stage 8/8: unload qwen, verify exact protected state, seal result")
+    ram_post = stop_and_wait_for_ollama_release("RAM-POST-CLINE", min_free_gib=3.0, timeout=240)
+    result["stages"]["ram_post_cline"] = ram_post
+    write_json(run_root / "EVIDENCE" / "ram-post-cline.json", ram_post)
+    after = protected_snapshot()
+    write_json(run_root / "PROTECTED_AFTER.json", after)
+    protected = before == after
+    result["protected_unchanged"] = protected
+
+    goal = all(
+        [
+            pkg_test.get("classification") == "PACKAGE_SELFTEST_PASS",
+            workspace_reg.get("classification") == "WORKSPACE_FULL_REGRESSION_PASS",
+            baseline.get("classification") == "V41_BASELINE_AND_CLINE_CANARY_CERTIFIED",
+            shape.get("classification") == "SOURCE_CONTRACT_PASS",
+            hermes_result.get("classification") == "OFFLINE_PROBE_PASS",
+            ram_pre.get("classification") == "RAM_LIFECYCLE_PASS",
+            cline_sub.get("classification") == "RUNTIME_PASS_WITH_LOCAL_PROVIDER_ADAPTER",
+            ram_post.get("classification") == "RAM_LIFECYCLE_PASS",
+            protected,
+        ]
+    )
+    result["GOAL_ACHIEVED"] = goal
+    result["status"] = "COMPLETE" if goal else "INCOMPLETE"
+    result["finished"] = dt.datetime.now().isoformat()
+    summary = [
+        "FACTORY V4.1.1 TARGETED TWO-BUG CLOSURE",
+        "=========================================",
+        f"Status: {result['status']}",
+        f"GOAL_ACHIEVED: {goal}",
+        f"Package self-tests: {pkg_test.get('classification')} ({pkg_test.get('tests_run', 0)} tests)",
+        f"Installed Workspace regression: {workspace_reg.get('classification')} ({workspace_reg.get('tests_run', 0)} tests)",
+        f"V4.1 preserved baseline + Cline canary: {baseline.get('classification')}",
+        f"Cline Agent.run result-shape audit: {shape.get('classification')}",
+        f"Hermes official delegation schema probe: {hermes_result.get('classification')}",
+        f"Pre-Cline RAM lifecycle: {ram_pre.get('classification')}",
+        f"Cline agents-squad child/handoff: {cline_sub.get('classification')}",
+        f"Post-Cline RAM lifecycle: {ram_post.get('classification')}",
+        f"Echo + Workspace exact protected state unchanged: {protected}",
+        "",
+        "No Pi, Claude, Clawd, or basic Cline canary model rerun occurs.",
+        "The prior Cline canary is reclassified only from sealed runtime evidence plus exact pinned source contract.",
+        "Hermes uses a fresh capability-complete sparse checkout; the known-incomplete V4 checkout is never modified.",
+        "The installed Workspace's own complete isolated test suite is executed before donor runtime stages.",
+    ]
+    out, side = _write_terminal_result(run_root, result, summary)
+    log(f"V4.1.1 finished: {result['status']}")
+    log(f"Return ZIP: {out}")
+    log(f"SHA sidecar: {side}")
+    log(f"GOAL_ACHIEVED: {goal}")
+    return 0 if goal else 20
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

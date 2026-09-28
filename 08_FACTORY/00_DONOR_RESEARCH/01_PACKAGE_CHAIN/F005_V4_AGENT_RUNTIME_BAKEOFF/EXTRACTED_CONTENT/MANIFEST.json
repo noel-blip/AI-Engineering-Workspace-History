@@ -1,0 +1,10 @@
+{
+  "files": {
+    "PROVENANCE.json": "2d7f602779a54784ccb66e5dd58847b42748a87278c0b9eae318cf574120a627",
+    "README.txt": "1ef1c480d81078805eccbee48cd149ae0116a4f1aae06890df7a863a48bfa7b9",
+    "RUN_FACTORY_V4_AGENT_BAKEOFF.cmd": "79049d522f18d3f04c1b482def7a5f05efdec6392e9da9ef92753fa24556558f",
+    "SELFTEST.py": "2b4a0cae89b8a7f7a60fd1ee7502068c8328ef563d9bc4c964ed2860944bb7e8",
+    "factory_v4_agent_bakeoff.py": "9ae612d4a7e58f9c2c0914197dac49bb8686da15bca7604839dd90de65c0cedc"
+  },
+  "schema": "echo-factory-v4-package-manifest"
+}
