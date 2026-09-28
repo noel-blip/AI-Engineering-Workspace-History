@@ -18,7 +18,7 @@ Real product failures forced the Workspace to prove that it could:
 
 ## Start here
 
-- `COLLECTOR_MODE_CASE_STUDY.md`
-- `EVIDENCE_MAP.md`
+- [Collector Mode / Online Home crash case study](COLLECTOR_MODE_CASE_STUDY.md)
+- [Echo Music evidence map](EVIDENCE_MAP.md)
 
 This chapter deliberately does not duplicate thousands of Echo files.

@@ -6,9 +6,7 @@ This chapter explains research that influenced Factory architecture without dupl
 
 The donor/hybrid work includes mechanisms or evidence related to systems such as Pi, Superpowers, ECC, Cline and Hermes.
 
-Start at:
-
-`../03_FACTORY/01_DONOR_RESEARCH/`
+Start at [Factory donor research](../03_FACTORY/01_DONOR_RESEARCH/).
 
 ## Later research awaiting evidence-backed reconstruction
 
@@ -20,7 +18,7 @@ Start at:
 - timeout and recovery policy
 - other post-R1 model/agent/runtime experiments
 
-See `POST_ROUND1_RESEARCH.md`.
+See [Post-Round-1 research status](POST_ROUND1_RESEARCH.md).
 
 ## Rule
 

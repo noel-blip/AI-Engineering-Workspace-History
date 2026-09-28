@@ -6,9 +6,9 @@ The strategy changed from "keep adding Workspace versions" to: preserve the prov
 
 ## Reading order
 
-1. `01_DONOR_RESEARCH/` — pre-harvest experiments and F001 → F013.
-2. `02_ROUND_1/` — local-brain/equipment qualification R1 → R1.5.
-3. `03_AFTER_ROUND_1.md` — known continuation that still needs evidence-backed reconstruction.
+1. [Donor research](01_DONOR_RESEARCH/) — pre-harvest experiments and F001 → F013.
+2. [Round 1](02_ROUND_1/) — local-brain/equipment qualification R1 → R1.5.
+3. [After Round 1](03_AFTER_ROUND_1.md) — known continuation that still needs evidence-backed reconstruction.
 
 ## Important distinction
 

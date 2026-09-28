@@ -10,18 +10,18 @@ It is organized like a book: numbered chapters at the repository root, readable 
 
 ## Read in this order
 
-1. `01_WORKSPACE/` — how the engineering system evolved from its foundations through V7.
-2. `02_ECHO_MUSIC/` — how real product failures hardened the Workspace.
-3. `03_FACTORY/` — donor research, hybrid runtimes and local-brain qualification.
-4. `04_RESEARCH/` — research threads that influenced Factory architecture.
-5. `05_CONNECTIONS/` — short documents showing how the timelines connect.
-6. `06_PROOF/` — reconstruction proof, receipts, provenance and original forensic records.
-7. `07_TOOLS/` — reconstruction and verification utilities.
+1. [Workspace](01_WORKSPACE/) — how the engineering system evolved from its foundations through V7.
+2. [Echo Music](02_ECHO_MUSIC/) — how real product failures hardened the Workspace.
+3. [Factory](03_FACTORY/) — donor research, hybrid runtimes and local-brain qualification.
+4. [Research](04_RESEARCH/) — research threads that influenced Factory architecture.
+5. [Connections](05_CONNECTIONS/) — short documents showing how the timelines connect.
+6. [Proof](06_PROOF/) — reconstruction proof, receipts, provenance and original forensic records.
+7. [Tools](07_TOOLS/) — reconstruction and verification utilities.
 
-Also read:
+Front matter:
 
-- `ROADMAP.md` — current table of contents and what remains to be reconstructed.
-- `GLOSSARY.md` — plain-language definitions for Gate, R-series, S-state, donor, baseline and similar terms.
+- [Master Roadmap](ROADMAP.md) — table of contents, repository rules and what remains.
+- [Glossary](GLOSSARY.md) — plain-language definitions for Gate, R-series, S-state, donor, baseline and similar terms.
 
 ## Three layers
 
@@ -29,7 +29,7 @@ Also read:
 
 **Technical layer** — accepted snapshots, packages, Agent folders, Gates, R-series, tests, runtime evidence and source trees stay grouped in the engineering context that gives them meaning.
 
-**Proof layer** — hashes, receipts, reconstruction indexes and provenance live under `06_PROOF/`.
+**Proof layer** — hashes, receipts, reconstruction indexes and provenance live under [06_PROOF](06_PROOF/).
 
 Nothing is pulled out of a natural Agent/Gate/package/evidence folder merely to make the tree look simpler.
 
@@ -48,6 +48,6 @@ Post-Round-1 Factory work must be added later only from recovered evidence.
 
 ## Branch policy
 
-`main` is the human-facing branch being organized.
+`main` is the human-facing branch.
 
 Historical branches remain preserved as evidence bookmarks. They are not deleted or rewritten during this cleanup.
